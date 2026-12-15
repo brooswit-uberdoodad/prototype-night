@@ -58,39 +58,113 @@ try {
   assert.deepEqual([a.unit.x,a.unit.y],[8,5])
   console.log('PASS three distinct SDK identities, two sender-scoped rooms, one entity each')
 
-  guest=await new Promise((resolve,reject)=>DbConnection.builder().withUri(uri).withDatabaseName(database)
-    .onConnect(conn=>resolve(conn)).onConnectError(()=>reject(Error('guest login'))).build())
+  let resumeToken
+  function login(){
+    return new Promise((resolve,reject)=>{
+      const builder=DbConnection.builder().withUri(uri).withDatabaseName(database)
+      if(resumeToken)builder.withToken(resumeToken)
+      builder.onConnect((conn,_,issued)=>{resumeToken=issued;resolve(conn)})
+        .onConnectError(()=>reject(Error('guest login'))).build()
+    })
+  }
+  guest=await login()
   await new Promise((resolve,reject)=>guest.subscriptionBuilder().onApplied(()=>resolve()).onError(()=>reject(Error('guest view')))
     .subscribe(['SELECT * FROM entity_in_my_room']))
   assert.equal([...guest.db.entityInMyRoom.iter()].length,0)
-  await assert.rejects(guest.reducers.actionIntent({revision:a.unit.revision}),/not an active player/)
+  await assert.rejects(guest.reducers.actionIntent({sequence:1,choice:2}),/not an active player/)
   console.log('PASS unjoined view empty and unauthorized action rejected')
-  const initial=a.unit.revision
-  bridge.actionIntent('B',initial) // diagonal: not adjacent
-  bridge.moveIntent('B',0,-1)
-  await until(()=>a.snapshot.players.some(p=>p.identity===b.id && p.y===3),'out-of-range barrier')
-  assert.deepEqual(hp(),[3,3,3])
-  bridge.actionIntent('A',initial)
-  bridge.actionIntent('A',initial)
-  bridge.moveIntent('A',0,1)
-  await until(()=>b.snapshot.players.some(p=>p.identity===a.id && p.y===6),'duplicate barrier')
-  await until(()=>a.unit.health===2 && b.unit.health===2,'shared hit')
-  assert.deepEqual(hp(),[2,2,3])
-  assert.equal(a.unit.revision,initial+1)
-  console.log('PASS out-of-range ignored, duplicate intent applied once, A/B see 2 HP, C sees 3')
-  bridge.moveIntent('A',0,-1)
-  await until(()=>a.snapshot.players.some(p=>p.identity===a.id && p.y===5),'return')
-  bridge.moveIntent('B',1,1)
-  await until(()=>a.snapshot.players.some(p=>p.identity===b.id && p.x===8 && p.y===4),'B adjacent')
-  for(const [attacker,health] of [[b,1],[a,0]]){
-    bridge.actionIntent(attacker.key,attacker.unit.revision)
-    await until(()=>a.unit.health===health && b.unit.health===health,'shared health '+health)
+  const row=(p,viewer=p)=>viewer.snapshot.players.find(r=>r.identity===p.id)
+  const observers=[a,b]
+  const both=(p,check)=>observers.every(v=>check(row(p,v)))
+  async function move(p,x,y) {
+    const {x:oldX,y:oldY}=row(p)
+    assert.equal(Math.abs(x-oldX)+Math.abs(y-oldY),1)
+    bridge.moveIntent(p.key,x-oldX,y-oldY)
+    await until(()=>both(p,r=>r.x===x&&r.y===y),p.key+' at '+x+','+y)
   }
-  bridge.actionIntent('A',a.unit.revision)
-  bridge.moveIntent('A',1,0)
-  await until(()=>b.snapshot.players.some(p=>p.identity===a.id && p.x===8),'defeated tile released')
+  const seq=(p,n)=>both(p,r=>r.actionSeq===n)
+  const act=(p,n,choice=0)=>bridge.actionIntent(p.key,n,choice)
+
+  act(a,1,99) // unknown class
+  act(a,1)    // no class yet
+  act(a,2,2)  // skipped sequence
+  act(a,1,1)
+  act(b,1,2)
+  await until(()=>seq(a,1)&&seq(b,1),'class choices')
+  assert(both(a,r=>r.loadout===1&&r.equipment==='Sword'))
+  assert(both(b,r=>r.loadout===2&&r.equipment==='Bow'))
+  assert.equal(row(c).loadout,0)
+  assert.deepEqual(hp(),[3,3,3])
+  console.log('PASS valid selection only, both clients see both server loadouts; no class in beta')
+
+  act(a,2,2) // locked selection
+  await move(a,7,6)
+  assert(both(a,r=>r.loadout===1&&r.equipment==='Sword'&&r.actionSeq===1))
+  act(a,2); act(a,3) // diagonal, no melee
+  await until(()=>seq(a,3),'melee misses')
+  await move(a,7,5)
+  act(a,3) // cannot replay a miss in a new position
+  for(const [x,y] of [[8,4],[9,4],[9,5],[10,5],[11,5],[11,6],[11,7]])await move(b,x,y)
+  assert(both(b,r=>r.equipment==='Bow'))
+  act(b,2) // distance 5 but segment crosses wall (10,7)
+  await until(()=>seq(b,2),'blocked shot')
+  assert.deepEqual(hp(),[3,3,3])
+  for(const [x,y] of [[11,6],[11,5],[12,5],[13,5],[14,5]])await move(b,x,y)
+  act(b,3) // clear but six tiles away
+  await until(()=>seq(b,3),'out of range')
+  await move(b,13,5)
+  act(b,3)
+  act(b,5) // cannot jump ahead
+  await move(b,14,5) // wait for prior inputs to commit before checking a miss
+  assert(seq(b,3))
+  assert.deepEqual(hp(),[3,3,3])
+  await move(b,13,5)
+  console.log('PASS diagonal sword, occluded range 5 and clear range 6 all miss')
+
+  // Independent identities may use the same sequence. Neither transport retry
+  // gets another hit; the second actor cannot lose its turn to the first.
+  act(b,4); act(b,4); act(a,4); act(a,4)
+  await until(()=>seq(a,4)&&seq(b,4)&&a.unit.health===1&&b.unit.health===1,'independent attacks')
+  assert.deepEqual(hp(),[1,1,3])
+  assert.equal(a.unit.revision,3)
+  console.log('PASS clear bow at five and adjacent sword, sequence 4 twice per player = exactly two hits')
+
+  for(const x of [12,11,10,9])await move(b,x,5)
+  assert(both(b,r=>r.loadout===2&&r.equipment==='Knife'))
+  act(b,4) // same actor cannot reuse the bow input as a knife
+  await move(b,10,5)
+  assert(both(b,r=>r.equipment==='Bow'))
+  await move(b,9,5)
+  assert(both(b,r=>r.equipment==='Knife'))
+  assert.deepEqual(hp(),[1,1,3])
+  act(b,5); act(b,5)
+  await until(()=>a.unit.health===0&&b.unit.health===0,'knife finish')
+  await move(a,8,5)
   assert.deepEqual(hp(),[0,0,3])
-  console.log('PASS B hit then A defeat, no negative health, tile released, second room unchanged')
+  assert.equal(a.unit.revision,4)
+  assert.equal(c.unit.revision,1)
+  console.log('PASS automatic knife/bow/knife; one final hit; released tile and untouched beta')
+
+  await guest.reducers.joinRoom({roomId:'beta',intent:'join'})
+  await guest.reducers.actionIntent({sequence:1,choice:2})
+  const other=()=>c.snapshot.players.find(r=>r.identity!==c.id)
+  await until(()=>other()?.loadout===2,'beta selection')
+  const saved=other()
+  guest.disconnect()
+  await until(()=>!other(),'beta disconnect')
+  guest=await login()
+  await guest.reducers.joinRoom({roomId:'beta',intent:'resume'})
+  await until(()=>other()?.identity===saved.identity,'same identity resumed')
+  assert.deepEqual(other(),saved)
+  await guest.reducers.actionIntent({sequence:1,choice:0})
+  await guest.reducers.actionIntent({sequence:2,choice:1})
+  await guest.reducers.moveIntent({dx:1,dy:0})
+  await until(()=>other()?.x===8,'resume barrier')
+  assert.equal(other().loadout,2)
+  assert.equal(other().equipment,'Knife')
+  assert.equal(other().actionSeq,1)
+  assert.equal(c.unit.health,3)
+  console.log('PASS resume retains class, sequence and equipment; replay and reselection rejected')
 } finally {
   guest?.disconnect()
   for(const p of clients)bridge.disconnect(p.key)

@@ -10,7 +10,7 @@ namespace PrototypeNight
         private StaticVoidEntityState slime;
         private GameObject model;
         private float tileSize;
-        private bool adjacent;
+        private StaticVoidPlayerState actor;
 
         public void Bind(StaticVoidRoomSession session, float spacing)
         {
@@ -35,7 +35,7 @@ namespace PrototypeNight
             {
                 if (player.roomId != entity.roomId || player.identity != room.Identity) continue;
                 slime = entity;
-                adjacent = Mathf.Abs(player.x - slime.x) + Mathf.Abs(player.y - slime.y) == 1;
+                actor = player;
                 if (slime.health == 0) return;
                 if (model == null) model = CreateSlime();
                 model.transform.position = new Vector3(slime.x * tileSize, .55f, slime.y * tileSize);
@@ -61,16 +61,30 @@ namespace PrototypeNight
 
         private void Update()
         {
-            if (slime != null && slime.health > 0 && adjacent && Input.GetKeyDown(KeyCode.Space))
-                room.SendActionIntent(slime.revision);
+            if (slime == null || slime.health == 0) return;
+            var next = actor.actionSeq + 1;
+            if (actor.loadout == 0)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1)) room.SendActionIntent(next, 1);
+                else if (Input.GetKeyDown(KeyCode.Alpha2)) room.SendActionIntent(next, 2);
+            }
+            else if (Input.GetKeyDown(KeyCode.Space)) room.SendActionIntent(next);
         }
 
         private void OnGUI()
         {
             if (slime == null) return;
-            var status = slime.health == 0 ? "Slime defeated" :
-                $"Slime: {slime.health} HP  |  " + (adjacent ? "Space: Knight strike" : "Move next to the slime");
-            GUI.Box(new Rect(12, 54, 350, 36), status);
+            string status;
+            if (slime.health == 0) status = "Slime defeated";
+            else if (actor.loadout == 0)
+                status = "Choose your class:  [1] Knight (sword)    [2] Archer (bow / knife)";
+            else
+            {
+                var role = actor.loadout == 1 ? "Knight" : "Archer";
+                var hint = actor.equipment == "Bow" ? "Clear path, 2–5 steps" : "Adjacent tile";
+                status = $"Slime: {slime.health} HP  |  {role} · {actor.equipment}  |  Space: Attack  |  {hint}";
+            }
+            GUI.Box(new Rect(12, 54, 520, 36), status);
         }
     }
 }

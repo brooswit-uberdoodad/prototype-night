@@ -10,6 +10,8 @@ namespace StaticVoid
         public string roomId;
         public int x;
         public int y;
+        public uint loadout, actionSeq;
+        public string equipment;
     }
 
     [Serializable]
@@ -59,7 +61,7 @@ namespace StaticVoid
         void Connect();
         void JoinRoom(string roomId);
         void SendMovementIntent(int dx, int dy);
-        void SendActionIntent(uint revision);
+        void SendActionIntent(uint sequence, uint choice = 0);
         void Disconnect();
     }
 

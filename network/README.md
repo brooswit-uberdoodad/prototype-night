@@ -1,9 +1,22 @@
-# Private knight encounter
+# Private Knight and Archer encounter
+
+In a connected room press **1** for Knight or **2** for Archer, then **Space**
+to attack the shared slime. The Knight uses a sword on a cardinally adjacent
+tile. The Archer automatically equips a knife there, or a bow farther away.
+Bow range is 2–5 Manhattan steps. A wall on the line, including a blocked
+corner, stops the shot. Each successful action removes one HP. No offline
+prediction or additional target selection.
+
+Choice is locked for the session and restored on resume. The server accepts
+only the next sequence per player, including misses. Selecting a class never
+deals damage. Two players can act on the same entity revision independently.
+The server owns the class, equipment and damage; the HUD reflects snapshots.
 
 Build against the exact Static Void commit in staging/static-void-package.lock.json.
-Use the same server, bindings and Web overlay together. The room reducer now takes
-both roomId and intent, and the browser overlay has two additional generated files.
-Do not use the old browser receiver, live database or a previous Unity export.
+Use the same server, bindings and Web overlay together. The player view now includes loadout, equipment and actionSeq, and action_intent
+takes sequence and choice instead of the previous shared entity revision.
+Use a fresh disposable database, matching bindings and overlay. Do not use
+the old receiver, live database or any earlier Unity export.
 
 On Linux with Node 20.20.2, bubblewrap, UNITY_MONO (Unity 6000.3.30f1
 MonoBleedingEdge), SPACETIMEDB_283 (pinned Linux CLI/standalone directory) and
@@ -22,11 +35,9 @@ The test runs the real generated browser SDK adapter in Node against an ephemera
 loopback database. Alpha and beta share a server, not health. No desktop launch,
 Unity runtime or public route is involved. No offline combat path exists.
 
-Next Unity check: use a matching private Web build behind isolated HTTPS/WSS.
-Host and Join should see the same orange slime beside the starting tile. Press
-Space while cardinally adjacent. A strike sends only the displayed revision.
-Both HUDs should show 3 → 2 → 1 → defeated and both models should disappear.
-Replaying a revision cannot land another hit. Concurrent strikes on the same
-revision intentionally commit at most one hit; attack again after the update.
-A fresh Host after the room empties starts a new encounter. The second room
-is exercised by the SDK fixture, not a new menu or room-code flow.
+Next private Unity check: with two isolated HTTPS profiles, Host chooses
+Knight and Join chooses Archer. At the usual diagonal spawn the Archer should
+see Bow. Attack once, move one tile east to (8,4), verify Knife, then attack.
+The Knight can finish from (7,5). Check both HUDs, disappearance and resume.
+The SDK test covers the blocked shot, boundary range, duplicate sequences,
+separate room and retained selection without a browser.
