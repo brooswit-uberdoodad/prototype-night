@@ -165,6 +165,63 @@ try {
   assert.equal(other().actionSeq,1)
   assert.equal(c.unit.health,3)
   console.log('PASS resume retains class, sequence and equipment; replay and reselection rejected')
+
+  // Use a new identity; the prior Archer cannot switch classes.
+  guest.disconnect()
+  await until(()=>!other(),'Archer left')
+  resumeToken=undefined
+  guest=await login()
+  await guest.reducers.joinRoom({roomId:'beta',intent:'join'})
+  const cast=(sequence,choice=0)=>guest.reducers.actionIntent({sequence,choice})
+  await cast(1,3)
+  await until(()=>other()?.loadout===3,'Wizard joined')
+  assert.notEqual(other().identity,saved.identity)
+  assert.equal(other().equipment,'Spark')
+  const walk=async(x,y)=>{
+    const dx=x-other().x, dy=y-other().y
+    assert.equal(Math.abs(dx)+Math.abs(dy),1)
+    await guest.reducers.moveIntent({dx,dy})
+    await until(()=>other()?.x===x && other()?.y===y,'Wizard step')
+  }
+  for(const [x,y] of [[8,4],[9,4],[9,5],[10,5],[11,5],[11,6],[11,7]])await walk(x,y)
+  await cast(2) // wall at (10,7)
+  await until(()=>other().actionSeq===2,'blocked Spark')
+  for(const [x,y] of [[11,6],[11,5],[12,5],[13,5],[14,5]])await walk(x,y)
+  await cast(3) // six steps
+  await until(()=>other().actionSeq===3,'out-of-range Spark')
+  assert.deepEqual(hp(),[0,0,3])
+  assert.equal(c.unit.revision,1)
+  console.log('PASS Spark blocked by wall and beyond five steps')
+
+  await walk(13,5)
+  await cast(4); await cast(4)
+  await until(()=>other().actionSeq===4 && c.unit.health===2,'five-step Spark')
+  const wizard=other()
+  guest.disconnect()
+  await until(()=>!other(),'Wizard offline')
+  guest=await login()
+  await guest.reducers.joinRoom({roomId:'beta',intent:'resume'})
+  await until(()=>other()?.identity===wizard.identity,'Wizard resumed')
+  assert.deepEqual(other(),wizard)
+  await cast(5,1) // cannot reselect to evade the cooldown
+  await cast(5)
+  await until(()=>other().actionSeq===5,'consumed early Spark')
+  assert.equal(other().loadout,3)
+  assert.equal(c.unit.health,2)
+  act(c,1,3); act(c,2) // second Wizard can still hit from an adjacent tile
+  await until(()=>row(c).actionSeq===2 && c.unit.health===1,'independent adjacent Spark')
+  assert.equal(row(c).equipment,'Spark')
+  console.log('PASS same Wizard, tile and recovery on resume; independent adjacent cast')
+
+  await delay(2100)
+  await cast(5) // replay the early request after recovery
+  await walk(12,5) // ordered barrier
+  assert.equal(c.unit.health,1)
+  await cast(6)
+  await until(()=>c.unit.health===0,'recovered Spark')
+  assert.deepEqual(hp(),[0,0,0])
+  assert.deepEqual(clients.map(p=>p.unit.revision),[4,4,4])
+  console.log('PASS stale input stayed consumed after recovery; fresh cast hit; alpha unchanged')
 } finally {
   guest?.disconnect()
   for(const p of clients)bridge.disconnect(p.key)

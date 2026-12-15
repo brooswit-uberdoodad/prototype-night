@@ -67,6 +67,7 @@ namespace PrototypeNight
             {
                 if (Input.GetKeyDown(KeyCode.Alpha1)) room.SendActionIntent(next, 1);
                 else if (Input.GetKeyDown(KeyCode.Alpha2)) room.SendActionIntent(next, 2);
+                else if (Input.GetKeyDown(KeyCode.Alpha3)) room.SendActionIntent(next, 3);
             }
             else if (Input.GetKeyDown(KeyCode.Space)) room.SendActionIntent(next);
         }
@@ -77,11 +78,13 @@ namespace PrototypeNight
             string status;
             if (slime.health == 0) status = "Slime defeated";
             else if (actor.loadout == 0)
-                status = "Choose your class:  [1] Knight (sword)    [2] Archer (bow / knife)";
+                status = "Choose:  [1] Knight (sword)   [2] Archer (bow / knife)   [3] Wizard (Spark)";
+            else if (actor.loadout == 3)
+                status = $"Slime: {slime.health} HP  |  Wizard  |  Space: Cast {actor.equipment}  |  Clear path, 1-5 steps  |  2s cooldown";
             else
             {
                 var role = actor.loadout == 1 ? "Knight" : "Archer";
-                var hint = actor.equipment == "Bow" ? "Clear path, 2–5 steps" : "Adjacent tile";
+                var hint = actor.equipment == "Bow" ? "Clear path, 2-5 steps" : "Adjacent tile";
                 status = $"Slime: {slime.health} HP  |  {role} · {actor.equipment}  |  Space: Attack  |  {hint}";
             }
             GUI.Box(new Rect(12, 54, 520, 36), status);

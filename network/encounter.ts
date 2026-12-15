@@ -7,10 +7,11 @@ export function initialEntity(origin:Tile) {
 
 const distance = (a:Tile, b:Tile) => Math.abs(a.x-b.x) + Math.abs(a.y-b.y);
 export function validLoadout(choice:number) {
-  return choice === 1 || choice === 2;
+  return choice === 1 || choice === 2 || choice === 3;
 }
 export function equipmentFor(loadout:number, actor:Tile, target?:Tile) {
   if (loadout === 1) return 'Sword';
+  if (loadout === 3) return 'Spark';
   if (loadout !== 2 || !target) return '';
   return distance(actor,target) === 1 ? 'Knife' : 'Bow';
 }
@@ -34,6 +35,8 @@ function clearLine(a:Tile,b:Tile) {
 
 export function primaryAction(actor:Tile & {equipment:string}, slime:Tile & {health:number}) {
   const d=distance(actor,slime);
+  if (actor.equipment==='Spark' && slime.health>0 && d>=1 && d<=5 && clearLine(actor,slime))
+    return {health:slime.health-1, cooldownMicros:2_000_000n};
   const hit=actor.equipment==='Bow' ? d>=2 && d<=5 && clearLine(actor,slime)
     : (actor.equipment==='Knife' || actor.equipment==='Sword') && d===1;
   return hit && slime.health>0 ? slime.health-1 : slime.health;
