@@ -11,5 +11,6 @@ import {
 } from "spacetimedb";
 
 export default {
-  revision: __t.u32(),
+  sequence: __t.u32(),
+  choice: __t.u32(),
 };

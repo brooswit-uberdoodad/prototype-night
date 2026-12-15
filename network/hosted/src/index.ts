@@ -1,28 +1,24 @@
 import { schema, table, t, SenderError } from 'spacetimedb/server';
 import { seed, availableStart, safe, spawn, step } from './grid';
-import { initialEntity, primaryAction } from './rules';
+import { initialEntity, validLoadout, equipmentFor, primaryAction } from './rules';
 
 const room = table(
   { name: 'room', public: true },
   { id: t.string().primaryKey(), seed: t.u32() }
 );
 
-const player = table(
-  { name: 'player', public: false },
-  {
-    identity: t.identity().primaryKey(),
-    roomId: t.string(),
-    x: t.i32(),
-    y: t.i32(),
-  }
-);
+const playerRow = () => ({
+  identity: t.identity().primaryKey(), roomId: t.string(), x: t.i32(), y: t.i32(),
+  loadout: t.u32(), equipment: t.string(), actionSeq: t.u32().name('action_seq')
+});
+const player = table({name:'player', public:false}, playerRow());
 
 // Private connection ownership is separate from the subscribed player rows.
 const owner = table({name: 'owner', public: false}, {
   identity: t.identity().primaryKey(), connection: t.connectionId()
 });
 const lastTile = table({name: 'last_tile', public: false}, {
-  identity: t.identity().primaryKey(), roomId: t.string(), x: t.i32(), y: t.i32(), until: t.u64()
+  ...playerRow(), until: t.u64()
 });
 // One interactive entity per room for now. A revision names one observed state.
 const entityRow = () => ({
@@ -32,18 +28,11 @@ const entity = table({name:'entity', public:false}, entityRow());
 const db = schema({ room, player, owner, lastTile, entity });
 export default db;
 
-const playerRow = {
-  identity: t.identity().primaryKey(),
-  roomId: t.string(),
-  x: t.i32(),
-  y: t.i32(),
-};
-
 // Public only as a sender-scoped view: the private authoritative table is
 // filtered on the server, never by a client-selected room predicate.
 export const playersInMyRoom = db.view(
   { name: 'players_in_my_room', public: true },
-  t.array(t.row('PlayerInMyRoom', playerRow)),
+  t.array(t.row('PlayerInMyRoom', playerRow())),
   ctx => {
     const self = ctx.db.player.identity.find(ctx.sender);
     return self ? ctx.from.player.where(row => row.roomId.eq(self.roomId)).build() : ctx.from.player.where(row => row.identity.eq(ctx.sender)).build();
@@ -98,19 +87,33 @@ export const joinRoom = db.reducer({ roomId: t.string(), intent: t.string() }, (
                                obstacle?.health ? obstacle : undefined);
   if (!point) throw new SenderError('no free spawn in room');
   ctx.db.owner.insert({identity,connection});
-  ctx.db.player.insert({ identity, roomId, ...point });
+  // A fresh join by the same identity must not reset a live room's selection or sequence.
+  const prior = intent !== 'host' && saved?.roomId === roomId && saved.until > now ? saved : undefined;
+  const loadout = prior?.loadout ?? 0;
+  const equipment = equipmentFor(loadout, point, obstacle ?? undefined);
+  ctx.db.player.insert({ identity, roomId, ...point, loadout, equipment, actionSeq: prior?.actionSeq ?? 0 });
 });
 
-export const actionIntent = db.reducer({revision:t.u32()}, (ctx, {revision}) => {
-  const player = ctx.db.player.identity.find(ctx.sender);
+// One stream per actor. Zero choice requests the primary action; nonzero selects
+// a game-defined loadout once. No client input for equipment, target or damage.
+export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx, {sequence,choice}) => {
+  const actor = ctx.db.player.identity.find(ctx.sender);
   const lease = ctx.db.owner.identity.find(ctx.sender);
-  if (!player || !ctx.connectionId || !lease?.connection.isEqual(ctx.connectionId))
+  if (!actor || !ctx.connectionId || !lease?.connection.isEqual(ctx.connectionId))
     throw new SenderError('not an active player');
-  const current = ctx.db.entity.roomId.find(player.roomId);
-  if (!current || !current.health || current.revision !== revision) return;
-  const health = primaryAction(player, current);
+  if (sequence !== actor.actionSeq + 1) return;
+  const current = ctx.db.entity.roomId.find(actor.roomId);
+  if (!current || !current.health) return;
+  if (choice && (actor.loadout || !validLoadout(choice))) return;
+  const loadout = choice || actor.loadout;
+  if (!loadout) return;
+  const equipment = equipmentFor(loadout, actor, current);
+  // Even a missed action is consumed so moving cannot make its replay succeed.
+  ctx.db.player.identity.update({...actor, loadout, equipment, actionSeq:sequence});
+  if (choice) return;
+  const health = primaryAction({...actor, equipment}, current);
   if (health !== current.health)
-    ctx.db.entity.roomId.update({...current, health, revision:revision + 1});
+    ctx.db.entity.roomId.update({...current, health, revision:current.revision + 1});
 });
 
 export const moveIntent = db.reducer(
@@ -124,7 +127,7 @@ export const moveIntent = db.reducer(
     const next = step(existing, dx, dy);
     const obstacle = ctx.db.entity.roomId.find(existing.roomId);
     if (next && obstacle?.health && next.x === obstacle.x && next.y === obstacle.y) return;
-    if (next) ctx.db.player.identity.update({ ...existing, ...next });
+    if (next) ctx.db.player.identity.update({ ...existing, ...next, equipment:equipmentFor(existing.loadout, next, obstacle ?? undefined) });
   }
 );
 

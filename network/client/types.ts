@@ -27,6 +27,9 @@ export const LastTile = __t.object("LastTile", {
   roomId: __t.string(),
   x: __t.i32(),
   y: __t.i32(),
+  loadout: __t.u32(),
+  equipment: __t.string(),
+  actionSeq: __t.u32(),
   until: __t.u64(),
 });
 export type LastTile = __Infer<typeof LastTile>;
@@ -42,6 +45,9 @@ export const Player = __t.object("Player", {
   roomId: __t.string(),
   x: __t.i32(),
   y: __t.i32(),
+  loadout: __t.u32(),
+  equipment: __t.string(),
+  actionSeq: __t.u32(),
 });
 export type Player = __Infer<typeof Player>;
 
@@ -50,6 +56,9 @@ export const PlayerInMyRoom = __t.object("PlayerInMyRoom", {
   roomId: __t.string(),
   x: __t.i32(),
   y: __t.i32(),
+  loadout: __t.u32(),
+  equipment: __t.string(),
+  actionSeq: __t.u32(),
 });
 export type PlayerInMyRoom = __Infer<typeof PlayerInMyRoom>;
 

@@ -33,6 +33,7 @@ function emit(session: Session) {
   const room = [...session.connection.db.room.iter()].find(row => row.id === session.roomId);
   const players = [...session.connection.db.playersInMyRoom.iter()].map(row => ({
     identity: identityText(row.identity), roomId: row.roomId, x: row.x, y: row.y,
+    loadout: row.loadout, equipment: row.equipment, actionSeq: row.actionSeq,
   }));
   const entities = [...session.connection.db.entityInMyRoom.iter()];
   session.callbacks.onSnapshot({ roomId: session.roomId, seed: room?.seed ?? 0, players, entities });
@@ -235,10 +236,10 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
     moveIntent(gameObject: string, dx: number, dy: number) {
       const session = sessions.get(gameObject); if (session?.ready?.()) session.connection.reducers.moveIntent({ dx, dy }).catch(() => { if (sessions.get(gameObject) === session) session.callbacks.onError('Room intent rejected'); });
     },
-    actionIntent(gameObject: string, revision: number) {
+    actionIntent(gameObject: string, sequence: number, choice = 0) {
       const session = sessions.get(gameObject);
       if (!session?.ready?.()) return;
-      session.connection.reducers.actionIntent({ revision }).catch(() => {
+      session.connection.reducers.actionIntent({ sequence, choice }).catch(() => {
         if (session.live()) session.callbacks.onError('Action unavailable');
       });
     },

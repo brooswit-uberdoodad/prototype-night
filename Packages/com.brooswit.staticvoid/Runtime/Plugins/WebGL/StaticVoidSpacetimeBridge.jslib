@@ -65,9 +65,9 @@ mergeInto(LibraryManager.library, {
     var adapter = globalThis.StaticVoidSpacetimeBridge;
     if (adapter && typeof adapter.moveIntent === 'function') adapter.moveIntent(UTF8ToString(gameObjectPtr), dx, dy);
   },
-  StaticVoidSession_ActionIntent: function (gameObjectPtr, revision) {
+  StaticVoidSession_ActionIntent: function (gameObjectPtr, sequence, choice) {
     var adapter = globalThis.StaticVoidSpacetimeBridge;
-    if (adapter) adapter.actionIntent(UTF8ToString(gameObjectPtr), revision >>> 0);
+    if (adapter) adapter.actionIntent(UTF8ToString(gameObjectPtr), sequence >>> 0, choice >>> 0);
   },
   StaticVoidSession_Disconnect: function (gameObjectPtr) {
     if (globalThis.StaticVoidPending) globalThis.StaticVoidPending.delete(UTF8ToString(gameObjectPtr));

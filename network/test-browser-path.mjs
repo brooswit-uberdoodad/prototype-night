@@ -19,8 +19,9 @@ async function run(page, expected, pattern = template) {
     }
   })
   assert.equal(library.StaticVoidSession_Connect.length, 4)
-  library.StaticVoidSession_ActionIntent('Player', 7)
-  assert.deepEqual(actions, [['Player',7]])
+  library.StaticVoidSession_ActionIntent('Player', 1, 2)
+  library.StaticVoidSession_ActionIntent('Player', 2, 0)
+  assert.deepEqual(actions, [['Player',1,2],['Player',2,0]])
   library.StaticVoidSession_Connect('Player', 'wss://fixture.invalid', 'fixture', pattern)
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(requests, expected ? [new URL('./online.route', page).href] : [])
