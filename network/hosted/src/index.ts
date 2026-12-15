@@ -13,12 +13,12 @@ const playerRow = () => ({
 });
 const player = table({name:'player', public:false}, playerRow());
 
-// Private connection ownership is separate from the subscribed player rows.
+// Keep the server clock and connection ownership out of subscribed rows.
 const owner = table({name: 'owner', public: false}, {
-  identity: t.identity().primaryKey(), connection: t.connectionId()
+  identity: t.identity().primaryKey(), connection: t.connectionId(), readyAt: t.u64()
 });
 const lastTile = table({name: 'last_tile', public: false}, {
-  ...playerRow(), until: t.u64()
+  ...playerRow(), until: t.u64(), readyAt: t.u64()
 });
 // One interactive entity per room for now. A revision names one observed state.
 const entityRow = () => ({
@@ -86,13 +86,18 @@ export const joinRoom = db.reducer({ roomId: t.string(), intent: t.string() }, (
   const point = availableStart(roomId, ctx.db.player.iter(), resume && saved ? saved : undefined,
                                obstacle?.health ? obstacle : undefined);
   if (!point) throw new SenderError('no free spawn in room');
-  ctx.db.owner.insert({identity,connection});
   // A fresh join by the same identity must not reset a live room's selection or sequence.
   const prior = intent !== 'host' && saved?.roomId === roomId && saved.until > now ? saved : undefined;
+  ctx.db.owner.insert({identity,connection,readyAt:prior?.readyAt ?? 0n});
   const loadout = prior?.loadout ?? 0;
   const equipment = equipmentFor(loadout, point, obstacle ?? undefined);
   ctx.db.player.insert({ identity, roomId, ...point, loadout, equipment, actionSeq: prior?.actionSeq ?? 0 });
 });
+
+// Games can attach a recovery time to a hit. Existing numeric results remain valid.
+function effect(result:number | {health:number, cooldownMicros:bigint}) {
+  return typeof result === 'number' ? {health:result, cooldownMicros:0n} : result;
+}
 
 // One stream per actor. Zero choice requests the primary action; nonzero selects
 // a game-defined loadout once. No client input for equipment, target or damage.
@@ -108,12 +113,15 @@ export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx,
   const loadout = choice || actor.loadout;
   if (!loadout) return;
   const equipment = equipmentFor(loadout, actor, current);
-  // Even a missed action is consumed so moving cannot make its replay succeed.
+  // Consume misses and early attempts so neither can be replayed later.
   ctx.db.player.identity.update({...actor, loadout, equipment, actionSeq:sequence});
-  if (choice) return;
-  const health = primaryAction({...actor, equipment}, current);
-  if (health !== current.health)
-    ctx.db.entity.roomId.update({...current, health, revision:current.revision + 1});
+  const now = ctx.timestamp.microsSinceUnixEpoch;
+  if (choice || now < lease.readyAt) return;
+  const {health,cooldownMicros} = effect(primaryAction({...actor, equipment}, current));
+  if (health === current.health) return;
+  if (cooldownMicros > 0n)
+    ctx.db.owner.identity.update({...lease,readyAt:now + cooldownMicros});
+  ctx.db.entity.roomId.update({...current, health, revision:current.revision + 1});
 });
 
 export const moveIntent = db.reducer(
@@ -143,5 +151,5 @@ export const clientDisconnected = db.clientDisconnected(ctx => {
   const alive = rows.filter(row => row.until > now);
   if (alive.length >= 64)
     ctx.db.lastTile.delete(alive.reduce((a,b) => a.until <= b.until ? a : b));
-  ctx.db.lastTile.insert({...existing, until: now + 600_000_000n});
+  ctx.db.lastTile.insert({...existing, until: now + 600_000_000n, readyAt:lease.readyAt});
 });
