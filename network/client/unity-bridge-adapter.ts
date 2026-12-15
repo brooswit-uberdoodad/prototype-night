@@ -8,7 +8,7 @@ type UnityCallbacks = {
   onlineAction?: 'host' | 'join';
   onDisconnected?: () => void;
   onConnected: (info: { identity: string }) => void;
-  onSnapshot: (snapshot: { roomId: string; seed: number; players: unknown[] }) => void;
+  onSnapshot: (snapshot: { roomId: string; seed: number; players: unknown[]; entities: unknown[] }) => void;
   onError: (error: unknown) => void;
 };
 
@@ -34,17 +34,20 @@ function emit(session: Session) {
   const players = [...session.connection.db.playersInMyRoom.iter()].map(row => ({
     identity: identityText(row.identity), roomId: row.roomId, x: row.x, y: row.y,
   }));
-  session.callbacks.onSnapshot({ roomId: session.roomId, seed: room?.seed ?? 0, players });
+  const entities = [...session.connection.db.entityInMyRoom.iter()];
+  session.callbacks.onSnapshot({ roomId: session.roomId, seed: room?.seed ?? 0, players, entities });
 }
 
 function watch(session: Session) {
   if (!session.live() || session.watched) return;
   session.watched = true;
-  const table = session.connection.db.playersInMyRoom as any;
+  const { playersInMyRoom, entityInMyRoom } = session.connection.db;
   const refresh = () => emit(session);
-  table.onInsert((_context: unknown, _row: unknown) => refresh());
-  table.onDelete((_context: unknown, _row: unknown) => refresh());
-  table.onUpdate?.((_context: unknown, _oldRow: unknown, _newRow: unknown) => refresh());
+  for (const table of [playersInMyRoom, entityInMyRoom]) {
+    table.onInsert(refresh);
+    table.onDelete(refresh);
+    table.onUpdate?.(refresh);
+  }
 }
 
 export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnection) {
@@ -218,9 +221,9 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
         watch(session);
         emit(session);
       })
-        .subscribe(['SELECT * FROM room', 'SELECT * FROM players_in_my_room']);
-      const intent = session.resumed ? 'resume' : session.callbacks.onlineAction ?? roomId;
-      session.connection.reducers.joinRoom({ roomId: intent }).then(() => {
+        .subscribe(['SELECT * FROM room', 'SELECT * FROM players_in_my_room', 'SELECT * FROM entity_in_my_room']);
+      const intent = session.resumed ? 'resume' : session.callbacks.onlineAction ?? 'join';
+      session.connection.reducers.joinRoom({ roomId, intent }).then(() => {
         if (current()) { joined = true; session.joined(); }
       }, error => {
         if (current()) {
@@ -231,6 +234,13 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
     },
     moveIntent(gameObject: string, dx: number, dy: number) {
       const session = sessions.get(gameObject); if (session?.ready?.()) session.connection.reducers.moveIntent({ dx, dy }).catch(() => { if (sessions.get(gameObject) === session) session.callbacks.onError('Room intent rejected'); });
+    },
+    actionIntent(gameObject: string, revision: number) {
+      const session = sessions.get(gameObject);
+      if (!session?.ready?.()) return;
+      session.connection.reducers.actionIntent({ revision }).catch(() => {
+        if (session.live()) session.callbacks.onError('Action unavailable');
+      });
     },
     disconnect(gameObject: string) {
       active.get(gameObject)?.();

@@ -18,7 +18,7 @@ const scratch = await mkdtemp('/tmp/static-void-network-overlay-')
 try {
   const source = join(scratch, 'src/client')
   await mkdir(source, { recursive: true })
-  for (const name of ['index.ts', 'join_room_reducer.ts', 'move_intent_reducer.ts', 'players_in_my_room_table.ts', 'room_table.ts', 'types.ts'])
+  for (const name of ['action_intent_reducer.ts', 'entity_in_my_room_table.ts', 'index.ts', 'join_room_reducer.ts', 'move_intent_reducer.ts', 'players_in_my_room_table.ts', 'room_table.ts', 'types.ts'])
     await cp(join(root, 'network/client', name), join(source, name))
   await cp(join(root, 'network/client/unity-bridge-adapter.ts'), join(source, 'unity-bridge-adapter.ts'))
   await writeFile(join(scratch, 'tsconfig.json'), JSON.stringify({

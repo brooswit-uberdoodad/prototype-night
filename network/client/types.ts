@@ -10,6 +10,33 @@ import {
   type Infer as __Infer,
 } from "spacetimedb";
 
+export const Entity = __t.object("Entity", {
+  roomId: __t.string(),
+  x: __t.i32(),
+  y: __t.i32(),
+  health: __t.u32(),
+  revision: __t.u32(),
+});
+export type Entity = __Infer<typeof Entity>;
+
+export const EntityInMyRoom = __t.object("EntityInMyRoom", {});
+export type EntityInMyRoom = __Infer<typeof EntityInMyRoom>;
+
+export const LastTile = __t.object("LastTile", {
+  identity: __t.identity(),
+  roomId: __t.string(),
+  x: __t.i32(),
+  y: __t.i32(),
+  until: __t.u64(),
+});
+export type LastTile = __Infer<typeof LastTile>;
+
+export const Owner = __t.object("Owner", {
+  identity: __t.identity(),
+  connection: __t.connectionId(),
+});
+export type Owner = __Infer<typeof Owner>;
+
 export const Player = __t.object("Player", {
   identity: __t.identity(),
   roomId: __t.string(),
@@ -34,4 +61,13 @@ export const Room = __t.object("Room", {
   seed: __t.u32(),
 });
 export type Room = __Infer<typeof Room>;
+
+export const VisibleEntity = __t.object("VisibleEntity", {
+  roomId: __t.string(),
+  x: __t.i32(),
+  y: __t.i32(),
+  health: __t.u32(),
+  revision: __t.u32(),
+});
+export type VisibleEntity = __Infer<typeof VisibleEntity>;
 

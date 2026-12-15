@@ -29,8 +29,9 @@ async function tab(mode){
   const result={prior:false}
   let connected,failed,rejectLate
   const conn={disconnect(){},subscriptionBuilder(){return {onApplied(){return this},subscribe(){return {unsubscribe(){}}}}},
-    reducers:{joinRoom:({roomId})=>{
-      result.intent=roomId
+    reducers:{joinRoom:({roomId,intent})=>{
+      assert.equal(roomId,'alpha')
+      result.intent=intent
       if(mode==='late')return new Promise((_,reject)=>{rejectLate=reject})
       if(mode)return Promise.reject(Object.assign(new Error(mode),{name:'SenderError'}))
       return Promise.resolve()

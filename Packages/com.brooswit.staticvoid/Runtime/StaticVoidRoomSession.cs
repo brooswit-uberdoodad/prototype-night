@@ -60,6 +60,13 @@ namespace StaticVoid
 #endif
         }
 
+        public void SendActionIntent(uint revision)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (bridgeConnected && revision != 0) StaticVoidSessionBridge.ActionIntent(name, revision);
+#endif
+        }
+
         public void Disconnect()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -103,11 +110,13 @@ namespace StaticVoid
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_Connect")] internal static extern void Connect(string gameObject, string uri, string database, string pageTemplate);
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_JoinRoom")] internal static extern void JoinRoom(string gameObject, string room);
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_MoveIntent")] internal static extern void MoveIntent(string gameObject, int dx, int dy);
+            [DllImport("__Internal", EntryPoint = "StaticVoidSession_ActionIntent")] internal static extern void ActionIntent(string gameObject, uint revision);
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_Disconnect")] internal static extern void Disconnect(string gameObject);
 #else
             internal static void Connect(string gameObject, string uri, string database, string pageTemplate) { }
             internal static void JoinRoom(string gameObject, string room) { }
             internal static void MoveIntent(string gameObject, int dx, int dy) { }
+            internal static void ActionIntent(string gameObject, uint revision) { }
             internal static void Disconnect(string gameObject) { }
 #endif
         }
