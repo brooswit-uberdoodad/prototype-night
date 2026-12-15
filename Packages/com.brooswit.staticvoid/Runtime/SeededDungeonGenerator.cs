@@ -21,6 +21,40 @@ namespace StaticVoid
 
     public static class SeededDungeonGenerator
     {
+        // Chooses a stable interior cell from the generated layout. The layout is
+        // already seeded, so this remains authoritative-seed-compatible without
+        // introducing client-side state or a second random sequence.
+        public static bool TryFindSafeSpawn(DungeonLayout layout, out int spawnX, out int spawnY)
+        {
+            if (layout == null) throw new ArgumentNullException(nameof(layout));
+            spawnX = 0;
+            spawnY = 0;
+            var bestNeighbourCount = -1;
+            var bestCenterDistance = int.MaxValue;
+            var centerX = layout.Width / 2;
+            var centerY = layout.Height / 2;
+            for (var y = 0; y < layout.Height; y++)
+                for (var x = 0; x < layout.Width; x++)
+                {
+                    if (!layout.IsWalkable(x, y)) continue;
+                    var neighbourCount = 0;
+                    if (layout.IsWalkable(x - 1, y)) neighbourCount++;
+                    if (layout.IsWalkable(x + 1, y)) neighbourCount++;
+                    if (layout.IsWalkable(x, y - 1)) neighbourCount++;
+                    if (layout.IsWalkable(x, y + 1)) neighbourCount++;
+                    var centerDistance = Math.Abs(x - centerX) + Math.Abs(y - centerY);
+                    if (neighbourCount > bestNeighbourCount ||
+                        (neighbourCount == bestNeighbourCount && centerDistance < bestCenterDistance))
+                    {
+                        spawnX = x;
+                        spawnY = y;
+                        bestNeighbourCount = neighbourCount;
+                        bestCenterDistance = centerDistance;
+                    }
+                }
+            return bestNeighbourCount >= 0;
+        }
+
         public static DungeonLayout Generate(int seed, int width = 24, int height = 24, int roomCount = 6)
         {
             if (width < 3 || height < 3 || roomCount < 1) throw new ArgumentOutOfRangeException();

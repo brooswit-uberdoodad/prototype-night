@@ -101,19 +101,19 @@ namespace StaticVoid
             FloorMeshCount = 0;
             floorMaterial = Resources.Load<Material>("StaticVoidFloor");
             wallMaterial = Resources.Load<Material>("StaticVoidWall");
-            var spawnFound = false;
+            var spawnFound = SeededDungeonGenerator.TryFindSafeSpawn(layout, out var spawnX, out var spawnY);
+            if (spawnFound)
+            {
+                var spawnCenter = new Vector3(spawnX * tileSize, 0, spawnY * tileSize);
+                SafeSpawnWorld = transform.position + spawnCenter + Vector3.up * 1.6f;
+                SafeLookDirection = FindLookDirection(layout, spawnX, spawnY);
+            }
             for (var y = 0; y < layout.Height; y++)
                 for (var x = 0; x < layout.Width; x++)
                 {
                     if (!layout.IsWalkable(x, y)) continue;
                     var center = new Vector3(x * tileSize, 0, y * tileSize);
                     CreateBlock("Floor", center + Vector3.down * .1f, new Vector3(tileSize, .2f, tileSize), true);
-                    if (!spawnFound)
-                    {
-                        SafeSpawnWorld = transform.position + center + Vector3.up * 1.6f;
-                        SafeLookDirection = FindLookDirection(layout, x, y);
-                        spawnFound = true;
-                    }
                     if (!layout.IsWalkable(x - 1, y)) CreateBlock("Wall", center + Vector3.left * tileSize / 2f + Vector3.up * (wallHeight / 2f), new Vector3(wallThickness, wallHeight, tileSize + wallThickness), false);
                     if (!layout.IsWalkable(x + 1, y)) CreateBlock("Wall", center + Vector3.right * tileSize / 2f + Vector3.up * (wallHeight / 2f), new Vector3(wallThickness, wallHeight, tileSize + wallThickness), false);
                     if (!layout.IsWalkable(x, y - 1)) CreateBlock("Wall", center + Vector3.back * tileSize / 2f + Vector3.up * (wallHeight / 2f), new Vector3(tileSize + wallThickness, wallHeight, wallThickness), false);
