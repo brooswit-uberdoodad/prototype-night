@@ -3,10 +3,10 @@
   "owner": "Static Void",
   "snapshot": "embedded-browser",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
-  "base": "58f269058fae88b73482e96fa362797123ba37df",
-  "commit": "fcd8aa918ebd93af439d7cf593bb3b7c949f53e6",
-  "tree": "a5f7458f37754382de23f335386d88c881c95944",
-  "patchSha256": "987a9373ee45b9292adf0a130be8f14892c67c02956e9760a7da8a8b6187b3b8",
+  "base": "fcd8aa918ebd93af439d7cf593bb3b7c949f53e6",
+  "commit": "3bde9a4d492be16e959a254ce26038d5dc194cf9",
+  "tree": "016a11e50374c469dc299b628d82ac815f7e4208",
+  "patchSha256": "1ee564840f47e7d8437b813e01840b32869cbc58a49f92bc7bb52368677181d8",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -30,7 +30,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionMenu.cs",
-      "sha256": "cc57278cbe9d2f03ddcb2a61cae9e46a537a0c7124e9599adf6bb979eaf9b246"
+      "sha256": "e7977922419f0eb06f44f54fd0e029b0b451aa017ac78541f198df5ae346f984"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionMenu.cs.meta",
@@ -46,7 +46,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSpacetimeBridge.jslib",
-      "sha256": "450f608625cf3795121b30da35a79121df50903aece79b550b9202502d7a8ed1"
+      "sha256": "1dcfc336ec6db2f7f9daf6ab69efecdb816a657b5bd178f3dd6dba11846aaed0"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSpacetimeBridge.jslib.meta",
@@ -86,7 +86,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidRoomSession.cs",
-      "sha256": "d658975c1eb19fb1900d898db32cad02a5da1bb1ebd4fbb5004cede9f5dbafb7"
+      "sha256": "f111a40b0994097f8d96d1b6d65c398e86a4ab5652d4abcb7a86c90ad08d70aa"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidRoomSession.cs.meta",
@@ -94,7 +94,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs",
-      "sha256": "251ce6a79f9fc858b45dac22af01f4b1128fecdc87dd578bb565ef5235874f70"
+      "sha256": "2d2e7067eab594b989bfdfe19a6257312e6b53f4ed17178e308e843428ee7944"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs.meta",

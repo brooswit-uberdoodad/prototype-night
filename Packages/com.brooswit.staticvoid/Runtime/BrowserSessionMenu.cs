@@ -10,13 +10,14 @@ namespace StaticVoid
         StaticVoidRoomSession session;
         string status = "Connecting…";
         bool closed;
+        System.Action<StaticVoidRoomSession> onSession;
         float deadline;
 
         private static uint expectedSeed;
         private static float cellSize;
         private static Vector3 initialFacing;
         public static void Install(string host, string database, uint seed, float tileSize,
-                                   Vector3 facing, string pageTemplate)
+                                   Vector3 facing, string pageTemplate, System.Action<StaticVoidRoomSession> bind = null)
         {
             BrowserSessionAddress.Authority = host;
             BrowserSessionAddress.Database = database;
@@ -25,7 +26,7 @@ namespace StaticVoid
             cellSize = tileSize;
             initialFacing = facing;
             if (BrowserSessionAddress.Requested(Application.absoluteURL))
-                new GameObject("StaticVoidBrowser").AddComponent<BrowserSessionMenu>();
+                new GameObject("StaticVoidBrowser").AddComponent<BrowserSessionMenu>().onSession = bind;
         }
 
         void Start()
@@ -66,6 +67,7 @@ namespace StaticVoid
                 }
             };
             deadline = Time.realtimeSinceStartup + 15;
+            onSession?.Invoke(session);
             session.Connect();
         }
 

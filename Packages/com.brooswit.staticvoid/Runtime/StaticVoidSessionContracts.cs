@@ -13,11 +13,20 @@ namespace StaticVoid
     }
 
     [Serializable]
+    public sealed class StaticVoidEntityState
+    {
+        public string roomId;
+        public int x, y;
+        public uint health, revision;
+    }
+
+    [Serializable]
     public sealed class StaticVoidRoomSnapshot
     {
         public string roomId;
         public uint seed;
         public StaticVoidPlayerState[] players;
+        public StaticVoidEntityState[] entities;
     }
 
     [Serializable]
@@ -50,6 +59,7 @@ namespace StaticVoid
         void Connect();
         void JoinRoom(string roomId);
         void SendMovementIntent(int dx, int dy);
+        void SendActionIntent(uint revision);
         void Disconnect();
     }
 
