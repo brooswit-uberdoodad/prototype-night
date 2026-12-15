@@ -106,7 +106,8 @@ namespace StaticVoid
             {
                 var spawnCenter = new Vector3(spawnX * tileSize, 0, spawnY * tileSize);
                 SafeSpawnWorld = transform.position + spawnCenter + Vector3.up * 1.6f;
-                SafeLookDirection = FindLookDirection(layout, spawnX, spawnY);
+                var facing = SeededDungeonGenerator.FindLookDirection(layout, spawnX, spawnY);
+                SafeLookDirection = new Vector3(facing.x, 0, facing.y);
             }
             for (var y = 0; y < layout.Height; y++)
                 for (var x = 0; x < layout.Width; x++)
@@ -121,14 +122,6 @@ namespace StaticVoid
                 }
             EnsureLighting();
             if (placeMainCameraAtSafeSpawn && spawnFound) PlaceCamera(Camera.main ?? FindObjectOfType<Camera>());
-        }
-
-        private Vector3 FindLookDirection(DungeonLayout layout, int x, int y)
-        {
-            foreach (var direction in new[] { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down })
-                if (layout.IsWalkable(x + direction.x, y + direction.y))
-                    return new Vector3(direction.x, 0, direction.y).normalized;
-            return Vector3.forward;
         }
 
         public void PlaceCamera(Camera camera)

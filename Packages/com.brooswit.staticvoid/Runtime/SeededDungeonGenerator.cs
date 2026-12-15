@@ -55,6 +55,23 @@ namespace StaticVoid
             return bestNeighbourCount >= 0;
         }
 
+        public static (int x, int y) FindLookDirection(DungeonLayout layout, int x, int y)
+        {
+            var best = (x: 0, y: 1);
+            var longest = 0;
+            // Preserve the original east, north, west, south priority on ties.
+            foreach (var step in new (int dx, int dy)[] { (1, 0), (0, 1), (-1, 0), (0, -1) })
+            {
+                var clear = 0;
+                while (layout.IsWalkable(x + (clear + 1) * step.dx, y + (clear + 1) * step.dy))
+                    clear++;
+                if (clear <= longest) continue;
+                longest = clear;
+                best = step;
+            }
+            return best;
+        }
+
         public static DungeonLayout Generate(int seed, int width = 24, int height = 24, int roomCount = 6)
         {
             if (width < 3 || height < 3 || roomCount < 1) throw new ArgumentOutOfRangeException();
