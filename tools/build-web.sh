@@ -6,7 +6,13 @@ unity_editor="${UNITY_EDITOR:-/srv/butchr-storage/brooswit-codex/toolchains/unit
 : "${PROTOTYPE_NIGHT_WEB_OUTPUT:?Set PROTOTYPE_NIGHT_WEB_OUTPUT to a mount-backed output directory}"
 test -x "$unity_editor"
 
-exec "$unity_editor" \
+channel=()
+case "${PROTOTYPE_NIGHT_CHANNEL:-offline}" in
+  offline) ;;
+  staging) channel=(-prototypeNightChannel staging) ;;
+  *) exit 2 ;;
+esac
+exec "$unity_editor" "${channel[@]}" \
   -batchmode -quit -nographics \
   -projectPath "$project_root" \
   -buildTarget WebGL \

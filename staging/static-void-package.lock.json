@@ -1,24 +1,112 @@
 {
   "package": "com.brooswit.staticvoid",
-  "snapshot": "temporary-local-capture",
   "owner": "Static Void",
+  "snapshot": "embedded-browser",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
-  "upstreamMainRevision": "58f269058fae88b73482e96fa362797123ba37df",
-  "upstreamMainContainsUnityPackage": false,
-  "publicationRequired": true,
+  "base": "58f269058fae88b73482e96fa362797123ba37df",
+  "commit": "fcd8aa918ebd93af439d7cf593bb3b7c949f53e6",
+  "tree": "a5f7458f37754382de23f335386d88c881c95944",
+  "patchSha256": "987a9373ee45b9292adf0a130be8f14892c67c02956e9760a7da8a8b6187b3b8",
   "files": [
-    {"path":"Packages/com.brooswit.staticvoid/Runtime.meta","sha256":"df542fc506a044ad265a86b928d95189a67f504d09fe0651135961222b926bd3"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/Brooswit.StaticVoid.Runtime.asmdef","sha256":"be477f494db8122adc5c3c9651ffa57e95ea7f1e47452485ebf71855155b1843"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/Brooswit.StaticVoid.Runtime.asmdef.meta","sha256":"5c8720977ad1b3b29f8051d6bcc6befc4c162507016363d3a911eb4b5b974e5d"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/SeededDungeonGenerator.cs","sha256":"de77d036d2049bca95c1512d3e587ed68d2cabbb8c64ffc84f5945b913d639c7"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/SeededDungeonGenerator.cs.meta","sha256":"7feac3413c5e4ad2b800a49b96233e9af722fd2ef0fae2545bd0359a13ba7299"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/StaticVoidDungeonPreview.cs","sha256":"34a15f8abe8d34198b0c37c5448ff540c130ba9e38cf0c491a224aa02851af72"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/StaticVoidDungeonPreview.cs.meta","sha256":"df64dc467f9225feda808e0ef4ec6c2175afd2304ecdbbf87d559d1d01556919"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs","sha256":"4ccc11a1dd620ceef5e48e6899c40bfe1e6e997dd46c238f41c7aa2e63f432c1"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs.meta","sha256":"f501c2b9659cc8b3737359dc3978b30566ed147c3c2b08590a2e9d99c0170819"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/StaticVoidFlatColor.shader","sha256":"944a16dc9c52f6c7a52ccff3614d0a5dd171c9d90a4972ba07937225eb5d1070"},
-    {"path":"Packages/com.brooswit.staticvoid/Runtime/StaticVoidFlatColor.shader.meta","sha256":"8544a9cddf8db3cbf0d186fd7434dd08382403e3eed9ff2ae303e7bbf5c5e0cc"},
-    {"path":"Packages/com.brooswit.staticvoid/package.json","sha256":"1805341f50f3cddbb419123d7d0621abb2a1f91ae8b36bc9b4fb21d226fa943d"},
-    {"path":"Packages/com.brooswit.staticvoid/package.json.meta","sha256":"72b7a53092d246f60c260005e85298a154eb3a39510a3ddc074ab34c39fd2f5b"}
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
+      "sha256": "df542fc506a044ad265a86b928d95189a67f504d09fe0651135961222b926bd3"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Brooswit.StaticVoid.Runtime.asmdef",
+      "sha256": "be477f494db8122adc5c3c9651ffa57e95ea7f1e47452485ebf71855155b1843"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Brooswit.StaticVoid.Runtime.asmdef.meta",
+      "sha256": "5c8720977ad1b3b29f8051d6bcc6befc4c162507016363d3a911eb4b5b974e5d"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionAddress.cs",
+      "sha256": "075a987667b4ee8878be5f6e71feb8aae7f2ecc12d5ff3c65d57ca013e48e063"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionAddress.cs.meta",
+      "sha256": "70513b6346bec1e853876906679c7ac0efe8479827c639260a74d91afa660021"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionMenu.cs",
+      "sha256": "cc57278cbe9d2f03ddcb2a61cae9e46a537a0c7124e9599adf6bb979eaf9b246"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionMenu.cs.meta",
+      "sha256": "c164e5a4ac43c5e292fcbb12af50266cc794504ac253ec61eefa7d8b7d0bf904"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins.meta",
+      "sha256": "e1fc0092d80300bfe73be58f0f2b2484851b67e7bd6bcb4b8d5a443e1710f4b7"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL.meta",
+      "sha256": "71af187408899d0232fd5af9a83882651b4d54bbf980924c268d981a07d96ca2"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSpacetimeBridge.jslib",
+      "sha256": "450f608625cf3795121b30da35a79121df50903aece79b550b9202502d7a8ed1"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSpacetimeBridge.jslib.meta",
+      "sha256": "19891fd2488b617ce53aa2141f9ffe058768f83da9634ce46afda98bbe873616"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/SeededDungeonGenerator.cs",
+      "sha256": "55ede7c2601b9962fd6061bc1361ffc14d2dce74d4ae876f43ed01afc56e5094"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/SeededDungeonGenerator.cs.meta",
+      "sha256": "7feac3413c5e4ad2b800a49b96233e9af722fd2ef0fae2545bd0359a13ba7299"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidDungeonPreview.cs",
+      "sha256": "2f5c7a00064f099ac5de9060773b3fb068e23c1401e782c5d77723c920b562b2"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidDungeonPreview.cs.meta",
+      "sha256": "df64dc467f9225feda808e0ef4ec6c2175afd2304ecdbbf87d559d1d01556919"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs",
+      "sha256": "2093e83805e5d7a20ba3f3f6f99e3738822c8db2a016ab059f15c714ea5451a7"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs.meta",
+      "sha256": "f501c2b9659cc8b3737359dc3978b30566ed147c3c2b08590a2e9d99c0170819"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidFlatColor.shader",
+      "sha256": "944a16dc9c52f6c7a52ccff3614d0a5dd171c9d90a4972ba07937225eb5d1070"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidFlatColor.shader.meta",
+      "sha256": "8544a9cddf8db3cbf0d186fd7434dd08382403e3eed9ff2ae303e7bbf5c5e0cc"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidRoomSession.cs",
+      "sha256": "d658975c1eb19fb1900d898db32cad02a5da1bb1ebd4fbb5004cede9f5dbafb7"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidRoomSession.cs.meta",
+      "sha256": "d2f0e4e3ec9262bffffe4ab32ffb7651ad06b7cec8da01c0b67c64c30526a558"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs",
+      "sha256": "251ce6a79f9fc858b45dac22af01f4b1128fecdc87dd578bb565ef5235874f70"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs.meta",
+      "sha256": "86654e98a28650d44901dd43380813250a3aa1f78d2e078ab782e00591db9612"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/package.json",
+      "sha256": "1805341f50f3cddbb419123d7d0621abb2a1f91ae8b36bc9b4fb21d226fa943d"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/package.json.meta",
+      "sha256": "72b7a53092d246f60c260005e85298a154eb3a39510a3ddc074ab34c39fd2f5b"
+    }
   ]
 }

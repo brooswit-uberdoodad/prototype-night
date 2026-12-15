@@ -72,7 +72,7 @@ namespace StaticVoid
             return best;
         }
 
-        public static DungeonLayout Generate(int seed, int width = 24, int height = 24, int roomCount = 6)
+        public static DungeonLayout Generate(int seed, int width, int height, int roomCount)
         {
             if (width < 3 || height < 3 || roomCount < 1) throw new ArgumentOutOfRangeException();
             var layout = new DungeonLayout(width, height, seed);

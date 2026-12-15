@@ -19,6 +19,17 @@ if (manifest.dependencies['com.brooswit.staticvoid']) throw new Error('manifest 
 const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'))
 if (pkg.name !== 'com.brooswit.staticvoid') throw new Error('package name mismatch')
 const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+const base=path.dirname(packagePath)
+function list(dir){
+  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(f=>{
+    const file=path.join(dir,f.name)
+    if(f.isDirectory())return list(file)
+    if(!f.isFile())throw Error('Unexpected link or special file')
+    return [path.relative(path.dirname(manifestPath)+'/..',file)]
+  })
+}
+if(fs.realpathSync(base)!==base || JSON.stringify(list(base).sort())!==JSON.stringify(lock.files.map(e=>e.path)))
+  throw Error('Unexpected embedded file set')
 for (const entry of lock.files) {
   const file = path.join(path.dirname(lockPath), '..', entry.path)
   const actual = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')

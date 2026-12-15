@@ -11,19 +11,21 @@ namespace PrototypeNight
         [Min(1)] public int roomCount = 6;
         public float tileSize = 2f;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureBootstrap()
+        {
+            if (FindObjectOfType<PrototypeNightBootstrap>() == null)
+                new GameObject("Prototype Night").AddComponent<PrototypeNightBootstrap>();
+        }
+
         private void Start()
         {
-            var dungeon = FindObjectOfType<StaticVoidDungeonPreview>();
-            if (dungeon == null) dungeon = GetComponent<StaticVoidDungeonPreview>();
-            if (dungeon == null) dungeon = gameObject.AddComponent<StaticVoidDungeonPreview>();
-            dungeon.seed = seed;
-            dungeon.width = width;
-            dungeon.height = height;
-            dungeon.roomCount = roomCount;
-            dungeon.tileSize = tileSize;
-            dungeon.buildRuntime = false;
-            dungeon.BuildRuntime();
-            StaticVoidDungeonPreview.LogStartup(dungeon);
+            var scene = StaticVoidDungeonPreview.EnsurePlayableScene(seed, width, height, roomCount, tileSize);
+            Debug.Log($"Prototype Night startup: floors={scene.preview.FloorMeshCount} camera={scene.camera.name} enabled={scene.camera.enabled}");
+#if STATIC_VOID_BROWSER && UNITY_WEBGL && !UNITY_EDITOR
+            BrowserSessionMenu.Install("prototype-night-staging.brooswit.nexus", "prototype-night-staging",
+                (uint)seed, tileSize, Vector3.right, "/versions/{revision}/game/index.html");
+#endif
         }
     }
 }

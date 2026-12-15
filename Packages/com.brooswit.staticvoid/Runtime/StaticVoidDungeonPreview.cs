@@ -4,10 +4,10 @@ namespace StaticVoid
 {
     public sealed class StaticVoidDungeonPreview : MonoBehaviour
     {
-        [Min(0)] public int seed = 12345;
-        [Min(3)] public int width = 24;
-        [Min(3)] public int height = 24;
-        [Min(1)] public int roomCount = 6;
+        [Min(0)] public int seed;
+        [Min(3)] public int width;
+        [Min(3)] public int height;
+        [Min(1)] public int roomCount;
         public float tileSize = 2f;
         public float wallHeight = 3f;
         public float wallThickness = .2f;
@@ -19,12 +19,12 @@ namespace StaticVoid
 
         private GameObject runtimeRoot;
         private string builtSignature;
-        private static bool startupLogged;
         private Material floorMaterial;
         private Material wallMaterial;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void EnsurePlayableScene()
+        // Only the consuming game decides when and with which settings to start.
+        public static (StaticVoidDungeonPreview preview, Camera camera) EnsurePlayableScene(
+            int seed, int width, int height, int roomCount, float tileSize)
         {
             var previews = FindObjectsOfType<StaticVoidDungeonPreview>();
             var preview = previews.Length > 0 ? previews[0] : null;
@@ -33,12 +33,17 @@ namespace StaticVoid
             {
                 var root = new GameObject("Static Void Runtime");
                 preview = root.AddComponent<StaticVoidDungeonPreview>();
-                preview.buildRuntime = false;
             }
+            preview.seed = seed;
+            preview.width = width;
+            preview.height = height;
+            preview.roomCount = roomCount;
+            preview.tileSize = tileSize;
+            preview.buildRuntime = false;
             preview.BuildRuntime();
             var camera = EnsureSingleCamera();
             preview.PlaceCamera(camera);
-            if (!HasSceneBootstrap()) LogStartup(preview);
+            return (preview, camera);
         }
 
         private static Camera EnsureSingleCamera()
@@ -69,24 +74,11 @@ namespace StaticVoid
             return selected;
         }
 
-        private static bool HasSceneBootstrap()
-        {
-            foreach (var behaviour in FindObjectsOfType<MonoBehaviour>())
-                if (behaviour.GetType().Name == "PrototypeNightBootstrap") return true;
-            return false;
-        }
-
-        public static void LogStartup(StaticVoidDungeonPreview preview)
-        {
-            if (startupLogged) return;
-            startupLogged = true;
-            var camera = EnsureSingleCamera();
-            Debug.Log($"Prototype Night startup: floors={preview.FloorMeshCount} camera={camera.name} enabled={camera.enabled}");
-        }
+        private bool Configured => width >= 3 && height >= 3 && roomCount > 0 && tileSize > 0;
 
         private void Start()
         {
-            if (buildRuntime) BuildRuntime();
+            if (buildRuntime && Configured) BuildRuntime();
         }
 
         public void BuildRuntime()
@@ -161,6 +153,7 @@ namespace StaticVoid
 
         private void OnDrawGizmos()
         {
+            if (!Configured) return;
             var layout = SeededDungeonGenerator.Generate(seed, width, height, roomCount);
             Gizmos.color = new Color(0.2f, 0.8f, 1f, 0.35f);
             for (var y = 0; y < layout.Height; y++)

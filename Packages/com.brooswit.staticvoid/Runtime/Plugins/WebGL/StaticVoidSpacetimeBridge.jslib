@@ -1,0 +1,73 @@
+mergeInto(LibraryManager.library, {
+  StaticVoidSession_Connect: function (gameObjectPtr, uriPtr, databasePtr, templatePtr) {
+    var gameObject = UTF8ToString(gameObjectPtr);
+    var uri = UTF8ToString(uriPtr), database = UTF8ToString(databasePtr);
+    var pageTemplate = UTF8ToString(templatePtr);
+    var pending = globalThis.StaticVoidPending || (globalThis.StaticVoidPending = new Map());
+    var action;
+    var connect = function () {
+      if (pending.get(gameObject) !== connect) return;
+      pending.delete(gameObject);
+      var adapter = globalThis.StaticVoidSpacetimeBridge;
+      if (!adapter || typeof adapter.connect !== 'function') {
+        SendMessage(gameObject, 'StaticVoidSession_OnError', 'StaticVoidSpacetimeBridge adapter is not installed');
+        return;
+      }
+      try {
+        adapter.connect({
+          gameObject: gameObject,
+          uri: uri,
+          database: database,
+          onlineAction: action,
+          pageTemplate: pageTemplate,
+          onDisconnected: function () { SendMessage(gameObject, 'StaticVoidSession_OnDisconnected', ''); },
+          onConnected: function (info) { SendMessage(gameObject, 'StaticVoidSession_OnConnected', JSON.stringify(info || {})); },
+          onSnapshot: function (snapshot) { SendMessage(gameObject, 'StaticVoidSession_OnSnapshot', JSON.stringify(snapshot || {})); },
+          onError: function (error) { SendMessage(gameObject, 'StaticVoidSession_OnError', String(error || 'session error')); }
+        });
+      } catch (error) { SendMessage(gameObject, 'StaticVoidSession_OnError', String(error)); }
+    };
+    pending.set(gameObject, connect);
+    var ready = globalThis.StaticVoidNetworkReady;
+    {
+      ready = Promise.all([ready, Promise.resolve().then(function () {
+        var parts = pageTemplate.split('{revision}');
+        var revision = location.pathname.slice(parts[0].length, parts[0].length + 40);
+        if (location.protocol !== 'https:' || location.port ||
+            parts.length !== 2 || !/^[0-9a-f]{40}$/.test(revision) ||
+            location.pathname !== parts[0] + revision + parts[1] ||
+            location.hash || location.username || location.password ||
+            uri !== 'wss://' + location.host || !/^[a-z0-9-]+$/.test(database) ||
+            !/^\?online=(host|join)$/.test(location.search)) throw Error('Invalid online session');
+        action = location.search.slice(8);
+        return fetch(new URL('./online.route', location.href), {
+          mode: 'same-origin', credentials: 'omit', cache: 'no-store', redirect: 'error'
+        }).then(function (response) {
+          if (response.status !== 200) throw Error('Missing route');
+          return response.text();
+        }).then(function (route) {
+          if (route !== '/v1/database/' + database + '/subscribe') throw Error('Invalid route');
+        });
+      })]);
+    }
+    if (ready) Promise.resolve(ready).then(connect, function () {
+      if (pending.get(gameObject) !== connect) return;
+      pending.delete(gameObject);
+      SendMessage(gameObject, 'StaticVoidSession_OnError', 'Room loader failed');
+    });
+    else connect();
+  },
+  StaticVoidSession_JoinRoom: function (gameObjectPtr, roomPtr) {
+    var adapter = globalThis.StaticVoidSpacetimeBridge;
+    if (adapter && typeof adapter.joinRoom === 'function') adapter.joinRoom(UTF8ToString(gameObjectPtr), UTF8ToString(roomPtr));
+  },
+  StaticVoidSession_MoveIntent: function (gameObjectPtr, dx, dy) {
+    var adapter = globalThis.StaticVoidSpacetimeBridge;
+    if (adapter && typeof adapter.moveIntent === 'function') adapter.moveIntent(UTF8ToString(gameObjectPtr), dx, dy);
+  },
+  StaticVoidSession_Disconnect: function (gameObjectPtr) {
+    if (globalThis.StaticVoidPending) globalThis.StaticVoidPending.delete(UTF8ToString(gameObjectPtr));
+    var adapter = globalThis.StaticVoidSpacetimeBridge;
+    if (adapter && typeof adapter.disconnect === 'function') adapter.disconnect(UTF8ToString(gameObjectPtr));
+  }
+});

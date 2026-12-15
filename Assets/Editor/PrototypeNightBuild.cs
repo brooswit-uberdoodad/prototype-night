@@ -15,6 +15,8 @@ namespace PrototypeNight
 
             Directory.CreateDirectory(output);
             var priorStripEngineCode = PlayerSettings.stripEngineCode;
+            var priorCompression = PlayerSettings.WebGL.compressionFormat;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             PlayerSettings.stripEngineCode = false;
             BuildReport report;
             try
@@ -24,12 +26,15 @@ namespace PrototypeNight
                     scenes = new[] { "Assets/Scenes/PrototypeNight.unity" },
                     locationPathName = output,
                     target = BuildTarget.WebGL,
-                    options = BuildOptions.Development
+                    options = BuildOptions.None,
+                    extraScriptingDefines = Argument("-prototypeNightChannel") == "staging"
+                        ? new[] { "STATIC_VOID_BROWSER" } : Array.Empty<string>()
                 });
             }
             finally
             {
                 PlayerSettings.stripEngineCode = priorStripEngineCode;
+                PlayerSettings.WebGL.compressionFormat = priorCompression;
             }
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"Web build failed: {report.summary.result}");
