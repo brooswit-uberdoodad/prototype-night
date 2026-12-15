@@ -1,0 +1,42 @@
+{
+  "kind": "browser-only-review",
+  "engine": {
+    "base": "58f269058fae88b73482e96fa362797123ba37df",
+    "tree": "a5f7458f37754382de23f335386d88c881c95944",
+    "patchSha256": "987a9373ee45b9292adf0a130be8f14892c67c02956e9760a7da8a8b6187b3b8"
+  },
+  "browser": {
+    "base": "c2bf019146808fa5886132940037eead46145496",
+    "patchSha256": "784cb98909e0d41d88b284d667f61d8f1d912d56df8681f4fb977617ef59ea4c",
+    "version": "0.1.0-review.h784cb98909e0",
+    "webDigest": "8c032c2f31b42e6e8f8ec9779b21ffa5fcfe48deb680c64b5f61d95cdd46f76c",
+    "webManifestSha256": "e32916c8ee1d6bb8b2c8d0532eec595ef3bbcd8af4d6ff667e73dc1cdc69db80"
+  },
+  "server": {
+    "name": "prototype-night-staging",
+    "moduleSha256": "3369fb3edb40ff37b1299ef29f0c6279eab0f460c9950d93a1612d13264899bf",
+    "spacetimedb": "2.8.3",
+    "route": "/v1/database/prototype-night-staging/subscribe",
+    "identityRoute": "/v1/identity/websocket-token"
+  },
+  "desktops": [
+    {
+      "os": "Windows",
+      "sourceCommit": "c2bf019146808fa5886132940037eead46145496",
+      "version": "0.1.0-preview.1",
+      "webDigest": "7c26c4fd7d43d8a612b758ea72e9a91b683ac0b0c33d40303d7eb1c6803fb84b",
+      "bytes": 171017926,
+      "sha256": "5b7f00368a4b4884f178b088e2aff445fdeb1dac2f0a814be2c7c86e2c8e0473",
+      "url": "/versions/c2bf019146808fa5886132940037eead46145496/Prototype-Night-Windows-Preview-0.1.0-preview.1-win32-x64.zip"
+    },
+    {
+      "os": "Linux",
+      "sourceCommit": "c2bf019146808fa5886132940037eead46145496",
+      "version": "0.1.0-preview.1",
+      "webDigest": "7c26c4fd7d43d8a612b758ea72e9a91b683ac0b0c33d40303d7eb1c6803fb84b",
+      "bytes": 136430858,
+      "sha256": "0e55fd4e1ec4686bbdd064acff096ded52de2e9df13e37dbd6df0c2b515f0e56",
+      "url": "/desktop/c2bf019146808fa5886132940037eead46145496/linux/Prototype-Night-Linux-Preview-0.1.0-preview.1-linux-x64.tar.gz"
+    }
+  ]
+}

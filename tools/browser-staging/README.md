@@ -1,6 +1,6 @@
 # Browser-only staging receiver review
 
-Local library and disposable integration test only. No service, SSH command, repository
+Local builder, receiver library and disposable integration tests only. No service, SSH command, repository
 fetch, deployment or workflow is installed. The reviewed landing offers **Offline**
 and separately identifies both earlier c2 desktop builds. Neither the backend, the
 online landing, nor the optional online.route response is a public static file here.
@@ -51,15 +51,66 @@ the pinned backend and gateway, uses real browser and desktop bytes and exercise
 lock contention, intervening paired preparation, malformed frames, late main
 changes, retry, rollback and replay. It never writes the supplied inputs.
 
+## Browser build entry (operator review only)
+
+The opt-in Servy command mirrors the existing main builder's source archive on
+stdin, but emits the browser receiver's binary frame on stdout, **not** a paired
+tarball. No installation or trigger is included. Treat the builder checkout,
+candidate.json and publication.json as trusted operator files, not upload input.
+Run with the existing Servy account and a clean environment. Never run scripts from
+the archive on the host. The only eligible request is:
+
+```sh
+python3 -B tools/browser-staging/build_main.py staging refs/heads/main \
+  8376081fdd86fe2904bf2b0cea5d3047256b1585 \
+  fcd8aa918ebd93af439d7cf593bb3b7c949f53e6 "$ARCHIVE_SHA256" \
+  < "$VERIFIED_ARCHIVE" > "$FRESH_PRIVATE_FRAME"
+```
+
+The operator must first resolve authenticated Prototype Night main independently,
+require this exact game SHA and verify the archive digest. Literal arguments are
+not evidence of main. Pin the engine independently. The command checks both local
+Git objects (not checkout files), uses builder-v1's lock, source guard, editor
+version and isolated Unity recipe, inserting the staging channel exactly once.
+It matches all Unity input blobs and the complete embedded package to the two
+commits, and assembles the overlay in a second networkless sandbox with pinned
+SDK dependencies. Keep the archive and its credentials separate. A busy lock
+returns 75; discard any output on nonzero exit. No fallthrough to other modes.
+
+The installed recipe expects existing license sockets. The isolated acceptance
+used an existing entitlement mounted read-only. Recheck licensing before any new
+editor invocation; do not change sign-in or assume an identical rebuild.
+Only byte-identical raw and assembled Web exports and both exact landing pages pass. A fresh Unity build may differ. In that
+case stop and review a new immutable candidate; never substitute old bytes or
+repin automatically. Send only the successful frame to Receiver.prepare, not
+the Web/Windows/Linux dispatcher. The trusted receiver uses the separate operator
+handoff whose publication and Web manifest hashes match this review. Re-resolve
+main after preparation and before Receiver.activate. Neither the builder nor the
+receiver test authorizes a live switch.
+
+To exercise the same entry locally **without Unity**, use a clean existing
+pre-overlay Unity export for UNITY_OUTPUT and a fresh FRAME path on the scratch
+disk. This test substitutes only the licensed editor invocation, checks its recipe
+and stages a clean archive from the pinned commit. Rejected inputs deliberately
+produce stderr diagnostics, including the source guard's digest error.
+
+```sh
+timeout 90 python3 -B tools/browser-staging/test_builder.py \
+  --unity-output "$UNITY_OUTPUT" --scratch "$DISPOSABLE_SCRATCH" --frame "$FRAME"
+timeout 110 python3 -B tools/browser-staging/test_receiver.py \
+  --engine "$ENGINE_CHECKOUT" --handoff "$PRIVATE_HANDOFF" \
+  --previous "$C2_PROOF" --scratch "$DISPOSABLE_SCRATCH" --browser-frame "$FRAME"
+```
+
 ## Staging integration boundary
 
 - Existing main polling triggers paired builds, not this code. The reviewed
   builder-v1 expects 13 locked files; this package has 25. Its default build also
   omits `-prototypeNightChannel staging` and the overlay step. Do not switch main
-  expecting browser multiplayer to deploy. A reviewed browser lane must validate
-  the exact locked inventory, build Unity 6000.3.30f1 Web in isolation, and use
-  the pinned Static Void tools/build-network-overlay.mjs and assemble-browser.mjs.
-  Keep the existing paired validator and desktop download trees intact.
+  expecting browser multiplayer to deploy. Only select this separate command for
+  the explicitly approved browser candidate. Keep the original paired build-one,
+  normal Web/Windows/Linux path and immutable desktop downloads unchanged. No tag,
+  branch push or release triggers this code. Production stays release-only and held.
 - Operator serializes across prepare/activate. In this local model resolve()
   independently returns (repository, refs/heads/main, full SHA). In a split host
   implementation re-resolve through the trusted operator after transfer and

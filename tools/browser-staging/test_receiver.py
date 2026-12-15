@@ -91,6 +91,13 @@ class Trial(unittest.TestCase):
             before = r.observe()
             data = frame(args.handoff / "static/versions" / HEAD, r.files)
 
+            if args.browser_frame:
+                with args.browser_frame.open("rb") as stream:
+                    built = stream.read(MAX + 1)
+                self.assertTrue(built == data, "builder output differs from the reviewed browser frame")
+                data = built
+                print("PASS received exact browser builder frame")
+
             def reject(label, action, *params):
                 with self.assertRaises((Reject, FileNotFoundError)):
                     action(*params)
@@ -189,6 +196,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for name in ("engine", "handoff", "previous", "scratch"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--browser-frame", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     unittest.main(argv=["test_receiver.py"])
