@@ -1,0 +1,65 @@
+using UnityEngine;
+
+namespace StaticVoid
+{
+    public sealed class StaticVoidFirstPerson : MonoBehaviour
+    {
+        public float moveSpeed = 4f;
+        public float lookSpeed = 2f;
+        public float pitchLimit = 80f;
+        public float gravity = 20f;
+        public StaticVoidRoomSession session;
+        public float networkIntentInterval = .1f;
+        private float pitch;
+        private float verticalSpeed;
+        private float nextNetworkIntent;
+        private CharacterController controller;
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            if (controller == null) controller = gameObject.AddComponent<CharacterController>();
+            controller.height = 1.8f;
+            controller.radius = .29f;
+            controller.center = new Vector3(0, -.7f, 0);
+            controller.stepOffset = .24f;
+        }
+
+        private void Update()
+        {
+            var input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            var move = (transform.forward * input.y + transform.right * input.x).normalized;
+            if (session != null && !string.IsNullOrEmpty(session.databaseUri))
+            {
+                if (session.IsConnected && Time.time >= nextNetworkIntent &&
+                    input.x * input.x + input.y * input.y > .25f)
+                {
+                    // The reducer takes world X/Z steps. Ignore camera pitch and
+                    // quantize the combined input to the nearest of eight headings.
+                    var yaw = transform.localEulerAngles.y * System.Math.PI / 180;
+                    var heading = yaw + System.Math.Atan2(input.x, input.y);
+                    var sector = System.Math.Round(heading * 4 / System.Math.PI) * System.Math.PI / 4;
+                    var dx = (int)System.Math.Round(System.Math.Sin(sector));
+                    var dz = (int)System.Math.Round(System.Math.Cos(sector));
+                    nextNetworkIntent = Time.time + networkIntentInterval * (dx * dz == 0 ? 1f : 1.41421356f);
+                    session.SendMovementIntent(dx, dz);
+                }
+            }
+            else
+            {
+                MoveLocally(move);
+            }
+            transform.Rotate(0, Input.GetAxis("Mouse X") * lookSpeed, 0, Space.World);
+            pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * lookSpeed, -pitchLimit, pitchLimit);
+            var angles = transform.localEulerAngles;
+            transform.localEulerAngles = new Vector3(pitch, angles.y, 0);
+        }
+
+        private void MoveLocally(Vector3 move)
+        {
+            if (controller.isGrounded) verticalSpeed = -1f;
+            else verticalSpeed -= gravity * Time.deltaTime;
+            controller.Move((move * moveSpeed + Vector3.up * verticalSpeed) * Time.deltaTime);
+        }
+    }
+}

@@ -1,0 +1,243 @@
+import { DbConnection, type SubscriptionHandle } from './index';
+
+type UnityCallbacks = {
+  gameObject: string;
+  uri: string;
+  database: string;
+  pageTemplate?: string;
+  onlineAction?: 'host' | 'join';
+  onDisconnected?: () => void;
+  onConnected: (info: { identity: string }) => void;
+  onSnapshot: (snapshot: { roomId: string; seed: number; players: unknown[] }) => void;
+  onError: (error: unknown) => void;
+};
+
+type Session = {
+  connection: DbConnection;
+  roomId: string;
+  subscription?: SubscriptionHandle;
+  callbacks: UnityCallbacks;
+  watched?: boolean;
+  live: () => boolean;
+  identity: string;
+  ready?: () => boolean;
+  resumed: boolean;
+  joined: () => void;
+  rejected: (error: unknown) => void;
+};
+
+const identityText = (value: unknown) => typeof value === 'string' ? value : String((value as { toHexString?: () => string })?.toHexString?.() ?? value);
+
+function emit(session: Session) {
+  if (!session.live()) return;
+  const room = [...session.connection.db.room.iter()].find(row => row.id === session.roomId);
+  const players = [...session.connection.db.playersInMyRoom.iter()].map(row => ({
+    identity: identityText(row.identity), roomId: row.roomId, x: row.x, y: row.y,
+  }));
+  session.callbacks.onSnapshot({ roomId: session.roomId, seed: room?.seed ?? 0, players });
+}
+
+function watch(session: Session) {
+  if (!session.live() || session.watched) return;
+  session.watched = true;
+  const table = session.connection.db.playersInMyRoom as any;
+  const refresh = () => emit(session);
+  table.onInsert((_context: unknown, _row: unknown) => refresh());
+  table.onDelete((_context: unknown, _row: unknown) => refresh());
+  table.onUpdate?.((_context: unknown, _oldRow: unknown, _newRow: unknown) => refresh());
+}
+
+export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnection) {
+  const sessions = new Map<string, Session>();
+  const active = new Map<string, () => void>();
+  function connect(options: UnityCallbacks) {
+    const key = options.gameObject;
+    if (active.has(key)) return;
+    // Only the dedicated, same-origin hosted game may persist an anonymous session.
+    // The path scopes reuse, not access: no untrusted scripts on this origin.
+    const parts = (options.pageTemplate ?? '').split('{revision}');
+    const version = (path: string) => parts.length === 2 && parts[0].startsWith('/') &&
+      parts[1].startsWith('/') && path.startsWith(parts[0]) && path.endsWith(parts[1]) &&
+      /^[0-9a-f]{40}$/.test(path.slice(parts[0].length, -parts[1].length));
+    const prefix = 'sv.session.1:' + options.database + ':';
+    const storageKey = prefix + location.pathname;
+    const persist = location.protocol === 'https:' && options.uri === 'wss://' + location.host &&
+      version(location.pathname) && /^[a-z0-9-]+$/.test(options.database) &&
+      (options.onlineAction === 'host' || options.onlineAction === 'join');
+    const windowMs = 600_000, tick = 30_000;
+    type Saved = { owner: string; token: string; until: number };
+    let saved: Saved | undefined, stored: string | null = null;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let heartbeat: ReturnType<typeof setInterval> | undefined;
+    let retried = false;
+    function read(name: string) {
+      const raw = localStorage.getItem(name);
+      if (raw === null) return;
+      try {
+        const v = JSON.parse(raw);
+        if (v && typeof v.owner === 'string' && v.owner && typeof v.token === 'string' &&
+            v.token && v.token.length <= 4096 && Number.isSafeInteger(v.until) && v.until > Date.now()) {
+          if (name === storageKey) { stored = raw; saved = v; }
+          return;
+        }
+      } catch {}
+      if (localStorage.getItem(name) === raw) localStorage.removeItem(name);
+    }
+    if (persist) try {
+      read(storageKey);
+      for (let i = localStorage.length - 1; i >= 0; --i) {
+        const name = localStorage.key(i);
+        if (name && name !== storageKey && name.startsWith(prefix) && version(name.slice(prefix.length))) read(name);
+      }
+    } catch {} // Storage denied: only in-memory retry is possible.
+    function write(value?: Saved) {
+      saved = value;
+      if (!persist) return;
+      try {
+        // A superseded tab must not overwrite or remove a newer browser session.
+        if (localStorage.getItem(storageKey) !== stored) return;
+        if (value) {
+          const next = JSON.stringify(value);
+          localStorage.setItem(storageKey, next);
+          stored = next;
+        } else if (stored !== null) {
+          localStorage.removeItem(storageKey);
+          stored = null;
+        }
+      } catch {}
+    }
+    function renew() {
+      // Allow one heartbeat of slack on an abrupt crash; the server decides expiry.
+      if (saved) write({...saved, until: Date.now() + windowMs + tick});
+    }
+    function departed() {
+      if (heartbeat === undefined) return;
+      clearInterval(heartbeat);
+      heartbeat = undefined;
+      globalThis.removeEventListener('pagehide', departed);
+      if (saved) write({...saved, until: Date.now() + windowMs});
+    }
+    function remember(owner: string, token: string) {
+      saved = {owner, token, until: 0};
+      if (!persist) return;
+      renew();
+      heartbeat = setInterval(renew, tick);
+      globalThis.addEventListener('pagehide', departed);
+    }
+    function notice(text: string) {
+      if (!persist || typeof document === 'undefined') return;
+      const dialog = document.createElement('dialog');
+      dialog.textContent = text + ' ';
+      const back = document.createElement('button');
+      back.textContent = 'Return to menu';
+      back.onclick = () => location.replace('../');
+      dialog.append(back);
+      document.body.append(dialog);
+      dialog.showModal();
+    }
+    function invalid() {
+      write();
+      notice('Saved player no longer valid. Local resume data cleared. Choose Host or Join again.');
+    }
+    let socket: DbConnection | undefined;
+    function stop() {
+      clearTimeout(retry);
+      departed();
+      active.delete(key);
+      const session = sessions.get(key);
+      sessions.delete(key);
+      try { session?.subscription?.unsubscribe(); }
+      finally { socket?.disconnect(); }
+    }
+    active.set(key, stop);
+    function open() {
+      const prior = saved;
+      let closed = false, joined = false;
+      const live = () => !closed && active.get(key) === stop;
+      function end() {
+        if (!live()) return;
+        closed = true;
+        departed();
+        sessions.delete(key);
+        socket = undefined;
+        options.onDisconnected?.();
+        if (active.get(key) !== stop) return;
+        if (joined && saved && !retried) {
+          retried=true;
+          retry=setTimeout(open,1000);
+          return;
+        }
+        active.delete(key);
+        options.onError('Room connection closed');
+      }
+      try {
+        const builder = ConnectionType.builder().withUri(options.uri).withDatabaseName(options.database)
+          .onConnect((connection, identity, issued) => {
+            if (!live()) { connection.disconnect(); return; }
+            const id = identityText(identity);
+            if (prior && id !== prior.owner) { invalid(); connection.disconnect(); end(); return; }
+            socket = connection;
+            sessions.set(key, { connection, roomId: '', callbacks: options, live, identity: id,
+              resumed: !!prior, joined() { joined=true; remember(id,issued); },
+              rejected(error) {
+                if (!prior || !(error instanceof Error) || error.name !== "SenderError") return;
+                if (error.message === "session unavailable") invalid();
+                else if (error.message === "identity already active") notice("Player already active in another tab. Close it before retrying.");
+              } });
+            options.onConnected({ identity: id });
+          })
+          .onConnectError((_ctx, error) => {
+            // SDK 2.8.3 exposes only statusText. Only the dedicated HTTP/1.1
+            // signer's explicit rejection is conclusive. Never parse/log generic errors.
+            if (live() && prior && !joined && error?.message === 'Failed to verify token: Invalid Room Identity') invalid();
+            end();
+          }).onDisconnect(end);
+        if (prior) builder.withToken(prior.token);
+        const pending = builder.build();
+        if (live() && !socket) socket = pending;
+      } catch { end(); }
+    }
+    open();
+  }
+  return {
+    connect,
+    joinRoom(gameObject: string, roomId: string) {
+      const session = sessions.get(gameObject); if (!session) return;
+      if (session.roomId === roomId) return;
+      session.roomId = roomId;
+      let applied = false, joined = false;
+      const current = () => session.live() && session.ready === ready;
+      const ready = (): boolean => applied && joined && current() &&
+        [...session.connection.db.playersInMyRoom.iter()].some(row =>
+          identityText(row.identity) === session.identity && row.roomId === roomId);
+      session.ready = ready;
+      session.subscription?.unsubscribe();
+      session.subscription = session.connection.subscriptionBuilder().onApplied(() => {
+        if (!current()) return;
+        applied = true;
+        watch(session);
+        emit(session);
+      })
+        .subscribe(['SELECT * FROM room', 'SELECT * FROM players_in_my_room']);
+      const intent = session.resumed ? 'resume' : session.callbacks.onlineAction ?? roomId;
+      session.connection.reducers.joinRoom({ roomId: intent }).then(() => {
+        if (current()) { joined = true; session.joined(); }
+      }, error => {
+        if (current()) {
+          session.rejected(error);
+          session.callbacks.onError(session.resumed ? 'Resume unavailable' : 'Room intent rejected');
+        }
+      });
+    },
+    moveIntent(gameObject: string, dx: number, dy: number) {
+      const session = sessions.get(gameObject); if (session?.ready?.()) session.connection.reducers.moveIntent({ dx, dy }).catch(() => { if (sessions.get(gameObject) === session) session.callbacks.onError('Room intent rejected'); });
+    },
+    disconnect(gameObject: string) {
+      active.get(gameObject)?.();
+    },
+  };
+}
+
+export function installStaticVoidSpacetimeBridge(target: Record<string, unknown> = globalThis as unknown as Record<string, unknown>, ConnectionType: typeof DbConnection = DbConnection) {
+  target.StaticVoidSpacetimeBridge = createStaticVoidSpacetimeBridge(ConnectionType);
+}
