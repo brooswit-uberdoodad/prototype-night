@@ -1,5 +1,8 @@
 // No entity by default. A consuming game can supply this module at build time.
 type Point = {x:number, y:number};
+// Movement is opt-in. The default engine creates no timers.
+export const turnMicros = 0n;
+export function entityStep(_from:Point, _players:Point[]):Point|undefined { return undefined; }
 export function initialEntity(_origin:Point): (Point & {health:number}) | undefined {
   return undefined;
 }
