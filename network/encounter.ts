@@ -40,6 +40,28 @@ export function entityStep(from:Tile, players:Tile[]):Tile|undefined {
 }
 
 const distance = (a:Tile, b:Tile) => Math.abs(a.x-b.x) + Math.abs(a.y-b.y);
+
+// Replays use the same slime and turn rules. Give ranged players an opening,
+// without a round counter or any assumption about entity revision numbers.
+export function nextEntity(origin:Tile, requester:Tile, occupied:Tile[]) {
+  const first = initialEntity(origin);
+  const health = first.health + 1;
+  for (const range of [3,2]) {
+    for (const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]) {
+      let at = requester;
+      for (let i=0; i<range; i++) {
+        const next = step(at,dx,dy);
+        if (!next || occupied.some(p => distance(p,next) === 0)) break;
+        at = next;
+      }
+      if (distance(requester,at) === range && occupied.every(p => distance(p,at) >= 2))
+        return {x:at.x,y:at.y,health};
+    }
+  }
+  // In cramped rooms the server still searches for a free floor tile.
+  return {...first,health};
+}
+
 export function validLoadout(choice:number) {
   return choice === 1 || choice === 2 || choice === 3;
 }
