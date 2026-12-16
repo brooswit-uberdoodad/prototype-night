@@ -11,6 +11,7 @@ namespace PrototypeNight
         private GameObject model;
         private float tileSize;
         private StaticVoidPlayerState actor;
+        private float hitUntil;
 
         public void Bind(StaticVoidRoomSession session, float spacing)
         {
@@ -35,6 +36,8 @@ namespace PrototypeNight
             {
                 if (player.roomId != entity.roomId || player.identity != room.Identity) continue;
                 slime = entity;
+                if (actor.identity == player.identity && player.health < actor.health)
+                    hitUntil = Time.unscaledTime + 1.5f;
                 actor = player;
                 if (slime.health == 0) return;
                 if (model == null) model = CreateSlime();
@@ -88,6 +91,8 @@ namespace PrototypeNight
                 status = $"Slime: {slime.health} HP  |  {role} · {actor.equipment}  |  Space: Attack  |  {hint}";
             }
             GUI.Box(new Rect(12, 54, 520, 36), status);
+            var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
+            GUI.Box(new Rect(12, 94, 260, 30), $"Your HP: {actor.health}{hit}");
         }
     }
 }

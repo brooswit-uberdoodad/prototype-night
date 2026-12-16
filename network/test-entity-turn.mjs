@@ -17,7 +17,7 @@ const sdk={
     }}
   }
 }
-for(const [name,key] of Object.entries({room:'id',entity:'roomId',entityClock:'roomId',player:'identity',owner:'identity',lastTile:'identity'})){
+for(const [name,key] of Object.entries({room:'id',entity:'roomId',entityClock:'roomId',reaction:'roomId',player:'identity',owner:'identity',lastTile:'identity'})){
   const rows=new Map()
   db[name]={iter:()=>rows.values(),delete:r=>rows.delete(r[key]),
     insert(r){assert(!rows.has(r[key]));if(name==='entityClock')r.scheduledId=++id;rows.set(r[key],r)},
@@ -47,12 +47,12 @@ console.log('PASS fixed tie order, shortest reachable path, around wall, occupie
 const api=modules['./index']
 assert.equal(scheduled,api.entityTurn)
 const system={sender:moduleId,databaseIdentity:moduleId,connectionId:null,db,timestamp:{microsSinceUnixEpoch:0n}}
-const player=name=>({...system,sender:name,connectionId:{isEqual(other){return this===other}}})
+const player=name=>({...system,sender:{name,isEqual(other){return this===other}},connectionId:{isEqual(other){return this===other}}})
 api.init(system)
 const A=player('A'),B=player('B'),C=player('C')
 const clock=()=>db.entityClock.roomId.find('alpha')
 const slime=(key='alpha')=>db.entity.roomId.find(key)
-const actor=()=>db.player.identity.find('A')
+const actor=(p=A)=>db.player.identity.find(p.sender)
 const tick=(c=clock())=>scheduled(system,{clock:c})
 api.joinRoom(A,{roomId:'alpha',intent:'host'})
 api.joinRoom(B,{roomId:'alpha',intent:'join'})
@@ -102,3 +102,93 @@ assert.equal(slime(),dead)
 assert.equal(slime('beta'),beta)
 assert.equal([...db.entityClock.iter()].length,1)
 console.log('PASS empty room stops, resume replaces clock, stale tick ignored, dead slime stops, beta unchanged')
+
+const pending=(room='alpha')=>db.reaction.roomId.find(room)
+const act=(p,sequence,choice=0)=>api.actionIntent(p,{sequence,choice})
+const enter=(p,intent)=>api.joinRoom(p,{roomId:'alpha',intent})
+const restart=()=>{
+  for(const p of [A,B])if(actor(p))api.clientDisconnected(p)
+  enter(A,'host')
+  enter(B,'join')
+}
+const advance=()=>{system.timestamp.microsSinceUnixEpoch+=1_000_000n;tick()}
+const health=()=>[A,B,C].map(p=>actor(p).health)
+restart()
+act(A,1,1);act(B,1,2);act(C,1,3)
+advance()
+assert.deepEqual(health(),[3,3,3]) // idle adjacency is safe
+act(C,2)
+assert(pending('beta'))
+act(B,2) // diagonal Bow hit, not a contact
+assert.equal(slime().health,2)
+assert(!pending())
+act(A,2);act(A,2)
+assert.equal(slime().health,1)
+assert.equal(pending().target,A.sender)
+tick() // same timestamp, not a later turn
+assert.deepEqual(health(),[3,3,3])
+system.timestamp.microsSinceUnixEpoch+=100_000n
+tick(first) // old clock ID
+assert(pending())
+advance();tick();advance()
+assert.deepEqual(health(),[2,3,3])
+assert(!pending()&&pending('beta'))
+assert.equal(actor().actionSeq,2)
+api.clientDisconnected(A)
+enter(A,'resume')
+assert.equal(actor().health,2)
+assert.equal(actor().equipment,'Sword')
+console.log('PASS one contact counter, no idle/ranged/duplicate damage, clock and room isolation, HP resume')
+
+restart()
+api.moveIntent(B,{dx:0,dy:-1}) // make A uniquely nearest after the dodge
+act(A,1,3);act(A,2)
+api.moveIntent(A,{dx:0,dy:1})
+advance()
+assert(!pending())
+assert.equal(slime().y,6)
+assert.deepEqual(health(),[3,3,3]) // dodged, even if pursuit restores contact
+act(A,3)
+assert.equal(actor().actionSeq,3)
+assert.equal(slime().health,2)
+assert(!pending())
+advance()
+act(A,4)
+assert.equal(slime().health,1)
+assert(pending())
+api.clientDisconnected(A)
+assert(!pending())
+enter(A,'resume')
+advance()
+assert.deepEqual(health(),[3,3,3])
+assert.equal(actor().equipment,'Spark')
+assert.equal(actor().actionSeq,4)
+console.log('PASS dodge consumes opportunity, Spark cooldown intact, disconnect cancels queued counter')
+
+restart()
+api.moveIntent(B,{dx:1,dy:0})
+act(A,1,1);act(B,1,2)
+assert.equal(actor(B).equipment,'Knife')
+act(B,2);act(A,2)
+assert.equal(pending().target,B.sender) // input order, not player insertion order
+advance()
+assert.deepEqual(health(),[3,2,3])
+assert(!pending())
+restart()
+act(A,1,1);act(A,2);advance()
+act(A,3);advance()
+assert.deepEqual(health(),[1,3,3])
+const late=clock()
+act(A,4)
+assert.equal(slime().health,0)
+assert(!clock()&&!pending())
+tick(late)
+assert.equal(actor().health,1)
+restart()
+const canceled=clock()
+act(A,1,1);act(A,2);act(A,3);act(A,4)
+assert(!pending()&&!clock())
+system.timestamp.microsSinceUnixEpoch+=1_000_000n
+tick(canceled)
+assert.deepEqual(health(),[3,3,3])
+console.log('PASS first qualifying attacker only, bounded HP loss, lethal strike cancels outstanding reaction')

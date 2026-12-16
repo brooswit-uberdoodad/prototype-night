@@ -6,6 +6,12 @@ export function initialEntity(origin:Tile) {
 }
 
 export const turnMicros = 1_000_000n;
+export const initialPlayerHealth = 3;
+
+// Test reach at both the provoking hit and the following turn.
+export function counterDamage(slime:Tile, attacker:Tile):number {
+  return distance(slime,attacker) === 1 ? 1 : 0;
+}
 
 // Search the connected floor in fixed grid order, not player insertion order.
 // A player is a terminal tile, never a waypoint or a legal destination.

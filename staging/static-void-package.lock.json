@@ -3,10 +3,10 @@
   "owner": "Static Void",
   "snapshot": "embedded-browser",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
-  "base": "f74433b54f92a75b2df4391bbe0de05a70baad17",
-  "commit": "3788c59f8df03661c9cdc600b1ecfabc8d7cb24c",
-  "tree": "99cd36f5050da578ebd07f7076ace26f36ac0032",
-  "patchSha256": "14cfc072e7d2a8d77cf3267be4aaecd2aedc845eaf0a7fa39917e2088e08c330",
+  "base": "3788c59f8df03661c9cdc600b1ecfabc8d7cb24c",
+  "commit": "adbd80d0b470c06e9fe10b25147e9696c1ecf169",
+  "tree": "10c0895d932d79926a7495d0440064b59294ed27",
+  "patchSha256": "a6291e01087718cb76e8a8d444781980c7f8548f05625a1c72ef51c67e16a405",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -94,7 +94,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs",
-      "sha256": "cf5ed3987d3a88c1b46220b505c416707523e24ab4b371dfd4f7babd7a6b12f1"
+      "sha256": "c3702624f78e4d1d38e03b2460cb851523558d7d57f38a896b077d5554e48c4d"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs.meta",

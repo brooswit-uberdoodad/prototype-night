@@ -18,9 +18,17 @@ The server owns the class, equipment and damage; the HUD reflects snapshots.
 
 While the room is occupied and the slime alive, one server timer per room
 allows one cardinal step per second. It follows a shortest walkable path
-to a player, breaking ties by -Y, +X, +Y, -X. It stops adjacent and does
-not attack. The Archer's equipment follows distance even when standing
-still. No client timer, new player action or snapshot field is needed.
+to a player, breaking ties by -Y, +X, +Y, -X. The Archer's equipment
+follows distance even when standing still.
+
+An adjacent nonlethal hit provokes one counter on the next server turn.
+The first qualifying attacker in reducer order is the only target. If still
+connected and cardinally adjacent at that turn, they lose 1 HP instead of
+the slime moving. Dodge by being out of reach at resolution. Disconnect
+or a killing blow cancels the pending counter. No idle or ranged retaliation.
+Each player starts at 3 HP, restored on resume at the saved value. A slime
+with 3 HP can counter at most twice, so no death/respawn flow is needed.
+The HUD reads the player's replicated HP and briefly indicates a decrease.
 
 Offline regression: set ENGINE and STATIC_VOID_SDK_ROOT as below, set
 TMPDIR to private scratch, and run
@@ -33,9 +41,10 @@ a stationary target when the Knight steps away; do not treat its timed
 position assertions as proof of this behavior.
 
 Build against the exact Static Void commit in staging/static-void-package.lock.json.
-Use the same server, bindings and Web overlay together. The Archer client
-player protocol is unchanged; the private owner and last_tile tables store a
-server timestamp. No existing database migration is included.
+Use the same server, bindings and Web overlay together. Player rows now end
+with a u32 health field, including the room view. Any passive binary test
+decoder must read it after actionSeq. The reaction table is private.
+No existing database migration is included.
 Use a fresh disposable database, matching bindings and overlay. Do not use
 the old receiver, live database or any earlier Unity export.
 
