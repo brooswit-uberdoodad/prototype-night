@@ -37,8 +37,14 @@ namespace PrototypeNight
             online = new StaticVoidSessionMenu.BrowserRoute("prototype-night-staging.brooswit.nexus",
                 "prototype-night-staging", "/versions/{revision}/game/index.html");
 #endif
-            StaticVoidSessionMenu.Install((uint)seed, tileSize, Vector3.right,
-                room => room.gameObject.AddComponent<KnightEncounter>().Bind(room, tileSize), online);
+            StaticVoidSessionMenu.Install((uint)seed, tileSize, Vector3.right, room =>
+            {
+                var encounter = room.gameObject.AddComponent<KnightEncounter>();
+                encounter.Bind(room, tileSize);
+#if PROTOTYPE_NIGHT_ENCOUNTER_LOOP && (STATIC_VOID_DESKTOP_LAN || STATIC_VOID_BROWSER) && !STATIC_VOID_DESKTOP_SOLO
+                encounter.Track(SeededDungeonGenerator.Generate(seed, width, height, roomCount), scene.camera.transform);
+#endif
+            }, online);
         }
     }
 }

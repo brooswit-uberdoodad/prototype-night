@@ -20,6 +20,17 @@ namespace PrototypeNight
         private bool hitAtContact;
         private string arrival;
         private float arrivalUntil;
+        private DungeonTrail trail;
+        private Transform view;
+        private bool showTrail;
+        private string discovery;
+        private float discoveryUntil;
+
+        internal void Track(DungeonLayout layout, Transform cameraView)
+        {
+            trail = new DungeonTrail(layout);
+            view = cameraView;
+        }
 #endif
         private StaticVoidRoomSession room;
         private StaticVoidEntityState slime;
@@ -44,7 +55,7 @@ namespace PrototypeNight
             if (room != null) room.StateChanged -= Apply;
         }
 
-        private void ClearEncounter()
+        private void ClearEncounter(bool keepDiscoveries = false)
         {
             slime = null;
             actor = default(StaticVoidPlayerState);
@@ -56,6 +67,9 @@ namespace PrototypeNight
             hitAtContact = false;
             arrival = null;
             arrivalUntil = 0f;
+            if (!keepDiscoveries) trail?.Clear();
+            showTrail = false;
+            discovery = null;
 #endif
             if (model != null) model.SetActive(false);
         }
@@ -85,8 +99,16 @@ namespace PrototypeNight
 #endif
                 var recovered = sameActor && actor.health == 0 && player.health > 0;
                 var replay = sameActor && slime != null && slime.health == 0 && entity.health > 0;
-                if (!sameActor || recovered || replay) ClearEncounter();
+                if (!sameActor || recovered || replay) ClearEncounter(sameActor);
 #if ENCOUNTER_LOOP
+                showTrail = trail != null && player.health > 0 &&
+                    trail.Observe(snapshot.seed, player.x, player.y, recovered);
+                if (showTrail && trail.NewChamber)
+                {
+                    discovery = trail.Place;
+                    discoveryUntil = Time.unscaledTime + 2.5f;
+                }
+                else if (!showTrail || discovery != trail.Place) discovery = null;
                 if (recovered || replay)
                 {
                     arrival = recovered ? "Recovered" : "Next encounter";
@@ -308,6 +330,15 @@ namespace PrototypeNight
                 GUI.Box(new Rect(276, feedbackTop, 200, 30), $"Slime lost {damage} HP");
             else if (slime.health > 0 && actor.health > 0 && actor.loadout != 0)
                 GUI.Box(new Rect(276, feedbackTop, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
+#if ENCOUNTER_LOOP
+            if (showTrail && view != null)
+            {
+                var mark = discovery != null && Time.unscaledTime < discoveryUntil ? "New: " : "";
+                var bearing = trail.ReturnHint(view.localEulerAngles.y, slime);
+                GUI.Box(new Rect(12, feedbackTop + 34, 600, 30),
+                    $"{mark}{trail.Place}  |  Visited: {trail.Discovered}  |  {trail.Objective(slime)}  |  {bearing}");
+            }
+#endif
         }
     }
 }
