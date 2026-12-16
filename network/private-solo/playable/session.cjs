@@ -22,7 +22,7 @@ async function wait(checkReady){
 
 function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify){
   const {moduleSha256,database,roomId,seed}=pins
-  const context=JSON.stringify(['solo-gameplay-dev-v1',database,moduleSha256,roomId,seed])
+  const context=JSON.stringify(['solo-gameplay-dev-v1',lease.runId,database,moduleSha256,roomId,seed])
   const store=()=>vault({safeStorage,platform})
   const current=()=>check(!failed && lease.current()===true)
   const credentials=grant=>{
@@ -31,7 +31,16 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
     return {identity:grant.identity,token:grant.token}
   }
   let control,game,domain,actor,active=false,generation=0n,record,started=false
-  let queue=Promise.resolve(),pending=0,failed=false
+  let queue=Promise.resolve(),pending=0,failed=false,attempted=false,cleanAbort=false
+  // An SDK connection/subscription need not settle after a lost handshake.
+  // Interrupt pending startup waits, never retry an ambiguous transition.
+  let cancel
+  const cancelled=new Promise(resolve=>{cancel=()=>resolve(false)})
+  async function duringStart(work){
+    const result=await Promise.race([work,cancelled])
+    current()
+    return result
+  }
   function seal(data){
     const raw=JSON.stringify(data)
     const blob=store().encryptString(raw)
@@ -43,7 +52,7 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
 
   async function connect(grant,queries){
     current()
-    const c=await new Promise((resolve,reject)=>{
+    const c=await duringStart(new Promise((resolve,reject)=>{
       const builder=DbConnection.builder().withUri(origin).withDatabaseName(database)
         .withCompression('none').withConfirmedReads(true).withToken(grant.token)
         .withWSFn(async options=>{
@@ -60,12 +69,10 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
         .onConnect(resolve).onConnectError(()=>reject(Error('Solo unavailable')))
         .onDisconnect(()=>{if(active){active=false;failed=true;notify(null)}})
       builder.build()
-    })
-    current()
+    }))
     check(id(c.identity)===grant.identity)
-    await new Promise((resolve,reject)=>c.subscriptionBuilder().onApplied(()=>resolve())
-      .onError(()=>reject(Error('Solo unavailable'))).subscribe(queries))
-    current()
+    await duringStart(new Promise((resolve,reject)=>c.subscriptionBuilder().onApplied(()=>resolve())
+      .onError(()=>reject(Error('Solo unavailable'))).subscribe(queries)))
     return c
   }
 
@@ -116,11 +123,10 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
     try{notify(snapshot())}catch{active=false;failed=true;notify(null)}
   }
 
-  async function open(){
-    check(!started)
-    started=true
-    current()
+  async function admit(){
     store()
+    lease.prepare()
+    current()
     const bytes=Buffer.from(lease.moduleBytes)
     check(createHash('sha256').update(bytes).digest('hex')===moduleSha256)
     const fresh=lease.mode==='create'
@@ -158,7 +164,7 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
     check(/^[a-f0-9]{64}$/.test(id(domain)) && id(domain)!==actor && id(domain)!==record.publisher.identity)
     if(fresh){
       receipt('fresh',0n,'',false)
-      await control.reducers.bindPlayer({actor:Identity.fromString(actor),moduleSha256})
+      await duringStart(control.reducers.bindPlayer({actor:Identity.fromString(actor),moduleSha256}))
       await wait(()=>rows(control.db.receipt)[0]?.actor && rows(control.db.checkpoint)[0]?.actor)
       receipt('fresh',0n,'')
     }else{
@@ -169,6 +175,8 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
     game=await connect(record.player,['SELECT * FROM players_in_my_room','SELECT * FROM entity_in_my_room'])
     await wait(()=>rows(control.db.checkpoint)[0]?.game)
     check(id(one(control.db.checkpoint).game)===id(game.connectionId))
+    current()
+    attempted=true
     await transition(fresh?'create':'resume')
     for(const table of [game.db.playersInMyRoom,game.db.entityInMyRoom]){
       table.onInsert(refresh);table.onUpdate(refresh);table.onDelete(refresh)
@@ -178,6 +186,15 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
     return {database,identity:actor,snapshot:initial}
   }
 
+  async function open(){
+    check(!started)
+    started=true
+    try{return await admit()}catch{
+      failed=true
+      if(!attempted)cleanAbort=await lease.abortStart()===true
+      throw Error('Private Solo unavailable')
+    }
+  }
   function intent(kind,x,y){
     current()
     check(active && !failed && pending<16 && Number.isInteger(x) && Number.isInteger(y))
@@ -212,6 +229,6 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
     current()
     check(await lease.stopOwned()===true)
   }
-  return {open,intent,close,invalidate(){active=false;failed=true}}
+  return {open,intent,close,cleanAbort:()=>cleanAbort,invalidate(){active=false;failed=true;cancel()}}
 }
 module.exports={session}

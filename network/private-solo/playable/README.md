@@ -1,45 +1,52 @@
-# Private Solo developer bridge — not a launcher
+# Private Solo bridge — Linux x64 off-host test only
 
-No default entry imports this directory. Linux x64 only for the first private test.
-The game provides trusted pins in network/solo-playtest.json. No renderer-supplied
-profile, database, URL, grant or lifecycle action. No old profile or migration.
+The ordinary desktop entry does not import this code. No default mode.
+The separate game main (network/solo-developer-entry.cjs) accepts exactly one
+operator argument: --private-solo=create:<id> OR --private-solo=reopen:<id>.
+The id is a nonsecret 32-character lowercase hex test identifier. No path,
+URL, grant, module or mode is supplied by Unity.
 
-The dedicated packaged main must call openDeveloperWindow from window.cjs before
-app readiness, with {enabled:true, electron, runId, web, pins, claim}. Use a new
-owner-only temp/sv-playtest-<32 lowercase hex> directory, reusing it only for the
-matching reopen. The web directory contains the unchanged web.json and game/
-tree. The overlay is served in memory. The compiled Solo shim's host and join
-signals attach to a confirmed player; the private server has no joinRoom.
-The generated client/ and client.sha256 beside window.cjs are the exact private
-2.8.3 bindings, NOT the public browser client. Package the pinned 2.8.3 SDK in
-main only. Compile developer-main.ts and its imports as CommonJS one level up.
+## Private assembly contract (not a package or redistribution approval)
 
-## Still required before running
+Use a separately named unpacked developer Electron app, not the legacy entry,
+and preserve its sandbox, isolated context, notices and packaged launcher.
+Under resources/app use the following layout, binding all files including
+transitives in an independently checked offline packaging manifest:
 
-A trusted main-only claim({profile,runId}) must hold an exclusive disposable
-profile lease until confirmed exit. Never use the old anonymous CLI bootstrap.
-The required lease ports in session.cjs are:
+- package.json main = solo-developer-entry.cjs; this file and solo-playtest.json
+  come from the matching game revision. Use a distinct test-only app identity.
+- web/{web.json,game/...}: exact attested private Solo tree. Only the designated
+  loader is replaced in memory; the previous renderer SDK is not served.
+- developer-main.js, enrollment.js and slot.js: TypeScript CommonJS outputs.
+- playable/: these production bridge files (omit tests/docs), plus the exact
+  desktop/solo/local-child.cjs and client.sha256 + client/ from the private
+  2.8.3 stop/reopen proof. No public SDK bindings, anonymous CLI or join_room.
+- playable/node_modules/: approved spacetimedb 2.8.3 and ws 8.11.0 with their
+  pinned dependencies and notices; no host fallback. playable/sidecar/:
+  module.js and spacetimedb-standalone only. Regular files 0644, binary 0755;
+  never use ASAR, a symlink or a writable-by-group sidecar.
 
-- profile, runId, moduleBytes, mode (explicit create or reopen), blob (only
-  committed encrypted data on reopen), current() returning literal true while
-  exclusive. Never infer create from missing or unreadable state.
-- startOwned(): start only the pinned standalone on 127.0.0.1:3000. Verify the
-  child and its listening socket. Verify the connected peer **before** emitting
-  any HTTP or WebSocket headers, not merely before dialing. On reopen require
-  the same instance and previously provisioned module; no replacement.
-- issue(): local server-issued normalized identity/token; publish(path,headers,
-  bytes): authenticated PUT, create only. headerSocket(url,protocols,headers):
-  SDK WebSocket adapter (uncompressed frame handling as in the passed role
-  proof). No redirects, proxy, ticket query, raw logging or renderer SDK.
-- stageEncrypted(blob): exclusive create of an uncommitted encrypted record.
-  commitEncrypted(blob): atomic durable compare-and-swap after confirmed suspend.
-  Neither a staged record nor a partial write authorizes a retry or reset.
-  stopOwned(): confirm child reaped and listener gone. All successful lifecycle
-  operations return true. Hold unknown outcomes for operator review.
+## Later acceptance on an authorized disposable worker
 
-These ports are injected in tests. No child or filesystem adapter is shipped
-here. No release, packaging or playable claim. Test on the isolated off-host
-runner only after wiring those ports, with an actual OS keyring. Verify new
-profile, movement and manual equipment, clean close at generation 2, reopen
-without publishing at 3, one timer, same marker, close at 4, zero listeners.
-A locked keyring, wrong module or wrong writer must never trigger a fresh slot.
+Require an unprivileged isolated user, private PID and loopback-only network,
+visible own /proc descriptors and TCP tables, private tmpfs temp directory,
+real disposable OS keyring (libsecret or supported KWallet), no debug logging.
+Do not expose a real user's bus/keyring. Precreate only an empty owner-only
+0700 sv-playtest-<id> under Electron temp. Retain this same isolated environment
+and keyring across both launches. Set umask 077. No insecure keyring fallback.
+The standalone requires PEM paths: the signer is OS-encrypted at rest and
+materialized for startup only as 0600 inputs inside the private tmpfs lock.
+Remove the whole isolated environment after tests, including on crash.
+
+1. Create once, choose Knight, move one tile and switch to Hammer. Close normally.
+   Require confirmed generation 2, encrypted owner record, child reaped, lock
+   released and listener absent. No tokens or raw SDK diagnostics in evidence.
+2. Reopen the same id. Require no publish or identity issuance, same actor,
+   tile, equipment and sequence at generation 3 with one live timer. Switch
+   back to Sword; close at 4 and verify zero listeners. Recreate must refuse.
+3. A separate disposable profile with unavailable keyring must fail before
+   creation or child start. Never reset after a failed or ambiguous transition:
+   an uncertain active slot or shutdown holds the lease for operator review.
+
+This proves a normal close/reopen only after native acceptance, not crash
+recovery, machine reboot persistence, upgrades, or release readiness.

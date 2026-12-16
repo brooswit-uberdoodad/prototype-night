@@ -41,7 +41,7 @@ function install({enabled,electron,owner,lease,pins,DbConnection,Identity}){
     }catch{fail()}
   })
   app.on('before-quit',event=>{
-    if(done || !opened)return
+    if(done || !opened || api.cleanAbort())return
     event.preventDefault()
     if(closing)return
     closing=true
@@ -52,6 +52,7 @@ function install({enabled,electron,owner,lease,pins,DbConnection,Identity}){
     },()=>{
       // Do not claim success, automatically reset, kill the DB or replay an
       // ambiguous suspend. Keep the exclusive test lease for operator review.
+      if(api.cleanAbort()){done=true;app.quit();return}
       electron.dialog.showErrorBox('Private Solo','Save or shutdown unconfirmed. Keep the test profile for review.')
     })
   })

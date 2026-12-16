@@ -52,7 +52,7 @@ function fixture(){
   }
   const runId='a'.repeat(32)
   const lease={mode:'create',moduleBytes,runId,profile:'/tmp/sv-playtest-'+runId,
-    current:()=>true,
+    current:()=>true,prepare(){},async abortStart(){return true},
     async startOwned(){return true},
     async stageEncrypted(blob){assert(store.has(blob));events.push('staged');return true},
     async issue(){events.push('issue');return keys[events.filter(e=>e==='issue').length-1]},
@@ -248,6 +248,14 @@ test('unavailable protection or late grant cannot publish; durable write failure
   release(g.keys[0])
   await assert.rejects(late)
   assert.deepEqual(g.events,[])
+  const waiting=fixture(),handshake=session(waiting,()=>{})
+  waiting.lease.headerSocket=()=>new Promise(()=>{})
+  const stuck=handshake.open()
+  await tick()
+  handshake.invalidate()
+  await assert.rejects(stuck)
+  assert.equal(handshake.cleanAbort(),true)
+  assert(!waiting.events.includes('create'))
   const h=fixture(),running=session(h,()=>{})
   await running.open()
   h.lease.commitEncrypted=async()=>false

@@ -64,6 +64,12 @@ async function openDeveloperWindow({enabled,electron,runId,web,pins,claim}){
     fs.realpathSync(profile)===profile)
   const handle=webHandler(web,pins)
   verifyClient(__dirname,pins)
+  // No dependency fallback to the operator's system installation.
+  const sdk=path.join(__dirname,'node_modules/spacetimedb/dist/index.cjs')
+  const ws=path.join(__dirname,'node_modules/ws/index.js')
+  check(require.resolve('spacetimedb')===sdk && require.resolve('ws')===ws)
+  pinned(sdk,'2059af81bb96cbd18079091deb334f708b9317a322a4d634c8caffad02979f77')
+  pinned(ws,'70a117e957f85622a6fe2be39afb9597489965fe3fe6ebefd84adb8f0d9d114a')
   const {DbConnection}=require('./client/index.js')
   const {Identity}=require('spacetimedb')
   app.setPath('userData',profile)
@@ -72,6 +78,7 @@ async function openDeveloperWindow({enabled,electron,runId,web,pins,claim}){
   protocol.registerSchemesAsPrivileged([{scheme:'staticvoid',privileges:{
     standard:true,secure:true,supportFetchAPI:true,corsEnabled:false,stream:true}}])
   await app.whenReady()
+  const lease=claim({profile,runId})
   const win=new BrowserWindow({width:1280,height:800,autoHideMenuBar:true,show:false,
     webPreferences:{partition:'sv-playtest-'+runId,preload:path.join(__dirname,'preload.cjs'),
       sandbox:true,nodeIntegration:false,contextIsolation:true,webSecurity:true,devTools:false}})
@@ -82,8 +89,6 @@ async function openDeveloperWindow({enabled,electron,runId,web,pins,claim}){
   owner.session.setPermissionRequestHandler((_wc,_permission,reply)=>reply(false))
   owner.session.setPermissionCheckHandler(()=>false)
   owner.session.protocol.handle('staticvoid',handle)
-  // claim reserves an exclusive lease; do not start the child until Solo is requested.
-  const lease=claim({profile,runId})
   install({enabled,electron,owner,lease,pins,DbConnection,Identity})
   app.on('window-all-closed',()=>app.quit())
   owner.once('render-process-gone',()=>app.quit())
