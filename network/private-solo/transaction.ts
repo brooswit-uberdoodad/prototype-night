@@ -3,9 +3,9 @@
 import { planSlot, validScope, type Context, type Encounter, type Live, type Slot } from './slot';
 import type { Command, Receipt, Session } from './supervisor';
 
-type Clock = { generation: bigint; interval: bigint; armedAt: bigint | null };
+export type Clock = { generation: bigint; interval: bigint; armedAt: bigint | null };
 type Result = Readonly<{ generation: bigint }>;
-type Transaction = {
+export type Transaction = {
   // Independently authenticated caller and the currently authorized supervisor
   // lease. Both must remain current through commit, including after queueing.
   authenticatedPeer(): Session | undefined;
@@ -34,6 +34,44 @@ function validClock(clock: Clock | null, live: Live, generation: bigint,
   return typeof clock.armedAt === 'bigint' && clock.armedAt >= 0n && clock.armedAt <= ctx.now;
 }
 
+// Synchronous transaction body shared with SpacetimeDB reducers. This is
+// only a proposed generation. The caller must abort on throw; it must never
+// acknowledge from inside a reducer or before the store commits.
+export function stageCheckpoint(tx: Transaction, command: Command): Result {
+  const { kind, expected, connection, boundOwner, moduleSha256, seed, roomId } = command;
+  const peer = tx.authenticatedPeer();
+  const ctx = tx.context();
+  if (!peer || !validScope(ctx) || peer.verifiedOwner !== ctx.boundOwner ||
+      peer.connection !== ctx.connection || !connection || connection !== ctx.connection ||
+      boundOwner !== ctx.boundOwner || moduleSha256 !== ctx.moduleSha256 ||
+      roomId !== ctx.roomId || seed !== ctx.seed) throw Error('Unverified Solo binding');
+
+  const { slot, live, clock } = tx.read();
+  const trusted = { ...ctx, verifiedOwner: peer.verifiedOwner };
+  let plan;
+  if (kind === 'create') {
+    if (expected !== 0n || slot !== undefined || live !== null || clock !== null ||
+        ctx.freshProvision !== true) throw Error('Not a fresh Solo slot');
+    plan = planSlot(slot, trusted, {kind, initial:tx.initialEncounter()});
+  } else {
+    if (!slot || slot.generation !== expected) throw Error('Stale Solo generation');
+    if (kind === 'resume') {
+      if (live !== null || clock !== null) throw Error('Solo already active');
+      plan = planSlot(slot, trusted, {kind, generation:expected});
+    } else if (kind === 'suspend') {
+      if (!live || !validClock(clock, live, expected, ctx)) throw Error('Inconsistent Solo state');
+      plan = planSlot(slot, trusted, {kind, generation:expected, live});
+    }
+  }
+  if (!plan) throw Error('Invalid Solo transition');
+  const next = plan.slot.generation;
+  const timer = plan.clock === null ? null :
+    { generation:next, interval:plan.clock, armedAt:plan.armedAt };
+  if (tx.writeSlot(plan.slot) !== true || tx.replaceLive(plan.live) !== true ||
+      tx.replaceClock(timer) !== true) throw Error('Solo write failed');
+  return Object.freeze({ generation:next });
+}
+
 export function slotAdapter(store: Store) {
   return async (command: Command, signal: AbortSignal): Promise<Receipt> => {
     // Freeze the intended operation before waiting for the transaction lock.
@@ -45,38 +83,8 @@ export function slotAdapter(store: Store) {
       signal.throwIfAborted();
       if (attempted) throw Error('Solo transaction replay');
       attempted = true;
-      const peer = tx.authenticatedPeer();
-      const ctx = tx.context();
-      if (!peer || !validScope(ctx) || peer.verifiedOwner !== ctx.boundOwner ||
-          peer.connection !== ctx.connection || !connection || connection !== ctx.connection ||
-          boundOwner !== ctx.boundOwner || moduleSha256 !== ctx.moduleSha256 ||
-          roomId !== ctx.roomId || seed !== ctx.seed) throw Error('Unverified Solo binding');
-
-      const { slot, live, clock } = tx.read();
-      const trusted = { ...ctx, verifiedOwner: peer.verifiedOwner };
-      let plan;
-      if (kind === 'create') {
-        if (expected !== 0n || slot !== undefined || live !== null || clock !== null ||
-            ctx.freshProvision !== true) throw Error('Not a fresh Solo slot');
-        plan = planSlot(slot, trusted, {kind, initial:tx.initialEncounter()});
-      } else {
-        if (!slot || slot.generation !== expected) throw Error('Stale Solo generation');
-        if (kind === 'resume') {
-          if (live !== null || clock !== null) throw Error('Solo already active');
-          plan = planSlot(slot, trusted, {kind, generation:expected});
-        } else if (kind === 'suspend') {
-          if (!live || !validClock(clock, live, expected, ctx)) throw Error('Inconsistent Solo state');
-          plan = planSlot(slot, trusted, {kind, generation:expected, live});
-        }
-      }
-      if (!plan) throw Error('Invalid Solo transition');
-      const next = plan.slot.generation;
-      const timer = plan.clock === null ? null :
-        { generation:next, interval:plan.clock, armedAt:plan.armedAt };
-      if (tx.writeSlot(plan.slot) !== true || tx.replaceLive(plan.live) !== true ||
-          tx.replaceClock(timer) !== true) throw Error('Solo write failed');
+      staged = stageCheckpoint(tx, { kind, expected, connection, boundOwner, moduleSha256, seed, roomId });
       signal.throwIfAborted();
-      staged = Object.freeze({ generation:next });
       return staged;
     });
     signal.throwIfAborted();
