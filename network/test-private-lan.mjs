@@ -36,8 +36,8 @@ const adapter = createStaticVoidSpacetimeBridge({builder(){
       subscribe(queries){c.queries=queries;return {unsubscribe(){c.unsubscribed=true}}}
     }},
     disconnect(){c.disconnected=true;c.end()},
-    publish(id,x){
-      players.splice(0,players.length,{identity:id,roomId:'alpha',x,y:5,health:3},
+    publish(id,x,health=3){
+      players.splice(0,players.length,{identity:id,roomId:'alpha',x,y:5,health},
         {identity:'peer',roomId:'alpha',x:7,y:4,health:2})
       entities.splice(0,entities.length,{roomId:'alpha',x:8,y:5,health:2,revision:4})
       c.db.playersInMyRoom.update()
@@ -98,6 +98,10 @@ for(const intent of ['host','join']){
   c.db.entityInMyRoom.update()
   lib.StaticVoidSession_ActionIntent(name,1,1)
   assert.deepEqual(actions,[{sequence:1,choice:1}])
+  c.publish(intent,6,0);step()
+  lib.StaticVoidSession_ActionIntent(name,2,10)
+  assert.equal(moves.length,1)
+  assert.deepEqual(actions.at(-1),{sequence:2,choice:10})
   c.end();step()
   const count=snapshots.length
   c.publish(intent,9)

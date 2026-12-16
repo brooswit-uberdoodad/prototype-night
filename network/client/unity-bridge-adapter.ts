@@ -20,7 +20,7 @@ type Session = {
   watched?: boolean;
   live: () => boolean;
   identity: string;
-  ready?: () => boolean;
+  ready?: (kind: 'movement' | 'action') => boolean;
   resumed: boolean;
   joined: () => void;
   rejected: (error: unknown) => void;
@@ -242,9 +242,10 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
       session.roomId = roomId;
       let applied = false, joined = false;
       const current = () => session.live() && session.ready === ready;
-      const ready = (): boolean => applied && joined && current() &&
+      const ready = (kind: 'movement' | 'action'): boolean => applied && joined && current() &&
         [...session.connection.db.playersInMyRoom.iter()].some(row =>
-          identityText(row.identity) === session.identity && row.roomId === roomId);
+          identityText(row.identity) === session.identity && row.roomId === roomId &&
+          (kind === 'action' || row.health > 0));
       session.ready = ready;
       session.subscription?.unsubscribe();
       session.subscription = session.connection.subscriptionBuilder().onApplied(() => {
@@ -265,11 +266,11 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
       });
     },
     moveIntent(gameObject: string, dx: number, dy: number) {
-      const session = sessions.get(gameObject); if (session?.ready?.()) session.connection.reducers.moveIntent({ dx, dy }).catch(() => { if (sessions.get(gameObject) === session) session.callbacks.onError('Room intent rejected'); });
+      const session = sessions.get(gameObject); if (session?.ready?.('movement')) session.connection.reducers.moveIntent({ dx, dy }).catch(() => { if (sessions.get(gameObject) === session) session.callbacks.onError('Room intent rejected'); });
     },
     actionIntent(gameObject: string, sequence: number, choice = 0) {
       const session = sessions.get(gameObject);
-      if (!session?.ready?.()) return;
+      if (!session?.ready?.('action')) return;
       session.connection.reducers.actionIntent({ sequence, choice }).catch(() => {
         if (session.live()) session.callbacks.onError('Action unavailable');
       });
