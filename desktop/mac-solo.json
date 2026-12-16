@@ -1,0 +1,8 @@
+{
+  "appId": "nexus.brooswit.prototype-night.private-solo",
+  "macBuild": 1,
+  "configSha256": "76f46225a43518a93436a58dadcc0674ddbaa8d5d2f9e37d0a9a8fe997e61f53",
+  "webManifestSha256": "eaa732ab21bf47f6a9ff1d31e851c44617f7bafe46054da01ae7c4a7eed4aeba",
+  "unityEngine": "b92603d72c8cb8f51d33d1cf0e9ccfa770b9d4ed",
+  "unityGame": "85eea97e91a383e4c542ddf124046ee029f5425c"
+}

@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-browser",
+  "snapshot": "embedded-private-solo-combat-integration",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
-  "base": "58f269058fae88b73482e96fa362797123ba37df",
-  "commit": "fcd8aa918ebd93af439d7cf593bb3b7c949f53e6",
-  "tree": "a5f7458f37754382de23f335386d88c881c95944",
-  "patchSha256": "987a9373ee45b9292adf0a130be8f14892c67c02956e9760a7da8a8b6187b3b8",
+  "base": "ab28cc6ddf0cd707606af1e91edfaa1fa2ac84cf",
+  "commit": "c68c9985883766ff0972793443be1c562d33c2a0",
+  "tree": "6272d2984d6b4bed86a2366f371375ca00b7c6ee",
+  "patchSha256": "0c6d04a58e6b1cda78857cc3e2951e31d6beff9c39494e725a16d928c64db407",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -30,7 +30,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionMenu.cs",
-      "sha256": "cc57278cbe9d2f03ddcb2a61cae9e46a537a0c7124e9599adf6bb979eaf9b246"
+      "sha256": "3a999888a05cfecdd13b3fb01b80f7198cfb19cd981af57a76a9e408766f8ff9"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionMenu.cs.meta",
@@ -45,8 +45,16 @@
       "sha256": "71af187408899d0232fd5af9a83882651b4d54bbf980924c268d981a07d96ca2"
     },
     {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSolo.jslib",
+      "sha256": "cb37046957de339c2af889e7655115a4e0095362e9daef4a80184153f2ea0fe6"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSolo.jslib.meta",
+      "sha256": "a11747d805547788b21e1e408e9d11b6e69f5f5a02ce89835ac71006154bcc23"
+    },
+    {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSpacetimeBridge.jslib",
-      "sha256": "450f608625cf3795121b30da35a79121df50903aece79b550b9202502d7a8ed1"
+      "sha256": "474be1f6c587b721f3d6b19fe193abc47a1133aba93d0a19029eec8be69c59de"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSpacetimeBridge.jslib.meta",
@@ -86,7 +94,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidRoomSession.cs",
-      "sha256": "d658975c1eb19fb1900d898db32cad02a5da1bb1ebd4fbb5004cede9f5dbafb7"
+      "sha256": "14d01681a9e3b813278aefd2aac2d86c49a573d73181fe0583cdc607deecddee"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidRoomSession.cs.meta",
@@ -94,7 +102,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs",
-      "sha256": "251ce6a79f9fc858b45dac22af01f4b1128fecdc87dd578bb565ef5235874f70"
+      "sha256": "916d4d7ba157c78faaf178eb55273438240e7e110301cd89cc00ce80990f0515"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs.meta",

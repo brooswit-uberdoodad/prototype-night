@@ -23,7 +23,7 @@ const parameters = ['seed', 'width', 'height', 'roomCount'].map(name => {
   assert.match(value, /^(0|[1-9][0-9]*)$/)
   return value
 })
-execFileSync('bash', [join(engine, 'network/hosted/build.sh'), out, ...parameters], {stdio:'inherit'})
+execFileSync('bash', [join(engine, 'network/hosted/build.sh'), out, ...parameters, join(game, 'network/encounter.ts')], {stdio:'inherit'})
 const grid = createRequire(import.meta.url)(join(out, 'grid-check/grid.js'))
 assert.equal(grid.seed, Number(parameters[0]))
 assert.deepEqual(grid.spawn, {x:7, y:5})

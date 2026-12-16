@@ -10,6 +10,7 @@ channel=()
 case "${PROTOTYPE_NIGHT_CHANNEL:-offline}" in
   offline) ;;
   staging) channel=(-prototypeNightChannel staging) ;;
+  private-solo) channel=(-prototypeNightChannel private-solo) ;;
   *) exit 2 ;;
 esac
 exec "$unity_editor" "${channel[@]}" \

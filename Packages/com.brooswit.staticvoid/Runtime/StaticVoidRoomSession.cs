@@ -24,6 +24,12 @@ namespace StaticVoid
         public event Action<StaticVoidRoomSnapshot> StateChanged;
         public event Action<string> ConnectionFailed;
 
+#if STATIC_VOID_DESKTOP_SOLO && UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal", EntryPoint = "StaticVoidSolo_Connect")]
+        private static extern void StartLocal(string gameObject);
+        internal void ConnectSolo() => StartLocal(name);
+#endif
+
         public void Connect()
         {
             if (string.IsNullOrEmpty(databaseUri)) return;
@@ -57,6 +63,13 @@ namespace StaticVoid
             if (!bridgeConnected || Mathf.Abs(dx) > 1 || Mathf.Abs(dy) > 1 || (dx == 0 && dy == 0)) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
             StaticVoidSessionBridge.MoveIntent(name, dx, dy);
+#endif
+        }
+
+        public void SendActionIntent(uint sequence, uint choice = 0)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (bridgeConnected && sequence != 0) StaticVoidSessionBridge.ActionIntent(name, sequence, choice);
 #endif
         }
 
@@ -103,11 +116,13 @@ namespace StaticVoid
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_Connect")] internal static extern void Connect(string gameObject, string uri, string database, string pageTemplate);
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_JoinRoom")] internal static extern void JoinRoom(string gameObject, string room);
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_MoveIntent")] internal static extern void MoveIntent(string gameObject, int dx, int dy);
+            [DllImport("__Internal", EntryPoint = "StaticVoidSession_ActionIntent")] internal static extern void ActionIntent(string gameObject, uint sequence, uint choice);
             [DllImport("__Internal", EntryPoint = "StaticVoidSession_Disconnect")] internal static extern void Disconnect(string gameObject);
 #else
             internal static void Connect(string gameObject, string uri, string database, string pageTemplate) { }
             internal static void JoinRoom(string gameObject, string room) { }
             internal static void MoveIntent(string gameObject, int dx, int dy) { }
+            internal static void ActionIntent(string gameObject, uint sequence, uint choice) { }
             internal static void Disconnect(string gameObject) { }
 #endif
         }

@@ -28,7 +28,9 @@ namespace PrototypeNight
                     target = BuildTarget.WebGL,
                     options = BuildOptions.None,
                     extraScriptingDefines = Argument("-prototypeNightChannel") == "staging"
-                        ? new[] { "STATIC_VOID_BROWSER" } : Array.Empty<string>()
+                        ? new[] { "STATIC_VOID_BROWSER" }
+                        : Argument("-prototypeNightChannel") == "private-solo"
+                            ? new[] { "STATIC_VOID_DESKTOP_SOLO" } : Array.Empty<string>()
                 });
             }
             finally

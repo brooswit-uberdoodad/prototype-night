@@ -1,0 +1,7 @@
+{
+  "name": "prototype-night-private-solo",
+  "productName": "Prototype Night Private Solo",
+  "version": "0.1.0-solo.1",
+  "database": "prototype-night-solo",
+  "moduleSha256": "83975e34a5a2e586c9354c0b8fa6197e4bd73377012c59ee7f115a077e07dba0"
+}

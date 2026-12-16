@@ -10,6 +10,17 @@ namespace StaticVoid
         public string roomId;
         public int x;
         public int y;
+        public uint loadout, actionSeq, health;
+        public string equipment;
+        public bool manualEquipment;
+    }
+
+    [Serializable]
+    public sealed class StaticVoidEntityState
+    {
+        public string roomId;
+        public int x, y;
+        public uint health, revision;
     }
 
     [Serializable]
@@ -18,6 +29,7 @@ namespace StaticVoid
         public string roomId;
         public uint seed;
         public StaticVoidPlayerState[] players;
+        public StaticVoidEntityState[] entities;
     }
 
     [Serializable]
@@ -50,6 +62,7 @@ namespace StaticVoid
         void Connect();
         void JoinRoom(string roomId);
         void SendMovementIntent(int dx, int dy);
+        void SendActionIntent(uint sequence, uint choice = 0);
         void Disconnect();
     }
 
