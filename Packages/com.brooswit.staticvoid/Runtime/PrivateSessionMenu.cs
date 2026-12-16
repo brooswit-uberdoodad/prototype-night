@@ -114,6 +114,8 @@ namespace StaticVoid
             deadline = 0;
             status = message;
             session.Disconnect();
+            session.databaseUri = null;
+            player.ResetNetworkInput();
             StaticVoid_LanMenu("stop", "");
         }
 

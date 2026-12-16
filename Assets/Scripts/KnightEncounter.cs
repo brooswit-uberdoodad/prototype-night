@@ -32,6 +32,12 @@ namespace PrototypeNight
         {
             slime = null;
             if (model != null) model.SetActive(false);
+            if (!room.IsConnected)
+            {
+                actor = default(StaticVoidPlayerState);
+                hitUntil = 0f;
+                return;
+            }
             if (snapshot.entities == null || snapshot.entities.Length != 1 || snapshot.players == null) return;
             var entity = snapshot.entities[0];
             if (entity.roomId != room.roomId) return;
