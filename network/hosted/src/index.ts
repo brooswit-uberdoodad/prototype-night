@@ -1,6 +1,7 @@
 import { schema, table, t, ScheduleAt, SenderError } from 'spacetimedb/server';
 import { seed, availableStart, safe, spawn, step } from './grid';
-import { initialEntity, validLoadout, equipmentFor, primaryAction, entityStep, turnMicros } from './rules';
+import { initialEntity, validLoadout, equipmentFor, primaryAction, entityStep, turnMicros,
+  initialPlayerHealth, counterDamage } from './rules';
 
 const room = table(
   { name: 'room', public: true },
@@ -9,7 +10,7 @@ const room = table(
 
 const playerRow = () => ({
   identity: t.identity().primaryKey(), roomId: t.string(), x: t.i32(), y: t.i32(),
-  loadout: t.u32(), equipment: t.string(), actionSeq: t.u32().name('action_seq')
+  loadout: t.u32(), equipment: t.string(), actionSeq: t.u32().name('action_seq'), health: t.u32()
 });
 const player = table({name:'player', public:false}, playerRow());
 
@@ -28,7 +29,11 @@ const entity = table({name:'entity', public:false}, entityRow());
 const entityClock = table({name:'entity_clock', public:false}, {
   scheduledId:t.u64().primaryKey().autoInc(), scheduledAt:t.scheduleAt(), roomId:t.string().unique()
 });
-const db = schema({ room, player, owner, lastTile, entity, entityClock });
+// First eligible hit in server reducer order wins the next turn. Not client writable.
+const reaction = table({name:'reaction', public:false}, {
+  roomId:t.string().primaryKey(), target:t.identity(), armedAt:t.u64()
+});
+const db = schema({ room, player, owner, lastTile, entity, entityClock, reaction });
 export default db;
 
 export const entityTurn = db.reducer({onSchedule:entityClock}, {clock:entityClock.rowType}, (ctx,{clock}) => {
@@ -39,6 +44,19 @@ export const entityTurn = db.reducer({onSchedule:entityClock}, {clock:entityCloc
   const current = ctx.db.entity.roomId.find(roomId);
   const players = [...ctx.db.player.iter()].filter(p => p.roomId === roomId);
   if (!current?.health || !players.length) return;
+  const pending = ctx.db.reaction.roomId.find(roomId);
+  if (pending) {
+    if (ctx.timestamp.microsSinceUnixEpoch <= pending.armedAt) return;
+    ctx.db.reaction.roomId.delete(roomId);
+    const target = ctx.db.player.identity.find(pending.target);
+    if (target?.roomId === roomId && target.health && ctx.db.owner.identity.find(target.identity)) {
+      const damage = counterDamage(current,target);
+      if (damage > 0) {
+        ctx.db.player.identity.update({...target,health:Math.max(0,target.health-damage)});
+        return; // one reaction or one step, never both
+      }
+    }
+  }
   const dest = entityStep(current,players);
   if (!dest) return;
   const dx = dest.x-current.x, dy = dest.y-current.y;
@@ -93,6 +111,7 @@ export const joinRoom = db.reducer({ roomId: t.string(), intent: t.string() }, (
     throw new SenderError('session unavailable');
 
   if (intent === 'host') {
+    ctx.db.reaction.roomId.delete(roomId);
     for (const row of [...ctx.db.lastTile.iter()]) if (row.roomId === roomId) ctx.db.lastTile.delete(row);
     const old = ctx.db.entity.roomId.find(roomId);
     const next = initialEntity(spawn);
@@ -114,7 +133,8 @@ export const joinRoom = db.reducer({ roomId: t.string(), intent: t.string() }, (
   ctx.db.owner.insert({identity,connection,readyAt:prior?.readyAt ?? 0n});
   const loadout = prior?.loadout ?? 0;
   const equipment = equipmentFor(loadout, point, obstacle ?? undefined);
-  ctx.db.player.insert({ identity, roomId, ...point, loadout, equipment, actionSeq: prior?.actionSeq ?? 0 });
+  ctx.db.player.insert({ identity, roomId, ...point, loadout, equipment, actionSeq: prior?.actionSeq ?? 0,
+    health:prior?.health ?? initialPlayerHealth });
   if (!active && obstacle?.health && turnMicros > 0n)
     ctx.db.entityClock.insert({roomId,scheduledId:0n,scheduledAt:ScheduleAt.interval(turnMicros)});
 });
@@ -131,7 +151,7 @@ export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx,
   const lease = ctx.db.owner.identity.find(ctx.sender);
   if (!actor || !ctx.connectionId || !lease?.connection.isEqual(ctx.connectionId))
     throw new SenderError('not an active player');
-  if (sequence !== actor.actionSeq + 1) return;
+  if (!actor.health || sequence !== actor.actionSeq + 1) return;
   const current = ctx.db.entity.roomId.find(actor.roomId);
   if (!current || !current.health) return;
   if (choice && (actor.loadout || !validLoadout(choice))) return;
@@ -147,7 +167,13 @@ export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx,
   if (cooldownMicros > 0n)
     ctx.db.owner.identity.update({...lease,readyAt:now + cooldownMicros});
   ctx.db.entity.roomId.update({...current, health, revision:current.revision + 1});
-  if (!health) ctx.db.entityClock.roomId.delete(actor.roomId);
+  if (!health) {
+    ctx.db.reaction.roomId.delete(actor.roomId);
+    ctx.db.entityClock.roomId.delete(actor.roomId);
+  } else if (health < current.health && turnMicros > 0n && counterDamage(current,actor)>0 &&
+             !ctx.db.reaction.roomId.find(actor.roomId)) {
+    ctx.db.reaction.insert({roomId:actor.roomId,target:actor.identity,armedAt:now});
+  }
 });
 
 export const moveIntent = db.reducer(
@@ -171,6 +197,8 @@ export const clientDisconnected = db.clientDisconnected(ctx => {
   if (!existing || !ctx.connectionId || !lease?.connection.isEqual(ctx.connectionId)) return;
   ctx.db.owner.delete(lease);
   ctx.db.player.delete(existing);
+  if (ctx.db.reaction.roomId.find(existing.roomId)?.target.isEqual(ctx.sender))
+    ctx.db.reaction.roomId.delete(existing.roomId);
   if (![...ctx.db.player.iter()].some(p => p.roomId === existing.roomId))
     ctx.db.entityClock.roomId.delete(existing.roomId);
   const now = ctx.timestamp.microsSinceUnixEpoch;

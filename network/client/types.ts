@@ -19,6 +19,13 @@ export const Entity = __t.object("Entity", {
 });
 export type Entity = __Infer<typeof Entity>;
 
+export const EntityClock = __t.object("EntityClock", {
+  scheduledId: __t.u64(),
+  scheduledAt: __t.scheduleAt(),
+  roomId: __t.string(),
+});
+export type EntityClock = __Infer<typeof EntityClock>;
+
 export const EntityInMyRoom = __t.object("EntityInMyRoom", {});
 export type EntityInMyRoom = __Infer<typeof EntityInMyRoom>;
 
@@ -30,13 +37,16 @@ export const LastTile = __t.object("LastTile", {
   loadout: __t.u32(),
   equipment: __t.string(),
   actionSeq: __t.u32(),
+  health: __t.u32(),
   until: __t.u64(),
+  readyAt: __t.u64(),
 });
 export type LastTile = __Infer<typeof LastTile>;
 
 export const Owner = __t.object("Owner", {
   identity: __t.identity(),
   connection: __t.connectionId(),
+  readyAt: __t.u64(),
 });
 export type Owner = __Infer<typeof Owner>;
 
@@ -48,6 +58,7 @@ export const Player = __t.object("Player", {
   loadout: __t.u32(),
   equipment: __t.string(),
   actionSeq: __t.u32(),
+  health: __t.u32(),
 });
 export type Player = __Infer<typeof Player>;
 
@@ -59,11 +70,19 @@ export const PlayerInMyRoom = __t.object("PlayerInMyRoom", {
   loadout: __t.u32(),
   equipment: __t.string(),
   actionSeq: __t.u32(),
+  health: __t.u32(),
 });
 export type PlayerInMyRoom = __Infer<typeof PlayerInMyRoom>;
 
 export const PlayersInMyRoom = __t.object("PlayersInMyRoom", {});
 export type PlayersInMyRoom = __Infer<typeof PlayersInMyRoom>;
+
+export const Reaction = __t.object("Reaction", {
+  roomId: __t.string(),
+  target: __t.identity(),
+  armedAt: __t.u64(),
+});
+export type Reaction = __Infer<typeof Reaction>;
 
 export const Room = __t.object("Room", {
   id: __t.string(),

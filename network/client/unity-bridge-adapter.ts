@@ -33,7 +33,7 @@ function emit(session: Session) {
   const room = [...session.connection.db.room.iter()].find(row => row.id === session.roomId);
   const players = [...session.connection.db.playersInMyRoom.iter()].map(row => ({
     identity: identityText(row.identity), roomId: row.roomId, x: row.x, y: row.y,
-    loadout: row.loadout, equipment: row.equipment, actionSeq: row.actionSeq,
+    loadout: row.loadout, equipment: row.equipment, actionSeq: row.actionSeq, health: row.health,
   }));
   const entities = [...session.connection.db.entityInMyRoom.iter()];
   session.callbacks.onSnapshot({ roomId: session.roomId, seed: room?.seed ?? 0, players, entities });

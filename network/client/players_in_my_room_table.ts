@@ -18,4 +18,5 @@ export default __t.row({
   loadout: __t.u32(),
   equipment: __t.string(),
   actionSeq: __t.u32().name("action_seq"),
+  health: __t.u32(),
 });

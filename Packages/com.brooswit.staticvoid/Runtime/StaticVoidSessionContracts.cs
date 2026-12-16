@@ -10,7 +10,7 @@ namespace StaticVoid
         public string roomId;
         public int x;
         public int y;
-        public uint loadout, actionSeq;
+        public uint loadout, actionSeq, health;
         public string equipment;
     }
 
