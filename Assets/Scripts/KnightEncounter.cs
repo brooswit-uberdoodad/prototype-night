@@ -175,25 +175,36 @@ namespace PrototypeNight
         {
             if (slime == null) return;
             string status;
+            var statusHeight = 36;
 #if ENCOUNTER_LOOP
             const int top = 88;
             const string prefix = "";
             var phase = actor.health == 0 ? "You fell" :
                 slime.health == 0 ? "Victory" :
-                Time.unscaledTime < arrivalUntil ? arrival : "In combat";
+                Time.unscaledTime < arrivalUntil ? arrival :
+                actor.loadout == 0 ? "Choose a class" : "In combat";
             var target = slime.health == 0 ? "Slime defeated" : $"Slime: {slime.health} HP";
             GUI.Box(new Rect(12, 54, 600, 30), $"{phase}   |   {target}   |   Standing: {standing}/{participants}");
             if (actor.health == 0)
                 status = "[R] Recover at spawn with full HP   |   Keep your class and gear";
             else if (slime.health == 0)
                 status = "[N] Face a tougher slime   |   Your HP and gear carry over";
+            else if (actor.loadout == 0)
+            {
+                statusHeight = 110;
+                status = $"Dungeon {room.WorldSeed}   |   Defeat the slime. Watch for a counter at close range.\n" +
+                    "[1] Knight: Sword for quick hits or Hammer for heavy hits\n" +
+                    "[2] Archer: Bow at range, Knife up close. Q switches to manual.\n" +
+                    "[3] Wizard: Spark at range or Burst up close\n" +
+                    "WASD: Move    Mouse: Look    Space: Attack or cast    Q: Switch";
+            }
 #else
             const int top = 54;
             var prefix = $"Slime: {slime.health} HP | ";
             if (slime.health == 0) status = "Slime defeated";
-#endif
             else if (actor.loadout == 0)
                 status = "[1] Knight: Sword / Hammer   [2] Archer: Bow / Knife   [3] Wizard: Spark / Burst";
+#endif
             else if (actor.loadout == 3)
             {
                 var burst = actor.equipment == "Burst";
@@ -216,15 +227,16 @@ namespace PrototypeNight
                 var hint = hammer ? "2 dmg, 2s" : "1 dmg, 0s";
                 status = $"{prefix}Knight: {actor.equipment} | Q: {other} | Space: Attack | Adjacent, {hint}";
             }
-            GUI.Box(new Rect(12, top, 600, 36), status);
+            GUI.Box(new Rect(12, top, 600, statusHeight), status);
+            var feedbackTop = top + statusHeight + 4;
             var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
-            GUI.Box(new Rect(12, top + 40, 260, 30), $"Your HP: {actor.health}{hit}");
+            GUI.Box(new Rect(12, feedbackTop, 260, 30), $"Your HP: {actor.health}{hit}");
             if (Time.unscaledTime < damageUntil)
-                GUI.Box(new Rect(276, top + 40, 200, 30), $"Slime lost {damage} HP");
+                GUI.Box(new Rect(276, feedbackTop, 200, 30), $"Slime lost {damage} HP");
             else if (slime.health > 0 && actor.health > 0 && actor.loadout != 0)
             {
                 var steps = Mathf.Abs(actor.x - slime.x) + Mathf.Abs(actor.y - slime.y);
-                GUI.Box(new Rect(276, top + 40, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
+                GUI.Box(new Rect(276, feedbackTop, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
             }
         }
     }
