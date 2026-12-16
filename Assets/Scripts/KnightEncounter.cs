@@ -14,6 +14,7 @@ namespace PrototypeNight
         private const uint SelectSword = 8, SelectHammer = 9;
 #if ENCOUNTER_LOOP
         private const uint Recover = 10, NextEncounter = 11;
+        private const uint FreshReplayHP = 4;
         private int standing, participants;
         private string clearSummary;
         private bool hitAtContact;
@@ -217,6 +218,11 @@ namespace PrototypeNight
             }
             if (hitAtContact && Time.unscaledTime < damageUntil)
                 return "Out of reach for now. Keep your distance.";
+            if (slime.health == FreshReplayHP && (actor.loadout == 2 || actor.loadout == 3))
+            {
+                var option = actor.loadout == 2 ? "Bow" : "Spark";
+                return $"Opening: {option} deals 2 damage from 4-5 steps with a clear path.";
+            }
             return null;
         }
 #endif
@@ -261,6 +267,9 @@ namespace PrototypeNight
                 var burst = actor.equipment == "Burst";
                 var other = burst ? "Spark" : "Burst";
                 var hint = burst ? "Adjacent, 2 dmg, 3s" : "Clear 1-5, 1 dmg, 2s";
+#if ENCOUNTER_LOOP
+                if (!burst && slime.health == FreshReplayHP) hint = "Clear 1-5, 2s";
+#endif
                 status = $"{prefix}Wizard: {actor.equipment} | Q: {other} | Space: Cast | {hint}";
             }
             else if (actor.loadout == 2)

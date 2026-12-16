@@ -39,6 +39,9 @@ the slime moving. Dodge by being out of reach at resolution. Disconnect
 or a killing blow cancels the pending counter. No idle or ranged retaliation.
 Each player starts at 3 HP, restored on resume at the saved value.
 The HUD reads the player's replicated HP and briefly indicates a decrease.
+The tactical line uses observed tiles and health changes, not the private
+target or deadline. A nearby hit may be a teammate's. Breaking contact is
+advice, not confirmation of a dodge; the slime can close again.
 
 ### Private shared encounter loop
 
