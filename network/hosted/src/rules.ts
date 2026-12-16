@@ -9,6 +9,7 @@ export function initialEntity(_origin:Point): (Point & {health:number}) | undefi
   return undefined;
 }
 export function validLoadout(_choice:number):boolean { return false; }
+export function selectEquipment(_loadout:number, _choice:number):string|undefined { return undefined; }
 export function equipmentFor(_loadout:number, _player:Point, _entity?:Point):string { return ''; }
 export function primaryAction(_player:Point & {equipment:string}, entity:Point & {health:number}):number {
   return entity.health;

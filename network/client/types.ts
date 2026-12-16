@@ -38,6 +38,7 @@ export const LastTile = __t.object("LastTile", {
   equipment: __t.string(),
   actionSeq: __t.u32(),
   health: __t.u32(),
+  manualEquipment: __t.bool(),
   until: __t.u64(),
   readyAt: __t.u64(),
 });
@@ -59,6 +60,7 @@ export const Player = __t.object("Player", {
   equipment: __t.string(),
   actionSeq: __t.u32(),
   health: __t.u32(),
+  manualEquipment: __t.bool(),
 });
 export type Player = __Infer<typeof Player>;
 
@@ -71,6 +73,7 @@ export const PlayerInMyRoom = __t.object("PlayerInMyRoom", {
   equipment: __t.string(),
   actionSeq: __t.u32(),
   health: __t.u32(),
+  manualEquipment: __t.bool(),
 });
 export type PlayerInMyRoom = __Infer<typeof PlayerInMyRoom>;
 

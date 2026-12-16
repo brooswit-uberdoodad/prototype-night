@@ -1,6 +1,6 @@
 import { schema, table, t, ScheduleAt, SenderError } from 'spacetimedb/server';
 import { seed, availableStart, safe, spawn, step } from './grid';
-import { initialEntity, validLoadout, equipmentFor, primaryAction, entityStep, turnMicros,
+import { initialEntity, validLoadout, selectEquipment, equipmentFor, primaryAction, entityStep, turnMicros,
   initialPlayerHealth, counterDamage } from './rules';
 
 const room = table(
@@ -10,7 +10,8 @@ const room = table(
 
 const playerRow = () => ({
   identity: t.identity().primaryKey(), roomId: t.string(), x: t.i32(), y: t.i32(),
-  loadout: t.u32(), equipment: t.string(), actionSeq: t.u32().name('action_seq'), health: t.u32()
+  loadout: t.u32(), equipment: t.string(), actionSeq: t.u32().name('action_seq'), health: t.u32(),
+  manualEquipment: t.bool().name('manual_equipment')
 });
 const player = table({name:'player', public:false}, playerRow());
 
@@ -64,6 +65,7 @@ export const entityTurn = db.reducer({onSchedule:entityClock}, {clock:entityCloc
       players.some(p => p.x===dest.x && p.y===dest.y)) return;
   ctx.db.entity.roomId.update({...current,x:dest.x,y:dest.y,revision:current.revision+1});
   for (const p of players) {
+    if (p.manualEquipment) continue;
     const equipment = equipmentFor(p.loadout,p,dest);
     if (equipment !== p.equipment) ctx.db.player.identity.update({...p,equipment});
   }
@@ -132,8 +134,9 @@ export const joinRoom = db.reducer({ roomId: t.string(), intent: t.string() }, (
   const prior = intent !== 'host' && saved?.roomId === roomId && saved.until > now ? saved : undefined;
   ctx.db.owner.insert({identity,connection,readyAt:prior?.readyAt ?? 0n});
   const loadout = prior?.loadout ?? 0;
-  const equipment = equipmentFor(loadout, point, obstacle ?? undefined);
-  ctx.db.player.insert({ identity, roomId, ...point, loadout, equipment, actionSeq: prior?.actionSeq ?? 0,
+  const manualEquipment = prior?.manualEquipment ?? false;
+  const equipment = prior?.manualEquipment ? prior.equipment : equipmentFor(loadout, point, obstacle ?? undefined);
+  ctx.db.player.insert({ identity, roomId, ...point, loadout, equipment, manualEquipment, actionSeq: prior?.actionSeq ?? 0,
     health:prior?.health ?? initialPlayerHealth });
   if (!active && obstacle?.health && turnMicros > 0n)
     ctx.db.entityClock.insert({roomId,scheduledId:0n,scheduledAt:ScheduleAt.interval(turnMicros)});
@@ -144,8 +147,8 @@ function effect(result:number | {health:number, cooldownMicros:bigint}) {
   return typeof result === 'number' ? {health:result, cooldownMicros:0n} : result;
 }
 
-// One stream per actor. Zero choice requests the primary action; nonzero selects
-// a game-defined loadout once. No client input for equipment, target or damage.
+// One sequence stream per actor. Nonzero choices select a loadout once, then
+// request game-defined equipment. Only zero can trigger a primary action.
 export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx, {sequence,choice}) => {
   const actor = ctx.db.player.identity.find(ctx.sender);
   const lease = ctx.db.owner.identity.find(ctx.sender);
@@ -154,15 +157,25 @@ export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx,
   if (!actor.health || sequence !== actor.actionSeq + 1) return;
   const current = ctx.db.entity.roomId.find(actor.roomId);
   if (!current || !current.health) return;
-  if (choice && (actor.loadout || !validLoadout(choice))) return;
-  const loadout = choice || actor.loadout;
-  if (!loadout) return;
-  const equipment = equipmentFor(loadout, actor, current);
-  // Consume misses and early attempts so neither can be replayed later.
-  ctx.db.player.identity.update({...actor, loadout, equipment, actionSeq:sequence});
+  if (choice) {
+    if (!actor.loadout) {
+      if (!validLoadout(choice)) return;
+      const equipment = equipmentFor(choice, actor, current);
+      ctx.db.player.identity.update({...actor, loadout:choice, equipment, actionSeq:sequence});
+    } else {
+      const equipment = selectEquipment(actor.loadout, choice);
+      if (!equipment || (actor.manualEquipment && equipment === actor.equipment)) return;
+      ctx.db.player.identity.update({...actor, equipment, manualEquipment:true, actionSeq:sequence});
+    }
+    return; // selection never spends or resets attack recovery
+  }
+  if (!actor.loadout) return;
+  // Both movement reducers keep automatic equipment current. Manual choices
+  // persist even when out of range; the game resolves misses normally.
+  ctx.db.player.identity.update({...actor, actionSeq:sequence});
   const now = ctx.timestamp.microsSinceUnixEpoch;
-  if (choice || now < lease.readyAt) return;
-  const {health,cooldownMicros} = effect(primaryAction({...actor, equipment}, current));
+  if (now < lease.readyAt) return;
+  const {health,cooldownMicros} = effect(primaryAction(actor, current));
   if (health === current.health) return;
   if (cooldownMicros > 0n)
     ctx.db.owner.identity.update({...lease,readyAt:now + cooldownMicros});
@@ -187,7 +200,8 @@ export const moveIntent = db.reducer(
     const next = step(existing, dx, dy);
     const obstacle = ctx.db.entity.roomId.find(existing.roomId);
     if (next && obstacle?.health && next.x === obstacle.x && next.y === obstacle.y) return;
-    if (next) ctx.db.player.identity.update({ ...existing, ...next, equipment:equipmentFor(existing.loadout, next, obstacle ?? undefined) });
+    if (next) ctx.db.player.identity.update({ ...existing, ...next, equipment:existing.manualEquipment ?
+      existing.equipment : equipmentFor(existing.loadout, next, obstacle ?? undefined) });
   }
 );
 

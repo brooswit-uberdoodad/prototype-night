@@ -19,4 +19,5 @@ export default __t.row({
   equipment: __t.string(),
   actionSeq: __t.u32().name("action_seq"),
   health: __t.u32(),
+  manualEquipment: __t.bool().name("manual_equipment"),
 });
