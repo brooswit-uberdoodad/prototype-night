@@ -37,6 +37,12 @@ const distance = (a:Tile, b:Tile) => Math.abs(a.x-b.x) + Math.abs(a.y-b.y);
 export function validLoadout(choice:number) {
   return choice === 1 || choice === 2 || choice === 3;
 }
+// Choices 1-3 remain class picks, 4-5 are explicit (not toggle) requests.
+export function selectEquipment(loadout:number, choice:number):string|undefined {
+  if (loadout !== 2) return;
+  if (choice === 4) return 'Bow';
+  if (choice === 5) return 'Knife';
+}
 export function equipmentFor(loadout:number, actor:Tile, target?:Tile) {
   if (loadout === 1) return 'Sword';
   if (loadout === 3) return 'Spark';

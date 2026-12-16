@@ -12,6 +12,7 @@ namespace StaticVoid
         public int y;
         public uint loadout, actionSeq, health;
         public string equipment;
+        public bool manualEquipment;
     }
 
     [Serializable]

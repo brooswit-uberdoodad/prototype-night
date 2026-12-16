@@ -6,6 +6,8 @@ namespace PrototypeNight
     // No local damage or spawn prediction: even the defeated state is replicated.
     public sealed class KnightEncounter : MonoBehaviour
     {
+        // Game choices 4/5 request a specific weapon, never client-side equip.
+        private const uint SelectBow = 4, SelectKnife = 5;
         private StaticVoidRoomSession room;
         private StaticVoidEntityState slime;
         private GameObject model;
@@ -72,6 +74,11 @@ namespace PrototypeNight
                 else if (Input.GetKeyDown(KeyCode.Alpha2)) room.SendActionIntent(next, 2);
                 else if (Input.GetKeyDown(KeyCode.Alpha3)) room.SendActionIntent(next, 3);
             }
+            else if (actor.loadout == 2 && Input.GetKeyDown(KeyCode.Q))
+            {
+                if (actor.equipment == "Bow") room.SendActionIntent(next, SelectKnife);
+                else if (actor.equipment == "Knife") room.SendActionIntent(next, SelectBow);
+            }
             else if (Input.GetKeyDown(KeyCode.Space)) room.SendActionIntent(next);
         }
 
@@ -84,12 +91,16 @@ namespace PrototypeNight
                 status = "Choose:  [1] Knight (sword)   [2] Archer (bow / knife)   [3] Wizard (Spark)";
             else if (actor.loadout == 3)
                 status = $"Slime: {slime.health} HP  |  Wizard  |  Space: Cast {actor.equipment}  |  Clear path, 1-5 steps  |  2s cooldown";
-            else
+            else if (actor.loadout == 2)
             {
-                var role = actor.loadout == 1 ? "Knight" : "Archer";
-                var hint = actor.equipment == "Bow" ? "Clear path, 2-5 steps" : "Adjacent tile";
-                status = $"Slime: {slime.health} HP  |  {role} · {actor.equipment}  |  Space: Attack  |  {hint}";
+                var bow = actor.equipment == "Bow";
+                var mode = actor.manualEquipment ? "Manual" : "Auto";
+                var other = bow ? "Knife" : "Bow";
+                var hint = bow ? "Clear path, 2-5 steps" : "Adjacent tile";
+                status = $"Slime: {slime.health} HP | Archer: {actor.equipment} ({mode}) | Q: {other} | Space: Attack | {hint}";
             }
+            else
+                status = $"Slime: {slime.health} HP  |  Knight · {actor.equipment}  |  Space: Attack  |  Adjacent tile";
             GUI.Box(new Rect(12, 54, 520, 36), status);
             var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
             GUI.Box(new Rect(12, 94, 260, 30), $"Your HP: {actor.health}{hit}");

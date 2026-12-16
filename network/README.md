@@ -2,8 +2,13 @@
 
 In a connected room press **1** for Knight, **2** for Archer or **3** for Wizard, then **Space**
 to attack the shared slime. The Knight uses a sword on a cardinally adjacent
-tile. The Archer automatically equips a knife there, or a bow farther away.
-Bow range is 2-5 Manhattan steps. The Wizard casts Spark at 1-5 steps,
+tile. The Archer starts in Auto: knife there, bow farther away. **Q** requests
+the opposite weapon (choice 4 = Bow, 5 = Knife). The first accepted request
+locks Manual mode for that encounter, including same-identity resume. Only
+the server changes equipment. Q takes priority over Space, deals no damage
+and does not change attack recovery. A manual weapon misses outside its
+normal range; it never silently swaps. Bow range is 2-5 Manhattan steps.
+The Wizard casts Spark at 1-5 steps,
 including adjacent tiles. A hit starts a two-second server cooldown for that
 Wizard only. Early inputs are consumed, not queued; misses do not start the
 cooldown. Disconnecting and resuming does not reset it.
@@ -18,7 +23,7 @@ The server owns the class, equipment and damage; the HUD reflects snapshots.
 
 While the room is occupied and the slime alive, one server timer per room
 allows one cardinal step per second. It follows a shortest walkable path
-to a player, breaking ties by -Y, +X, +Y, -X. The Archer's equipment
+to a player, breaking ties by -Y, +X, +Y, -X. In Auto the Archer's equipment
 follows distance even when standing still.
 
 An adjacent nonlethal hit provokes one counter on the next server turn.
@@ -41,12 +46,11 @@ a stationary target when the Knight steps away; do not treat its timed
 position assertions as proof of this behavior.
 
 Build against the exact Static Void commit in staging/static-void-package.lock.json.
-Use the same server, bindings and Web overlay together. Player rows now end
-with a u32 health field, including the room view. Any passive binary test
-decoder must read it after actionSeq. The reaction table is private.
-No existing database migration is included.
-Use a fresh disposable database, matching bindings and overlay. Do not use
-the old receiver, live database or any earlier Unity export.
+Use a fresh disposable database, matching generated bindings and Web overlay.
+Any passive binary test decoder must read health after actionSeq and then
+the manualEquipment bool. The reaction table remains private. No migration
+is included. Frozen desktop profiles still pin the previous module; do not
+mix these changes with the old receiver, live database or earlier exports.
 
 On Linux with Node 20.20.2, bubblewrap, UNITY_MONO (Unity 6000.3.30f1
 MonoBleedingEdge), SPACETIMEDB_283 (pinned Linux CLI/standalone directory) and
