@@ -1,0 +1,42 @@
+{
+  "channel": "private-solo",
+  "publishable": false,
+  "config": "76f46225a43518a93436a58dadcc0674ddbaa8d5d2f9e37d0a9a8fe997e61f53",
+  "webManifest": "eaa732ab21bf47f6a9ff1d31e851c44617f7bafe46054da01ae7c4a7eed4aeba",
+  "windowsProfile": "50d81b49965605b4480b4ab3c2083d323256a31e8b98acc8644e7e4e5aa205c1",
+  "macProfile": "0115450926082d4b346a44427da6c131df3a37faf595cdbf1b0eecfee40d2e69",
+  "frozen": {
+    "linux-x64": {
+      "name": "Prototype-Night-Private-Solo-0.1.0-solo.1-linux-x64.tar.gz",
+      "sha256": "bd02245e2b54d3f8ce5882b97d2269cd80be41106d42aaecf837ce6b80c0362a",
+      "bytes": 201864273,
+      "engine": "b92603d72c8cb8f51d33d1cf0e9ccfa770b9d4ed",
+      "game": "85eea97e91a383e4c542ddf124046ee029f5425c",
+      "receipt": "56348ecbbed7aaef10e9d6624a720a5c543bc732a011243733624f959b9b7a0f"
+    },
+    "win32-x64": {
+      "name": "Prototype-Night-Private-Solo-0.1.0-solo.1-win32-x64.zip",
+      "sha256": "323541df132a3cc65eb9ec3dc9fe77220bf125ef53571863980a6f31b780f440",
+      "bytes": 229675467,
+      "engine": "6792003025d1ebff4d6cdb3d2a29ec6455f45740",
+      "game": "2a7eefad4b7242835105f305f2b5709adbd68742",
+      "receipt": "d6eabb3975ce3c8ad35d72656568152344bef6a3c0a7e9c2f23ab9db0aed09be"
+    },
+    "darwin-arm64": {
+      "name": "Prototype-Night-Private-Solo-0.1.0-solo.1-darwin-arm64.zip",
+      "sha256": "a3a0ad7f6e410b59b945fdd0a5215adfddbd0e12fe84b876e6bad01ad0af39ed",
+      "bytes": 182757696,
+      "engine": "e6e56baec54ffc24d8a6c5733b57f813b4856ea6",
+      "game": "a1967a3dbcd465002c3fff9c33f7793b46273c1e",
+      "receipt": "a1cec98c3837a87755a49185a90aa4de136592c7f3e069f1f4b7bcdec6b3d210"
+    },
+    "darwin-x64": {
+      "name": "Prototype-Night-Private-Solo-0.1.0-solo.1-darwin-x64.zip",
+      "sha256": "9c5abd79f150f6e2a3672a3aac6c3dff266be7f64148e35e23408a18c7ef3493",
+      "bytes": 189184170,
+      "engine": "e6e56baec54ffc24d8a6c5733b57f813b4856ea6",
+      "game": "a1967a3dbcd465002c3fff9c33f7793b46273c1e",
+      "receipt": "a1cec98c3837a87755a49185a90aa4de136592c7f3e069f1f4b7bcdec6b3d210"
+    }
+  }
+}

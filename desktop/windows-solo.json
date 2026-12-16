@@ -1,0 +1,10 @@
+{
+  "profile": "private-solo-win32-x64-v1",
+  "soloSha256": "76f46225a43518a93436a58dadcc0674ddbaa8d5d2f9e37d0a9a8fe997e61f53",
+  "helperSha256": "01e75acfebd67b6f2036d232c4f3f4db7e304b3aa2f7891e944a0629bfd5f104",
+  "webManifest": "eaa732ab21bf47f6a9ff1d31e851c44617f7bafe46054da01ae7c4a7eed4aeba",
+  "webDigest": "59c4b3bbd1a0094f4dbf18dd9b22c1966b7634b312f12e20f74f1d64c6618106",
+  "webEngine": "b92603d72c8cb8f51d33d1cf0e9ccfa770b9d4ed",
+  "webGame": "85eea97e91a383e4c542ddf124046ee029f5425c",
+  "webAssets": 31
+}
