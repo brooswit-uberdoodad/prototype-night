@@ -74,6 +74,7 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
     let retry: ReturnType<typeof setTimeout> | undefined;
     let heartbeat: ReturnType<typeof setInterval> | undefined;
     let retried = false;
+    let checking: AbortController | undefined;
     function read(name: string) {
       const raw = localStorage.getItem(name);
       if (raw === null) return;
@@ -146,6 +147,7 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
     let socket: DbConnection | undefined;
     function stop() {
       clearTimeout(retry);
+      checking?.abort();
       departed();
       active.delete(key);
       const session = sessions.get(key);
@@ -174,6 +176,39 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
         active.delete(key);
         options.onError('Room connection closed');
       }
+      async function failedResume() {
+        if (!live() || checking) return;
+        if (!persist || !prior || joined || sessions.has(key)) { end(); return; }
+        // SDK 2.8.3 hides HTTP headers. Ask the same signer once, without
+        // following redirects, issuing another ticket or trusting status text.
+        const check = checking = new AbortController();
+        const timeout = setTimeout(() => check.abort(), 2000);
+        let reset = false;
+        try {
+          const response = await fetch(new URL('/v1/identity/websocket-token', 'https://' + location.host), {
+            method: 'POST', mode: 'same-origin', credentials: 'omit', cache: 'no-store',
+            redirect: 'error', signal: check.signal,
+            headers: {Authorization: 'Bearer ' + prior.token, 'X-StaticVoid-Check': 'room-v1'},
+          });
+          if (live() && !check.signal.aborted && response.status === 401 &&
+              response.headers.get('X-StaticVoid-Identity') === 'invalid-room-v1' &&
+              stored !== null && localStorage.getItem(storageKey) === stored) {
+            localStorage.removeItem(storageKey);
+            stored = null;
+            saved = undefined;
+            reset = true;
+          }
+        } catch { /* Unconfirmed, unavailable or superseded: retain the saved player. */ }
+        finally { clearTimeout(timeout); checking = undefined; }
+        if (!live()) return;
+        if (!reset || retried) { end(); return; }
+        // Share the existing single retry budget with a post-join disconnect.
+        retried = true;
+        closed = true;
+        socket?.disconnect();
+        socket = undefined;
+        open();
+      }
       try {
         const builder = ConnectionType.builder().withUri(options.uri).withDatabaseName(options.database)
           .onConnect((connection, identity, issued) => {
@@ -190,12 +225,7 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
               } });
             options.onConnected({ identity: id });
           })
-          .onConnectError((_ctx, error) => {
-            // SDK 2.8.3 exposes only statusText. Only the dedicated HTTP/1.1
-            // signer's explicit rejection is conclusive. Never parse/log generic errors.
-            if (live() && prior && !joined && error?.message === 'Failed to verify token: Invalid Room Identity') invalid();
-            end();
-          }).onDisconnect(end);
+          .onConnectError(() => { void failedResume(); }).onDisconnect(end);
         if (prior) builder.withToken(prior.token);
         const pending = builder.build();
         if (live() && !socket) socket = pending;

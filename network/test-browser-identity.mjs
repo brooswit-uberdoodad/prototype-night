@@ -25,6 +25,7 @@ globalThis.removeEventListener=(event,fn)=>{if(event==='pagehide')pages.delete(f
 globalThis.setInterval=(f,ms)=>{assert.equal(ms,30000);timers.add(f);return f}
 globalThis.clearInterval=f=>timers.delete(f)
 const opts={pageTemplate,gameObject:'player',database:'fixture',uri:'wss://fixture.invalid',onlineAction:'host',onDisconnected(){}}
+globalThis.fetch=async()=>{throw Error('offline fixture')}
 async function tab(mode){
   const result={prior:false}
   let connected,failed,rejectLate
@@ -90,27 +91,84 @@ replaced.stop()
 assert((await tab('session unavailable')).error&&!stored())
 const seeded=await tab()
 seeded.stop()
-// Pinned SDK uses response.statusText. Stub transport, not its error conversion.
-let attempts=0
-globalThis.WebSocket=class {constructor(){assert.fail('unexpected socket')}}
-async function denied(status,statusText){
+// Real SDK, stub only transport. Generic failure must never create another identity.
+let attempts=0,checks=0,sockets=0
+globalThis.WebSocket=class {constructor(){sockets++;throw Error('fresh connection also unavailable')}}
+async function denied(status,marker,replace=false){
+  const initial=stored()
   globalThis.fetch=async (url,init)=>{
     assert(url.href==='https://fixture.invalid/v1/identity/websocket-token'&&init.method==='POST')
+    if(init.headers['X-StaticVoid-Check']==='room-v1'){
+      checks++
+      assert(init.mode==='same-origin'&&init.credentials==='omit'&&init.redirect==='error'&&init.cache==='no-store')
+      if(replace)data.set(storageKey,newer)
+      if(status===0)return new Promise((_,reject)=>init.signal.addEventListener('abort',()=>reject(Error('timeout'))))
+      return new Response(null,{status,headers:marker?{'X-StaticVoid-Identity':marker}:{}})
+    }
     attempts++
-    return new Response(null,{status,statusText})
+    return new Response(null,{status:401,statusText:'Invalid Room Identity'})
   }
   const bridge=make(DbConnection)
   await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error('SDK deadline')),2000)
+    const timer=setTimeout(()=>reject(Error('SDK deadline')),3500)
     bridge.connect({...opts,onConnected:()=>reject(Error('unexpected login')),onError:()=>{clearTimeout(timer);resolve()}})
   })
+  if(replace){assert.equal(stored(),newer);data.set(storageKey,initial)}
 }
-for(const status of [403,429,503]){
-  await denied(status,'Unavailable')
-  assert(stored())
+const expected=stored(),marker='invalid-room-v1'
+for(const status of [401,403,429,503,204,0]){
+  await denied(status)
+  assert.equal(stored(),expected)
 }
-await denied(401,'Invalid Room Identity')
-assert(!stored()&&attempts===4&&notices.at(-1).includes('Local resume data cleared'))
+await denied(403,marker)
+await denied(401,'other')
+await denied(401,marker,true)
+assert(stored()===expected&&sockets===0)
+await denied(401,marker)
+assert(!stored()&&attempts===10&&checks===10&&sockets===1)
 assert(other.every(name=>data.has(name)))
 assert.equal(timers.size+pages.size,0)
-console.log('PASS stale write guard, actual SDK rejection versus transient failures, invalid-only reset, no automatic replacement')
+console.log('PASS generic, timeout, stale write, wrong marker/status retained; one confirmed reset, failed fresh attempt did not loop')
+
+// A diagnostic can finish after the user leaves. It must not clear storage
+// or spend the new connection's retry budget.
+data.set(storageKey,expected)
+let complete,signal,builds=0,lastIntent
+const marked=()=>new Response(null,{status:401,headers:{'X-StaticVoid-Identity':marker}})
+globalThis.fetch=(_,init)=>new Promise(resolve=>{signal=init.signal;complete=resolve})
+const callbacks=[]
+const fixture=make({builder(){
+  const cb={}
+  callbacks.push(cb)
+  return {withUri(){return this},withDatabaseName(){return this},withToken(){cb.prior=true;return this},
+    onConnect(fn){cb.connect=fn;return this},onConnectError(fn){cb.fail=fn;return this},
+    onDisconnect(fn){cb.end=fn;return this},build(){
+      builds++
+      return cb.conn={disconnect(){cb.end()},subscriptionBuilder(){return {
+        onApplied(){return this},subscribe(){return {unsubscribe(){}}}
+      }},reducers:{async joinRoom({intent}){lastIntent=intent}}}
+    }}
+}})
+let failures=0
+const begin=()=>fixture.connect({...opts,onError(){failures++},onConnected(){fixture.joinRoom('player','alpha')}})
+begin()
+callbacks[0].fail()
+fixture.disconnect('player')
+assert(signal.aborted)
+begin()
+complete(marked())
+await new Promise(resolve=>setImmediate(resolve))
+assert(stored()===expected&&builds===2&&failures===0)
+let probes=0
+globalThis.fetch=async()=>{probes++;return marked()}
+callbacks[1].fail()
+callbacks[1].fail()
+await new Promise(resolve=>setImmediate(resolve))
+assert(probes===1&&builds===3&&callbacks[1].prior&&!callbacks[2].prior&&!stored())
+const replacement=callbacks[2]
+replacement.connect(replacement.conn,'new-owner','new-fixture')
+await new Promise(resolve=>setImmediate(resolve))
+assert(lastIntent==='host'&&JSON.parse(stored()).owner==='new-owner')
+replacement.end()
+assert(failures===1&&timers.size+pages.size===0&&builds===3)
+console.log('PASS late diagnostic canceled, duplicate callbacks coalesced, fresh join consumes sole retry')
