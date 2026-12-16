@@ -24,6 +24,12 @@ namespace StaticVoid
         public event Action<StaticVoidRoomSnapshot> StateChanged;
         public event Action<string> ConnectionFailed;
 
+#if STATIC_VOID_DESKTOP_SOLO && UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal", EntryPoint = "StaticVoidSolo_Connect")]
+        private static extern void StartLocal(string gameObject);
+        internal void ConnectSolo() => StartLocal(name);
+#endif
+
         public void Connect()
         {
             if (string.IsNullOrEmpty(databaseUri)) return;
