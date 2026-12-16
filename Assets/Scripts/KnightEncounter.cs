@@ -6,8 +6,8 @@ namespace PrototypeNight
     // No local damage or spawn prediction: even the defeated state is replicated.
     public sealed class KnightEncounter : MonoBehaviour
     {
-        // Game choices 4/5 request a specific weapon, never client-side equip.
-        private const uint SelectBow = 4, SelectKnife = 5;
+        // Request specific equipment; only a server snapshot changes the HUD.
+        private const uint SelectBow = 4, SelectKnife = 5, SelectSpark = 6, SelectBurst = 7;
         private StaticVoidRoomSession room;
         private StaticVoidEntityState slime;
         private GameObject model;
@@ -79,6 +79,11 @@ namespace PrototypeNight
                 if (actor.equipment == "Bow") room.SendActionIntent(next, SelectKnife);
                 else if (actor.equipment == "Knife") room.SendActionIntent(next, SelectBow);
             }
+            else if (actor.loadout == 3 && Input.GetKeyDown(KeyCode.Q))
+            {
+                if (actor.equipment == "Spark") room.SendActionIntent(next, SelectBurst);
+                else if (actor.equipment == "Burst") room.SendActionIntent(next, SelectSpark);
+            }
             else if (Input.GetKeyDown(KeyCode.Space)) room.SendActionIntent(next);
         }
 
@@ -88,9 +93,14 @@ namespace PrototypeNight
             string status;
             if (slime.health == 0) status = "Slime defeated";
             else if (actor.loadout == 0)
-                status = "Choose:  [1] Knight (sword)   [2] Archer (bow / knife)   [3] Wizard (Spark)";
+                status = "Choose:  [1] Knight (sword)   [2] Archer (bow / knife)   [3] Wizard (Spark / Burst)";
             else if (actor.loadout == 3)
-                status = $"Slime: {slime.health} HP  |  Wizard  |  Space: Cast {actor.equipment}  |  Clear path, 1-5 steps  |  2s cooldown";
+            {
+                var burst = actor.equipment == "Burst";
+                var other = burst ? "Spark" : "Burst";
+                var hint = burst ? "Adjacent, 2 dmg, 3s" : "Clear 1-5, 1 dmg, 2s";
+                status = $"Slime: {slime.health} HP | Wizard: {actor.equipment} | Q: {other} | Space: Cast | {hint}";
+            }
             else if (actor.loadout == 2)
             {
                 var bow = actor.equipment == "Bow";

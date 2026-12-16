@@ -8,13 +8,15 @@ locks Manual mode for that encounter, including same-identity resume. Only
 the server changes equipment. Q takes priority over Space, deals no damage
 and does not change attack recovery. A manual weapon misses outside its
 normal range; it never silently swaps. Bow range is 2-5 Manhattan steps.
-The Wizard casts Spark at 1-5 steps,
-including adjacent tiles. A hit starts a two-second server cooldown for that
-Wizard only. Early inputs are consumed, not queued; misses do not start the
-cooldown. Disconnecting and resuming does not reset it.
-A wall on the line, including a blocked
-corner, stops the shot. Each successful action removes one HP. No offline
-prediction or additional target selection.
+
+The Wizard starts with Spark (1 damage, 1-5 steps, 2s recovery). **Q** switches
+between Spark (choice 6) and Burst (choice 7). Burst hits the same slime for
+2 damage only on a cardinally adjacent tile and takes 3s to recover. A wall
+or blocked corner stops a shot. All other hits deal 1 damage.
+Both spells share one server cooldown per Wizard. Switching does not cast,
+start or reset recovery. Early casts are consumed, not queued; misses do
+not start recovery. Same-identity resume retains the spell and cooldown.
+No offline prediction or additional target selection.
 
 Choice is locked for the session and restored on resume. The server accepts
 only the next sequence per player, including misses. Selecting a class never
