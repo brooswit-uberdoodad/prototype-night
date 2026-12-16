@@ -3,10 +3,10 @@
   "owner": "Static Void",
   "snapshot": "embedded-browser",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
-  "base": "3788c59f8df03661c9cdc600b1ecfabc8d7cb24c",
-  "commit": "adbd80d0b470c06e9fe10b25147e9696c1ecf169",
-  "tree": "10c0895d932d79926a7495d0440064b59294ed27",
-  "patchSha256": "a6291e01087718cb76e8a8d444781980c7f8548f05625a1c72ef51c67e16a405",
+  "base": "adbd80d0b470c06e9fe10b25147e9696c1ecf169",
+  "commit": "98c8e9325fd8b2203c872c1daa8c6f4784e1dc0a",
+  "tree": "40ea91de29ff5eb52e1d6a3fe3c4e4d32cc82cc2",
+  "patchSha256": "7ae353bd2dd59df971c0bd52b1c7d1f0107307539e9618b9108bbd34a173f14d",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",

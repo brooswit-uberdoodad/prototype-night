@@ -47,10 +47,11 @@ function test(code,extra={},change={}){
   const request={method:'POST',url:identityPath,socket:{encrypted:true,remoteAddress:'ip'},headers,
     headersDistinct:Object.fromEntries(Object.entries(headers).map(([k,v])=>[k,[v]])),...change}
   const res=new EventEmitter()
-  let result
+  let result, marker
+  res.setHeader=(name,value)=>{assert.equal(name,'X-StaticVoid-Identity');marker=value}
   res.writeHead=(status,reason,headers)=>{
     assert.equal(status,code)
-    if(status===401)assert.equal(reason,'Invalid Room Identity')
+    assert.equal(marker,status===401&&extra['x-staticvoid-check']==='room-v1'?'invalid-room-v1':undefined)
     const h=headers??reason
     assert.equal(h['Cache-Control'],'no-store');return res}
   res.end=b=>{result=b??''}
@@ -75,5 +76,17 @@ try{
   test(401,{authorization:'invalid'})
   test(429)
   assert.equal(calls,2)
+  const check={'x-staticvoid-check':'room-v1'}
+  const peer={socket:{encrypted:true,remoteAddress:'second'}}
+  test(204,check,peer)
+  test(401,{...check,authorization:bearer(pair())},peer)
+  test(401,{...check,authorization:bearer(key,1)},peer)
+  test(403,{'x-staticvoid-check':'unknown'},peer)
+  test(403,{...check,origin:'https://other.invalid'},peer)
+  test(204,check,peer)
+  test(204,check,peer)
+  test(429,check,peer)
+  assert.equal(calls,2)
+  console.log('PASS scoped invalid marker only, no diagnostic ticket/upstream, same rate and origin checks')
   console.log('PASS signer isolation, body, origin, rate, bounded response, one-use same-peer resume')
 }finally{http.request=original}

@@ -48,10 +48,15 @@ export function identityExchange(pem){
     if(rate.count>=6||(!rates.has(ip)&&rates.size>=64)||pending>=8||tickets.size+pending>=32)return reply(429)
     rate.count++
     rates.set(ip,rate)
-    // SDK 2.8.3 reports statusText, not the numeric code. Reserve this HTTP/1.1
-    // reason for definitive local signature/expiry rejection, never upstream outages.
-    if(!valid(h.authorization,now))return res.writeHead(401,'Invalid Room Identity',
-      {'Cache-Control':'no-store',Connection:'close'}).end()
+    // Same guarded POST and rate budget. A diagnostic never mints a ticket.
+    const check='x-staticvoid-check' in h
+    if(check && (h['x-staticvoid-check']!=='room-v1' ||
+       req.headersDistinct['x-staticvoid-check']?.length!==1))return reply(403)
+    if(!valid(h.authorization,now)){
+      if(check)res.setHeader('X-StaticVoid-Identity','invalid-room-v1')
+      return reply(401)
+    }
+    if(check)return reply(204)
     pending++
     let done=false
     const upstream=http.request({host:'127.0.0.1',port:3000,path:identityPath,method:'POST',agent:false,
