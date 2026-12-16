@@ -37,7 +37,7 @@
     "target": "win32-x64",
     "database": "prototype-night-solo",
     "moduleSha256": "82c2a5e79ba3c477572a6207279676da84034f81c057a01f5f8d76e5eca15877",
-    "helperSha256": null
+    "helperSha256": "d10e6940be18f1e9fbab0efa45b226203bcb2f07ebf616dc40530c07c6d76462"
   },
   "pathsSha256": "bd624c748ca36fe81969e5ba70fc72b8aeae7d78643c47e55efaec808a427058",
   "overlaySha256": "a2d60677380cbf15446b5ccb9feec6a7812b02ccb95e9272b57b24d1269ae8ba",
@@ -45,14 +45,14 @@
     "browser": {
       "channel": "staging",
       "define": "STATIC_VOID_BROWSER",
-      "manifestSha256": null,
-      "digest": null
+      "manifestSha256": "af057d16fa951dfb19434761dfcc5cb7c7015bc0d84230739b66917eacd11acd",
+      "digest": "bb3821e61ad15baa0a888f28f90d452723a87f54f22864329ab6047e1860fc6b"
     },
     "private-solo": {
       "channel": "private-solo",
       "define": "STATIC_VOID_DESKTOP_SOLO",
-      "manifestSha256": null,
-      "digest": null
+      "manifestSha256": "7d45399b84a389589a1a0dc0e47c334b578f5304dc8995df61769088e20a9690",
+      "digest": "1d8b8562f9478e762c4640a63ba345d5de1426a478bfab2596a02a8673112e90"
     }
   }
 }
