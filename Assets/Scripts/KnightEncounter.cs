@@ -15,6 +15,7 @@ namespace PrototypeNight
 #if ENCOUNTER_LOOP
         private const uint Recover = 10, NextEncounter = 11;
         private int standing, participants;
+        private string clearSummary;
         private string arrival;
         private float arrivalUntil;
 #endif
@@ -49,6 +50,7 @@ namespace PrototypeNight
             hitUntil = damageUntil = 0f;
 #if ENCOUNTER_LOOP
             standing = participants = 0;
+            clearSummary = null;
             arrival = null;
             arrivalUntil = 0f;
 #endif
@@ -74,6 +76,9 @@ namespace PrototypeNight
                 // Same-revision rows still carry player movement, counters and recovery.
                 if (sameActor && slime != null &&
                     (entity.revision < slime.revision || player.actionSeq < actor.actionSeq)) return;
+                var cleared = sameActor && slime != null && slime.health > 0 &&
+                    entity.revision > slime.revision && entity.health == 0;
+                var priorSummary = clearSummary;
 #endif
                 var recovered = sameActor && actor.health == 0 && player.health > 0;
                 var replay = sameActor && slime != null && slime.health == 0 && entity.health > 0;
@@ -85,12 +90,23 @@ namespace PrototypeNight
                     arrivalUntil = Time.unscaledTime + 1.5f;
                 }
                 standing = participants = 0;
+                ulong partyHealth = 0;
                 foreach (var member in snapshot.players)
                 {
                     if (member.roomId != entity.roomId || string.IsNullOrEmpty(member.identity)) continue;
                     participants++;
+                    if (cleared) partyHealth += member.health;
                     if (member.health > 0) standing++;
                 }
+                // Freeze only an observed finish. Later joins, departures or R must
+                // not rewrite it. A first snapshot of a dead slime has no history.
+                if (cleared)
+                {
+                    var gear = player.loadout == 0 ? "No class selected" : player.equipment;
+                    clearSummary = $"Party HP at victory: {partyHealth}   |   Your gear: {gear}";
+                }
+                else if (recovered && entity.health == 0)
+                    clearSummary = priorSummary;
 #endif
                 // Shared HP delta, not a claim about who landed the hit. A switch,
                 // a rejected attack or a duplicate snapshot cannot refresh it.
@@ -227,6 +243,13 @@ namespace PrototypeNight
                 var hint = hammer ? "2 dmg, 2s" : "1 dmg, 0s";
                 status = $"{prefix}Knight: {actor.equipment} | Q: {other} | Space: Attack | Adjacent, {hint}";
             }
+#if ENCOUNTER_LOOP
+            if (slime.health == 0 && clearSummary != null)
+            {
+                status = clearSummary + "\n" + status;
+                statusHeight = 50;
+            }
+#endif
             GUI.Box(new Rect(12, top, 600, statusHeight), status);
             var feedbackTop = top + statusHeight + 4;
             var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
