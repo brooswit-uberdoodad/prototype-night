@@ -16,9 +16,25 @@ only the next sequence per player, including misses. Selecting a class never
 deals damage. Two players can act on the same entity revision independently.
 The server owns the class, equipment and damage; the HUD reflects snapshots.
 
+While the room is occupied and the slime alive, one server timer per room
+allows one cardinal step per second. It follows a shortest walkable path
+to a player, breaking ties by -Y, +X, +Y, -X. It stops adjacent and does
+not attack. The Archer's equipment follows distance even when standing
+still. No client timer, new player action or snapshot field is needed.
+
+Offline regression: set ENGINE and STATIC_VOID_SDK_ROOT as below, set
+TMPDIR to private scratch, and run
+`bash tools/test-entity-turn.sh /absolute/path/to/module/src/layout.ts`
+with the pinned Wizard dungeon grid. This type-checks both configurations
+and exercises the real reducer callbacks against fake tables and a manual
+clock. A fresh private database is required to verify actual timer delivery
+and the new private entity_clock table. The older SDK walkthrough assumes
+a stationary target when the Knight steps away; do not treat its timed
+position assertions as proof of this behavior.
+
 Build against the exact Static Void commit in staging/static-void-package.lock.json.
 Use the same server, bindings and Web overlay together. The Archer client
-protocol is unchanged; the private owner and last_tile tables now store a
+player protocol is unchanged; the private owner and last_tile tables store a
 server timestamp. No existing database migration is included.
 Use a fresh disposable database, matching bindings and overlay. Do not use
 the old receiver, live database or any earlier Unity export.

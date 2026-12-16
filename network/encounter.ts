@@ -1,8 +1,30 @@
 // Installed as rules.ts alongside the server's generated dungeon grid.
-import { safe } from './grid';
+import { safe, step } from './grid';
 type Tile = {x:number, y:number};
 export function initialEntity(origin:Tile) {
   return {x:origin.x + 1, y:origin.y, health:3};
+}
+
+export const turnMicros = 1_000_000n;
+
+// Search the connected floor in fixed grid order, not player insertion order.
+// A player is a terminal tile, never a waypoint or a legal destination.
+export function entityStep(from:Tile, players:Tile[]):Tile|undefined {
+  if (!players.length) return;
+  const key = (p:Tile) => p.x+','+p.y;
+  const targets = new Set(players.map(key));
+  const seen = new Set([key(from)]);
+  const queue:{at:Tile,first?:Tile}[] = [{at:from}];
+  for (let i=0; i<queue.length; i++) {
+    const {at,first} = queue[i];
+    for (const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+      const next = step(at,dx,dy);
+      if (!next || seen.has(key(next))) continue;
+      if (targets.has(key(next))) return first;
+      seen.add(key(next));
+      queue.push({at:next,first:first ?? next});
+    }
+  }
 }
 
 const distance = (a:Tile, b:Tile) => Math.abs(a.x-b.x) + Math.abs(a.y-b.y);
