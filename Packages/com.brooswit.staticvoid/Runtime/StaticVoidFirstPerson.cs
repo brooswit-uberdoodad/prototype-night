@@ -15,6 +15,9 @@ namespace StaticVoid
         private float nextNetworkIntent;
         private CharacterController controller;
 
+        // A different session must not inherit the last step's rate limit.
+        internal void ResetNetworkInput() => nextNetworkIntent = 0f;
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();

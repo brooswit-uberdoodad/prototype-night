@@ -14,7 +14,8 @@ const tick = () => new Promise(resolve=>setImmediate(resolve))
 let retry
 globalThis.setTimeout = (fn,ms) => { assert.equal(ms,1000); assert(!retry); return retry=fn }
 globalThis.clearTimeout = fn => { if(fn===retry) retry=undefined }
-const name = 'StaticVoidPrivateMenu', ip = '192.168.1.8'
+const name = 'StaticVoidPrivateMenu'
+let ip = '192.168.1.8'
 const plugins = new URL('../Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/',import.meta.url)
 const calls=[], wire=[], replies=[], snapshots=[], errors=[]
 let joins=[], moves=[], actions=[], down=0
@@ -113,19 +114,56 @@ for(const intent of ['host','join']){
 }
 assert.equal(down,2)
 assert.deepEqual(errors,[])
+
+// Reuse Unity's single menu name. An independent peer must remain subscribed
+// while the departing client changes hosts, even with a late reducer reply.
+adapter.connect({gameObject:'peer', uri:'ws://'+ip+':3000', database:'static-void-network-proof',
+  onConnected:()=>adapter.joinRoom('peer','alpha'), onSnapshot(){}, onError:assert.fail})
+const peer=wire.at(-1)
+peer.login('peer');peer.applied();peer.confirm();peer.publish('peer',7);await tick()
+await select('join')
+const old=wire.at(-1)
+old.login('old');old.applied();old.publish('old',6)
+await leave()
+assert(old.unsubscribed && old.disconnected)
+ip='192.168.1.9'
+approved={host:ip,port:3000}
+await select('join')
+const fresh=wire.at(-1)
+assert(!fresh.resume)
+fresh.login('new');fresh.applied();fresh.publish('new',3)
+const seen=snapshots.length, priorMoves=moves.length
+old.confirm();old.applied();old.publish('old',8);old.end();await tick()
+step()
+assert.equal(moves.length,priorMoves)
+assert.equal(snapshots.length,seen)
+assert(!retry && !fresh.disconnected)
+fresh.confirm();await tick();step()
+assert.equal(moves.length,priorMoves+1)
+fresh.end()
+assert(retry)
+await leave()
+assert(!retry && !peer.unsubscribed && !peer.disconnected)
+adapter.moveIntent('peer',0,1)
+assert.deepEqual(moves.at(-1),{dx:0,dy:1})
+adapter.disconnect('peer')
+assert(peer.unsubscribed && peer.disconnected)
+assert.deepEqual(errors,[])
+console.log('PASS menu reuse across hosts, late callbacks ignored, retry cancelled, independent peer active')
+joins=[]
 await select('join')
 const c=wire.at(-1)
 c.login('initial');c.confirm();await tick();c.end()
 const reset=retry;retry=undefined;reset()
 wire.at(-1).login('different')
 assert.equal(errors.length,1)
-assert.equal(joins.length,3)
+assert.equal(joins.length,1)
 assert(!retry)
 await leave()
 const before=wire.length
 approved={host:ip,port:3001}
 await select('join')
-approved={host:'192.168.1.9',port:3000}
+approved={host:'192.168.1.10',port:3000}
 await select('host')
 await select('solo')
 for(const href of ['https://example.invalid/', 'staticvoid://app/index.html?solo=1']){
