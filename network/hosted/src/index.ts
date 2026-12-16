@@ -1,4 +1,4 @@
-import { schema, table, t, ScheduleAt, SenderError } from 'spacetimedb/server';
+import { schema, table, t, ScheduleAt, SenderError, type ReducerCtx } from 'spacetimedb/server';
 import { seed, availableStart, safe, spawn, step } from './grid';
 import { initialEntity, validLoadout, selectEquipment, equipmentFor, primaryAction, entityStep, turnMicros,
   initialPlayerHealth, counterDamage } from './rules';
@@ -37,6 +37,17 @@ const reaction = table({name:'reaction', public:false}, {
 const db = schema({ room, player, owner, lastTile, entity, entityClock, reaction });
 export default db;
 
+// One clock only while a live entity has a live participant. A disconnected
+// or downed last player must not leave a periodic job behind.
+function syncClock(ctx: ReducerCtx<typeof db.schemaType>, roomId:string) {
+  const running = ctx.db.entityClock.roomId.find(roomId);
+  const needed = turnMicros > 0n && ctx.db.entity.roomId.find(roomId)?.health &&
+    [...ctx.db.player.iter()].some(p => p.roomId === roomId && p.health > 0);
+  if (running && !needed) ctx.db.entityClock.roomId.delete(roomId);
+  if (!running && needed)
+    ctx.db.entityClock.insert({roomId,scheduledId:0n,scheduledAt:ScheduleAt.interval(turnMicros)});
+}
+
 export const entityTurn = db.reducer({onSchedule:entityClock}, {clock:entityClock.rowType}, (ctx,{clock}) => {
   if (ctx.connectionId !== null || !ctx.sender.isEqual(ctx.databaseIdentity))
     throw new SenderError('server timer only');
@@ -53,19 +64,21 @@ export const entityTurn = db.reducer({onSchedule:entityClock}, {clock:entityCloc
     if (target?.roomId === roomId && target.health && ctx.db.owner.identity.find(target.identity)) {
       const damage = counterDamage(current,target);
       if (damage > 0) {
-        ctx.db.player.identity.update({...target,health:Math.max(0,target.health-damage)});
+        const health = Math.max(0,target.health-damage);
+        ctx.db.player.identity.update({...target,health});
+        if (!health) syncClock(ctx,roomId);
         return; // one reaction or one step, never both
       }
     }
   }
-  const dest = entityStep(current,players);
+  const dest = entityStep(current,players.filter(p => p.health > 0));
   if (!dest) return;
   const dx = dest.x-current.x, dy = dest.y-current.y;
   if (Math.abs(dx)+Math.abs(dy)!==1 || !step(current,dx,dy) ||
       players.some(p => p.x===dest.x && p.y===dest.y)) return;
   ctx.db.entity.roomId.update({...current,x:dest.x,y:dest.y,revision:current.revision+1});
   for (const p of players) {
-    if (p.manualEquipment) continue;
+    if (!p.health || p.manualEquipment) continue;
     const equipment = equipmentFor(p.loadout,p,dest);
     if (equipment !== p.equipment) ctx.db.player.identity.update({...p,equipment});
   }
@@ -138,8 +151,7 @@ export const joinRoom = db.reducer({ roomId: t.string(), intent: t.string() }, (
   const equipment = prior?.manualEquipment ? prior.equipment : equipmentFor(loadout, point, obstacle ?? undefined);
   ctx.db.player.insert({ identity, roomId, ...point, loadout, equipment, manualEquipment, actionSeq: prior?.actionSeq ?? 0,
     health:prior?.health ?? initialPlayerHealth });
-  if (!active && obstacle?.health && turnMicros > 0n)
-    ctx.db.entityClock.insert({roomId,scheduledId:0n,scheduledAt:ScheduleAt.interval(turnMicros)});
+  syncClock(ctx,roomId);
 });
 
 // Games can attach a recovery time to a hit. Existing numeric results remain valid.
@@ -197,6 +209,7 @@ export const moveIntent = db.reducer(
     const existing = ctx.db.player.identity.find(ctx.sender);
     const lease = ctx.db.owner.identity.find(ctx.sender);
     if (!existing || !ctx.connectionId || !lease?.connection.isEqual(ctx.connectionId)) throw new SenderError('join a room before moving');
+    if (!existing.health) return;
     const next = step(existing, dx, dy);
     const obstacle = ctx.db.entity.roomId.find(existing.roomId);
     if (next && obstacle?.health && next.x === obstacle.x && next.y === obstacle.y) return;
@@ -213,8 +226,7 @@ export const clientDisconnected = db.clientDisconnected(ctx => {
   ctx.db.player.delete(existing);
   if (ctx.db.reaction.roomId.find(existing.roomId)?.target.isEqual(ctx.sender))
     ctx.db.reaction.roomId.delete(existing.roomId);
-  if (![...ctx.db.player.iter()].some(p => p.roomId === existing.roomId))
-    ctx.db.entityClock.roomId.delete(existing.roomId);
+  syncClock(ctx,existing.roomId);
   const now = ctx.timestamp.microsSinceUnixEpoch;
   const rows = [...ctx.db.lastTile.iter()];
   for (const row of rows) if (row.until <= now) ctx.db.lastTile.delete(row);
