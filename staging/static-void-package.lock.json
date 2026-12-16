@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-private-version-stamp",
+  "snapshot": "embedded-private-session-feedback",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
   "base": "c68c9985883766ff0972793443be1c562d33c2a0",
-  "commit": "d8deb0373661579aee45068fea930fc2d9346bb3",
-  "tree": "23a8af93ff3f2b319a1cc853a8472362f81eb77b",
-  "patchSha256": "4ebe71f27ed5e95e0dbd50d5d49c3c167dc441c0b1c57eb0a2d6b60bd1e19d83",
+  "commit": "786dea32ad3f2da6b66cb572e4f8f73f96a4431d",
+  "tree": "b0babbf74e5b202813fc51c2d712b3cf1558c401",
+  "patchSha256": "ff80be7083068415f98dffd9971a77dae3c214bb1b00ee5ef907ae70d0ad27da",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -70,7 +70,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/PrivateSessionMenu.cs",
-      "sha256": "2ad2e6773ef3a1eec9a9314f23243bb9e892355dce3a3bb4a0767b8109cab74e"
+      "sha256": "d67fba83ef49a5f523d141db4635a2343c68f02991f29f50b9ae0d1e405cc790"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/PrivateSessionMenu.cs.meta",
@@ -94,7 +94,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs",
-      "sha256": "e9a378e3a5143e6610ebf0ad0bcaa048a78410e53bdcafc07494aded4f4222b5"
+      "sha256": "0ed7d8a4d58705ab14c422b8fbcd811121c5e9c3c6920ec8f3695c89f71f1bcf"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs.meta",
