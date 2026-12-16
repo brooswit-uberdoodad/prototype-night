@@ -17,6 +17,10 @@ mergeInto(LibraryManager.library, {
       api.stop().then(function () { reply('stopped'); }, function () { reply('stop-error'); });
       return;
     }
+    // Bound only by the reviewed offline LAN builder. Unbound games cannot
+    // start a child or select any database, even via an older preload.
+    var database = null; /* STATIC_VOID_LAN_DATABASE */
+    if (!database) { reply('error'); return; }
     // Only the role-gated Electron main may accept a peer or start a child.
     // Capture the strings synchronously; don't retain WebAssembly pointers.
     var pending = globalThis.StaticVoidPending || (globalThis.StaticVoidPending = new Map());
@@ -37,7 +41,7 @@ mergeInto(LibraryManager.library, {
       if (pending.get(name) !== start) return;
       globalThis.StaticVoidSpacetimeBridge.connect({
         gameObject: name, uri: 'ws://' + host + ':3000',
-        database: 'static-void-network-proof', onlineAction: action,
+        database: database, onlineAction: action,
         onConnected: function (info) { SendMessage(name, 'StaticVoidSession_OnConnected', JSON.stringify(info)); },
         onSnapshot: function (state) { SendMessage(name, 'StaticVoidSession_OnSnapshot', JSON.stringify(state)); },
         onDisconnected: function () { SendMessage(name, 'StaticVoidSession_OnDisconnected', ''); },

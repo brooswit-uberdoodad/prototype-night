@@ -5,6 +5,8 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {pathToFileURL} from 'node:url'
 import {join} from 'node:path'
+import {bindLan} from '../tools/bind-lan.mjs'
+import {fixture} from './lan-test-inputs.mjs'
 const {createStaticVoidSpacetimeBridge} = await import(pathToFileURL(
   join(process.argv[2], 'network/client/unity-bridge-adapter.js')))
 const page = 'staticvoid://app/index.html?privateMenu=1'
@@ -44,7 +46,7 @@ const adapter = createStaticVoidSpacetimeBridge({builder(){
   wire.push(c)
   return {
     withUri(uri){assert.equal(uri,'ws://'+ip+':3000');return this},
-    withDatabaseName(db){assert.equal(db,'static-void-network-proof');return this},
+    withDatabaseName(db){assert.equal(db,'survey-fixture');return this},
     withToken(value){assert.equal(value,'ephemeral-fixture');c.resume=true;return this},
     onConnect(f){c.login=id=>f(c,id,'ephemeral-fixture');return this},
     onDisconnect(f){c.end=f;return this}, onConnectError(){return this}, build(){return c}
@@ -70,8 +72,9 @@ const context={
     else assert.fail(method)
   }
 }
-for(const plugin of ['StaticVoidSpacetimeBridge','StaticVoidLan'])
-  runInNewContext(readFileSync(new URL(plugin+'.jslib',plugins),'utf8'),context)
+runInNewContext(readFileSync(new URL('StaticVoidSpacetimeBridge.jslib',plugins),'utf8'),context)
+const {raw,inputs}=fixture('survey',process.argv[2])
+runInNewContext(bindLan('survey','60b71f1a53bd9598c35e8a1978502f7d60aa848e42fed8bcc4980a0b41cdc938',raw,inputs),context)
 const select=async role=>{lib.StaticVoid_LanMenu(role,ip);await tick()}
 const step=()=>lib.StaticVoidSession_MoveIntent(name,1,0)
 const leave=async()=>{lib.StaticVoidSession_Disconnect(name);await select('stop')}
@@ -117,7 +120,7 @@ assert.deepEqual(errors,[])
 
 // Reuse Unity's single menu name. An independent peer must remain subscribed
 // while the departing client changes hosts, even with a late reducer reply.
-adapter.connect({gameObject:'peer', uri:'ws://'+ip+':3000', database:'static-void-network-proof',
+adapter.connect({gameObject:'peer', uri:'ws://'+ip+':3000', database:'survey-fixture',
   onConnected:()=>adapter.joinRoom('peer','alpha'), onSnapshot(){}, onError:assert.fail})
 const peer=wire.at(-1)
 peer.login('peer');peer.applied();peer.confirm();peer.publish('peer',7);await tick()
