@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-private-solo-input-dispatch",
+  "snapshot": "embedded-private-lan-current",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
   "base": "c68c9985883766ff0972793443be1c562d33c2a0",
-  "commit": "0f1dbb26c2bd4ecfdd095e8b7d37b7b2ccfe64c4",
-  "tree": "f35dff4d459a9d2bd62a6da5fcb5f126ce2f190e",
-  "patchSha256": "8e2746007c442097343cfa4ae889dad3d3e196ade3e93e94e1b2bc56f138a73a",
+  "commit": "da6184b4c5673fd2a6ddc6fb52820e8c610f6fbc",
+  "tree": "1dbf0bca4acdec77c2bfcb655914ffdd194780e2",
+  "patchSha256": "13379491b1c3458d9e231e4c0e93865b569036fed97875255d5150a89c38d55a",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -45,6 +45,14 @@
       "sha256": "71af187408899d0232fd5af9a83882651b4d54bbf980924c268d981a07d96ca2"
     },
     {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidLan.jslib",
+      "sha256": "a11bf3013887b8bd0832fbf5c57541c5783294c94053aaea51a1a4a4512efc03"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidLan.jslib.meta",
+      "sha256": "d8cacdeedb24aac6cf1ce331f3b01db65ae0ab9c85d7250c653f80f8925a0e88"
+    },
+    {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSolo.jslib",
       "sha256": "cb37046957de339c2af889e7655115a4e0095362e9daef4a80184153f2ea0fe6"
     },
@@ -59,6 +67,14 @@
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidSpacetimeBridge.jslib.meta",
       "sha256": "19891fd2488b617ce53aa2141f9ffe058768f83da9634ce46afda98bbe873616"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/PrivateSessionMenu.cs",
+      "sha256": "7adaf0ef7159cc58d1f59dd5226dfea2f6e9349ad36c42874cfd76f007cbfbd7"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/PrivateSessionMenu.cs.meta",
+      "sha256": "63b4f01d878a31fc8702bcd476aec69d631b9ed93b1bc79ec4e99e45b49a61c2"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/SeededDungeonGenerator.cs",

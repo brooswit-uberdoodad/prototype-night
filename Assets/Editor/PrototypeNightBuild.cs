@@ -30,7 +30,9 @@ namespace PrototypeNight
                     extraScriptingDefines = Argument("-prototypeNightChannel") == "staging"
                         ? new[] { "STATIC_VOID_BROWSER" }
                         : Argument("-prototypeNightChannel") == "private-solo"
-                            ? new[] { "STATIC_VOID_DESKTOP_SOLO" } : Array.Empty<string>()
+                            ? new[] { "STATIC_VOID_DESKTOP_SOLO" }
+                            : Argument("-prototypeNightChannel") == "private-lan"
+                                ? new[] { "STATIC_VOID_DESKTOP_LAN" } : Array.Empty<string>()
                 });
             }
             finally
