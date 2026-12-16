@@ -5,8 +5,7 @@ using UnityEngine;
 
 namespace StaticVoid
 {
-    /// Optional network session. Leave databaseUri empty to preserve the local
-    /// dungeon-only behavior and avoid opening a connection.
+    /// A session with neither an endpoint nor a Solo bridge uses local preview movement.
     public sealed class StaticVoidRoomSession : MonoBehaviour, IStaticVoidRoomSession
     {
         [NonSerialized] public string databaseUri;
@@ -15,6 +14,10 @@ namespace StaticVoid
 
         private readonly StaticVoidSessionState state = new StaticVoidSessionState();
         private bool bridgeConnected;
+
+        // Transport choice survives disconnect: wait for reconnect instead of predicting locally.
+        private bool usesSoloBridge = false;
+        internal bool UsesAuthoritativeMovement => usesSoloBridge || !string.IsNullOrEmpty(databaseUri);
 
         public bool IsConnected => state.IsConnected;
         public string Identity => state.Identity;
@@ -27,7 +30,11 @@ namespace StaticVoid
 #if STATIC_VOID_DESKTOP_SOLO && UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal", EntryPoint = "StaticVoidSolo_Connect")]
         private static extern void StartLocal(string gameObject);
-        internal void ConnectSolo() => StartLocal(name);
+        internal void ConnectSolo()
+        {
+            usesSoloBridge = true;
+            StartLocal(name);
+        }
 #endif
 
         public void Connect()
