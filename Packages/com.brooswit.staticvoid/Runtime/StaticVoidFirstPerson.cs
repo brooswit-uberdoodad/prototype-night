@@ -29,7 +29,7 @@ namespace StaticVoid
         {
             var input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
             var move = (transform.forward * input.y + transform.right * input.x).normalized;
-            if (session != null && !string.IsNullOrEmpty(session.databaseUri))
+            if (session != null && session.UsesAuthoritativeMovement)
             {
                 if (session.IsConnected && Time.time >= nextNetworkIntent &&
                     input.x * input.x + input.y * input.y > .25f)
