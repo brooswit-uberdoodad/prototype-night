@@ -37,9 +37,27 @@ The first qualifying attacker in reducer order is the only target. If still
 connected and cardinally adjacent at that turn, they lose 1 HP instead of
 the slime moving. Dodge by being out of reach at resolution. Disconnect
 or a killing blow cancels the pending counter. No idle or ranged retaliation.
-Each player starts at 3 HP, restored on resume at the saved value. A slime
-with 3 HP can counter at most twice, so no death/respawn flow is needed.
+Each player starts at 3 HP, restored on resume at the saved value.
 The HUD reads the player's replicated HP and briefly indicates a decrease.
+
+### Private shared encounter loop
+
+Use the matching hosted engine source, game rules and new client adapter together.
+The Unity controls require the extra scripting define `PROTOTYPE_NIGHT_ENCOUNTER_LOOP`
+in a private browser or LAN test build only. Existing profiles do not set it.
+The embedded Unity package is unchanged; its historical lock is **not** the
+source reference for this new hosted module. No old deployment or save is upgraded.
+
+- Once the slime falls, a standing player can press **N** (choice 11). The
+  server creates one new slime at a free tile without re-hosting. Everyone
+  keeps HP, class, manual selection, position and recovery deadline. An Auto
+  Archer tracks the new distance. Players can reposition between fights.
+- HP can reach zero across fights. A downed player stays subscribed but
+  cannot move, attack, switch or advance. **R** (choice 10) restores just
+  that player at an available spawn with full HP. Reconnecting never revives.
+  If both are down, recover before requesting the next encounter.
+- Both actions use the existing per-player sequence. The HUD waits for
+  replicated state. No new tables, reducers, round IDs or migration.
 
 ### Private Solo saves
 
