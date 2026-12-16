@@ -18,6 +18,16 @@ namespace PrototypeNight
                 new GameObject("Prototype Night").AddComponent<PrototypeNightBootstrap>();
         }
 
+#if PROTOTYPE_NIGHT_BUILD_LABEL
+        private void OnGUI()
+        {
+            // Read the player's compiled version, never a URL or a launcher label.
+            var text = new GUIContent(Application.version);
+            var size = GUI.skin.box.CalcSize(text);
+            GUI.Box(new Rect(8, Screen.height - size.y - 8, size.x, size.y), text);
+        }
+#endif
+
         private void Start()
         {
             var scene = StaticVoidDungeonPreview.EnsurePlayableScene(seed, width, height, roomCount, tileSize);
