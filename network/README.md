@@ -48,8 +48,10 @@ in a private browser or LAN test build only. Existing profiles do not set it.
 The embedded Unity package is unchanged; its historical lock is **not** the
 source reference for this new hosted module. No old deployment or save is upgraded.
 
-- Once the slime falls, a standing player can press **N** (choice 11). The
-  server creates one new slime at a free tile without re-hosting. Everyone
+- Once the initial 3 HP slime falls, a standing player can press **N**
+  (choice 11). Every replay uses one 4 HP slime, not an escalating difficulty
+  or a persistent round number. The server prefers a clear three-step lane
+  from the requester, then two, then the usual free-spawn search. Everyone
   keeps HP, class, manual selection, position and recovery deadline. An Auto
   Archer tracks the new distance. Players can reposition between fights.
 - HP can reach zero across fights. A downed player stays subscribed but
@@ -57,7 +59,9 @@ source reference for this new hosted module. No old deployment or save is upgrad
   that player at an available spawn with full HP. Reconnecting never revives.
   If both are down, recover before requesting the next encounter.
 - Both actions use the existing per-player sequence. The HUD waits for
-  replicated state. No new tables, reducers, round IDs or migration.
+  replicated state. Standing counts include you and connected players in
+  this room, not saved identities. Recovery and replay cues only appear on
+  transitions, not on a first snapshot. No new tables, reducers or migration.
 
 ### Private Solo saves
 

@@ -14,6 +14,9 @@ namespace PrototypeNight
         private const uint SelectSword = 8, SelectHammer = 9;
 #if ENCOUNTER_LOOP
         private const uint Recover = 10, NextEncounter = 11;
+        private int standing, participants;
+        private string arrival;
+        private float arrivalUntil;
 #endif
         private StaticVoidRoomSession room;
         private StaticVoidEntityState slime;
@@ -42,6 +45,11 @@ namespace PrototypeNight
             actor = default(StaticVoidPlayerState);
             damage = 0;
             hitUntil = damageUntil = 0f;
+#if ENCOUNTER_LOOP
+            standing = participants = 0;
+            arrival = null;
+            arrivalUntil = 0f;
+#endif
             if (model != null) model.SetActive(false);
         }
 
@@ -58,10 +66,24 @@ namespace PrototypeNight
             foreach (var player in snapshot.players)
             {
                 if (player.roomId != entity.roomId || player.identity != room.Identity) continue;
-                if (actor.identity != player.identity || actor.roomId != player.roomId ||
-                    (actor.health == 0 && player.health > 0) ||
-                    (slime != null && slime.health == 0 && entity.health > 0))
-                    ClearEncounter();
+                var sameActor = actor.identity == player.identity && actor.roomId == player.roomId;
+                var recovered = sameActor && actor.health == 0 && player.health > 0;
+                var replay = sameActor && slime != null && slime.health == 0 && entity.health > 0;
+                if (!sameActor || recovered || replay) ClearEncounter();
+#if ENCOUNTER_LOOP
+                if (recovered || replay)
+                {
+                    arrival = recovered ? "Recovered" : "Next encounter";
+                    arrivalUntil = Time.unscaledTime + 1.5f;
+                }
+                standing = participants = 0;
+                foreach (var member in snapshot.players)
+                {
+                    if (member.roomId != entity.roomId || string.IsNullOrEmpty(member.identity)) continue;
+                    participants++;
+                    if (member.health > 0) standing++;
+                }
+#endif
                 // Shared HP delta, not a claim about who landed the hit. A switch,
                 // a rejected attack or a duplicate snapshot cannot refresh it.
                 if (slime != null && entity.revision > slime.revision && entity.health < slime.health)
@@ -146,9 +168,20 @@ namespace PrototypeNight
             if (slime == null) return;
             string status;
 #if ENCOUNTER_LOOP
-            if (actor.health == 0) status = "You fell!   [R] Recover at spawn";
-            else if (slime.health == 0) status = "Slime defeated   |   [N] Next encounter (keep current HP)";
+            const int top = 88;
+            const string prefix = "";
+            var phase = actor.health == 0 ? "You fell" :
+                slime.health == 0 ? "Victory" :
+                Time.unscaledTime < arrivalUntil ? arrival : "In combat";
+            var target = slime.health == 0 ? "Slime defeated" : $"Slime: {slime.health} HP";
+            GUI.Box(new Rect(12, 54, 600, 30), $"{phase}   |   {target}   |   Standing: {standing}/{participants}");
+            if (actor.health == 0)
+                status = "[R] Recover at spawn with full HP   |   Keep your class and gear";
+            else if (slime.health == 0)
+                status = "[N] Face a tougher slime   |   Your HP and gear carry over";
 #else
+            const int top = 54;
+            var prefix = $"Slime: {slime.health} HP | ";
             if (slime.health == 0) status = "Slime defeated";
 #endif
             else if (actor.loadout == 0)
@@ -158,7 +191,7 @@ namespace PrototypeNight
                 var burst = actor.equipment == "Burst";
                 var other = burst ? "Spark" : "Burst";
                 var hint = burst ? "Adjacent, 2 dmg, 3s" : "Clear 1-5, 1 dmg, 2s";
-                status = $"Slime: {slime.health} HP | Wizard: {actor.equipment} | Q: {other} | Space: Cast | {hint}";
+                status = $"{prefix}Wizard: {actor.equipment} | Q: {other} | Space: Cast | {hint}";
             }
             else if (actor.loadout == 2)
             {
@@ -166,24 +199,24 @@ namespace PrototypeNight
                 var mode = actor.manualEquipment ? "Manual" : "Auto";
                 var other = bow ? "Knife" : "Bow";
                 var hint = bow ? "Clear path, 2-5 steps" : "Adjacent tile";
-                status = $"Slime: {slime.health} HP | Archer: {actor.equipment} ({mode}) | Q: {other} | Space: Attack | {hint}";
+                status = $"{prefix}Archer: {actor.equipment} ({mode}) | Q: {other} | Space: Attack | {hint}";
             }
             else
             {
                 var hammer = actor.equipment == "Hammer";
                 var other = hammer ? "Sword" : "Hammer";
                 var hint = hammer ? "2 dmg, 2s" : "1 dmg, 0s";
-                status = $"Slime: {slime.health} HP | Knight: {actor.equipment} | Q: {other} | Space: Attack | Adjacent, {hint}";
+                status = $"{prefix}Knight: {actor.equipment} | Q: {other} | Space: Attack | Adjacent, {hint}";
             }
-            GUI.Box(new Rect(12, 54, 600, 36), status);
+            GUI.Box(new Rect(12, top, 600, 36), status);
             var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
-            GUI.Box(new Rect(12, 94, 260, 30), $"Your HP: {actor.health}{hit}");
+            GUI.Box(new Rect(12, top + 40, 260, 30), $"Your HP: {actor.health}{hit}");
             if (Time.unscaledTime < damageUntil)
-                GUI.Box(new Rect(276, 94, 200, 30), $"Slime lost {damage} HP");
+                GUI.Box(new Rect(276, top + 40, 200, 30), $"Slime lost {damage} HP");
             else if (slime.health > 0 && actor.health > 0 && actor.loadout != 0)
             {
                 var steps = Mathf.Abs(actor.x - slime.x) + Mathf.Abs(actor.y - slime.y);
-                GUI.Box(new Rect(276, 94, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
+                GUI.Box(new Rect(276, top + 40, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
             }
         }
     }
