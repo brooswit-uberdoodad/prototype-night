@@ -8,7 +8,7 @@ const rt = require('./private-runtime.cjs')
 const cli = path.join(path.dirname(rt.executable), 'spacetimedb-cli')
 const loop = {host:'127.0.0.1', port:3000}
 const {moduleSha256,database} = require('./solo.json')
-const cliHash = 'e0f306bfa1e5e09c4243b8bc6075a6a390135830c9df600002fc986823c2f32a'
+const {cliHash} = rt
 function check(ok) { if (!ok) throw Error('Private runtime unavailable') }
 function secure(p, dir) {
   const s = fs.lstatSync(p)
@@ -80,8 +80,8 @@ module.exports = function privateBoot(app, observe = () => {}) {
         observe('initialized')
         server=launch(stage,loop,rt.owns,capture)
         await server.ready
-        const inode=rt.owns(proc,loop.host,loop.port)
-        check(!cancelled && inode)
+        const listener=await rt.owns(proc,loop.host,loop.port)
+        check(!cancelled && listener)
         const result = await new Promise((resolve,reject)=>{
           const child=spawn(cli,['--root-dir',stage+'/cli','publish','--no-config',
             '--server','http://127.0.0.1:3000','--anonymous','--yes=skip-login',
@@ -103,14 +103,14 @@ module.exports = function privateBoot(app, observe = () => {}) {
           })
           child.once('exit',code=>{abortPublish=null;clearTimeout(t);observe('publish-exit',child.pid,code);resolve(code)})
         })
-        check(!cancelled && result===0 && rt.owns(proc,loop.host,loop.port)===inode)
+        check(!cancelled && result===0 && await rt.owns(proc,loop.host,loop.port)===listener && !cancelled)
         let ok=false
         for(let n=0;n<5 && !cancelled;n++){
-          check(rt.owns(proc,loop.host,loop.port)===inode)
+          check(await rt.owns(proc,loop.host,loop.port)===listener && !cancelled)
           if(await rt.probe(proc,loop.host,loop.port)){ok=true;break}
           await new Promise(r=>setTimeout(r,100))
         }
-        check(ok && rt.owns(proc,loop.host,loop.port)===inode)
+        check(ok && await rt.owns(proc,loop.host,loop.port)===listener && !cancelled)
         check(!cancelled && proc.exitCode==null && proc.signalCode==null)
         await halt()
         check(!cancelled && (proc.exitCode===0 || proc.signalCode==='SIGTERM'))

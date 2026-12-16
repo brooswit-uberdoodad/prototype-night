@@ -91,4 +91,5 @@ async function probe(child,host='127.0.0.1',port=3000) {
   }
   catch { return false }
 }
-module.exports={executable,probe,allowed,owns,matchesSchema}
+const cliHash = 'e0f306bfa1e5e09c4243b8bc6075a6a390135830c9df600002fc986823c2f32a'
+module.exports={executable,cliHash,probe,allowed,owns,matchesSchema}
