@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"syscall"
 )
 
 const (
@@ -18,6 +19,30 @@ const (
 // Set from the reviewed game configuration at build time. No flags or URLs.
 var database, modulePin string
 var denied = errors.New("local database unavailable")
+
+// Private supervisor exit protocol; never send loader diagnostics to the renderer.
+const vcExit = 42
+
+var vcUnavailable = errors.New("incompatible x64 Visual C++ runtime")
+
+// Imports of the pinned standalone, not a minimum runtime version guess.
+func checkVC(loadErr error, lookup func(string) error) error {
+	if loadErr == nil {
+		for _, name := range []string{"_Query_perf_counter", "_Query_perf_frequency", "_Thrd_hardware_concurrency", "_Xtime_get_ticks"} {
+			if loadErr = lookup(name); loadErr != nil {
+				break
+			}
+		}
+	}
+	switch loadErr {
+	case nil:
+		return nil
+	case syscall.Errno(126), syscall.Errno(127), syscall.Errno(193): // missing module, missing export, wrong image
+		return vcUnavailable
+	default:
+		return denied
+	}
+}
 
 // GetExtendedTcpTable, TCP_TABLE_OWNER_PID_LISTENER. Windows stores the port
 // in network byte order. Reject any competing listener (including IPv6).

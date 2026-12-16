@@ -4,8 +4,33 @@ import (
 	"context"
 	"encoding/binary"
 	"strings"
+	"syscall"
 	"testing"
 )
+
+func TestVCPrerequisite(t *testing.T) {
+	if vcExit != 42 || checkVC(syscall.Errno(126), nil) != vcUnavailable ||
+		checkVC(syscall.Errno(193), nil) != vcUnavailable || checkVC(syscall.Errno(5), nil) != denied {
+		t.Fatal("missing or wrong DLL must differ from policy denial")
+	}
+	exports := []string{"_Query_perf_counter", "_Query_perf_frequency", "_Thrd_hardware_concurrency", "_Xtime_get_ticks"}
+	for _, missing := range append(exports, "") {
+		count := 0
+		err := checkVC(nil, func(name string) error {
+			if name != exports[count] {
+				t.Fatal(name)
+			}
+			count++
+			if name == missing {
+				return syscall.Errno(127)
+			}
+			return nil
+		})
+		if missing == "" && (err != nil || count != 4) || missing != "" && err != vcUnavailable {
+			t.Fatalf("missing %q: %v", missing, err)
+		}
+	}
+}
 
 func rows(ip [4]byte, pid uint32) []byte {
 	b := make([]byte, 28)

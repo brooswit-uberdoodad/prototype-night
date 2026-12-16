@@ -12,6 +12,17 @@ SDK_NOTICES is the pinned dependency directory. RUNTIME for 2.8.3 is:
 - win32-x64: upstream ZIP; also pass the pinned solo-host.exe and Go notice.
 - darwin-arm64 or darwin-x64: matching upstream tar.gz.
 
+Windows x64 prerequisite: the pinned standalone server imports MSVCP140.dll.
+The target must already have a compatible Microsoft Visual C++ v14
+Redistributable **x64** before offline use. It is not included or installed.
+Do not copy individual DLLs into the app. The Windows helper checks the system
+runtime and the server's four required exports before creating a save or
+starting a child. Exit 42 triggers a local Electron prerequisite dialog;
+unrelated failures stay generic. Rebuild and repin the helper with the matching
+game profile when changing this contract. Offline unpack-and-play is unproven:
+check both the missing-runtime message and a successful clean offline first
+start, shutdown and restart on Windows. Opening Electron alone is insufficient.
+
 Only when a new private build is authorized, append --out NEW_DIRECTORY.
 An existing output is refused. A failed run can leave partials: only candidate.json
 marks a completed packaging call, never native verification or publication.
