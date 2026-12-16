@@ -16,6 +16,7 @@ namespace PrototypeNight
         private const uint Recover = 10, NextEncounter = 11;
         private int standing, participants;
         private string clearSummary;
+        private bool hitAtContact;
         private string arrival;
         private float arrivalUntil;
 #endif
@@ -51,6 +52,7 @@ namespace PrototypeNight
 #if ENCOUNTER_LOOP
             standing = participants = 0;
             clearSummary = null;
+            hitAtContact = false;
             arrival = null;
             arrivalUntil = 0f;
 #endif
@@ -114,10 +116,18 @@ namespace PrototypeNight
                 {
                     damage = slime.health - entity.health;
                     damageUntil = Time.unscaledTime + 1.5f;
+#if ENCOUNTER_LOOP
+                    hitAtContact = Steps(player, entity) == 1;
+#endif
                 }
                 slime = entity;
                 if (actor.identity == player.identity && player.health < actor.health)
+                {
                     hitUntil = Time.unscaledTime + 1.5f;
+#if ENCOUNTER_LOOP
+                    hitAtContact = false;
+#endif
+                }
                 actor = player;
                 if (slime.health == 0)
                 {
@@ -187,9 +197,34 @@ namespace PrototypeNight
             else if (Input.GetKeyDown(KeyCode.Space)) room.SendActionIntent(next);
         }
 
+        private static int Steps(StaticVoidPlayerState player, StaticVoidEntityState target)
+        {
+            return Mathf.Abs(player.x - target.x) + Mathf.Abs(player.y - target.y);
+        }
+
+#if ENCOUNTER_LOOP
+        // The pending target and server clock are private. Teach spacing from
+        // confirmed tiles, not a predicted wind-up, countdown or successful dodge.
+        private string Tactic(int steps)
+        {
+            if (actor.health == 0 || slime.health == 0 || actor.loadout == 0) return null;
+            if (steps == 1)
+            {
+                if (actor.health == 1) return "Last HP! Break contact. One counter will drop you.";
+                if (hitAtContact && Time.unscaledTime < damageUntil)
+                    return "Counter risk! If you struck up close, step away now.";
+                return "Counter range: hit and move away before the next turn.";
+            }
+            if (hitAtContact && Time.unscaledTime < damageUntil)
+                return "Out of reach for now. Keep your distance.";
+            return null;
+        }
+#endif
+
         private void OnGUI()
         {
             if (slime == null) return;
+            var steps = Steps(actor, slime);
             string status;
             var statusHeight = 36;
 #if ENCOUNTER_LOOP
@@ -249,6 +284,12 @@ namespace PrototypeNight
                 status = clearSummary + "\n" + status;
                 statusHeight = 50;
             }
+            var tactic = Tactic(steps);
+            if (tactic != null)
+            {
+                status += "\n" + tactic;
+                statusHeight = 50;
+            }
 #endif
             GUI.Box(new Rect(12, top, 600, statusHeight), status);
             var feedbackTop = top + statusHeight + 4;
@@ -257,10 +298,7 @@ namespace PrototypeNight
             if (Time.unscaledTime < damageUntil)
                 GUI.Box(new Rect(276, feedbackTop, 200, 30), $"Slime lost {damage} HP");
             else if (slime.health > 0 && actor.health > 0 && actor.loadout != 0)
-            {
-                var steps = Mathf.Abs(actor.x - slime.x) + Mathf.Abs(actor.y - slime.y);
                 GUI.Box(new Rect(276, feedbackTop, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
-            }
         }
     }
 }
