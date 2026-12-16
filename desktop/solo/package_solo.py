@@ -107,8 +107,6 @@ def preflight(a):
         p = Path(item['path'])
         require(not p.is_absolute() and '..' not in p.parts, 'invalid Web path')
         check(a.web/'game'/p, item['sha256'])
-    for name, pin in mac.NOTICES.items():
-        check(a.notices/name, pin)
     win_profile = json.loads(mac.read(a.profile.with_name('windows-solo.json'), spec['windowsProfile']))
     mac_profile = json.loads(mac.read(a.profile.with_name('mac-solo.json'), spec['macProfile']))
     require(win_profile['webManifest'] == mac_profile['webManifestSha256'] == spec['webManifest']
@@ -116,13 +114,19 @@ def preflight(a):
             and win_profile['webEngine'] == mac_profile['unityEngine'] == spec['frozen']['linux-x64']['engine']
             and win_profile['webGame'] == mac_profile['unityGame'] == spec['frozen']['linux-x64']['game']
             and win_profile['webDigest'] == web['digest'], 'cross-target input mismatch')
+    verify_vendor(a, win_profile)
+    return cfg, web, spec
+
+
+def verify_vendor(a, win_profile):
+    for name, pin in mac.NOTICES.items():
+        check(a.notices/name, pin)
     pin, launcher = native_inputs(a, win_profile)
     check(a.electron, pin)
     with zipfile.ZipFile(a.electron) as vendor:
         require(vendor.read('version').strip() == b'45.7.0', 'wrong Electron')
         with vendor.open(launcher) as f:
             machine(f.read(4096), a.target)
-    return cfg, web, spec
 
 def linux_files(a, cfg, web, spec):
     # Only enumerate known assets; no recursive copy of developer or save directories.
@@ -180,6 +184,10 @@ def main():
         parser.add_argument('--'+name, type=lambda s: Path(s).absolute())
     a = parser.parse_args()
     cfg, web, spec = preflight(a)
+    emit(a, cfg, web, spec)
+
+
+def emit(a, cfg, web, spec, provenance=None):
     print('PASS', a.target, 'inputs only;', len(web['files']), 'Web;', web['digest'],
           'boot:', wrappers(a.target)['private-boot.cjs'].relative_to(Path(__file__).parent))
     if not a.out:
@@ -201,6 +209,8 @@ def main():
     receipt = dict(target=a.target, archive=archive.name, bytes=archive.stat().st_size,
                    sha256=mac.digest(archive), web=web['digest'], module=cfg['moduleSha256'],
                    private=True, publishable=False, nativeTested=False)
+    if provenance is not None:
+        receipt['provenance'] = provenance
     with (a.out/'candidate.json').open('xb') as f:
         f.write(win.encode(receipt))
 

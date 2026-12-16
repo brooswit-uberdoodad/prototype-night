@@ -1,5 +1,16 @@
 # Private Solo packaging
 
+For a new paired profile use `active_solo.py`, not the frozen entry below.
+Supply the independently approved private profile SHA-256 via `--pin` and
+the two local Git repositories. `--sources-only` checks committed sources,
+embedded package, wrapper bytes and the trusted module; it is not a package pass.
+The target preflight also requires both channel-specific Web outputs and the
+module-bound Windows helper, even on non-Windows targets. No artifact may set
+its own expected hashes. Only use immutable reviewed inputs and trusted tools.
+Run `python3 -IB test-active.py` and `python3 -IB test-matrix.py` offline.
+
+## Historical frozen inputs
+
 Use Python 3.11+ on the offline builder, with trusted local files only:
 
     python3 -IB package_solo.py TARGET GAME/desktop/solo-targets.json WEB MODULE ELECTRON RUNTIME SDK_NOTICES [--helper EXE --go-notice COPYRIGHT]
