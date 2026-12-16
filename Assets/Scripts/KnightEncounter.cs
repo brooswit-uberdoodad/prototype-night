@@ -29,6 +29,8 @@ namespace PrototypeNight
 
         public void Bind(StaticVoidRoomSession session, float spacing)
         {
+            if (room != null) room.StateChanged -= Apply;
+            ClearEncounter();
             room = session;
             tileSize = spacing;
             room.StateChanged += Apply;
@@ -67,6 +69,12 @@ namespace PrototypeNight
             {
                 if (player.roomId != entity.roomId || player.identity != room.Identity) continue;
                 var sameActor = actor.identity == player.identity && actor.roomId == player.roomId;
+#if ENCOUNTER_LOOP
+                // A late defeat must not hide a fresh slime or reopen the N prompt.
+                // Same-revision rows still carry player movement, counters and recovery.
+                if (sameActor && slime != null &&
+                    (entity.revision < slime.revision || player.actionSeq < actor.actionSeq)) return;
+#endif
                 var recovered = sameActor && actor.health == 0 && player.health > 0;
                 var replay = sameActor && slime != null && slime.health == 0 && entity.health > 0;
                 if (!sameActor || recovered || replay) ClearEncounter();
