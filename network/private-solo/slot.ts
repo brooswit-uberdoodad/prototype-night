@@ -10,7 +10,7 @@ type Encounter = {
   counterPending: boolean; // The single slot's player is the only possible target.
 };
 type Live = Encounter & { readyAt: bigint };
-type Scope = { moduleSha256: string; roomId: string; seed: number; boundOwner: string };
+export type Scope = { moduleSha256: string; roomId: string; seed: number; boundOwner: string };
 type Context = Scope & {
   // Non-secret fingerprints, not bearer tokens. No first-connection enrollment.
   verifiedOwner: string | undefined;
@@ -40,6 +40,11 @@ const digest = (v: string) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const u32 = (n: number) => Number.isInteger(n) && n >= 0 && n <= 0xffffffff;
 const u64 = (n: bigint) => typeof n === 'bigint' && n >= 0n && n <= 0xffffffffffffffffn;
 
+export function validScope(scope: Scope): boolean {
+  return digest(scope.boundOwner) && digest(scope.moduleSha256) && u32(scope.seed) &&
+    typeof scope.roomId === 'string' && scope.roomId.length > 0;
+}
+
 function snapshot(ctx: Context, state: Encounter): Encounter | undefined {
   const p = state?.player, e = state?.entity;
   if (!p || !e || ![p.x,p.y,p.health,p.loadout,p.actionSeq,e.x,e.y,e.health,e.revision].every(u32) ||
@@ -61,8 +66,7 @@ function snapshot(ctx: Context, state: Encounter): Encounter | undefined {
 // generation inside the transaction, including when retrying a failed commit.
 export function planSlot(slot: Slot | undefined, ctx: Context, request: Request): Plan | undefined {
   const { boundOwner, moduleSha256, roomId, seed, connection, now, turnMicros } = ctx;
-  if (!digest(boundOwner) || ctx.verifiedOwner !== boundOwner || !digest(moduleSha256) ||
-      !u32(seed) || typeof roomId !== 'string' || !roomId || typeof connection !== 'string' ||
+  if (!validScope(ctx) || ctx.verifiedOwner !== boundOwner || typeof connection !== 'string' ||
       !connection || !u64(now) || !u64(turnMicros) || typeof ctx.validEncounter !== 'function') return;
 
   let generation = 1n;
