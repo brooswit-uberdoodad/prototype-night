@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "game": "prototype-night",
+  "database": "static-void-network-proof",
+  "moduleSha256": "82c2a5e79ba3c477572a6207279676da84034f81c057a01f5f8d76e5eca15877",
+  "bindingsSha256": "5ed7748b51908f09cc1c5e8d2128341f6c08e06d8e8c5679817c6e3d841dab5f",
+  "bootSha256": "0e3ae77a9bf0572ad188741eba2852f5d650f6f9492784ad8ec4f955b5f5a848",
+  "probeSha256": "f060da8a956752f2c3ed8c9d453a8c1967cba6ae9775c3a7d8aa7f36f1856a7a",
+  "destinationSha256": "ee0951dbd4a13489f9f61de225372b71aee481328fa78869be5a7631d1224b60"
+}

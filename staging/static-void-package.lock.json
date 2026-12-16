@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-private-menu-reuse",
+  "snapshot": "embedded-private-lan-identity",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
   "base": "c68c9985883766ff0972793443be1c562d33c2a0",
-  "commit": "4fa9a4e4116c3862a3132d85acefd373e30409c1",
-  "tree": "ed411d41264abb80695dd370ed1a2ff80668d358",
-  "patchSha256": "063bf1c821625f6d2578a6c98b57409172ff3ac1c3cd42863d99e570e1fdafde",
+  "commit": "18ab6febcd0195bcd7403adc728d4069f1176640",
+  "tree": "4bb944561fd8e01cacba3077a0345a05130692e8",
+  "patchSha256": "9273f305b6b7395a32b7009f7d5e0d3b468395a6a2caac120c5a0df74565b2a3",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -46,7 +46,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidLan.jslib",
-      "sha256": "a11bf3013887b8bd0832fbf5c57541c5783294c94053aaea51a1a4a4512efc03"
+      "sha256": "817c960a4db24991f365a58c430be99d44e77e5c49eaf48c7a6fcaf4768c4914"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins/WebGL/StaticVoidLan.jslib.meta",
