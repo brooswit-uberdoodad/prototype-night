@@ -1,5 +1,6 @@
 import { schema, table, t, ScheduleAt, SenderError, type ReducerCtx } from 'spacetimedb/server';
 import { seed, availableStart, safe, spawn, step } from './grid';
+import * as game from './rules';
 import { initialEntity, validLoadout, selectEquipment, equipmentFor, primaryAction, entityStep, turnMicros,
   initialPlayerHealth, counterDamage } from './rules';
 
@@ -159,16 +160,54 @@ function effect(result:number | {health:number, cooldownMicros:bigint}) {
   return typeof result === 'number' ? {health:result, cooldownMicros:0n} : result;
 }
 
-// One sequence stream per actor. Nonzero choices select a loadout once, then
-// request game-defined equipment. Only zero can trigger a primary action.
+// Games opt in using their own choice numbers. Existing rules need no new export.
+const rules: typeof game & {
+  encounterRequest?: (choice:number) => 'recover' | 'next' | undefined
+} = game;
+
+// One sequence stream per actor. Only zero can trigger a primary action.
 export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx, {sequence,choice}) => {
   const actor = ctx.db.player.identity.find(ctx.sender);
   const lease = ctx.db.owner.identity.find(ctx.sender);
   if (!actor || !ctx.connectionId || !lease?.connection.isEqual(ctx.connectionId))
     throw new SenderError('not an active player');
-  if (!actor.health || sequence !== actor.actionSeq + 1) return;
-  const current = ctx.db.entity.roomId.find(actor.roomId);
-  if (!current || !current.health) return;
+  if (sequence !== actor.actionSeq + 1) return;
+  const {roomId} = actor;
+  const current = ctx.db.entity.roomId.find(roomId);
+  if (!current) return;
+  const request = choice ? rules.encounterRequest?.(choice) : undefined;
+  if (request === 'recover') {
+    if (actor.health) return;
+    const others = [...ctx.db.player.iter()].filter(p => !p.identity.isEqual(actor.identity));
+    const point = availableStart(roomId,others,undefined,current.health ? current : undefined);
+    if (!point) return;
+    const equipment = actor.manualEquipment ? actor.equipment : equipmentFor(actor.loadout,point,current);
+    ctx.db.player.identity.update({...actor,...point,equipment,health:initialPlayerHealth,actionSeq:sequence});
+    syncClock(ctx,roomId);
+    return;
+  }
+  if (!actor.health) return;
+  if (request === 'next') {
+    if (current.health) return;
+    const next = initialEntity(spawn);
+    if (!next?.health || !safe(next.x,next.y)) return;
+    const players = [...ctx.db.player.iter()].filter(p => p.roomId === roomId);
+    const point = availableStart(roomId,players,{roomId,x:next.x,y:next.y});
+    if (!point) return;
+    // Replace only the defeated entity. Never re-host, heal the room,
+    // clear reconnect records or reset anyone's recovery deadline.
+    ctx.db.reaction.roomId.delete(roomId);
+    ctx.db.entity.roomId.update({...point,roomId,health:next.health,revision:current.revision+1});
+    for (const p of players) {
+      const actionSeq = p.identity.isEqual(actor.identity) ? sequence : p.actionSeq;
+      const equipment = !p.health || p.manualEquipment ? p.equipment : equipmentFor(p.loadout,p,point);
+      if (actionSeq !== p.actionSeq || equipment !== p.equipment)
+        ctx.db.player.identity.update({...p,equipment,actionSeq});
+    }
+    syncClock(ctx,roomId);
+    return;
+  }
+  if (!current.health) return;
   if (choice) {
     if (!actor.loadout) {
       if (!validLoadout(choice)) return;
