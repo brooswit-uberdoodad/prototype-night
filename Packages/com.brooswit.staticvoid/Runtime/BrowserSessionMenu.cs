@@ -1,4 +1,7 @@
-#if STATIC_VOID_BROWSER && UNITY_WEBGL && !UNITY_EDITOR
+#if (STATIC_VOID_BROWSER || STATIC_VOID_DESKTOP_SOLO) && UNITY_WEBGL && !UNITY_EDITOR
+#if STATIC_VOID_BROWSER && STATIC_VOID_DESKTOP_SOLO
+#error Choose exactly one transport
+#endif
 using UnityEngine;
 
 namespace StaticVoid
@@ -16,6 +19,16 @@ namespace StaticVoid
         private static uint expectedSeed;
         private static float cellSize;
         private static Vector3 initialFacing;
+#if STATIC_VOID_DESKTOP_SOLO
+        public static void InstallSolo(uint seed, float tileSize, Vector3 facing,
+                                       System.Action<StaticVoidRoomSession> bind)
+        {
+            expectedSeed = seed;
+            cellSize = tileSize;
+            initialFacing = facing;
+            new GameObject("StaticVoidSolo").AddComponent<BrowserSessionMenu>().onSession = bind;
+        }
+#else
         public static void Install(string host, string database, uint seed, float tileSize,
                                    Vector3 facing, string pageTemplate, System.Action<StaticVoidRoomSession> bind = null)
         {
@@ -29,17 +42,26 @@ namespace StaticVoid
                 new GameObject("StaticVoidBrowser").AddComponent<BrowserSessionMenu>().onSession = bind;
         }
 
+#endif
         void Start()
         {
             player = FindObjectOfType<StaticVoidFirstPerson>();
             if (player != null) player.enabled = false;
+#if STATIC_VOID_DESKTOP_SOLO
+            status = "Starting offline Solo…";
+            if (player == null || Application.absoluteURL != "staticvoid://app/index.html?solo=1")
+            { Fail(); return; }
+#else
             var uri = BrowserSessionAddress.Endpoint(Application.absoluteURL);
             if (uri == null || player == null) { Fail(); return; }
+#endif
             session = gameObject.AddComponent<StaticVoidRoomSession>();
             player.session = session;
             player.transform.rotation = Quaternion.LookRotation(initialFacing);
+#if STATIC_VOID_BROWSER
             session.databaseName = BrowserSessionAddress.Database;
             session.databaseUri = uri;
+#endif
             var view = gameObject.AddComponent<StaticVoidReplicatedMovement>();
             view.enabled = false;
             view.tileSize = cellSize;
@@ -68,7 +90,12 @@ namespace StaticVoid
             };
             deadline = Time.realtimeSinceStartup + 15;
             onSession?.Invoke(session);
+#if STATIC_VOID_DESKTOP_SOLO
+            deadline = Time.realtimeSinceStartup + 55;
+            session.ConnectSolo();
+#else
             session.Connect();
+#endif
         }
 
         void Update()
@@ -81,9 +108,13 @@ namespace StaticVoid
             if (closed) return;
             closed = true;
             if (player != null) player.enabled = false;
+#if STATIC_VOID_DESKTOP_SOLO
+            status = "Offline Solo unavailable. Close the app and check the local server and save directory.";
+#else
             status = rejected ? (Application.absoluteURL.EndsWith("=host") ?
                 "Session already active. Choose Join." : "No active session. Choose Host.") :
                 "Online unavailable. Return to the menu and try again.";
+#endif
             if (session != null) session.Disconnect();
         }
 
