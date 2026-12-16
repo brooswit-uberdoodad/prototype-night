@@ -125,7 +125,7 @@ function session({pins,lease,safeStorage,platform,DbConnection,Identity},notify)
 
   async function admit(){
     store()
-    lease.prepare()
+    await lease.prepare()
     current()
     const bytes=Buffer.from(lease.moduleBytes)
     check(createHash('sha256').update(bytes).digest('hex')===moduleSha256)

@@ -33,7 +33,7 @@ function claimLease({profile,runId,mode,pins,electron,moduleBytes,driver,transpo
   const store=()=>vault({platform:process.platform,safeStorage})
   store()
   let slot,stamp,started=false,staged=false,publishing=false,published=false,committed=false
-  let issues=0,invalid=false,stopping=false
+  let issues=0,invalid=false,stopping=false,reserving=false,reservation
   const live=()=>!invalid && !stopping && slot?.current()===true && (!stamp || driver.alive()===true)
   const same=proof=>live() && !!stamp && proof?.pid===stamp.pid && proof.listener===stamp.listener
   const listening=async()=>live() && !!stamp && same(await driver.listener())
@@ -50,8 +50,9 @@ function claimLease({profile,runId,mode,pins,electron,moduleBytes,driver,transpo
   async function halt(){
     check(!stopping)
     stopping=true
+    if(reservation)await reservation
     if(started)check(await driver.stopAndConfirm()===true)
-    if(slot)slot.unlock()
+    if(slot)await slot.unlock()
     invalid=true
     return true
   }
@@ -60,8 +61,15 @@ function claimLease({profile,runId,mode,pins,electron,moduleBytes,driver,transpo
     get blob(){return slot.blob},
     prepare(){
       store()
-      check(!invalid && !slot)
-      slot=driver.reserve()
+      check(!invalid && !reserving)
+      reserving=true
+      const held=driver.reserve()
+      // Native guards acquire and hold OS handles across the whole session.
+      if(typeof held?.then==='function'){
+        reservation=held.then(result=>{slot=result})
+        return reservation.then(()=>check(live())).finally(()=>{reservation=undefined})
+      }
+      slot=held
       check(live())
     },
     async startOwned(){
@@ -82,7 +90,7 @@ function claimLease({profile,runId,mode,pins,electron,moduleBytes,driver,transpo
     async stageEncrypted(bytes){
       store()
       check(mode==='create' && await listening() && issues===2 && !staged)
-      staged=slot.stage(bytes)===true
+      staged=await slot.stage(bytes)===true
       return staged
     },
     async publish(url,headers,bytes){
@@ -98,7 +106,7 @@ function claimLease({profile,runId,mode,pins,electron,moduleBytes,driver,transpo
     async commitEncrypted(bytes){
       store()
       check(await listening() && !committed && (mode==='reopen' || published))
-      committed=slot.commit(bytes)===true
+      committed=await slot.commit(bytes)===true
       return committed
     },
     async stopOwned(){

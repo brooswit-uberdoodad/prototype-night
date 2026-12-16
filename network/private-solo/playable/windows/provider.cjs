@@ -1,6 +1,5 @@
 'use strict'
-// Disabled until a native owner-only profile + signer adapter is supplied by
-// the private main. No registration in the stock desktop or Linux launcher.
+// Private main only. No registration in the stock desktop or Linux launcher.
 const {spawn}=require('node:child_process')
 const {createHash}=require('node:crypto')
 const fs=require('node:fs')
@@ -29,17 +28,18 @@ function claimWindows({enabled,profile,runId,mode,pins,moduleBytes,electron,prof
   let worker
   const driver={
     target,runtimeHash:targets[target],
-    reserve(){
+    async reserve(){
       available()
       // Main-only port: deny-write/delete image handle and exclusive profile
       // lock must already be held before hashing. Never use the POSIX store.
-      const slot=profileStore.reserve(profile,mode,helper)
+      const context=JSON.stringify([runId,pins.profile,pins.database,pins.moduleSha256])
+      const slot=await profileStore.reserve(profile,mode,helper,context)
       try{
         check(slot.current()===true && slot.root===path.join(profile,'private-gameplay-v1') &&
           typeof slot.openSigner==='function' && typeof slot.commit==='function' &&
           typeof slot.stage==='function' && typeof slot.unlock==='function')
         return slot
-      }catch{slot.unlock();throw Error('Private profile unavailable')}
+      }catch{await slot.unlock();throw Error('Private profile unavailable')}
     },
     async start(slot){
       available()
@@ -47,13 +47,13 @@ function claimWindows({enabled,profile,runId,mode,pins,moduleBytes,electron,prof
       const stat=fs.lstatSync(helper)
       check(stat.isFile() && stat.nlink===1 && stat.size>0 && stat.size<8388608 &&
         createHash('sha256').update(fs.readFileSync(helper)).digest('hex')===helperHash)
-      const signer=slot.openSigner(store,JSON.stringify([runId,pins.profile,pins.database,pins.moduleSha256]))
+      const signer=await slot.openSigner()
       try{
         check(slot.current()===true && typeof signer.clear==='function')
         worker=supervise(spawn(helper,[],{cwd:slot.root,stdio:['pipe','pipe','ignore'],
           shell:false,windowsHide:true,env:{}}))
         return await worker.ready
-      }finally{check(signer.clear()===true)}
+      }finally{check(await signer.clear()===true)}
     },
     alive:()=>worker?.alive()===true,
     listener:()=>worker.query(0),
@@ -62,4 +62,7 @@ function claimWindows({enabled,profile,runId,mode,pins,moduleBytes,electron,prof
   }
   return claimLease({profile,runId,mode,pins,moduleBytes,electron,driver,transport,WS})
 }
-module.exports={claimWindows}
+function claimProtectedWindows(options){
+  return claimWindows({...options,profileStore:require('./profile.cjs')})
+}
+module.exports={claimWindows,claimProtectedWindows}
