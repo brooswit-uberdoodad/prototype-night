@@ -1,5 +1,5 @@
 'use strict'
-// Linux developer lane only. No renderer, proxy, URL ticket or CLI transport.
+// Linux inspection followed by the shared authenticated transport. No renderer.
 const fs=require('node:fs')
 const net=require('node:net')
 const http=require('node:http')
@@ -24,22 +24,20 @@ function vacant(){
 }
 // Capture the listening inode once; for a connected socket additionally require
 // the reversed ESTABLISHED tuple to be an accepted descriptor of the same PID.
-function match(rows,owns,expected,socket){
+function match(rows,owns,expected,peerPort){
   const listeners=rows.filter(r=>r.state==='0A')
   const [row]=listeners
   if(listeners.length!==1 || row.local!==address || !owns(row.inode) ||
     (expected && row.inode!==expected))return false
-  if(socket){
-    if(socket.destroyed || socket.remoteAddress!==loop.host || socket.remotePort!==loop.port ||
-      socket.localAddress!==loop.host || !Number.isInteger(socket.localPort) ||
-      socket.localPort<1 || socket.localPort>65535)return false
-    const peer='0100007F:'+socket.localPort.toString(16).padStart(4,'0').toUpperCase()
+  if(peerPort!==undefined){
+    if(!Number.isInteger(peerPort) || peerPort<1 || peerPort>65535)return false
+    const peer='0100007F:'+peerPort.toString(16).padStart(4,'0').toUpperCase()
     const connected=rows.filter(r=>r.state==='01' && r.local===address && r.remote===peer)
     if(connected.length!==1 || !owns(connected[0].inode))return false
   }
   return row.inode
 }
-function owned(child,pin,expected,socket){
+function owned(child,pin,expected,peerPort){
   if(!child || !Number.isSafeInteger(child.pid) || child.pid<=0 || child.killed ||
     child.exitCode!==null || child.signalCode!==null)return false
   const base='/proc/'+child.pid
@@ -49,7 +47,7 @@ function owned(child,pin,expected,socket){
   const fds=new Set(fs.readdirSync(base+'/fd').map(fd=>{
     try{return fs.readlinkSync(base+'/fd/'+fd)}catch{return ''}
   }))
-  return match(rows,inode=>/^[1-9]\d*$/.test(inode) && fds.has('socket:['+inode+']'),expected,socket)
+  return match(rows,inode=>/^[1-9]\d*$/.test(inode) && fds.has('socket:['+inode+']'),expected,peerPort)
 }
 function agentFor(verify,dial=net.connect){
   const agent=new http.Agent({keepAlive:false,maxSockets:1})
@@ -68,10 +66,13 @@ function agentFor(verify,dial=net.connect){
       else {s.destroy();done(Error('Private peer unavailable'))}
     }
     function reject(){finish(false)}
-    function probe(){
+    async function probe(){
       if(ended)return
       try{
-        if(verify(s)===true)return finish(true)
+        const verified=await verify(s)
+        if(ended)return
+        if(s.destroyed)return reject()
+        if(verified===true)return finish(true)
         again=setTimeout(probe,15) // accept() can lag the TCP handshake
       }catch{reject()}
     }

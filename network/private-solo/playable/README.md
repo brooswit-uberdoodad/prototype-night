@@ -26,6 +26,31 @@ transitives in an independently checked offline packaging manifest:
   module.js and spacetimedb-standalone only. Regular files 0644, binary 0755;
   never use ASAR, a symlink or a writable-by-group sidecar.
 
+## Private supervisor port (source after vault.1)
+
+Include portable-lease.cjs in future builds. It checks the target, Electron
+safeStorage availability, publication and shutdown order. Only Linux has a
+driver. Never route other platforms to it. The older Windows and macOS
+launchers use anonymous publication and listener-only readiness, not this
+protocol. The frozen vault.1 archive still uses its original implementation.
+
+The trusted driver must verify the bundled executable against its target hash,
+reserve an exclusive owner-only slot, and start exactly one bounded loopback
+child. Keep an OS process handle through exit. start and listener report the
+same {pid,listener} (unique listener instance); alive checks the original
+child. accepted(peerPort) must independently verify a unique established
+127.0.0.1:3000 → 127.0.0.1:peerPort socket, returning the same stamp plus
+{acceptedPid,peerPort}. Never infer ownership from the listener. Probes may
+be asynchronous, must be bounded, and receive no headers or grants.
+stopAndConfirm returns true only after reap and a free port. A missing or
+uncertain result never authorizes unlock. Native slot operations current,
+stage, commit and unlock are synchronous; no plaintext or system-tool fallback.
+
+Windows still needs an owner-restricted profile, pinned child/job lifetime and
+accepted TCP ownership; Mac needs private profile/signing-key handling and
+process-bound accepted socket inspection on each architecture. Exercise real
+OS vault reopen on each before claiming support.
+
 ## Later acceptance on an authorized disposable worker
 
 Require an unprivileged isolated user, private PID and loopback-only network,

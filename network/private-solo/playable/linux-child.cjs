@@ -8,10 +8,10 @@ const {spawn}=require('node:child_process')
 const {vault}=require('../developer-main.js')
 const {loop,owned,vacant,transport}=require('./owned-transport.cjs')
 const {claimProfile,signer,secure}=require('./private-profile.cjs')
-const runtimeHash='d53ce792f9fa4a6ff3bca3831c67e5451f5fa45f8489e1d4f0f500bb7b15fd44'
+const {claimLease,targets}=require('./portable-lease.cjs')
+const runtimeHash=targets['linux-x64']
 const helperHash='5c6f9c3ca291efd4c99fc9ef24e7cd2a040aa575056a36c260e0b2fc521fef44'
 const check=ok=>{if(!ok)throw Error('Private child unavailable')}
-const digest=b=>crypto.createHash('sha256').update(b).digest('hex')
 function pinned(file,expected,executable=false){
   check(fs.realpathSync(file)===file)
   const fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW)
@@ -21,7 +21,7 @@ function pinned(file,expected,executable=false){
     if(!executable){
       check(st.size<8388608)
       const bytes=fs.readFileSync(fd)
-      check(digest(bytes)===expected)
+      check(crypto.createHash('sha256').update(bytes).digest('hex')===expected)
       return bytes
     }
     check((st.mode&0o111) && !(st.mode&0o6000))
@@ -49,33 +49,23 @@ function claimLinux({profile,runId,mode,pins,electron}){
   pinned(path.join(__dirname,'local-child.cjs'),helperHash)
   const make=require('./local-child.cjs')
   const WS=require('ws')
-  let slot,server,child,inode,started=false,staged=false,published=false,committed=false
-  let issues=0,invalid=false
-  const live=()=>!invalid && slot?.current()===true &&
-    (!child || (!child.killed && child.exitCode===null && child.signalCode===null))
-  const verify=socket=>!!(live() && inode && owned(child,pin,inode,socket)===inode)
-  const wire=transport({verify,database:pins.database,WS})
-  async function halt(){
-    if(server){
-      await server.stop()
-      check(child && (child.exitCode===0 || child.signalCode==='SIGTERM') && vacant())
-    }
-    if(slot)slot.unlock()
-    invalid=true
-    return true
+  let server,child,inode
+  function observe(port){
+    if(!inode || owned(child,pin,inode,port)!==inode)return null
+    const stamp={pid:child.pid,listener:inode}
+    return port===undefined?stamp:{...stamp,acceptedPid:child.pid,peerPort:port}
   }
-  return {
-    profile,runId,moduleBytes,mode,current:live,
-    get blob(){return slot.blob},
-    prepare(){
-      store()
-      check(!invalid && !slot && vacant())
-      slot=claimProfile(profile,mode)
+  const driver={
+    target:'linux-x64',runtimeHash,
+    reserve(){
+      check(vacant())
+      return claimProfile(profile,mode)
     },
-    async startOwned(){
-      store()
-      check(live() && !started && vacant())
-      started=true
+    alive:()=>!!child && !child.killed && child.exitCode===null && child.signalCode===null,
+    listener:()=>observe(),
+    accepted:port=>observe(port),
+    async start(slot){
+      check(vacant())
       const now=fs.statSync(executable)
       check(now.ino===pin.ino && now.dev===pin.dev && now.ctimeMs===pin.ctimeMs)
       const keys=signer(slot,mode,store,JSON.stringify([runId,pins.profile,pins.database,pins.moduleSha256]))
@@ -90,44 +80,18 @@ function claimLinux({profile,runId,mode,pins,electron}){
           }}).start(loop)
         await server.ready
         inode=owned(child,pin)
-        check(inode && live())
-        return true
+        check(inode)
+        return observe()
       }finally{keys.clear()}
     },
-    async issue(){
-      check(mode==='create' && verify() && issues<2 && !staged)
-      issues++
-      return wire.issue()
-    },
-    stageEncrypted(bytes){
-      check(mode==='create' && verify() && issues===2 && !staged)
-      return staged=slot.stage(bytes)
-    },
-    async publish(url,headers,bytes){
-      check(mode==='create' && staged && !published && verify() && digest(bytes)===pins.moduleSha256)
-      published=true
-      return wire.publish(url,headers,bytes)
-    },
-    headerSocket(...args){
-      check(verify() && (mode==='reopen' || published))
-      return wire.headerSocket(...args)
-    },
-    commitEncrypted(bytes){
-      store()
-      check(verify() && !committed)
-      return committed=slot.commit(bytes)
-    },
-    async stopOwned(){
-      check(committed && wire.drained() && verify())
-      return halt()
-    },
-    // Only before any create/resume reducer was attempted. An ambiguous
-    // transition must not be mistaken for a stopped, reusable slot.
-    async abortStart(){
-      invalid=true
-      wire.cancel()
-      return halt()
+    async stopAndConfirm(){
+      if(server){
+        await server.stop()
+        check(child && (child.exitCode===0 || child.signalCode==='SIGTERM') && vacant())
+      }
+      return true
     }
   }
+  return claimLease({profile,runId,mode,pins,electron,moduleBytes,driver,transport,WS})
 }
 module.exports={claimLinux,pinned,runtimeHash,helperHash}

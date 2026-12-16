@@ -32,18 +32,17 @@ test('explicit entry, fixed pins and no arbitrary path or fallback',()=>{
 test('one listener and its accepted socket must both belong to the pinned child',()=>{
   const l={local:'0100007F:0BB8',state:'0A',inode:'123'}
   const peer={local:l.local,remote:'0100007F:ABCD',state:'01',inode:'456'}
-  const s={localAddress:loop.host,remoteAddress:loop.host,remotePort:3000,localPort:0xabcd}
-  const ok=(rows,owns=()=>true,expected='123',socket=s)=>match(rows,owns,expected,socket)
+  const ok=(rows,owns=()=>true,expected='123',port=0xabcd)=>match(rows,owns,expected,port)
   assert.equal(ok([l,peer]),'123')
   assert.equal(ok([l,peer],i=>i==='123'),false)
   assert.equal(ok([l,peer],i=>i==='456'),false)
   assert.equal(ok([l,peer],undefined,'124'),false)
   for(const rows of [[l],[l,l,peer],[{...l,local:'00000000:0BB8'},peer],
     [l,{...peer,remote:'0100007F:AAAA'}]])assert.equal(ok(rows),false)
-  assert.equal(ok([l,peer],undefined,'123',{...s,remotePort:3001}),false)
+  assert.equal(ok([l,peer],undefined,'123',0),false)
 })
 
-test('HTTP agent releases no socket before ownership; header-only SDK transport rejects other routes',()=>{
+test('HTTP agent releases no socket before ownership; header-only SDK transport rejects other routes',async()=>{
   for(const approved of [false,true]){
     const s=Object.assign(new EventEmitter(),{destroy(){this.destroyed=true}})
     const agent=agentFor(()=>{if(!approved)throw Error();return true},
@@ -52,6 +51,7 @@ test('HTTP agent releases no socket before ownership; header-only SDK transport 
     assert.equal(agent.createConnection({},(err,socket)=>{result={err,socket}}),undefined)
     assert.equal(result,undefined)
     s.emit('connect')
+    await Promise.resolve()
     assert.equal(result.socket===s,approved)
     assert.equal(!!result.err,!approved)
     assert.equal(!!s.destroyed,!approved)
@@ -149,10 +149,14 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
       return {key:'test-key-path',pub:'test-pub-path',clear(){events.push('clear')}}
     }}
   }
-  const loaded={exports:{}}
+  const loaded={exports:{}},portable={exports:{}}
+  const main={type:'browser',platform:'linux',arch:'x64',getuid:()=>1000}
+  vm.compileFunction(fs.readFileSync(path.join(__dirname,'portable-lease.cjs'),'utf8'),
+    ['module','require','process'])(portable,requireHere,main)
+  mocks['./portable-lease.cjs']=portable.exports
   vm.compileFunction(fs.readFileSync(path.join(__dirname,'linux-child.cjs'),'utf8'),
     ['module','require','process','__dirname'])(loaded,k=>mocks[k]??requireHere(k),
-      {type:'browser',platform:'linux',arch:'x64',getuid:()=>1000},__dirname)
+      main,__dirname)
   let backend='basic_text'
   const electron={app:{isReady:()=>true,isPackaged:true,getPath:k=>k==='temp'?temp:dir},
     safeStorage:{isEncryptionAvailable:()=>true,getSelectedStorageBackend:()=>backend}}
@@ -169,11 +173,11 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
   assert(await first.startOwned())
   await assert.rejects(first.startOwned())
   await first.issue();await first.issue()
-  assert(first.stageEncrypted(dummy(1)))
+  assert(await first.stageEncrypted(dummy(1)))
   assert(await first.publish('',{},first.moduleBytes))
   await assert.rejects(first.publish('',{},first.moduleBytes))
   await assert.rejects(first.stopOwned())
-  assert(first.commitEncrypted(dummy(2)))
+  assert(await first.commitEncrypted(dummy(2)))
   drained=false
   await assert.rejects(first.stopOwned())
   drained=true
@@ -184,7 +188,7 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
   assert(await again.startOwned())
   await assert.rejects(again.issue())
   await assert.rejects(again.publish('',{},again.moduleBytes))
-  assert(again.commitEncrypted(dummy(4)))
+  assert(await again.commitEncrypted(dummy(4)))
   assert(await again.stopOwned())
   assert.deepEqual(events,['start','clear','issue','issue','publish','stop','start','clear','stop'])
   assert.equal(running,false)
