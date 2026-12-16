@@ -25,12 +25,20 @@ namespace PrototypeNight
         private bool showTrail;
         private string discovery;
         private float discoveryUntil;
+        private bool sentinel, court, occupied;
+        private string EnemyName => sentinel ? "Sentinel" : "Slime";
+
+        // The server reserves this one landmark. No HP/revision heuristic or
+        // remembered spawn event: a late snapshot identifies the same foe.
+        private static bool Plinth(int x, int y) => x == 18 && y == 5;
 
         internal void Track(DungeonLayout layout, Transform cameraView)
         {
             trail = new DungeonTrail(layout);
             view = cameraView;
         }
+#else
+        private const string EnemyName = "Slime";
 #endif
         private StaticVoidRoomSession room;
         private StaticVoidEntityState slime;
@@ -70,6 +78,7 @@ namespace PrototypeNight
             if (!keepDiscoveries) trail?.Clear();
             showTrail = false;
             discovery = null;
+            sentinel = court = occupied = false;
 #endif
             if (model != null) model.SetActive(false);
         }
@@ -101,6 +110,10 @@ namespace PrototypeNight
                 var replay = sameActor && slime != null && slime.health == 0 && entity.health > 0;
                 if (!sameActor || recovered || replay) ClearEncounter(sameActor);
 #if ENCOUNTER_LOOP
+                var eastMap = snapshot.seed == 20261214;
+                sentinel = eastMap && Plinth(entity.x, entity.y);
+                court = eastMap && player.x >= 15 && player.x <= 22 && player.y >= 2 && player.y <= 8;
+                occupied = false;
                 showTrail = trail != null && player.health > 0 &&
                     trail.Observe(snapshot.seed, player.x, player.y, recovered);
                 if (showTrail && trail.NewChamber)
@@ -119,6 +132,7 @@ namespace PrototypeNight
                 foreach (var member in snapshot.players)
                 {
                     if (member.roomId != entity.roomId || string.IsNullOrEmpty(member.identity)) continue;
+                    if (Plinth(member.x, member.y)) occupied = true;
                     participants++;
                     if (cleared) partyHealth += member.health;
                     if (member.health > 0) standing++;
@@ -157,25 +171,48 @@ namespace PrototypeNight
                     if (model != null) model.SetActive(false);
                     return;
                 }
-                if (model == null) model = CreateSlime();
-                model.transform.position = new Vector3(slime.x * tileSize, .55f, slime.y * tileSize);
+#if ENCOUNTER_LOOP
+                if (model != null && modelIsSentinel != sentinel)
+                {
+                    model.SetActive(false);
+                    Destroy(model);
+                    model = null;
+                }
+#endif
+                if (model == null) model = CreateEnemy();
+                model.transform.position = new Vector3(slime.x * tileSize, model.transform.localScale.y / 2, slime.y * tileSize);
                 model.SetActive(true);
                 return;
             }
             ClearEncounter();
         }
 
-        private GameObject CreateSlime()
+#if ENCOUNTER_LOOP
+        private bool modelIsSentinel;
+#endif
+        private GameObject CreateEnemy()
         {
-            var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            body.name = "Dungeon slime";
+            var shape = PrimitiveType.Sphere;
+            var size = new Vector3(1.35f, 1.1f, 1.35f);
+            var color = new Color(.85f, .22f, .12f, 1f);
+#if ENCOUNTER_LOOP
+            modelIsSentinel = sentinel;
+            if (sentinel)
+            {
+                shape = PrimitiveType.Cube;
+                size = new Vector3(1.2f, 1.9f, 1.2f);
+                color = new Color(.18f, .76f, .9f, 1f);
+            }
+#endif
+            var body = GameObject.CreatePrimitive(shape);
+            body.name = "Dungeon " + EnemyName.ToLowerInvariant();
             body.transform.SetParent(transform, true);
-            body.transform.localScale = new Vector3(1.35f, 1.1f, 1.35f);
+            body.transform.localScale = size;
             body.GetComponent<Collider>().enabled = false;
             var renderer = body.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = Resources.Load<Material>("StaticVoidFloor");
             var tint = new MaterialPropertyBlock();
-            tint.SetColor("_Color", new Color(.85f, .22f, .12f, 1f));
+            tint.SetColor("_Color", color);
             renderer.SetPropertyBlock(tint);
             return body;
         }
@@ -231,6 +268,12 @@ namespace PrototypeNight
         private string Tactic(int steps)
         {
             if (actor.health == 0 || slime.health == 0 || actor.loadout == 0) return null;
+            if (sentinel)
+            {
+                if (steps <= 5 && (actor.x == slime.x || actor.y == slime.y))
+                    return "In line! After a hit, step off its row or column before the next turn.";
+                return "Fixed Sentinel: counters along clear rows and columns up to 5 steps.";
+            }
             if (steps == 1)
             {
                 if (actor.health == 1) return "Last HP! Break contact. One counter will drop you.";
@@ -262,16 +305,20 @@ namespace PrototypeNight
                 slime.health == 0 ? "Victory" :
                 Time.unscaledTime < arrivalUntil ? arrival :
                 actor.loadout == 0 ? "Choose a class" : "In combat";
-            var target = slime.health == 0 ? "Slime defeated" : $"Slime: {slime.health} HP";
+            var target = slime.health == 0 ? EnemyName + " defeated" : $"{EnemyName}: {slime.health} HP";
             GUI.Box(new Rect(12, 54, 600, 30), $"{phase}   |   {target}   |   Standing: {standing}/{participants}");
             if (actor.health == 0)
                 status = "[R] Recover at spawn with full HP   |   Keep your class and gear";
             else if (slime.health == 0)
-                status = "[N] Face a tougher slime   |   Your HP and gear carry over";
+            {
+                var next = court ? (occupied ? "Slime (plinth occupied)" : "Wake the Sentinel") : "Face a tougher slime";
+                status = $"[N] {next}   |   Your HP and gear carry over";
+            }
             else if (actor.loadout == 0)
             {
                 statusHeight = 110;
-                status = $"Dungeon {room.WorldSeed}   |   Defeat the slime. Watch for a counter at close range.\n" +
+                var goal = sentinel ? "Sentinel: step off its firing line after a hit." : "Defeat the slime. Watch for a counter at close range.";
+                status = $"Dungeon {room.WorldSeed}   |   {goal}\n" +
                     "[1] Knight: Sword for quick hits or Hammer for heavy hits\n" +
                     "[2] Archer: Bow at range, Knife up close. Q switches to manual.\n" +
                     "[3] Wizard: Spark at range or Burst up close\n" +
@@ -290,7 +337,7 @@ namespace PrototypeNight
                 var other = burst ? "Spark" : "Burst";
                 var hint = burst ? "Adjacent, 2 dmg, 3s" : "Clear 1-5, 1 dmg, 2s";
 #if ENCOUNTER_LOOP
-                if (!burst && slime.health == FreshReplayHP) hint = "Clear 1-5, 2s";
+                if (!sentinel && !burst && slime.health == FreshReplayHP) hint = "Clear 1-5, 2s";
 #endif
                 status = $"{prefix}Wizard: {actor.equipment} | Q: {other} | Space: Cast | {hint}";
             }
@@ -324,10 +371,10 @@ namespace PrototypeNight
 #endif
             GUI.Box(new Rect(12, top, 600, statusHeight), status);
             var feedbackTop = top + statusHeight + 4;
-            var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
+            var hit = Time.unscaledTime < hitUntil ? $"  |  {EnemyName} countered!" : "";
             GUI.Box(new Rect(12, feedbackTop, 260, 30), $"Your HP: {actor.health}{hit}");
             if (Time.unscaledTime < damageUntil)
-                GUI.Box(new Rect(276, feedbackTop, 200, 30), $"Slime lost {damage} HP");
+                GUI.Box(new Rect(276, feedbackTop, 200, 30), $"{EnemyName} lost {damage} HP");
             else if (slime.health > 0 && actor.health > 0 && actor.loadout != 0)
                 GUI.Box(new Rect(276, feedbackTop, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
 #if ENCOUNTER_LOOP
@@ -335,8 +382,9 @@ namespace PrototypeNight
             {
                 var mark = discovery != null && Time.unscaledTime < discoveryUntil ? "New: " : "";
                 var bearing = trail.ReturnHint(view.localEulerAngles.y, slime);
+                var objective = sentinel && slime.health > 0 ? "Break the Sentinel" : trail.Objective(slime);
                 GUI.Box(new Rect(12, feedbackTop + 34, 600, 30),
-                    $"{mark}{trail.Place}  |  Visited: {trail.Discovered}  |  {trail.Objective(slime)}  |  {bearing}");
+                    $"{mark}{trail.Place}  |  Visited: {trail.Discovered}  |  {objective}  |  {bearing}");
             }
 #endif
         }

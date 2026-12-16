@@ -52,7 +52,7 @@ The embedded Unity package is unchanged; its historical lock is **not** the
 source reference for this new hosted module. No old deployment or save is upgraded.
 
 - Once the initial 3 HP slime falls, a standing player can press **N**
-  (choice 11). Every replay uses one 4 HP slime, not an escalating difficulty
+  (choice 11). Ordinary replays use one 4 HP slime, not an escalating difficulty
   or a persistent round number. The server prefers a clear three-step lane
   from the requester, then two, then the usual free-spawn search. Everyone
   keeps HP, class, manual selection, position and recovery deadline. An Auto
@@ -69,6 +69,26 @@ source reference for this new hosted module. No old deployment or save is upgrad
   replicated state. Standing counts include you and connected players in
   this room, not saved identities. Recovery and replay cues only appear on
   transitions, not on a first snapshot. No new tables, reducers or migration.
+
+### East Court Sentinel (private replay-sentinel pair only)
+
+Use this branch's hosted rules only with its matching private encounter-loop
+client and a fresh disposable room. Not a Solo mode, migration or replacement
+module for earlier clients. The existing single entity slot is reused.
+
+After victory, follow the long passage east. On seed 20261214, **N** in the
+east court (walkable x15–22, y2–8) wakes the Sentinel at (18,5) if clear.
+The prompt changes with your position; a teammate requesting N elsewhere,
+or anyone occupying the plinth (even downed), gives an ordinary slime instead.
+The first accepted request decides. Slimes may approach players on this tile
+but cannot occupy it. The fixed position identifies the Sentinel even on a
+late join at 4 HP. Do not infer its type from HP or revision.
+
+The blue pillar has 5 HP and never pursues. Striking it on a clear row or
+column within five tiles risks one counter on the next server turn. Step off
+both axes to dodge. The first qualifying attacker holds that turn's reaction;
+off-axis attacks deal normal damage without drawing a counter. No 4 HP slime
+opening bonus. Existing weapons, cooldowns, R and N still apply.
 
 ### Private Solo saves
 
