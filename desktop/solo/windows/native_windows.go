@@ -21,6 +21,25 @@ func systemDir() string {
 }
 
 var system = systemDir()
+
+// Restrict the library and all dependent DLLs to the x64 system directory.
+func requireVC() error {
+	path, err := syscall.UTF16PtrFromString(filepath.Join(system, "MSVCP140.dll"))
+	if err != nil {
+		return denied
+	}
+	const searchSystem32 = 0x800 // LOAD_LIBRARY_SEARCH_SYSTEM32
+	h, _, err := kernel.NewProc("LoadLibraryExW").Call(uintptr(unsafe.Pointer(path)), 0, searchSystem32)
+	if h == 0 {
+		return checkVC(err, nil)
+	}
+	defer syscall.FreeLibrary(syscall.Handle(h))
+	return checkVC(nil, func(name string) error {
+		_, err := syscall.GetProcAddress(syscall.Handle(h), name)
+		return err
+	})
+}
+
 var adv = syscall.NewLazyDLL(filepath.Join(system, "advapi32.dll"))
 var table = syscall.NewLazyDLL(filepath.Join(system, "iphlpapi.dll")).NewProc("GetExtendedTcpTable")
 

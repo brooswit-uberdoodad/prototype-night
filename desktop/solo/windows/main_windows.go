@@ -132,6 +132,9 @@ func run() error {
 	if pin(server, daemonPin) != nil || pin(tool, cliPin) != nil || pin(js, modulePin) != nil || scope() != nil {
 		return denied
 	}
+	if err := requireVC(); err != nil {
+		return err
+	}
 	root, lock, err := secureRoot()
 	if err != nil {
 		return denied
@@ -270,7 +273,10 @@ func run() error {
 	}
 }
 func main() {
-	if run() != nil {
+	if err := run(); err != nil {
+		if err == vcUnavailable {
+			os.Exit(vcExit)
+		}
 		os.Exit(1)
 	}
 }

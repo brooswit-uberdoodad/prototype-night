@@ -27,6 +27,13 @@ module.exports=function windowsBoot(app){
       ended=true; clearTimeout(timeout); clearTimeout(force); clearTimeout(deadline)
       fail()
       finish(code===0)
+      // Only the pinned supervisor's prerequisite check, never child output.
+      if(code===42 && !quitting && status===''){
+        require('electron').dialog.showErrorBox('Offline Solo cannot start',
+          'The local server needs a compatible Microsoft Visual C++ v14 Redistributable (x64). '+
+          'MSVCP140.dll or a required component is missing or incompatible. '+
+          'Close the app, install or repair the official x64 runtime, then reopen the app.')
+      }
     }
     function stop(){
       if(!quitting&&!ended){
