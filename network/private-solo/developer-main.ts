@@ -38,7 +38,7 @@ type DeveloperMain = {
   claim(profile:string, address:typeof endpoint): Lease | undefined;
 };
 
-function vault(main: DeveloperMain) {
+export function vault(main: Pick<DeveloperMain,'platform'|'safeStorage'>) {
   const storage = main.safeStorage;
   if (storage.isEncryptionAvailable() !== true) throw Error();
   if (main.platform === 'linux') {
@@ -49,7 +49,7 @@ function vault(main: DeveloperMain) {
   return storage;
 }
 
-function authorization(token: string): Headers {
+export function authorization(token: string): Headers {
   if (typeof token !== 'string' || !/^[a-zA-Z0-9._~-]{32,8192}$/.test(token)) throw Error();
   return Object.freeze({Authorization:'Bearer ' + token});
 }
