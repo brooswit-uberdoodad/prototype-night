@@ -15,6 +15,8 @@ namespace PrototypeNight
         private float tileSize;
         private StaticVoidPlayerState actor;
         private float hitUntil;
+        private float damageUntil;
+        private uint damage;
 
         public void Bind(StaticVoidRoomSession session, float spacing)
         {
@@ -28,32 +30,52 @@ namespace PrototypeNight
             if (room != null) room.StateChanged -= Apply;
         }
 
-        private void Apply(StaticVoidRoomSnapshot snapshot)
+        private void ClearEncounter()
         {
             slime = null;
+            actor = default(StaticVoidPlayerState);
+            damage = 0;
+            hitUntil = damageUntil = 0f;
             if (model != null) model.SetActive(false);
-            if (!room.IsConnected)
+        }
+
+        private void Apply(StaticVoidRoomSnapshot snapshot)
+        {
+            if (!room.IsConnected || snapshot.entities == null || snapshot.entities.Length != 1 ||
+                snapshot.entities[0] == null || snapshot.entities[0].roomId != room.roomId ||
+                snapshot.players == null || string.IsNullOrEmpty(room.Identity))
             {
-                actor = default(StaticVoidPlayerState);
-                hitUntil = 0f;
+                ClearEncounter();
                 return;
             }
-            if (snapshot.entities == null || snapshot.entities.Length != 1 || snapshot.players == null) return;
             var entity = snapshot.entities[0];
-            if (entity.roomId != room.roomId) return;
             foreach (var player in snapshot.players)
             {
                 if (player.roomId != entity.roomId || player.identity != room.Identity) continue;
+                if (actor.identity != player.identity || actor.roomId != player.roomId)
+                    ClearEncounter();
+                // Shared HP delta, not a claim about who landed the hit. A switch,
+                // a rejected attack or a duplicate snapshot cannot refresh it.
+                if (slime != null && entity.revision > slime.revision && entity.health < slime.health)
+                {
+                    damage = slime.health - entity.health;
+                    damageUntil = Time.unscaledTime + 1.5f;
+                }
                 slime = entity;
                 if (actor.identity == player.identity && player.health < actor.health)
                     hitUntil = Time.unscaledTime + 1.5f;
                 actor = player;
-                if (slime.health == 0) return;
+                if (slime.health == 0)
+                {
+                    if (model != null) model.SetActive(false);
+                    return;
+                }
                 if (model == null) model = CreateSlime();
                 model.transform.position = new Vector3(slime.x * tileSize, .55f, slime.y * tileSize);
                 model.SetActive(true);
                 return;
             }
+            ClearEncounter();
         }
 
         private GameObject CreateSlime()
@@ -73,7 +95,7 @@ namespace PrototypeNight
 
         private void Update()
         {
-            if (slime == null || slime.health == 0) return;
+            if (slime == null || slime.health == 0 || actor.health == 0) return;
             var next = actor.actionSeq + 1;
             if (actor.loadout == 0)
             {
@@ -128,9 +150,16 @@ namespace PrototypeNight
                 var hint = hammer ? "2 dmg, 2s" : "1 dmg, 0s";
                 status = $"Slime: {slime.health} HP | Knight: {actor.equipment} | Q: {other} | Space: Attack | Adjacent, {hint}";
             }
-            GUI.Box(new Rect(12, 54, 520, 36), status);
+            GUI.Box(new Rect(12, 54, 600, 36), status);
             var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
             GUI.Box(new Rect(12, 94, 260, 30), $"Your HP: {actor.health}{hit}");
+            if (Time.unscaledTime < damageUntil)
+                GUI.Box(new Rect(276, 94, 200, 30), $"Slime lost {damage} HP");
+            else if (slime.health > 0 && actor.loadout != 0)
+            {
+                var steps = Mathf.Abs(actor.x - slime.x) + Mathf.Abs(actor.y - slime.y);
+                GUI.Box(new Rect(276, 94, 200, 30), steps == 1 ? "Adjacent" : $"Distance: {steps} steps");
+            }
         }
     }
 }
