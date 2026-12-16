@@ -109,8 +109,10 @@ function fixture(){
               assert.equal(q.expected,slot.generation)
               assert.equal(q.moduleSha256,moduleSha256)
               const saving=q.kind==='suspend'
-              Object.assign(slot,{writer:saving&&f.badWriter?'bad':connectionId.toHexString(),
+              const apply=()=>Object.assign(slot,{writer:saving&&f.badWriter?'bad':connectionId.toHexString(),
                 phase:saving?'suspended':'active',generation:q.expected+1n,saved:saving?{}:undefined})
+              if(saving && f.deferReceipt)f.applyReceipt=apply
+              else apply()
             }
           }:{
             async moveIntent(q){events.push(['move',q]);db.playersInMyRoom.update()},
@@ -201,6 +203,19 @@ test('pinned compiled Solo entry -> sandbox preload -> main -> bound player only
   assert.equal(f.events.at(-1),'resume')
   assert.equal(f.events.filter(x=>x==='publish').length,1)
   await next.close()
+})
+
+test('a resolved suspend reducer alone cannot seal or stop before confirmed state',async()=>{
+  const f=fixture(),s=session(f,()=>{})
+  await s.open()
+  f.deferReceipt=true
+  const closing=s.close()
+  await tick()
+  assert.equal(f.events.at(-1),'suspend')
+  assert.equal(f.lease.blob,undefined)
+  f.applyReceipt()
+  await closing
+  assert.deepEqual(f.events.slice(-3),['suspend','sealed','stopped'])
 })
 
 test('insecure vault, altered module, wrong actor or suspended DB and unconfirmed save fail closed',async()=>{

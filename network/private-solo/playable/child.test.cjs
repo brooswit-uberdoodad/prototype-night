@@ -111,7 +111,7 @@ test('exclusive profile, partial enrollment, no create on reopen, durable CAS an
   for(const m of ['create','reopen'])assert.throws(()=>claimProfile(half,m))
 })
 
-test('actual supervisor and local-child: keyring first, start once, clear, suspend gate, restart without publish',async()=>{
+async function exercise(fault){
   const temp=profile(), dir=path.join(temp,'sv-playtest-'+runId)
   fs.mkdirSync(dir,{mode:0o700})
   const events=[]
@@ -122,7 +122,12 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
     realpathSync:file=>resource(file)!==file?file:fs.realpathSync(file),
     openSync:(file,flags)=>fs.openSync(resource(file),flags),
     statSync:file=>fs.statSync(resource(file))}
-  let running=false,drained=true
+  let running=false,drained=true,closing=false,proofs=0
+  const signals=[],deadlines=[]
+  function deadline(fn,ms){
+    deadlines.push(ms)
+    return setImmediate(fn)
+  }
   function spawn(file,args,opts){
     assert.equal(resource(file),native)
     assert.deepEqual(args,['start','--listen-addr','127.0.0.1:3000','--data-dir',
@@ -135,14 +140,22 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
     running=true
     events.push('start')
     return Object.assign(new EventEmitter(),{pid:777,exitCode:null,signalCode:null,kill(signal){
-      assert.equal(signal,undefined)
-      this.signalCode='SIGTERM';running=false;this.killed=true
-      events.push('stop');this.emit('exit',null,this.signalCode)
+      signals.push(signal)
+      if(fault==='refused')return false
+      this.killed=true
+      if(fault==='timeout')return true
+      if(fault==='error'){this.emit('error',Error('mock'));return true}
+      this.signalCode=fault==='signalled'?'SIGTERM':null
+      this.exitCode=this.signalCode?null:fault==='nonzero'?1:0
+      running=false
+      events.push('stop');this.emit('exit',this.exitCode,this.signalCode)
+      return true
     }})
   }
   const mocks={
     'node:fs':disk,'node:os':{networkInterfaces:()=>({lo:[]})},'node:child_process':{spawn},ws:{},
-    './owned-transport.cjs':{loop,vacant:()=>!running,owned:()=>running?'123':false,
+    './owned-transport.cjs':{loop,vacant:()=>!running && !(closing && fault==='busy'),
+      owned:()=>running && (closing && ++proofs===2 && fault==='changed'?'456':'123'),
       transport:()=>({issue(){events.push('issue')},publish(){events.push('publish');return true},
         drained:()=>drained,cancel(){}})},
     './private-profile.cjs':{...require('./private-profile.cjs'),signer(){
@@ -155,8 +168,8 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
     ['module','require','process'])(portable,requireHere,main)
   mocks['./portable-lease.cjs']=portable.exports
   vm.compileFunction(fs.readFileSync(path.join(__dirname,'linux-child.cjs'),'utf8'),
-    ['module','require','process','__dirname'])(loaded,k=>mocks[k]??requireHere(k),
-      main,__dirname)
+    ['module','require','process','__dirname','setTimeout','clearTimeout'])(loaded,k=>mocks[k]??requireHere(k),
+      main,__dirname,deadline,clearImmediate)
   let backend='basic_text'
   const electron={app:{isReady:()=>true,isPackaged:true,getPath:k=>k==='temp'?temp:dir},
     safeStorage:{isEncryptionAvailable:()=>true,getSelectedStorageBackend:()=>backend}}
@@ -180,7 +193,19 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
   assert(await first.commitEncrypted(dummy(2)))
   drained=false
   await assert.rejects(first.stopOwned())
+  assert.deepEqual(signals,[])
   drained=true
+  closing=true
+  if(fault){
+    await assert.rejects(first.stopOwned())
+    await assert.rejects(first.stopOwned())
+    assert.deepEqual(signals,fault==='changed'?[]:['SIGINT'])
+    assert.deepEqual(deadlines,fault==='changed'?[]:[5000])
+    assert.equal(first.current(),false)
+    assert(fs.statSync(dir+'/private-gameplay-v1/in-use').isDirectory())
+    assert.throws(()=>claim('reopen').prepare())
+    return
+  }
   assert(await first.stopOwned())
   const again=claim('reopen')
   again.prepare()
@@ -190,6 +215,11 @@ test('actual supervisor and local-child: keyring first, start once, clear, suspe
   await assert.rejects(again.publish('',{},again.moduleBytes))
   assert(await again.commitEncrypted(dummy(4)))
   assert(await again.stopOwned())
+  assert.deepEqual(signals,['SIGINT','SIGINT'])
   assert.deepEqual(events,['start','clear','issue','issue','publish','stop','start','clear','stop'])
   assert.equal(running,false)
-})
+}
+test('actual Linux supervisor: sealed and drained before SIGINT; clean exit permits reopen',()=>exercise())
+for(const fault of ['changed','refused','error','timeout','signalled','nonzero','busy']){
+  test('Linux stop holds lease without retry or escalation: '+fault,()=>exercise(fault))
+}
