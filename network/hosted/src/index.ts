@@ -160,9 +160,12 @@ function effect(result:number | {health:number, cooldownMicros:bigint}) {
   return typeof result === 'number' ? {health:result, cooldownMicros:0n} : result;
 }
 
-// Games opt in using their own choice numbers. Existing rules need no new export.
+// Games opt in using their own choice numbers and replay placement. Keep
+// identities and other rooms out of the placement hook.
+type Tile = {x:number, y:number};
 const rules: typeof game & {
   encounterRequest?: (choice:number) => 'recover' | 'next' | undefined
+  nextEntity?: (origin:Tile, requester:Tile, occupied:Tile[]) => Tile & {health:number}
 } = game;
 
 // One sequence stream per actor. Only zero can trigger a primary action.
@@ -189,9 +192,11 @@ export const actionIntent = db.reducer({sequence:t.u32(), choice:t.u32()}, (ctx,
   if (!actor.health) return;
   if (request === 'next') {
     if (current.health) return;
-    const next = initialEntity(spawn);
-    if (!next?.health || !safe(next.x,next.y)) return;
     const players = [...ctx.db.player.iter()].filter(p => p.roomId === roomId);
+    const next = rules.nextEntity
+      ? rules.nextEntity(spawn,{x:actor.x,y:actor.y},players.map(({x,y}) => ({x,y})))
+      : initialEntity(spawn);
+    if (!next?.health || !safe(next.x,next.y)) return;
     const point = availableStart(roomId,players,{roomId,x:next.x,y:next.y});
     if (!point) return;
     // Replace only the defeated entity. Never re-host, heal the room,
