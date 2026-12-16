@@ -59,6 +59,7 @@ function load(file,arch,rt){
   const imports={'./solo.json':config,'./darwin-2.8.3.json':{[arch]:pins},
     'node:http':http,'node:child_process':cp,'./local-child.cjs':require('../local-child.cjs'),
     './private-runtime.cjs':rt,'node:crypto':{...crypto,generateKeyPairSync:()=>({privateKey:'mock',publicKey:'mock'})}}
+  if (file==='private-runtime.cjs') imports['./schema.cjs']=load('../schema.cjs',arch)
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),{
     module,process:{platform:'darwin',arch,getuid:process.getuid},Buffer,setTimeout,clearTimeout,
     __dirname:appDir,require:k=>imports[k]??require(k)})

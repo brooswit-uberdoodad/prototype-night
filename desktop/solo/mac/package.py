@@ -4,6 +4,8 @@ import hashlib, json, os, plistlib, re, shutil, stat, tempfile, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent))
+from launcher import wrappers
 RUNTIMES = {
     "darwin-arm64": "6ccded869a1211225ae94258a0988429fe02aedbdafd979e09fb91c9445a01b3",
     "darwin-x64": "1c1610dd4f2176690ad8b89a4db62f1beef155c05db372bd5c5c4493f5bc3091",
@@ -124,10 +126,8 @@ def populate(root,arch,profile,unity,module,electron,db,notices):
     put(app/'package.json',json.dumps(package,indent=2).encode())
     put(app/'solo.json',raw)
     put(app/'web.json',web)
-    for name in ['authority.cjs','local-child.cjs','main.cjs','preload.cjs','private-boot.cjs']:
-        put(app/name,read(HERE.parent/name))
-    for name in ['private-runtime.cjs','darwin-2.8.3.json']:
-        put(app/name,read(HERE/name))
+    for name,source in wrappers('darwin-'+arch).items():
+        put(app/name,read(source))
     put(app/'sidecar/module.js',read(module,cfg['moduleSha256']))
     for name,pin in NOTICES.items():
         put(app.parent/'notices'/name,read(notices/name,pin))

@@ -1,0 +1,34 @@
+# Private Solo packaging
+
+Use Python 3.11+ on the offline builder, with trusted local files only:
+
+    python3 -IB package_solo.py TARGET GAME/desktop/solo-targets.json WEB MODULE ELECTRON RUNTIME SDK_NOTICES [--helper EXE --go-notice COPYRIGHT]
+
+Without --out this is a read-only input check. WEB contains web.json and game/;
+MODULE is the pinned JS bundle. ELECTRON is the target-specific 45.7.0 ZIP.
+SDK_NOTICES is the pinned dependency directory. RUNTIME for 2.8.3 is:
+
+- linux-x64: directory containing the two native Linux executables.
+- win32-x64: upstream ZIP; also pass the pinned solo-host.exe and Go notice.
+- darwin-arm64 or darwin-x64: matching upstream tar.gz.
+
+Only when a new private build is authorized, append --out NEW_DIRECTORY.
+An existing output is refused. A failed run can leave partials: only candidate.json
+marks a completed packaging call, never native verification or publication.
+Do not reuse historical hashes for new packages. Verify prior artifacts separately
+with the game's check-frozen.py. No timer, release or desktop link consumes this entry.
+
+The selector in launcher.py is build-time only. All four apps keep the same
+sandboxed main, preload, origin-scoped authority and zero-argument start().
+The selected private-boot.cjs returns ready, exited and idempotent stop().
+POSIX shares guarded initialization, private module-scoped userData and schema;
+Linux checks process/socket inodes, Darwin uses the fixed OS lsof tool. Windows
+retains the pinned helper, Job Object, process ownership checks, ACL-protected
+local profile, private pipe and bounded stop. No fallback or system DB discovery.
+Readiness proves the service, not graphics or persistence of an encounter.
+
+Offline checks: python3 -IB test-matrix.py, node test.cjs, node mac/test.cjs,
+node test-linux.cjs LINUX_RUNTIME_DIR, node windows/test-boot.cjs, and
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go test . in windows/.
+Missing OS libraries, platform security policy and real child cleanup still need
+normal, separately approved per-platform tests.
