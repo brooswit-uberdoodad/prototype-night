@@ -52,16 +52,22 @@ function verifyClient(root,pins){
   }
   check(wanted.has('index.js') && fs.readdirSync(path.join(root,'client')).length===wanted.size)
 }
-async function openDeveloperWindow({enabled,electron,runId,web,pins,claim}){
-  check(enabled===true && process.type==='browser' && process.platform==='linux' && process.arch==='x64' &&
-    typeof claim==='function' &&
-    process.getuid()!==0 && /^[a-f0-9]{32}$/.test(runId))
+async function openDeveloperWindow({enabled,electron,runId,web,pins,claim,windowsMode}){
+  const windows=process.platform==='win32'
+  check(enabled===true && process.type==='browser' && process.arch==='x64' &&
+    typeof runId==='string' && /^[a-f0-9]{32}$/.test(runId))
+  if(windows)check(process.versions.electron==='45.7.0' && claim===undefined &&
+    (windowsMode==='create'||windowsMode==='reopen'))
+  else check(process.platform==='linux' && windowsMode===undefined &&
+    typeof claim==='function' && process.getuid()!==0)
   const {app,BrowserWindow,protocol}=electron
   check(app.isPackaged && !app.isReady() && pins.profile==='solo-gameplay-dev-v1')
   const profile=path.join(app.getPath('temp'),'sv-playtest-'+runId)
-  const stat=fs.lstatSync(profile)
-  check(stat.isDirectory() && stat.uid===process.getuid() && !(stat.mode&0o077) &&
-    fs.realpathSync(profile)===profile)
+  if(!windows){
+    const stat=fs.lstatSync(profile)
+    check(stat.isDirectory() && stat.uid===process.getuid() && !(stat.mode&0o077) &&
+      fs.realpathSync(profile)===profile)
+  }
   const handle=webHandler(web,pins)
   verifyClient(__dirname,pins)
   // No dependency fallback to the operator's system installation.
@@ -72,6 +78,14 @@ async function openDeveloperWindow({enabled,electron,runId,web,pins,claim}){
   pinned(ws,'70a117e957f85622a6fe2be39afb9597489965fe3fe6ebefd84adb8f0d9d114a')
   const {DbConnection}=require('./client/index.js')
   const {Identity}=require('spacetimedb')
+  if(windows){
+    const {prepareProfile}=require('./windows/profile.cjs')
+    const {claimProtectedWindows}=require('./windows/provider.cjs')
+    const moduleBytes=pinned(path.join(process.resourcesPath,'private-solo','module.js'),pins.moduleSha256)
+    const WS=require('ws')
+    check(prepareProfile({enabled,app,mode:windowsMode,runId})===profile)
+    claim=scope=>claimProtectedWindows({...scope,enabled,mode:windowsMode,pins,electron,moduleBytes,WS})
+  }
   app.setPath('userData',profile)
   app.setPath('sessionData',profile)
   check(app.requestSingleInstanceLock())
