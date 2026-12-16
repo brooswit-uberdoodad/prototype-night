@@ -1,0 +1,58 @@
+{
+  "schema": "private-solo-pair-v2",
+  "publishable": false,
+  "sources": {
+    "engine": {
+      "commit": "c68c9985883766ff0972793443be1c562d33c2a0",
+      "tree": "6272d2984d6b4bed86a2366f371375ca00b7c6ee"
+    },
+    "game": {
+      "commit": "917c626e9a0e903383a8321a1e82e9c652aaf2e6",
+      "tree": "cdaec8dcfeea536721346b5161f9db1695e025a1"
+    },
+    "packageTree": "8f20577699f7cb9c41a7954de334c165f085a238",
+    "lockSha256": "762689befb2dc96e1feb6fcf8bb8cfa2bc635e44ff2cee20962e622142b9a295"
+  },
+  "unity": "6000.3.30f1",
+  "electron": "45.7.0",
+  "spacetimedb": "2.8.3",
+  "targets": [
+    "linux-x64",
+    "win32-x64",
+    "darwin-arm64",
+    "darwin-x64"
+  ],
+  "config": {
+    "name": "prototype-night-private-solo",
+    "productName": "Prototype Night Private Solo",
+    "version": "0.1.0-solo.2",
+    "database": "prototype-night-solo",
+    "moduleSha256": "82c2a5e79ba3c477572a6207279676da84034f81c057a01f5f8d76e5eca15877"
+  },
+  "mac": {
+    "appId": "nexus.brooswit.prototype-night.private-solo",
+    "macBuild": 2
+  },
+  "windows": {
+    "target": "win32-x64",
+    "database": "prototype-night-solo",
+    "moduleSha256": "82c2a5e79ba3c477572a6207279676da84034f81c057a01f5f8d76e5eca15877",
+    "helperSha256": null
+  },
+  "pathsSha256": "bd624c748ca36fe81969e5ba70fc72b8aeae7d78643c47e55efaec808a427058",
+  "overlaySha256": "a2d60677380cbf15446b5ccb9feec6a7812b02ccb95e9272b57b24d1269ae8ba",
+  "outputs": {
+    "browser": {
+      "channel": "staging",
+      "define": "STATIC_VOID_BROWSER",
+      "manifestSha256": null,
+      "digest": null
+    },
+    "private-solo": {
+      "channel": "private-solo",
+      "define": "STATIC_VOID_DESKTOP_SOLO",
+      "manifestSha256": null,
+      "digest": null
+    }
+  }
+}
