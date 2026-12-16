@@ -58,7 +58,13 @@ class Dispatch
             Frame(uri+" pending");
             // Simulate an admitted transport callback, not address validation.
             session.StaticVoidSession_OnConnected("{}");
+            Input.mouseY = 3;
             Frame(uri+" connected",dx:-1,yaw:270);
+            if (player.transform.localEulerAngles.x == 0) throw new Exception("missing pitch");
+            Input.mouseY = 0;
+            player.ResetNetworkInput();
+            Frame(uri+" fresh input",dy:1,advance:.01f);
+            if (player.transform.localEulerAngles.x != 0) throw new Exception("inherited pitch");
             session.Disconnect();
             Frame(uri+" disconnected");
         }

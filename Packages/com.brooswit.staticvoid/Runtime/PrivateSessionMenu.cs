@@ -15,7 +15,8 @@ namespace StaticVoid
         private StaticVoidRoomSession session;
         private string[] interfaces = new string[0];
         private string choice = "", address = "", mode = "", status = "", hosting = "";
-        private bool waiting, playing;
+        private bool waiting, playing, stopping;
+        private Vector3 initialFacing;
         private float deadline;
         private Vector2 scroll;
 
@@ -35,6 +36,7 @@ namespace StaticVoid
             player.enabled = false;
             session = gameObject.AddComponent<StaticVoidRoomSession>();
             player.session = session;
+            initialFacing = facing;
             player.transform.rotation = Quaternion.LookRotation(facing);
             var view = gameObject.AddComponent<StaticVoidReplicatedMovement>();
             view.enabled = false;
@@ -85,7 +87,9 @@ namespace StaticVoid
         {
             if (deadline > 0 && Time.realtimeSinceStartup >= deadline)
                 Leave("No session response. Check the host and port 3000.");
-            if (playing && Input.GetKeyDown(KeyCode.Escape)) Leave("");
+            // Before "ready" the native menu may still be confirming a host.
+            // Once approved, a pending connection or retry can be cancelled too.
+            if ((playing || deadline > 0) && Input.GetKeyDown(KeyCode.Escape)) Leave("");
         }
 
         private void Refresh()
@@ -110,12 +114,14 @@ namespace StaticVoid
             if (mode == "") return;
             mode = hosting = "";
             playing = player.enabled = false;
-            waiting = true;
+            waiting = stopping = true;
             deadline = 0;
             status = message;
             session.Disconnect();
             session.databaseUri = null;
             player.ResetNetworkInput();
+            player.transform.rotation = Quaternion.LookRotation(initialFacing);
+            if (message == "") address = choice = "";
             StaticVoid_LanMenu("stop", "");
         }
 
@@ -125,14 +131,20 @@ namespace StaticVoid
                 interfaces = System.Array.FindAll(reply.Substring(11).Split(','), IsLan);
                 return;
             }
-            if (reply == "stopped") { waiting = false; return; }
-            if (reply == "stop-error") { status = "Could not confirm shutdown. Close the app."; return; }
+            if (reply == "stopped" || reply == "stop-error") {
+                if (!stopping) return;
+                stopping = false;
+                if (reply == "stopped") waiting = false;
+                else status = "Could not confirm shutdown. Close the app.";
+                return;
+            }
             if (mode == "" || !waiting) return;
             if (!reply.StartsWith("ready:") || !IsLan(reply.Substring(6))) {
                 Leave("LAN selection declined or unavailable.");
                 return;
             }
             session.databaseUri = "ws://" + reply.Substring(6) + ":3000";
+            status = "Connecting…";
             deadline = Time.realtimeSinceStartup + 12;
         }
 
@@ -161,7 +173,8 @@ namespace StaticVoid
             address = GUI.TextField(new Rect(30,302,284,38),address,128);
             if (GUI.Button(new Rect(326,302,144,38),"Join")) Request("join",address);
             GUI.enabled = true;
-            GUI.Label(new Rect(30,356,445,68),status);
+            GUI.Label(new Rect(30,356,445,68), stopping ? "Leaving…" :
+                deadline > 0 ? status + "   Esc: Cancel" : status);
             GUI.EndGroup();
         }
     }

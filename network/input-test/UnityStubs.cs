@@ -50,9 +50,9 @@ namespace UnityEngine
     }
     public static class Time { public static float time, deltaTime = .016f; }
     public static class Input {
-        public static float vertical = 1;
+        public static float vertical = 1, mouseY;
         public static float GetAxisRaw(string s) => s=="Vertical" ? vertical : 0;
-        public static float GetAxis(string s) => 0;
+        public static float GetAxis(string s) => s == "Mouse Y" ? mouseY : 0;
     }
     public static class Mathf {
         public static int Abs(int n) => System.Math.Abs(n);

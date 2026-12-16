@@ -15,8 +15,12 @@ namespace StaticVoid
         private float nextNetworkIntent;
         private CharacterController controller;
 
-        // A different session must not inherit the last step's rate limit.
-        internal void ResetNetworkInput() => nextNetworkIntent = 0f;
+        // Explicit leave only. Automatic reconnect keeps the player's view.
+        internal void ResetNetworkInput()
+        {
+            nextNetworkIntent = 0f;
+            pitch = 0f;
+        }
 
         private void Awake()
         {
