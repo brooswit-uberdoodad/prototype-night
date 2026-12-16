@@ -8,6 +8,12 @@ export function initialEntity(origin:Tile) {
 export const turnMicros = 1_000_000n;
 export const initialPlayerHealth = 3;
 
+// The client can request a transition, never supply a tile or HP.
+export function encounterRequest(choice:number): 'recover' | 'next' | undefined {
+  if (choice === 10) return 'recover';
+  if (choice === 11) return 'next';
+}
+
 // Test reach at both the provoking hit and the following turn.
 export function counterDamage(slime:Tile, attacker:Tile):number {
   return distance(slime,attacker) === 1 ? 1 : 0;
