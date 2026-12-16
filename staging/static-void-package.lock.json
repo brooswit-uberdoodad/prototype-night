@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-private-lan-current",
+  "snapshot": "embedded-private-menu-reuse",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
   "base": "c68c9985883766ff0972793443be1c562d33c2a0",
-  "commit": "0aace04f516e46792a470358c7d0e92f44b70485",
-  "tree": "062c59abba984efb0068379407bfff448cdab758",
-  "patchSha256": "935790d3fa900fb91af747e7e862e4a344afa3fa5b5514c2d4115775a31aacf7",
+  "commit": "4fa9a4e4116c3862a3132d85acefd373e30409c1",
+  "tree": "ed411d41264abb80695dd370ed1a2ff80668d358",
+  "patchSha256": "063bf1c821625f6d2578a6c98b57409172ff3ac1c3cd42863d99e570e1fdafde",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -123,6 +123,14 @@
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionContracts.cs.meta",
       "sha256": "86654e98a28650d44901dd43380813250a3aa1f78d2e078ab782e00591db9612"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionMenu.cs",
+      "sha256": "3ff0762f3bea24908d1f3f0d6665522cfd7e8ad8d15d12cf5f8f2db4b727e20a"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionMenu.cs.meta",
+      "sha256": "162d9441b811a6a554f51b46f4fb082621799f323bd25b584cf2be5c62c57616"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/package.json",
