@@ -15,10 +15,11 @@ type Command = Readonly<Scope & {
   expected: bigint;
 }>;
 type Receipt = Command & { committed: true; generation: bigint };
+export type { Command, Receipt, Session };
 type OwnedChild = {
   // Authenticated transport, not a claim made by the first loopback client.
   connect(signal: AbortSignal): Promise<Session>;
-  // The future adapter must revalidate the binding and run planSlot against
+  // The adapter must revalidate the binding and run planSlot against
   // current rows inside the CAS transaction. Acknowledge only AFTER commit.
   transition(command: Command, signal: AbortSignal): Promise<Receipt>;
   stop(reason: 'orderly' | 'cleanup'): void; // request only; exited confirms termination

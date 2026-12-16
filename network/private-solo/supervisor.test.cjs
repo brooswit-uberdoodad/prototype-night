@@ -4,7 +4,8 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const {join} = require('node:path')
 const {soloSupervisor} = require(join(process.argv[2],'supervisor.js'))
-const {planSlot} = require(join(process.argv[2],'slot.js'))
+const {slotAdapter} = require(join(process.argv[2],'transaction.js'))
+const {storage,transport} = require('./transaction.fixture.cjs')
 const scope = {boundOwner:'a'.repeat(64),moduleSha256:'b'.repeat(64),roomId:'solo',seed:17}
 const initial = {
   player:{x:2,y:2,health:3,loadout:0,equipment:'',manualEquipment:false,actionSeq:0},
@@ -19,7 +20,7 @@ function deferred() {
 // Shared in-memory lease + fake owned child. Only the fake server sees live rows.
 function fixture() {
   const events = []
-  const f = {events,locked:false,children:0,fresh:true,owner:scope.boundOwner,now:10n}
+  const f = {...storage(scope,initial),events,locked:false,children:0,owner:scope.boundOwner}
   const io = {
     acquire() {
       if (f.locked) return
@@ -40,6 +41,8 @@ function fixture() {
       const exit = deferred()
       f.exit = exit.resolve
       const connection = String(++f.children)
+      f.connection = connection
+      const apply = transport(slotAdapter,f,{get verifiedOwner(){return f.owner},connection})
       events.push('spawn')
       return {
         exited:exit.promise,
@@ -56,15 +59,7 @@ function fixture() {
         async transition(cmd,signal) {
           events.push(cmd.kind)
           if (f.before) await f.before(cmd,signal)
-          signal.throwIfAborted()
-          const ctx = {...scope,connection,verifiedOwner:f.owner,freshProvision:f.fresh,
-            now:f.now,turnMicros:100n,validEncounter:p => p.player.x < 10}
-          const plan = planSlot(f.slot,ctx,{kind:cmd.kind,generation:cmd.expected,initial,live:f.live})
-          if (!plan) throw Error('transaction rejected')
-          f.slot = plan.slot
-          f.live = plan.live
-          f.fresh = false
-          const ack = {...cmd,committed:true,generation:f.slot.generation}
+          const ack = await apply(cmd,signal)
           if (f.after) await f.after(ack,signal)
           events.push('ack:'+cmd.kind)
           return ack

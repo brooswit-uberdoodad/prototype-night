@@ -24,6 +24,7 @@ type Header = Scope & { version: 1; generation: bigint };
 type Active = Header & { phase: 'active'; connection: string };
 type Suspended = Header & { phase: 'suspended'; saved: Encounter; recovery: bigint };
 type Slot = Active | Suspended;
+export type { Context, Encounter, Live, Slot };
 type Request =
   | { kind: 'create'; initial: Encounter }
   | { kind: 'suspend'; generation: bigint; live: Live }
