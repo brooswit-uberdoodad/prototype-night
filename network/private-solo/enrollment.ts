@@ -1,8 +1,8 @@
 // Private Electron-main contract only; deliberately not wired to any launcher.
 import { validScope, type Scope } from './slot';
 
-type Target = Readonly<Omit<Scope, 'boundOwner'> & { database: string }>;
-type Proof = {
+export type Target = Readonly<Omit<Scope, 'boundOwner'> & { database: string }>;
+export type Proof = {
   // From the fresh SDK connection, NOT caller claims or cached rows.
   database: string; identity: string; connection: string;
   confirmed: true; applied: true;
@@ -48,6 +48,24 @@ function identity(raw: string): string {
   return id;
 }
 
+export function validTarget({ database, moduleSha256, roomId, seed }: Target): boolean {
+  return typeof database === 'string' && /^[a-z0-9-]{1,64}$/.test(database) &&
+    typeof moduleSha256 === 'string' && /^[a-f0-9]{64}$/.test(moduleSha256) &&
+    typeof roomId === 'string' && !!roomId && Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff;
+}
+
+export function confirmOwner(proof: Proof, database: string, boundOwner: string,
+                             generation: bigint, writer: string): string {
+  if (proof.database !== database || proof.confirmed !== true || proof.applied !== true ||
+      identity(proof.identity) !== boundOwner || typeof proof.connection !== 'string' ||
+      !/^[a-f0-9]{32}$/.test(proof.connection) || /^0+$/.test(proof.connection) ||
+      !Array.isArray(proof.rows) || proof.rows.length !== 1) throw Error();
+  const row = proof.rows[0];
+  if (identity(row.publisher) !== boundOwner || row.generation !== generation ||
+      row.writer !== writer) throw Error();
+  return proof.connection;
+}
+
 export function firstEnrollment(input: Target, main: Main, timeoutMs: number) {
   const { database, moduleSha256, roomId, seed } = input;
   const target = Object.freeze({ database, moduleSha256, roomId, seed });
@@ -56,11 +74,7 @@ export function firstEnrollment(input: Target, main: Main, timeoutMs: number) {
   return async function enroll(): Promise<Readonly<Scope>> {
     try {
       if (used || arguments.length || !Number.isSafeInteger(timeoutMs) ||
-          timeoutMs < 1 || timeoutMs > 60_000 ||
-          typeof database !== 'string' || !/^[a-z0-9-]{1,64}$/.test(database) ||
-          typeof moduleSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(moduleSha256) ||
-          typeof roomId !== 'string' || !roomId || !Number.isInteger(seed) ||
-          seed < 0 || seed > 0xffffffff) throw Error();
+          timeoutMs < 1 || timeoutMs > 60_000 || !validTarget(target)) throw Error();
       used = true;
       const controller = new AbortController();
       const { signal } = controller;
@@ -84,13 +98,7 @@ export function firstEnrollment(input: Target, main: Main, timeoutMs: number) {
         if (publication.published !== true || publication.moduleSha256 !== moduleSha256) throw Error();
         const proof = await publisher.confirmedReceipt(path+'/subscribe?compression=None&confirmed=true', signal);
         check();
-        if (proof.database !== database || proof.confirmed !== true || proof.applied !== true ||
-            identity(proof.identity) !== boundOwner || typeof proof.connection !== 'string' ||
-            !/^[a-f0-9]{32}$/.test(proof.connection) || /^0+$/.test(proof.connection) ||
-            !Array.isArray(proof.rows) || proof.rows.length !== 1) throw Error();
-        const row = proof.rows[0];
-        if (identity(row.publisher) !== boundOwner || row.generation !== 0n || row.writer !== '') throw Error();
-        return { publisher, scope, connection:proof.connection };
+        return { publisher, scope, connection:confirmOwner(proof, database, boundOwner, 0n, '') };
       };
 
       let timer: ReturnType<typeof setTimeout> | undefined;
