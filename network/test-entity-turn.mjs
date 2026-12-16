@@ -538,3 +538,40 @@ advance();advance()
 assert.equal(actor().equipment,'Knife')
 assert.equal(actor().actionSeq,6)
 console.log('PASS Auto Archer can open at range before the replay slime closes in')
+
+// The host starts three steps away and the guest four. No fabricated HP.
+for (const role of [2,3]) {
+  restart()
+  act(A,1,2);act(B,1,role)
+  act(A,2);act(A,3);act(A,4);act(A,5,nextRound)
+  const fresh=slime(), running=clock()
+  assert.deepEqual([fresh.x,fresh.y,fresh.health,actor(B).x,actor(B).y],[10,5,4,7,4])
+  api.moveIntent(A,{dx:0,dy:1}) // both now four steps away
+  assert.deepEqual([actor().x,actor().y],[7,6])
+  act(B,2);act(B,2)
+  assert.deepEqual(slime(),{...fresh,health:2,revision:fresh.revision+1})
+  assert.equal(recovery(),role===3 ? system.timestamp.microsSinceUnixEpoch+2_000_000n : 0n)
+  if (role===3) {
+    act(B,3)
+    assert.equal(slime().health,2)
+  }
+  act(A,6)
+  assert.equal(slime().health,1)
+  assert(!pending() && clock()===running)
+  assert.equal(slime('beta'),otherSlime)
+  assert.equal(actor(C),otherRoom)
+}
+const {primaryAction}=modules['./rules']
+for (const equipment of ['Bow','Spark']) {
+  const shot=(x,y,hp=4)=>{
+    const hit=primaryAction({x:7,y:5,equipment},{x,y,health:hp})
+    return typeof hit==='number' ? hit : hit.health
+  }
+  assert.equal(shot(10,5),3)
+  assert.equal(shot(12,5),2)
+  assert.equal(shot(12,5,3),2)
+  assert.equal(shot(13,5),4)
+  assert(safe(9,7) && safe(11,9) && !safe(10,7))
+  assert.equal(primaryAction({x:9,y:7,equipment},{x:11,y:9,health:4}),4)
+}
+console.log('PASS replay opening: one per room, Bow/Spark, range, wall, cooldown, duplicate and second shooter')

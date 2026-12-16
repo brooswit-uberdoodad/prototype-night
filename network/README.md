@@ -16,7 +16,7 @@ normal range; it never silently swaps. Bow range is 2-5 Manhattan steps.
 The Wizard starts with Spark (1 damage, 1-5 steps, 2s recovery). **Q** switches
 between Spark (choice 6) and Burst (choice 7). Burst hits the same slime for
 2 damage only on a cardinally adjacent tile and takes 3s to recover. A wall
-or blocked corner stops a shot. Archer hits deal 1 damage.
+or blocked corner stops a shot. Archer hits normally deal 1 damage.
 Both spells share one server cooldown per Wizard. Switching does not cast,
 start or reset recovery. Early casts are consumed, not queued; misses do
 not start recovery. Same-identity resume retains the spell and cooldown.
@@ -54,6 +54,10 @@ source reference for this new hosted module. No old deployment or save is upgrad
   from the requester, then two, then the usual free-spawn search. Everyone
   keeps HP, class, manual selection, position and recovery deadline. An Auto
   Archer tracks the new distance. Players can reposition between fights.
+- **Long opening:** while the replay slime still has all 4 HP, a clear
+  Bow or Spark hit from 4–5 grid steps deals 2 damage instead of 1.
+  Any damaging hit closes that opportunity for the room. Moving into range
+  or missing does not spend it. Existing line of sight and cooldowns apply.
 - HP can reach zero across fights. A downed player stays subscribed but
   cannot move, attack, switch or advance. **R** (choice 10) restores just
   that player at an available spawn with full HP. Reconnecting never revives.

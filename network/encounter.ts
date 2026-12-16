@@ -7,6 +7,7 @@ export function initialEntity(origin:Tile) {
 
 export const turnMicros = 1_000_000n;
 export const initialPlayerHealth = 3;
+const replayHealth = 4;
 
 // The client can request a transition, never supply a tile or HP.
 export function encounterRequest(choice:number): 'recover' | 'next' | undefined {
@@ -45,7 +46,7 @@ const distance = (a:Tile, b:Tile) => Math.abs(a.x-b.x) + Math.abs(a.y-b.y);
 // without a round counter or any assumption about entity revision numbers.
 export function nextEntity(origin:Tile, requester:Tile, occupied:Tile[]) {
   const first = initialEntity(origin);
-  const health = first.health + 1;
+  const health = replayHealth;
   for (const range of [3,2]) {
     for (const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]) {
       let at = requester;
@@ -104,12 +105,17 @@ function clearLine(a:Tile,b:Tile) {
 
 export function primaryAction(actor:Tile & {equipment:string}, slime:Tile & {health:number}) {
   const d=distance(actor,slime);
-  if (actor.equipment==='Spark' && slime.health>0 && d>=1 && d<=5 && clearLine(actor,slime))
-    return {health:slime.health-1, cooldownMicros:2_000_000n};
+  const spark=actor.equipment==='Spark';
+  if (spark || actor.equipment==='Bow') {
+    if (!slime.health || d<(spark?1:2) || d>5 || !clearLine(actor,slime)) return slime.health;
+    // Only a pristine replay slime has 4 HP. The first hit closes the opening
+    // for everyone, even if another player acts on the same server turn.
+    const health=slime.health-(slime.health===replayHealth && d>=4 ? 2 : 1);
+    return spark ? {health, cooldownMicros:2_000_000n} : health;
+  }
   if ((actor.equipment==='Burst' || actor.equipment==='Hammer') &&
       slime.health>0 && d===1 && clearLine(actor,slime))
     return {health:Math.max(0,slime.health-2), cooldownMicros:actor.equipment==='Hammer' ? 2_000_000n : 3_000_000n};
-  const hit=actor.equipment==='Bow' ? d>=2 && d<=5 && clearLine(actor,slime)
-    : (actor.equipment==='Knife' || actor.equipment==='Sword') && d===1;
+  const hit=(actor.equipment==='Knife' || actor.equipment==='Sword') && d===1;
   return hit && slime.health>0 ? slime.health-1 : slime.health;
 }
