@@ -1,8 +1,12 @@
 # Private Knight, Archer and Wizard encounter
 
 In a connected room press **1** for Knight, **2** for Archer or **3** for Wizard, then **Space**
-to attack the shared slime. The Knight uses a sword on a cardinally adjacent
-tile. The Archer starts in Auto: knife there, bow farther away. **Q** requests
+to attack the shared slime. The Knight starts with Sword (1 damage, no
+recovery). **Q** switches between Sword (choice 8) and Hammer (choice 9).
+Both require cardinal adjacency. A Hammer hit deals 2 damage and starts
+2 seconds of recovery, even if the Knight switches back to Sword or reconnects.
+
+The Archer starts in Auto: knife adjacent, bow farther away. **Q** requests
 the opposite weapon (choice 4 = Bow, 5 = Knife). The first accepted request
 locks Manual mode for that encounter, including same-identity resume. Only
 the server changes equipment. Q takes priority over Space, deals no damage
@@ -12,13 +16,13 @@ normal range; it never silently swaps. Bow range is 2-5 Manhattan steps.
 The Wizard starts with Spark (1 damage, 1-5 steps, 2s recovery). **Q** switches
 between Spark (choice 6) and Burst (choice 7). Burst hits the same slime for
 2 damage only on a cardinally adjacent tile and takes 3s to recover. A wall
-or blocked corner stops a shot. All other hits deal 1 damage.
+or blocked corner stops a shot. Archer hits deal 1 damage.
 Both spells share one server cooldown per Wizard. Switching does not cast,
 start or reset recovery. Early casts are consumed, not queued; misses do
 not start recovery. Same-identity resume retains the spell and cooldown.
 No offline prediction or additional target selection.
 
-Choice is locked for the session and restored on resume. The server accepts
+Class is locked for the session and restored on resume. The server accepts
 only the next sequence per player, including misses. Selecting a class never
 deals damage. Two players can act on the same entity revision independently.
 The server owns the class, equipment and damage; the HUD reflects snapshots.

@@ -39,7 +39,10 @@ export function validLoadout(choice:number) {
 }
 // Choices 1-3 remain class picks. Equipment requests are explicit, not toggles.
 export function selectEquipment(loadout:number, choice:number):string|undefined {
-  if (loadout === 2) {
+  if (loadout === 1) {
+    if (choice === 8) return 'Sword';
+    if (choice === 9) return 'Hammer';
+  } else if (loadout === 2) {
     if (choice === 4) return 'Bow';
     if (choice === 5) return 'Knife';
   } else if (loadout === 3) {
@@ -75,8 +78,9 @@ export function primaryAction(actor:Tile & {equipment:string}, slime:Tile & {hea
   const d=distance(actor,slime);
   if (actor.equipment==='Spark' && slime.health>0 && d>=1 && d<=5 && clearLine(actor,slime))
     return {health:slime.health-1, cooldownMicros:2_000_000n};
-  if (actor.equipment==='Burst' && slime.health>0 && d===1 && clearLine(actor,slime))
-    return {health:Math.max(0,slime.health-2), cooldownMicros:3_000_000n};
+  if ((actor.equipment==='Burst' || actor.equipment==='Hammer') &&
+      slime.health>0 && d===1 && clearLine(actor,slime))
+    return {health:Math.max(0,slime.health-2), cooldownMicros:actor.equipment==='Hammer' ? 2_000_000n : 3_000_000n};
   const hit=actor.equipment==='Bow' ? d>=2 && d<=5 && clearLine(actor,slime)
     : (actor.equipment==='Knife' || actor.equipment==='Sword') && d===1;
   return hit && slime.health>0 ? slime.health-1 : slime.health;

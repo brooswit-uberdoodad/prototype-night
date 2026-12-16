@@ -8,6 +8,7 @@ namespace PrototypeNight
     {
         // Request specific equipment; only a server snapshot changes the HUD.
         private const uint SelectBow = 4, SelectKnife = 5, SelectSpark = 6, SelectBurst = 7;
+        private const uint SelectSword = 8, SelectHammer = 9;
         private StaticVoidRoomSession room;
         private StaticVoidEntityState slime;
         private GameObject model;
@@ -74,6 +75,11 @@ namespace PrototypeNight
                 else if (Input.GetKeyDown(KeyCode.Alpha2)) room.SendActionIntent(next, 2);
                 else if (Input.GetKeyDown(KeyCode.Alpha3)) room.SendActionIntent(next, 3);
             }
+            else if (actor.loadout == 1 && Input.GetKeyDown(KeyCode.Q))
+            {
+                if (actor.equipment == "Sword") room.SendActionIntent(next, SelectHammer);
+                else if (actor.equipment == "Hammer") room.SendActionIntent(next, SelectSword);
+            }
             else if (actor.loadout == 2 && Input.GetKeyDown(KeyCode.Q))
             {
                 if (actor.equipment == "Bow") room.SendActionIntent(next, SelectKnife);
@@ -93,7 +99,7 @@ namespace PrototypeNight
             string status;
             if (slime.health == 0) status = "Slime defeated";
             else if (actor.loadout == 0)
-                status = "Choose:  [1] Knight (sword)   [2] Archer (bow / knife)   [3] Wizard (Spark / Burst)";
+                status = "[1] Knight: Sword / Hammer   [2] Archer: Bow / Knife   [3] Wizard: Spark / Burst";
             else if (actor.loadout == 3)
             {
                 var burst = actor.equipment == "Burst";
@@ -110,7 +116,12 @@ namespace PrototypeNight
                 status = $"Slime: {slime.health} HP | Archer: {actor.equipment} ({mode}) | Q: {other} | Space: Attack | {hint}";
             }
             else
-                status = $"Slime: {slime.health} HP  |  Knight · {actor.equipment}  |  Space: Attack  |  Adjacent tile";
+            {
+                var hammer = actor.equipment == "Hammer";
+                var other = hammer ? "Sword" : "Hammer";
+                var hint = hammer ? "2 dmg, 2s" : "1 dmg, 0s";
+                status = $"Slime: {slime.health} HP | Knight: {actor.equipment} | Q: {other} | Space: Attack | Adjacent, {hint}";
+            }
             GUI.Box(new Rect(12, 54, 520, 36), status);
             var hit = Time.unscaledTime < hitUntil ? "  |  Slime countered!" : "";
             GUI.Box(new Rect(12, 94, 260, 30), $"Your HP: {actor.health}{hit}");
