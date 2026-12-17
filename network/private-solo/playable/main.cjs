@@ -34,7 +34,15 @@ function install({enabled,electron,owner,lease,pins,DbConnection,Identity}){
       if(op==='start'){
         if(args.length || opened)fail()
         opened=bounded(api.open())
-        return await opened
+        try{return await opened}catch{
+          // Only the authenticated, one-shot open may show this dialog.
+          // Never infer corruption from an unavailable vault or server.
+          if(process.platform==='linux' && !closing && !owner.isDestroyed())
+            electron.dialog.showErrorBox('Offline Solo',lease.mode==='reopen'?
+              'Cannot resume. The save may be missing, locked or unreadable. Close the game, check the original profile and unlock its keyring. Do not reset the slot.':
+              'Cannot start a new game. Check the keyring and that the slot is empty. If it already has a save, close the game and choose Resume.')
+          fail()
+        }
       }
       if(!opened || args.length!==2)fail()
       return await api.intent(op,...args)

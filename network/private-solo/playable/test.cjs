@@ -134,7 +134,8 @@ function windowMock(f){
     isDestroyed:()=>false,send:(_channel,state)=>notify({},state)}
   const event={sender:owner,senderFrame:owner.mainFrame}
   let notify
-  const electron={safeStorage:f.safeStorage,
+  const errors=[]
+  const electron={safeStorage:f.safeStorage,dialog:{showErrorBox:(title,message)=>errors.push({title,message})},
     ipcMain:{handle:(key,fn)=>{handlers[key]=fn},removeHandler:key=>delete handlers[key]},
     app:Object.assign(app,{getPath:k=>k==='temp'?'/tmp':f.lease.profile,
       isReady:()=>true,isPackaged:true,quit:()=>f.events.push('quit')})}
@@ -164,8 +165,32 @@ function windowMock(f){
     assert(start>0 && end>start && end-start<1800)
     vm.runInContext(framework.slice(start,end+1),world)
   }
-  return {world,handlers,event,app}
+  return {world,handlers,event,app,errors}
 }
+
+test('slot failure is mode-specific, redacted and terminal; no retry, reset or implicit publish',async()=>{
+  for(const scenario of ['missing','unreadable','occupied']){
+    const f=fixture()
+    f.lease.mode=scenario==='occupied'?'create':'reopen'
+    if(scenario==='unreadable')f.lease.blob=Buffer.from('private-contents')
+    if(scenario==='occupied')f.lease.prepare=()=>{throw Error('private-contents')}
+    let starts=0
+    f.lease.startOwned=()=>{starts++;return true}
+    const {handlers,event,errors}=windowMock(f)
+    const start=handlers['sv:dev:start']
+    await assert.rejects(start(event,'reset'))
+    await assert.rejects(start({...event,senderFrame:{url:page}}))
+    assert.equal(errors.length,0)
+    await assert.rejects(start(event),{message:'Private Solo unavailable'})
+    await assert.rejects(start(event))
+    assert.equal(errors.length,1)
+    assert.match(errors[0].message,scenario==='occupied'?/slot is empty.*Resume/:/missing.*unreadable.*keyring/)
+    assert(!JSON.stringify(errors).includes('private-contents'))
+    assert(!JSON.stringify(errors).includes(f.lease.runId))
+    assert.equal(starts,0)
+    assert.deepEqual(f.events,[])
+  }
+})
 
 test('pinned compiled Solo entry -> sandbox preload -> main -> bound player only; close after ack',async()=>{
   assert.equal(digest(fs.readFileSync(join(web,'web.json'))),pins.webManifestSha256)
