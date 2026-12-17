@@ -220,6 +220,21 @@ export function createStaticVoidSpacetimeBridge(ConnectionType: typeof DbConnect
             sessions.set(key, { connection, roomId: '', callbacks: options, live, identity: id,
               resumed: !!prior, joined() { joined=true; remember(id,issued); },
               rejected(error) {
+                if (!prior && persist) {
+                  // Only a fresh, explicit browser entry can infer availability
+                  // from this reducer. Never echo arbitrary server error text.
+                  const reason = error instanceof Error && error.name === 'SenderError' ? error.message : '';
+                  const hosting = options.onlineAction === 'host';
+                  const message = reason === 'session unavailable'
+                    ? (hosting ? 'A game is already running. Choose Join from the menu.'
+                               : 'No game is running. Ask your host to start one, or choose Host yourself.')
+                    : reason === 'no free spawn in room'
+                      ? 'No starting position is free. Wait for space, then try again.'
+                      : (hosting ? 'Could not host this game.' : 'Could not join this game.') + ' Try again from the menu.';
+                  // A missing dialog API must not prevent Unity's disconnect.
+                  try { notice(message); } catch { /* Unity retains its failure panel. */ }
+                  return;
+                }
                 if (!prior || !(error instanceof Error) || error.name !== "SenderError") return;
                 if (error.message === "session unavailable") invalid();
                 else if (error.message === "identity already active") notice("Player already active in another tab. Close it before retrying.");

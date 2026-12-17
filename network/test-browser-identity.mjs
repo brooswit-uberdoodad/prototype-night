@@ -19,14 +19,16 @@ globalThis.localStorage={
   get length(){return data.size},key:i=>[...data.keys()][i],
   getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)
 }
-globalThis.document={createElement:()=>({append(){},showModal(){}}),body:{append:d=>notices.push(d.textContent)}}
+let button,returned
+globalThis.location.replace=path=>{returned=path}
+globalThis.document={createElement:()=>({append(b){button=b},showModal(){notices.push(this.textContent)}}),body:{append(){}}}
 globalThis.addEventListener=(event,fn)=>{if(event==='pagehide')pages.add(fn)}
 globalThis.removeEventListener=(event,fn)=>{if(event==='pagehide')pages.delete(fn)}
 globalThis.setInterval=(f,ms)=>{assert.equal(ms,30000);timers.add(f);return f}
 globalThis.clearInterval=f=>timers.delete(f)
 const opts={pageTemplate,gameObject:'player',database:'fixture',uri:'wss://fixture.invalid',onlineAction:'host',onDisconnected(){}}
 globalThis.fetch=async()=>{throw Error('offline fixture')}
-async function tab(mode){
+async function tab(mode,options=opts){
   const result={prior:false}
   let connected,failed,rejectLate
   const conn={disconnect(){},subscriptionBuilder(){return {onApplied(){return this},subscribe(){return {unsubscribe(){}}}}},
@@ -34,18 +36,54 @@ async function tab(mode){
       assert.equal(roomId,'alpha')
       result.intent=intent
       if(mode==='late')return new Promise((_,reject)=>{rejectLate=reject})
+      if(mode instanceof Error)return Promise.reject(mode)
       if(mode)return Promise.reject(Object.assign(new Error(mode),{name:'SenderError'}))
       return Promise.resolve()
     }}}
   const builder={withUri(){return this},withDatabaseName(){return this},onConnect(f){connected=f;return this},
     onConnectError(f){failed=f;return this},onDisconnect(){return this},withToken(){result.prior=true;return this},build(){return conn}}
   const bridge=make({builder:()=>builder})
-  bridge.connect({...opts,onConnected(){bridge.joinRoom('player','alpha')},onError(){result.error=true}})
+  bridge.connect({...options,onConnected(){bridge.joinRoom('player','alpha')},onError(){result.error=true}})
   if(mode==='offline')failed(conn,new Error('temporary failure'))
   else connected(conn,'fixture-user','fixture-only')
   await Promise.resolve()
   return {...result,stop:()=>bridge.disconnect('player'),rejectLate}
 }
+for(const [onlineAction,reason,expected] of [
+  ['join','session unavailable',/No game is running.*Host/],
+  ['host','session unavailable',/already running.*Join/],
+  ['join','no free spawn in room',/No starting position/],
+  ['join',new Error('session unavailable'),/Could not join/],
+  ['host','other server details',/Could not host/]
+]){
+  returned=button=undefined
+  const failed=await tab(reason,{...opts,onlineAction})
+  assert(failed.error&&!failed.prior&&failed.intent===onlineAction&&!stored())
+  assert.equal(notices.length,1)
+  assert.doesNotMatch(notices[0],/other server details/)
+  assert.match(notices.pop(),expected)
+  assert.equal(returned,undefined)
+  assert.equal(button.textContent,'Return to menu')
+  button.onclick()
+  assert.equal(returned,'../')
+  failed.stop()
+}
+const closed=await tab('late')
+closed.stop()
+closed.rejectLate(Object.assign(new Error('session unavailable'),{name:'SenderError'}))
+await Promise.resolve()
+const local=await tab('session unavailable',{...opts,uri:'ws://127.0.0.1:3000',pageTemplate:undefined})
+assert(local.error)
+local.stop()
+assert.equal(notices.length,0)
+const dom=globalThis.document
+globalThis.document={createElement(){throw Error('dialog unavailable')}}
+const noDialog=await tab('session unavailable')
+assert(noDialog.error)
+noDialog.stop()
+globalThis.document=dom
+assert.equal(timers.size+pages.size,0)
+console.log('PASS fresh Host/Join rejection, no spawn, unknown error, explicit menu, canceled, local and missing dialog')
 const old='sv.session.1:fixture:'+path('b')
 const other=['sv.session.1:fixture:'+path('b').replace('/play/', '/other/'),'another-app','sv.session.1:other:'+path('b'),'sv.session.1:fixture:/unrelated']
 for(const name of [old,...other])data.set(name,JSON.stringify({owner:'old',token:'dummy',until:1}))
