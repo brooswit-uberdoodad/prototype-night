@@ -57,32 +57,67 @@ namespace StaticVoid
                 catalogHash = BitConverter.ToString(sha.ComputeHash(source.bytes)).Replace("-", "").ToLowerInvariant();
         }
         public event Action<int,int> Positioned;
-        readonly Dictionary<Vector2Int,MeshFilter> cache = new Dictionary<Vector2Int,MeshFilter>();
+        // Keep ownership of the generated mesh, not a potentially reassigned sharedMesh.
+        readonly Dictionary<Vector2Int,(GameObject tile, Mesh mesh)> cache =
+            new Dictionary<Vector2Int,(GameObject, Mesh)>();
         string room;
 
-        public void ApplyWindow(string json)
+        // Match the module's half-open cells, including negative coordinates.
+        static int ChunkAt(int cell) => (int)Math.Floor((double)cell / Size);
+
+        bool ValidWindow(Frame frame, Dictionary<Vector2Int,ChunkData> window)
         {
-            Frame frame;
-            try { frame = JsonUtility.FromJson<Frame>(json); }
-            catch (ArgumentException) { ClearWorld(""); return; }
-            if (frame == null || string.IsNullOrEmpty(frame.roomId) || frame.chunks?.Length != 9 ||
-                (room != null && room != frame.roomId)) { ClearWorld(""); return; }
-            var keys = new HashSet<Vector2Int>();
+            const int limit = 9_999_800; // network/world/index.ts: confirmed position, not halo
+            const int stride = Size + 1;
+            if (string.IsNullOrEmpty(frame.roomId) || frame.chunks?.Length != 9 ||
+                (room != null && room != frame.roomId) || catalogHash == null ||
+                frame.x < -limit || frame.x > limit || frame.z < -limit || frame.z > limit)
+                return false;
+
+            int cx = ChunkAt(frame.x), cz = ChunkAt(frame.z);
+            var occupied = new HashSet<Vector2Int>();
             foreach (var chunk in frame.chunks)
             {
                 if (chunk == null || chunk.format != 2 || chunk.roomId != frame.roomId ||
-                    catalogHash == null || chunk.catalog != catalogHash ||
-                    chunk.heights?.Length != (Size+1)*(Size+1) || chunk.tiles == null ||
-                    chunk.tiles.Length > Size*Size || !keys.Add(new Vector2Int(chunk.cx,chunk.cz)))
-                { ClearWorld(""); return; }
+                    chunk.catalog != catalogHash || chunk.heights?.Length != stride*stride ||
+                    chunk.tiles == null || chunk.tiles.Length > Size*Size ||
+                    chunk.cx < cx-1 || chunk.cx > cx+1 || chunk.cz < cz-1 || chunk.cz > cz+1)
+                    return false;
+                var key = new Vector2Int(chunk.cx,chunk.cz);
+                if (window.ContainsKey(key)) return false;
+                window.Add(key,chunk);
+                foreach (float h in chunk.heights)
+                    if (float.IsNaN(h) || float.IsInfinity(h)) return false;
                 foreach (var p in chunk.tiles)
                     if (p == null || !definitions.ContainsKey(p.id) || p.turns < 0 || p.turns > 3 ||
-                        (uint)(p.x - chunk.cx*Size) >= Size || (uint)(p.z - chunk.cz*Size) >= Size)
-                    { ClearWorld(""); return; }
+                        ChunkAt(p.x) != chunk.cx || ChunkAt(p.z) != chunk.cz ||
+                        !occupied.Add(new Vector2Int(p.x,p.z))) return false;
             }
+
+            // Nine unique in-range addresses cover the square. Check each seam once.
+            foreach (var chunk in frame.chunks)
+            {
+                if (window.TryGetValue(new Vector2Int(chunk.cx+1,chunk.cz), out var east))
+                    for (int z=0; z<=Size; z++)
+                        if (chunk.heights[z*stride+Size] != east.heights[z*stride]) return false;
+                if (window.TryGetValue(new Vector2Int(chunk.cx,chunk.cz+1), out var north))
+                    for (int x=0; x<=Size; x++)
+                        if (chunk.heights[Size*stride+x] != north.heights[x]) return false;
+            }
+            return true;
+        }
+
+        public void ApplyWindow(string json)
+        {
+            // Missing position fields must not silently select the origin.
+            var frame = new Frame { x = int.MinValue, z = int.MinValue };
+            try { JsonUtility.FromJsonOverwrite(json,frame); }
+            catch (ArgumentException) { ClearWorld(""); return; }
+            var window = new Dictionary<Vector2Int,ChunkData>(9);
+            if (!ValidWindow(frame,window)) { ClearWorld(""); return; }
             room = frame.roomId;
             foreach (var key in new List<Vector2Int>(cache.Keys))
-                if (!keys.Contains(key)) Retire(key);
+                if (!window.ContainsKey(key)) Retire(key);
             foreach (var chunk in frame.chunks)
             {
                 var key = new Vector2Int(chunk.cx,chunk.cz);
@@ -90,9 +125,9 @@ namespace StaticVoid
                 var tile = new GameObject("World " + key);
                 tile.transform.SetParent(transform,false);
                 tile.transform.localPosition = new Vector3(chunk.cx*Size,0,chunk.cz*Size);
-                var filter = tile.AddComponent<MeshFilter>();
-                filter.sharedMesh = Surface(chunk.heights);
-                tile.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                var mesh = Surface(chunk.heights);
+                tile.AddComponent<MeshFilter>().sharedMesh = mesh;
+                tile.AddComponent<MeshCollider>().sharedMesh = mesh;
                 tile.AddComponent<MeshRenderer>().sharedMaterial = surface;
                 foreach (var p in chunk.tiles)
                 {
@@ -105,7 +140,7 @@ namespace StaticVoid
                     bool turn = (p.turns & 1) != 0;
                     box.size = new Vector3(2*(turn?d.halfZ:d.halfX)+1, d.solidHeight+1, 2*(turn?d.halfX:d.halfZ)+1);
                 }
-                cache.Add(key,filter);
+                cache.Add(key,(tile,mesh));
                 Placed?.Invoke(chunk,tile.transform,definitions);
             }
             Positioned?.Invoke(frame.x,frame.z);
@@ -135,12 +170,17 @@ namespace StaticVoid
 
         void Retire(Vector2Int key)
         {
-            var filter = cache[key];
+            var owned = cache[key];
             cache.Remove(key);
-            if (!filter) return;
-            filter.gameObject.SetActive(false);
-            Destroy(filter.sharedMesh);
-            Destroy(filter.gameObject);
+            if (owned.tile) owned.tile.SetActive(false);
+            if (!Application.isPlaying)
+            {
+                if (owned.mesh) DestroyImmediate(owned.mesh);
+                if (owned.tile) DestroyImmediate(owned.tile);
+                return;
+            }
+            if (owned.mesh) Destroy(owned.mesh);
+            if (owned.tile) Destroy(owned.tile);
         }
 
         public void ClearWorld(string unused)
