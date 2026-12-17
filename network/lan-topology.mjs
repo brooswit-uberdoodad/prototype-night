@@ -27,6 +27,8 @@ function objectiveHost(text) {
   text=once(text,'{...point,roomId,health:next.health,', '{...point,roomId,objective:0,health:next.health,')
   // Let an objective-profile game choose its next encounter using the
   // defeated row's progress, before the successful replacement resets it.
+  const signature = 'nextEntity?: (origin:Tile, requester:Tile, occupied:Tile[]'
+  text=once(text,signature+')',signature+', objective:number)')
   const placement = 'rules.nextEntity(spawn,{x:actor.x,y:actor.y},players.map(({x,y}) => ({x,y}))'
   text=once(text,placement+')',placement+',current.objective)')
   const move='existing.equipment : equipmentFor(existing.loadout, next, obstacle ?? undefined) });'
