@@ -40,15 +40,24 @@ function compile(rules) {
   execFileSync('bash', [join(engine, 'network/hosted/build.sh'), out, ...parameters, rules, ...mode], {stdio:'inherit'})
 }
 if (profile) {
-  // The grid exports a literal seed type. Widen only the comparison operand
-  // in the private compiler input (TS2367); keep the exact East Court guard.
-  // Editing the shared rules file would also change the legacy inline source map.
-  const rules = read('network/encounter.ts')
-  const guard = 'const hasPlinth = seed === 20261214 && safe(plinth.x,plinth.y);'
-  assert.equal(rules.split('\n').filter(line => line === guard).length, 1)
+  // Swap only the authored landmark and replay trigger in this private copy.
+  // Keep the original seed's source (including its inline source map) intact.
+  let galleryRules = read('network/encounter.ts')
+  function project(before,after) {
+    assert.equal(galleryRules.split(before).length,2,'unexpected encounter source')
+    galleryRules = galleryRules.replace(before,()=>after)
+  }
+  project(`const plinth = {x:18,y:5};
+const hasPlinth = seed === 20261214 && safe(plinth.x,plinth.y);`,
+    `const plinth = {x:19,y:8};
+const hasPlinth = seed === 20262426 && safe(plinth.x,plinth.y);`)
+  project('const eastCourt = (p:Tile) => p.x >= 15 && p.x <= 22 && p.y >= 2 && p.y <= 8;', '')
+  project(`export function nextEntity(origin:Tile, requester:Tile, occupied:Tile[]) {
+  if (hasPlinth && eastCourt(requester) && !occupied.some(sentinel))
+    return {...plinth,health:5};`,
+    'function nextSlime(origin:Tile, requester:Tile, occupied:Tile[]) {')
   const dir = mkdtempSync(join(tmpdir(),'pn-gallery-'))
   const file = join(dir,'encounter.ts')
-  const galleryRules = rules.replace(guard,guard.replace('seed ===','(seed as number) ==='))
   writeFileSync(file, galleryRules + '\n' + read('network/gallery-objective.ts'), {flag:'wx'})
   try { compile(file) } finally { unlinkSync(file); rmdirSync(dir) }
 } else {
@@ -58,6 +67,7 @@ const grid = createRequire(import.meta.url)(join(out, 'grid-check/grid.js'))
 assert.equal(grid.seed, Number(parameters[0]))
 if (profile) {
   assert.equal(grid.seed, 20262426)
+  for (let y=8;y<=11;y++) assert(grid.safe(19,y))
   for (let x=9;x<=19;x++) assert(grid.safe(x,17))
   for (let y=11;y<=17;y++) assert(grid.safe(9,y) && grid.safe(19,y))
   assert.deepEqual(grid.spawn, {x:9, y:11})

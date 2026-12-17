@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-private-gallery-return",
+  "snapshot": "embedded-private-gallery-sentinel",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
   "base": "c68c9985883766ff0972793443be1c562d33c2a0",
-  "commit": "523c81d6c53799a4f682e99dce05403c3788d844",
-  "tree": "5d99441769d6f17c8452434cc42c2b7f4f144566",
-  "patchSha256": "cbb33d51eed92f2e04bab642a99049fde8cf41b16157af6384a0fc87df57cc11",
+  "commit": "afd3d1174afa40a14daecd9fb3f08ec1f54501b0",
+  "tree": "5515a54d5e3c07a53a502c951389b2b6d287fa0d",
+  "patchSha256": "73dcdbf1ad6e77a5174c7ae6479f846678adc36b00c60ffe47a6ba6b8e5cd8c9",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",

@@ -48,7 +48,7 @@ for (const gallery of [false,true]) {
   assert.deepEqual(rules.initialEntity(grid.spawn),{...enemy,health:3})
   const requester = gallery?{x:16,y:7}:{x:16,y:5}
   assert(grid.safe(requester.x,requester.y))
-  const next = rules.nextEntity(grid.spawn,requester,[requester])
+  const next = rules.nextEntity(grid.spawn,requester,[requester],0)
   assert(grid.safe(next.x,next.y))
   assert.equal(next.health,gallery?4:5)
   assert.deepEqual(grid.availableStart('alpha',[actor],undefined,enemy),{x:actor.x,y:actor.y-1})
