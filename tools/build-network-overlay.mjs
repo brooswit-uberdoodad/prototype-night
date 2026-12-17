@@ -11,7 +11,9 @@ const sdk = join(sdkRoot, 'spacetimedb')
 for (const [pkg,version] of [['spacetimedb','2.8.3'],['typescript','5.6.3']])
   if(JSON.parse(await readFile(join(sdkRoot,pkg,'package.json'))).version!==version) throw Error('Dependency mismatch')
 const out = process.argv[2]
-if (!out) throw new Error('usage: node tools/build-network-overlay.mjs <output-dir>')
+const guarded = process.argv[3] === '--private-lan-topology'
+if (!out || process.argv.length !== (guarded ? 5 : 3))
+  throw new Error('usage: node tools/build-network-overlay.mjs <output-dir> [--private-lan-topology REVIEWED_CLIENT_FINGERPRINT]')
 if (!existsSync(join(sdk, 'dist/index.browser.mjs'))) throw new Error(`pinned SDK not found: ${sdk}`)
 
 const scratch = await mkdtemp('/tmp/static-void-network-overlay-')
@@ -21,6 +23,10 @@ try {
   for (const name of ['action_intent_reducer.ts', 'entity_in_my_room_table.ts', 'index.ts', 'join_room_reducer.ts', 'move_intent_reducer.ts', 'players_in_my_room_table.ts', 'room_table.ts', 'types.ts'])
     await cp(join(root, 'network/client', name), join(source, name))
   await cp(join(root, 'network/client/unity-bridge-adapter.ts'), join(source, 'unity-bridge-adapter.ts'))
+  if (guarded) {
+    const {bindClient} = await import('../network/lan-topology.mjs')
+    bindClient(source, process.argv[4])
+  }
   await writeFile(join(scratch, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { target: 'ES2020', module: 'ES2020', moduleResolution: 'bundler', skipLibCheck: true, outDir: 'out', rootDir: 'src' },
     include: ['src/**/*.ts'],
