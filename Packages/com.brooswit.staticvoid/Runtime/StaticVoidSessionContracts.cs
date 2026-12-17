@@ -21,6 +21,9 @@ namespace StaticVoid
         public string roomId;
         public int x, y;
         public uint health, revision;
+#if STATIC_VOID_LAN_OBJECTIVE && STATIC_VOID_DESKTOP_LAN && !STATIC_VOID_DESKTOP_SOLO
+        public uint objective;
+#endif
     }
 
     [Serializable]

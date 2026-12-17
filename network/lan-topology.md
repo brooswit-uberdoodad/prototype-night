@@ -24,3 +24,15 @@ identity or a replacement for transport, role or module checks.
   with local compiler outputs. The test evaluates just the compiled intent guard
   and the SDK adapter with fake transport. A separately approved disposable
   two-client run remains required. Never ship the negative test overlay.
+
+## Private post-clear objective variant (fresh disposable storage only)
+
+Select `--private-lan-objective` instead of `--private-lan-topology` on **both**
+compilers with the same independently reviewed client fingerprint procedure.
+Compile Unity LAN with `STATIC_VOID_LAN_OBJECTIVE`. The distinct `:sv1o1:`
+suffix prevents mixing with topology-only peers. This variant appends one
+u8 to the private encounter row and its existing room-filtered view, mirrored
+in the disposable client bindings. No public reducer accepts progress.
+The game supplies `afterClearStep(stage, from, to)` for accepted steps only.
+Host and successful replay create a fresh zero stage. Movement does not change
+combat revision, cooldowns or replay eligibility. Never upgrade existing rooms.
