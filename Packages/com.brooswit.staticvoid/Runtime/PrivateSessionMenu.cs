@@ -148,7 +148,11 @@ namespace StaticVoid
             // A duplicate must not extend it or interrupt an automatic retry.
             if (mode == "" || !waiting || deadline > 0) return;
             if (!reply.StartsWith("ready:") || !IsLan(reply.Substring(6))) {
-                Leave("LAN selection declined or unavailable.");
+                // A rejected host confirmation and a failed child start share
+                // the same native reply. Don't claim a specific cause.
+                Leave(mode == "host"
+                    ? "Host LAN cancelled or failed to start.\nCheck the Host launcher and refresh the interface list."
+                    : "Join LAN unavailable.\nCheck the Join launcher and the host's private IPv4 address.");
                 return;
             }
             session.databaseUri = "ws://" + reply.Substring(6) + ":3000";
@@ -164,12 +168,14 @@ namespace StaticVoid
             }
             GUI.BeginGroup(new Rect((Screen.width-500)/2, (Screen.height-430)/2, 500, 430));
             GUI.Box(new Rect(0,0,500,430), "Private LAN");
+            GUI.Label(new Rect(30,35,440,56),
+                "Use the action for your launcher. Solo is not available here.\nHost starts a local server. Join connects to an existing host.");
             GUI.enabled = !waiting && session != null;
-            GUI.Label(new Rect(30,100,300,26),"Host LAN    /    Choose a trusted interface");
+            GUI.Label(new Rect(30,100,325,26),"Host launcher: choose a trusted interface");
             if (GUI.Button(new Rect(365,98,105,26),"Refresh")) Refresh();
             scroll = GUI.BeginScrollView(new Rect(30,132,440,76),scroll,
                 new Rect(0,0,408,Mathf.Max(70, interfaces.Length*34)));
-            if (interfaces.Length == 0) GUI.Label(new Rect(0,0,400,30),"No private IPv4 interface available.");
+            if (interfaces.Length == 0) GUI.Label(new Rect(0,0,400,30),"No approved host interface listed. To join, enter the address below.");
             for (int i=0;i<interfaces.Length;i++)
                 if (GUI.Button(new Rect(0,i*34,405,32),(choice == interfaces[i] ? "Selected: " : "") + interfaces[i]))
                     choice = interfaces[i];
@@ -177,9 +183,9 @@ namespace StaticVoid
             GUI.enabled = GUI.enabled && choice != "";
             if (GUI.Button(new Rect(30,214,440,40),"Host LAN   " + (choice == "" ? "" : choice+":3000"))) Request("host",choice);
             GUI.enabled = !waiting && session != null;
-            GUI.Label(new Rect(30,270,440,26),"Join LAN    /    Host IPv4 address (port 3000)");
+            GUI.Label(new Rect(30,270,440,26),"Join launcher: host's private IPv4 address (port 3000)");
             address = GUI.TextField(new Rect(30,302,284,38),address,128);
-            if (GUI.Button(new Rect(326,302,144,38),"Join")) Request("join",address);
+            if (GUI.Button(new Rect(326,302,144,38),"Join LAN")) Request("join",address);
             GUI.enabled = true;
             GUI.Label(new Rect(30,356,445,68), stopping ? "Leaving…" :
                 deadline > 0 ? status + "   Esc: Cancel" : status);
