@@ -14,6 +14,10 @@ namespace StaticVoid
 
         private readonly StaticVoidSessionState state = new StaticVoidSessionState();
         private bool bridgeConnected;
+#if STATIC_VOID_LAN_OBJECTIVE && STATIC_VOID_DESKTOP_LAN
+        // Game-owned input gate. Keep the camera, recovery and leave active.
+        public bool MovementPaused { get; set; }
+#endif
 
         // Transport choice survives disconnect: wait for reconnect instead of predicting locally.
         private bool usesSoloBridge = false;
@@ -67,6 +71,9 @@ namespace StaticVoid
 
         public void SendMovementIntent(int dx, int dy)
         {
+#if STATIC_VOID_LAN_OBJECTIVE && STATIC_VOID_DESKTOP_LAN
+            if (MovementPaused) return;
+#endif
             if (!bridgeConnected || Mathf.Abs(dx) > 1 || Mathf.Abs(dy) > 1 || (dx == 0 && dy == 0)) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
             StaticVoidSessionBridge.MoveIntent(name, dx, dy);

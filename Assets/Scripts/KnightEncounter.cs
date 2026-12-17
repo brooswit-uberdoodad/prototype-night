@@ -60,6 +60,9 @@ namespace PrototypeNight
             if (room != null) room.StateChanged -= Apply;
             ClearEncounter();
             room = session;
+#if ENCOUNTER_LOOP && PROTOTYPE_NIGHT_SPLIT_GALLERY
+            room.MovementPaused = true;
+#endif
             tileSize = spacing;
             room.StateChanged += Apply;
         }
@@ -87,6 +90,7 @@ namespace PrototypeNight
             sentinel = canWake = occupied = false;
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
             awaitingFirstStep = false;
+            if (room != null) room.MovementPaused = true;
 #endif
 #endif
             if (model != null) model.SetActive(false);
@@ -127,6 +131,8 @@ namespace PrototypeNight
 #if ENCOUNTER_LOOP
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
                 sentinel = snapshot.seed == 20262426 && Plinth(entity.x, entity.y);
+                // R requests recovery; only a confirmed local row restores movement.
+                room.MovementPaused = player.health == 0;
                 canWake = snapshot.seed == 20262426 && entity.objective == 3;
                 // A class pick can precede movement. Only this player's
                 // accepted tile change counts, not input, a peer or a turn.
@@ -339,12 +345,17 @@ namespace PrototypeNight
             var phase = actor.health == 0 ? "You fell" :
                 slime.health == 0 ? "Victory" :
                 Time.unscaledTime < arrivalUntil ? arrival :
-                actor.loadout == 0 ? "Choose a class" : "In combat";
+                actor.loadout == 0 ? "Choose a class" :
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+                standing < participants ? "Ally down - keep fighting" :
+#endif
+                "In combat";
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
             // The room keeps the defeated Sentinel on its reserved plinth.
             // A late join sees the same result without witnessing the kill.
             var runComplete = sentinel && slime.health == 0;
-            if (runComplete) phase = "Split Gallery cleared";
+            if (runComplete) phase = actor.health == 0 ? "Split Gallery cleared - You fell" : "Split Gallery cleared";
+            else if (actor.health == 0 && participants > 1 && standing == 0) phase = "Party down";
             else if (awaitingFirstStep && actor.loadout != 0) phase = MoveHint;
 #endif
             var target = slime.health == 0 ? EnemyName + " defeated" : $"{EnemyName}: {slime.health} HP";
@@ -361,7 +372,11 @@ namespace PrototypeNight
             else
 #endif
             if (actor.health == 0)
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+                status = "[R] Recover near spawn with full HP   |   Keep class and gear   |   [Esc] Leave Game";
+#else
                 status = "[R] Recover at spawn with full HP   |   Keep your class and gear";
+#endif
             else if (slime.health == 0)
             {
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
