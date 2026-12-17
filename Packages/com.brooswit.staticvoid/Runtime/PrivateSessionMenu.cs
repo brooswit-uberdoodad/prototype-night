@@ -15,8 +15,8 @@ namespace StaticVoid
         private StaticVoidRoomSession session;
         private string[] interfaces = new string[0];
         private string choice = "", address = "", mode = "", status = "", hosting = "";
-        private bool waiting, playing, stopping;
-        private Vector3 initialFacing;
+        private bool waiting, playing, stopping, entered;
+        private Vector3 initialFacing, menuPosition;
         private float deadline;
         private Vector2 scroll;
 
@@ -36,6 +36,7 @@ namespace StaticVoid
             player.enabled = false;
             session = gameObject.AddComponent<StaticVoidRoomSession>();
             player.session = session;
+            menuPosition = player.transform.position;
             initialFacing = facing;
             player.transform.rotation = Quaternion.LookRotation(facing);
             var view = gameObject.AddComponent<StaticVoidReplicatedMovement>();
@@ -52,7 +53,7 @@ namespace StaticVoid
                     if (row.roomId == session.roomId && row.identity == session.Identity && !string.IsNullOrEmpty(row.identity))
                     {
                         if (snapshot.seed != seed) { Leave("Different dungeon."); return; }
-                        playing = player.enabled = true;
+                        entered = playing = player.enabled = true;
                         waiting = false;
                         deadline = 0;
                         return;
@@ -120,6 +121,7 @@ namespace StaticVoid
             session.Disconnect();
             session.databaseUri = null;
             player.ResetNetworkInput();
+            player.transform.position = menuPosition;
             player.transform.rotation = Quaternion.LookRotation(initialFacing);
             if (message == "") address = choice = "";
             StaticVoid_LanMenu("stop", "");
@@ -134,11 +136,17 @@ namespace StaticVoid
             if (reply == "stopped" || reply == "stop-error") {
                 if (!stopping) return;
                 stopping = false;
-                if (reply == "stopped") waiting = false;
+                if (reply == "stopped") {
+                    waiting = false;
+                    if (status == "") status = entered ? "Left session." : "Connection cancelled.";
+                }
                 else status = "Could not confirm shutdown. Close the app.";
+                entered = false;
                 return;
             }
-            if (mode == "" || !waiting) return;
+            // Only the first native reply can start the admission deadline.
+            // A duplicate must not extend it or interrupt an automatic retry.
+            if (mode == "" || !waiting || deadline > 0) return;
             if (!reply.StartsWith("ready:") || !IsLan(reply.Substring(6))) {
                 Leave("LAN selection declined or unavailable.");
                 return;
