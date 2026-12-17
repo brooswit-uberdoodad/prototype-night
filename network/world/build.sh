@@ -13,10 +13,15 @@ mkdir "$out/src" "$out/client"
 cp observe.ts "$out/observe.txt"
 cp observeV1.ts "$out/observeV1.txt"
 cp ../hosted/{package.json,package-lock.json,tsconfig.json} "$out/"
-cp {index,survey,terrain,structures}.ts "$out/src/"
+cp {index,terrain,structures}.ts "$out/src/"
 printf '%s  %s\n' e0f306bfa1e5e09c4243b8bc6075a6a390135830c9df600002fc986823c2f32a "$sdk/spacetimedb-cli" \
  d53ce792f9fa4a6ff3bca3831c67e5451f5fa45f8489e1d4f0f500bb7b15fd44 "$sdk/spacetimedb-standalone" | sha256sum -c -
 node -e 'for(const [key,v] of Object.entries(require("../hosted/package.json").dependencies)) if(require(process.argv[1]+"/"+key+"/package.json").version!==v)throw Error("Dependency mismatch")' "$deps"
+case "${2:-}" in
+  '') cp survey.ts "$out/src/" ;;
+  --town) node town.cjs "$out/src/survey.ts" ;;
+  *) echo "Expected optional --town" >&2; exit 2 ;;
+esac
 "$mono/bin/mono" "$mono/lib/mono/4.5/mcs.exe" -out:"$out/ExportGrid.exe" \
  ../../Packages/com.brooswit.staticvoid/Runtime/SeededDungeonGenerator.cs ../hosted/ExportGrid.cs
 for i in 1 2 3; do

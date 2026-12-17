@@ -78,6 +78,41 @@ transfers row changes; the adapter sends a complete bounded window locally to
 Unity. Clear before changing sessions. No endpoint selection, auth, transport,
 save lifecycle or input binding is supplied by this sample.
 
+## Town example
+
+The optional [SurveyTown.json](../../Assets/Editor/SurveyTown.json) is **one
+existing Rule array**, edited in a text editor from the Unity source project.
+With the build tools above, run from the repo root, using a new absolute path:
+
+```bash
+bash tools/world/town.sh /absolute/fresh/town-a
+```
+
+Add `/absolute/fresh/town-a/Survey` in Unity Hub (6000.3.30f1). In an empty
+scene use **Tools → Static Void → Inspect Survey (offline)**. Select
+`Chunk_-1_0` and press F in Scene view. At seed 351 the western town has
+a house at (−17,2), a dungeon centred at (−17,13), a tree and a shrub.
+The eastern town uses the same plan at a different rotation. No Play Mode.
+Change the house's slot turns to 1, save the JSON in the source project,
+and run the same command with a different output, e.g. `town-b`. The anchor
+and style stay put but the long side rotates. The bake does not watch edits.
+
+* Town 10 is invisible. Child offsets are in parent cells. A quarter-turn maps
+  (x,z) to (−z,x); child turns add to the town rotation. Keep each child
+  inside the parent radius. Earlier siblings win touching/overlapping squares.
+* This small JSON example uses a single slot per rule ID. Keep dungeon 40
+  (radius at least 7) and house 11. The module picks one of the three existing
+  dungeon layouts and a house variant from the derived seeds. Higher oneIn
+  values make a town rarer. Filters can leave no usable preview at spawn.
+* Only `build.sh OUT --town` binds the editor asset to the typed initializer
+  in the disposable server build. The ordinary build still copies survey.ts
+  verbatim. The generated editor project receives the flat view snapshot in
+  Assets/Editor, not the rules, hierarchy, or source seeds. It omits both the
+  runtime demo entry and the original world's pinned wreck replay.
+* Stock fixture regression (before custom edits):
+  `NODE_PATH="$STATIC_VOID_SDK_ROOT" node network/world/town.test.cjs /absolute/fresh/town-a/module`.
+  This uses real reducer/view functions with in-memory storage, not a server.
+
 ## Replay the survey grid (offline)
 
 Use the fresh Survey project and module from the same check.sh output. In

@@ -46,7 +46,12 @@ public static class InspectSurvey
         Check(!Application.isPlaying && !File.Exists(ScenePath) && !Directory.Exists(Folder),
             "use a fresh demo project");
         var catalog = Resources.Load<TextAsset>("Tiles");
-        var frame = Resources.Load<TextAsset>("Frame");
+        // Authoring-only exports deliberately omit SurveyEntry and runtime frames.
+        const string editorFrame = "Assets/Editor/Frame.json";
+        bool authoring = File.Exists(editorFrame);
+        Check(authoring != File.Exists("Assets/Resources/Frame.json"), "expected one snapshot source");
+        var frame = authoring ? AssetDatabase.LoadAssetAtPath<TextAsset>(editorFrame)
+                              : Resources.Load<TextAsset>("Frame");
         var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/WorldSurvey/Survey.shader");
         Check(catalog && frame && shader && !ShaderUtil.ShaderHasError(shader), "import inputs");
         var sample = JsonUtility.FromJson<Window>(frame.text);

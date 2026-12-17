@@ -25,6 +25,15 @@ consumes chunk rows, heights and placed tile IDs using the [catalog](Packages/co
 See [survey instructions](network/world/README.md) to make a fresh sample
 from module output. Editing a baked mesh does not update the generator.
 
+### Author a town around a dungeon (Survey only)
+
+Open [SurveyTown.json](Assets/Editor/SurveyTown.json) from the Unity Project
+window in your text editor. This is the server's existing `Rule[]` data,
+not a new runtime component. For example, change the house (rule 11) from
+`"turns": 0` to `"turns": 1` and save. [Build a fresh editor preview](network/world/README.md#town-example)
+to see the long house turn a quarter turn without moving its anchor. No Play
+Mode, player build, database or change to StaticVoidMVP is needed.
+
 ## Develop against a local package
 
 For a **disposable** Unity consumer next to this checkout, omit the consumer's
