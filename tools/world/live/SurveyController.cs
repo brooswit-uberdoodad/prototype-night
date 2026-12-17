@@ -69,7 +69,7 @@ public sealed class SurveyController : MonoBehaviour
         world.Positioned += Check;
         try { world.ApplyWindow(json); }
         finally { world.Positioned -= Check; }
-        if (!positioned) { Close("Invalid survey window."); return; }
+        if (!positioned) { Close(WindowError(frame)); return; }
 
         if (prediction == null)
             prediction = new SurveyPredictionV1("alpha", frame.joinId, catalog, CatalogHash);
@@ -82,6 +82,16 @@ public sealed class SurveyController : MonoBehaviour
         else status = "Server confirmed.";
         confirmed = frame;
         if (frame.processed == uint.MaxValue) Close("Sequence exhausted. Start a new survey.");
+    }
+
+    // Explain a rejected window only. StreamedWorld still decides admission.
+    internal static string WindowError(Window frame)
+    {
+        if (frame.chunks != null)
+            foreach (var chunk in frame.chunks)
+                if (chunk?.catalog?.Length == 64 && chunk.catalog != CatalogHash)
+                    return "Client and server terrain definitions don't match.\nUse matching builds, then Host or Join.";
+        return "Invalid survey window.";
     }
 
     [UnityEngine.Scripting.Preserve]
@@ -152,13 +162,13 @@ public sealed class SurveyController : MonoBehaviour
         if (confirmed == null)
         {
             float left = Screen.width * .5f - 170, top = Screen.height * .5f - 60;
-            GUI.Box(new Rect(left, top, 340, 120), "World Survey  /  alpha");
+            GUI.Box(new Rect(left, top, 340, 130), "World Survey  /  alpha");
             if (!open)
             {
                 if (GUI.Button(new Rect(left + 20, top + 34, 140, 38), "Host")) Open(true);
                 if (GUI.Button(new Rect(left + 180, top + 34, 140, 38), "Join")) Open(false);
             }
-            GUI.Label(new Rect(left + 20, top + 80, 310, 32), open ? status + "  Esc: cancel" : status);
+            GUI.Label(new Rect(left + 20, top + 80, 310, 44), open ? status + "  Esc: cancel" : status);
             return;
         }
 

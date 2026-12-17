@@ -21,10 +21,10 @@ managed="$data/Managed/UnityEngine"
 lib="$mono/lib/mono/4.5"
 refs=()
 for dll in "$lib"/{mscorlib,System,System.Core,System.Web.Extensions,Facades/netstandard}.dll \
-           "$managed"/UnityEngine.{CoreModule,PhysicsModule,JSONSerializeModule}.dll; do
+           "$managed"/UnityEngine.{CoreModule,PhysicsModule,JSONSerializeModule,IMGUIModule,InputLegacyModule}.dll; do
   refs+=("-r:$dll")
 done
 "$data/NetCoreRuntime/dotnet" "$data/DotNetSdkRoslyn/csc.dll" -nologo -noconfig -nostdlib -langversion:9.0 \
   -nowarn:0649 -out:"$out/check.exe" "${refs[@]}" "$pkg"/Runtime/{StreamedWorld,GridReplay}.cs \
-  "$sample"/{GridPrediction,SurveyPredictionV1}.cs "$live/Route.cs"
+  -define:UNITY_WEBGL "$sample"/{GridPrediction,SurveyPredictionV1}.cs "$live"/{SurveyController,Route}.cs
 MONO_PATH="$managed" "$mono/bin/mono" "$out/check.exe" "$out/route.json" "$sample/Tiles.json"
