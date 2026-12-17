@@ -6,6 +6,8 @@ static class SurveyEntry
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Start()
     {
+        // The inspectable snapshot scene is already baked, not a live session.
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == "Assets/SurveyPreview.unity") return;
         if (Object.FindFirstObjectByType<StaticVoid.Samples.WorldSurvey>() == null)
         {
             var view = new GameObject("Survey").AddComponent<StaticVoid.Samples.WorldSurvey>();

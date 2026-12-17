@@ -53,9 +53,19 @@ and optionally COMPAT_GAME to the unchanged game checkout. Run
 `bash tools/world/check.sh`. This compiles the real module and generated
 client, runs offline fixtures and compiles the C# consumer. No server or
 Unity editor is started. Open the output Survey project in Unity, use an
-empty built-in renderer scene and press Play for a **static** module fixture
-(terrain, gold roofs west of origin, sand floors south, rust wreck east).
-The demo uses an offline reducer snapshot, not a recording of a live session.
+empty built-in renderer scene and choose **Tools > Static Void > Inspect
+Survey (offline)**. In a fresh project this runs the receiver checks, bakes
+terrain and landmarks, and opens Assets/SurveyPreview.unity. If already baked,
+it opens the saved scene. Inspect that scene in Scene view; no Play Mode,
+connection or sidecar is needed. The standalone demo only loads the raw frame
+at runtime in a different, blank scene. The baked scene is deliberately static.
+
+The input is an offline reducer snapshot, not a recording of a live session.
+Use a fresh project to change inputs; the bake refuses to overwrite a scene
+or mesh folder. For a headless import use Unity 6000.3.30f1 with
+`-batchmode -quit -nographics -projectPath <fresh-project> -executeMethod InspectSurvey.Bake`.
+Editor checks cover warm reuse, rejection and cleanup of malformed windows,
+mesh heights, catalog geometry and solid counts, and scene save/reload.
 
 For a real session, do not include the demo entry point. Place WorldSurvey
 on a fresh GameObject; configure StreamedWorld with the exact Tiles TextAsset.

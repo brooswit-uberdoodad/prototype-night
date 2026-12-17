@@ -4,7 +4,7 @@ using UnityEngine;
 namespace StaticVoid.Samples
 {
     // One mesh per loaded owner. No GameObjects per tile or per leaf.
-    internal sealed class SurveyMesh
+    public sealed class SurveyMesh
     {
         private readonly List<Vector3> points = new List<Vector3>();
         private readonly List<Color> tints = new List<Color>();
