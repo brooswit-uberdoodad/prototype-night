@@ -25,6 +25,10 @@ function objectiveHost(text) {
   text=once(text,'health: t.u32(), revision: t.u32()', 'health: t.u32(), revision: t.u32(), objective: t.u8()')
   text=once(text,'{...next,roomId,revision:', '{...next,roomId,objective:0,revision:')
   text=once(text,'{...point,roomId,health:next.health,', '{...point,roomId,objective:0,health:next.health,')
+  // Let an objective-profile game choose its next encounter using the
+  // defeated row's progress, before the successful replacement resets it.
+  const placement = 'rules.nextEntity(spawn,{x:actor.x,y:actor.y},players.map(({x,y}) => ({x,y}))'
+  text=once(text,placement+')',placement+',current.objective)')
   const move='existing.equipment : equipmentFor(existing.loadout, next, obstacle ?? undefined) });'
   return once(text,move,move+`
     if (next && obstacle && !obstacle.health) {
