@@ -10,10 +10,30 @@ function secure(file,dir=false){
     (dir?s.isDirectory():s.isFile() && s.nlink===1))
   return s
 }
-function read(file){
+function checkRecord(file){
   const s=secure(file)
   check(s.size>0 && s.size<=65536)
+}
+function read(file){
+  checkRecord(file)
   return fs.readFileSync(file)
+}
+// Menu hint only. Inspect metadata for the selected profile, never list or
+// reclaim slots. A positive result grants nothing: claimProfile still takes
+// the lock, and session admission still verifies the vault and DB receipt.
+function canOfferSlot(profile,mode){
+  try{
+    secure(profile,true)
+    const root=path.join(profile,'private-gameplay-v1')
+    if(mode==='create')return !stat(root)
+    if(mode!=='reopen')return false
+    secure(root,true)
+    if(stat(root+'/in-use') || stat(root+'/enrolling.sealed') || stat(root+'/next.sealed'))return false
+    secure(root+'/data',true)
+    checkRecord(root+'/owner.sealed')
+    checkRecord(root+'/signer.sealed')
+    return true
+  }catch{return false}
 }
 function exclusive(file,data){
   const fd=fs.openSync(file,'wx',0o600)
@@ -106,4 +126,4 @@ function signer(slot,mode,store,context){
     fs.unlinkSync(pub)
   }}
 }
-module.exports={claimProfile,signer,secure}
+module.exports={claimProfile,signer,secure,canOfferSlot}
