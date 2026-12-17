@@ -36,7 +36,8 @@ not two algorithms. This sample does not install a sidecar or change a launcher.
   X/Z half extents on odd turns. Unity extrudes their inclusive cells into
   colliders and triangulates heights. This is **not shared 3D physics**:
   no server gravity, slope traversal or swept-volume solver, and no local
-  prediction/reconciliation. Survey movement does not model player collisions.
+  prediction/reconciliation in the connected client. Survey movement does not
+  model player collisions.
 * Private residency is the union of 3×3 windows, at most four identities per
   room, 72 rows total. Creation budget: nine per join, three per crossing.
   A step cannot request arbitrary coordinates. Eviction follows movement and
@@ -105,3 +106,34 @@ This coverage check belongs to the replay: real moveIntent calls blocked
 over its full resident window, and StreamedWorld rejects incomplete windows.
 The replay exercises that same server collision function, not authentication,
 timing, live subscriptions, Unity physics or predicted player movement.
+
+## Offline prediction sample (no wire changes)
+
+With UNITY_DATA, STATIC_VOID_SDK_ROOT and TMPDIR as above, run
+`bash tools/world/prediction.sh "$OUT/module"` using generated blueprint and
+catalog sources from a trusted world build. No editor, service or socket is
+needed. The test runs the real reducer functions with in-memory tables, reads
+the sender view after every attempt, and adds **simulated** input numbers.
+Unity's Mono runs the C# sample against the pinned format-2 snapshot. This
+tests a tile cursor, not transforms, continuous movement or physics.
+
+`Samples~/WorldSurvey/GridPrediction.cs` is deliberately unwired. Use one
+instance for one authenticated session and verified catalog/window; discard
+it on leave, reconnect or reset. Check CanQueue before a cardinal TryStep.
+Only open cells allocate a sequence. Confirm accepts a cumulative **processed**
+prefix, sets the server position, then reprojects the remaining inputs in
+order. Blocked inputs contribute no motion. Missing coverage pauses pending
+replay until Refresh or a newer confirmation; a *new* missing step is refused
+without queueing. Never resend on replay. The 16-step cap is backpressure,
+not permission to bypass server timing. Start a new session before wrap.
+
+**Live gate:** moveIntent takes dx/dy only. my_position and observe.ts carry
+roomId/x/z, not an input number. nextStep is a private rate deadline, not an
+ack. A SenderError rolls back and a stationary position cannot identify which
+input was rejected. A future version needs connection-scoped contiguous input
+IDs and a sender-only cumulative processed ID committed with the corresponding
+position, including no-motion results for valid but blocked or early steps.
+Keep invalid callers rejected, do not process gaps twice or advance on stale
+IDs. Carry that coherent result through the generated bindings and observer
+to the receiver; drop old-session callbacks. Do not infer it from arrival
+order or a frame count. None of this protocol is enabled by this sample.

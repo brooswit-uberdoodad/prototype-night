@@ -3,35 +3,8 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const ts = require('typescript')
 const out = process.argv[2]
-const rows = name => {
-  const data = new Map()
-  return {iter:()=>data.values(), [name]:{
-    find:key=>data.get(key), delete:key=>data.delete(key),
-    update:r=>{assert(data.has(r[name])); data.set(r[name],r)}
-  }, insert:r=>{assert(!data.has(r[name])); data.set(r[name],r)}, count:()=>data.size}
-}
-const db = {explorer:rows('identity'),chunk:rows('key')}
-const last = (...args)=>args.at(-1)
-const column = {primaryKey:()=>null}
-const server = {
-  table:()=>null, SenderError:Error, t:new Proxy({}, {get:()=>()=>column}),
-  schema:()=>({reducer:last,view:last,clientDisconnected:last})
-}
-const api = {}
-const source = fs.readFileSync(path.join(out,'src/index.ts'),'utf8')
-const js = ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS}}).outputText
-const survey=require(path.join(out,'check/survey.js'))
-new Function('require','exports',js)(id=>{
-  if(id==='spacetimedb/server')return server
-  assert.equal(id,'./survey')
-  return survey
-},api)
-function client(sender){
-  const connectionId={isEqual:id=>id===connectionId}
-  return {db,sender,connectionId,timestamp:{microsSinceUnixEpoch:1n}}
-}
+const {api,client,db,survey} = require('./test-module.cjs')(out)
 const a=client('A'), b=client('B'), c=client('C'), late=client('D')
 const join=(p,roomId,intent)=>api.joinRoom(p,{roomId,intent})
 const frame=p=>({ ...api.myPosition(p)[0], chunks:api.myChunks(p).map(row=>JSON.parse(row.payload)) })
