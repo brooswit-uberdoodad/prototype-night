@@ -20,7 +20,29 @@ const fixture = require("./tools/world/replay.json")
 for (const [i,pin] of [fixture.frameSha256,fixture.catalogSha256].entries())
   assert.equal(createHash("sha256").update(fs.readFileSync(process.argv[1+i])).digest("hex"),pin)
 ' "$out/Frame.json" "$sample/Tiles.json"
-node network/world/prediction.test.cjs "$out" > "$out/attempts.json"
+case "${2:-}" in
+  --v1)
+    # Bind this result to the exact source, codegen and client compiled by build.sh.
+    for f in "$out"/src/*.ts "$out"/check/*.js; do
+      cmp "$f" "$sourceDir/${f#"$out/"}"
+    done
+    mkdir "$out/js"
+    for f in observe observeV1; do
+      cmp "network/world/$f.ts" "$sourceDir/client/$f.ts"
+      cp "$sourceDir/js/$f.js" "$out/js/"
+    done
+    node --experimental-default-type=module network/world/observe.test.mjs "$out"
+    # The callback harness also imports CommonJS. Mark only the adapter as ESM.
+    mv "$out/js/observeV1.js" "$out/js/observeV1.mjs"
+    node network/world/observeV1.test.mjs "$out" "$out/attempts.json"
+    checks=("$sample/SurveyPredictionV1.cs" tools/world/ConfirmChecks.cs)
+    ;;
+  '')
+    node network/world/prediction.test.cjs "$out" > "$out/attempts.json"
+    checks=(tools/world/PredictionChecks.cs)
+    ;;
+  *) exit 2 ;;
+esac
 
 # Compile the real receiver types and sampler against Unity assemblies, not stubs.
 mono="$data/MonoBleedingEdge"
@@ -33,6 +55,6 @@ for dll in "$lib"/{mscorlib,System,System.Core,System.Web.Extensions,Facades/net
 done
 "$data/NetCoreRuntime/dotnet" "$data/DotNetSdkRoslyn/csc.dll" -nologo -noconfig -nostdlib -langversion:9.0 \
   -nowarn:0649 -out:"$out/check.exe" "${refs[@]}" "$pkg"/Runtime/{StreamedWorld,GridReplay}.cs \
-  "$sample/GridPrediction.cs" tools/world/Prediction{Checks,Coverage}.cs
+  "$sample/GridPrediction.cs" tools/world/PredictionCoverage.cs "${checks[@]}"
 MONO_PATH="$managed" "$mono/bin/mono" "$out/check.exe" "$out/Frame.json" "$sample/Tiles.json" "$out/attempts.json"
 printf 'Offline evidence: %s\n' "$out"

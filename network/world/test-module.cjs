@@ -29,9 +29,15 @@ module.exports = function testModule(out) {
     assert.equal(id,'./survey')
     return survey
   },api)
+  let connections=0, joins=0
+  function newUuidV4(){
+    const id='00000000-0000-4000-8000-'+(++joins).toString(16).padStart(12,'0')
+    return {toString:()=>id}
+  }
   function client(sender){
-    const connectionId={isEqual:id=>id===connectionId}
-    return {db,sender,connectionId,timestamp:{microsSinceUnixEpoch:1n}}
+    const hex=(++connections).toString(16).padStart(32,'0')
+    const connectionId=Object.freeze({isEqual:id=>id===connectionId,toHexString:()=>hex})
+    return {db,sender,connectionId,newUuidV4,timestamp:{microsSinceUnixEpoch:1n}}
   }
   return {api, client, db, survey}
 }

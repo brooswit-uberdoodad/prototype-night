@@ -107,7 +107,7 @@ over its full resident window, and StreamedWorld rejects incomplete windows.
 The replay exercises that same server collision function, not authentication,
 timing, live subscriptions, Unity physics or predicted player movement.
 
-## Offline prediction sample (no wire changes)
+## Offline prediction control (legacy wire)
 
 With UNITY_DATA, STATIC_VOID_SDK_ROOT and TMPDIR as above, run
 `bash tools/world/prediction.sh "$OUT/module"` using generated blueprint and
@@ -127,13 +127,41 @@ replay until Refresh or a newer confirmation; a *new* missing step is refused
 without queueing. Never resend on replay. The 16-step cap is backpressure,
 not permission to bypass server timing. Start a new session before wrap.
 
-**Live gate:** moveIntent takes dx/dy only. my_position and observe.ts carry
-roomId/x/z, not an input number. nextStep is a private rate deadline, not an
-ack. A SenderError rolls back and a stationary position cannot identify which
-input was rejected. A future version needs connection-scoped contiguous input
-IDs and a sender-only cumulative processed ID committed with the corresponding
-position, including no-motion results for valid but blocked or early steps.
-Keep invalid callers rejected, do not process gaps twice or advance on stale
-IDs. Carry that coherent result through the generated bindings and observer
-to the receiver; drop old-session callbacks. Do not infer it from arrival
-order or a frame count. None of this protocol is enabled by this sample.
+The original moveIntent takes dx/dy only; my_position exposes no processed
+counter. A SenderError rolls back. The optional protocol below does not infer
+acknowledgements from a frame count, cooldown deadline or position change.
+
+## Private survey confirmations v1
+
+Use a **fresh disposable module database**. This changes private explorer
+storage, not the hosted game, and is not a migration. Existing joinRoom,
+moveIntent, my_position, my_chunks and observe.ts retain their old contracts.
+
+* On an authenticated connection, call `joinRoomV1({roomId,intent})`. The
+  server assigns a fresh joinId and processed=0. Repeating the same join
+  does not reset it. Do not mix movement modes on a connection.
+* After join commits, use the separately compiled `observeV1` adapter. Its
+  my_position_v1 view is sender-scoped (the view context has no connection).
+  The adapter checks the returned connection against the SDK connection
+  before binding the join. The join ID correlates inputs, not credentials.
+  The reducer enforces sender, current connection and join on every move.
+* Start one SurveyPredictionV1 with the verified catalog, its SHA-256 and
+  initial join. Pass only verified frames, not arbitrary JSON; keep the
+  existing full geometry checks before rendering. Submit TryStep's intent
+  unchanged to the adapter's move method (moveIntentV1). Only the next
+  cardinal u32 sequence is processed. An early, blocked or out-of-range
+  destination commits the counter without advancing the position or cooldown.
+  Duplicate, skipped, malformed and wrong-session inputs fail without advancing.
+* Each frame contains the cumulative processed prefix and position from
+  the same row. Replay the remaining suffix, never resubmit it. Dispose the
+  observer and predictor on disconnect, transport/transaction failure or
+  sequence exhaustion. Start a fresh join; never replay across joins.
+
+After building with `bash network/world/build.sh "$OUT/module"`, run
+`bash tools/world/prediction.sh "$OUT/module" --v1` with the same tools as
+above. This exercises real reducer and view code with in-memory table handles
+and a stub subscription, then feeds the compiled SDK adapter's frames to the
+C# sample. The sequence now originates in the view, not the test driver.
+This is not attached to a controller, 3D solver or live game. An isolated
+SDK run is still needed to verify commit/notification ordering, coalescing
+and reconnect with the real server.

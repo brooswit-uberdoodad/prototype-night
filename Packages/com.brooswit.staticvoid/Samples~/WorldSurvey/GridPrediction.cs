@@ -60,7 +60,7 @@ namespace StaticVoid
         }
 
         // Cumulative last PROCESSED input, including a rejected move. The
-        // current survey view has no such number; tests supply a simulated ack.
+        // legacy control simulates it; SurveyPredictionV1 uses the sender view.
         public bool Confirm(uint sequence, int x, int z, GridReplay grid)
         {
             if (sequence <= ConfirmedSequence || sequence - ConfirmedSequence > (uint)Count ||

@@ -11,6 +11,7 @@ mono=${UNITY_MONO:?}
 mkdir "$out"
 mkdir "$out/src" "$out/client"
 cp observe.ts "$out/observe.txt"
+cp observeV1.ts "$out/observeV1.txt"
 cp ../hosted/{package.json,package-lock.json,tsconfig.json} "$out/"
 cp {index,survey,terrain,structures}.ts "$out/src/"
 printf '%s  %s\n' e0f306bfa1e5e09c4243b8bc6075a6a390135830c9df600002fc986823c2f32a "$sdk/spacetimedb-cli" \
@@ -35,6 +36,7 @@ timeout -k 2 60 bwrap --unshare-net --unshare-pid --die-with-parent --clearenv \
  /cli --root-dir /tmp/cli build --module-path /work
  SPACETIMEDB_SCHEMA_EXTRACTOR=/extractor /cli --root-dir /tmp/cli generate --lang typescript --js-path /work/dist/bundle.js --out-dir /work/client
  cp observe.txt client/observe.ts
+ cp observeV1.txt client/observeV1.ts
  node node_modules/typescript/bin/tsc --skipLibCheck --strict --target es2020 --module commonjs --outDir /work/check src/survey.ts
- node node_modules/typescript/bin/tsc --skipLibCheck --strict --target es2020 --module es2020 --moduleResolution bundler --outDir /work/js client/observe.ts'
+ node node_modules/typescript/bin/tsc --skipLibCheck --strict --target es2020 --module es2020 --moduleResolution bundler --outDir /work/js client/observe.ts client/observeV1.ts'
 sha256sum "$out/dist/bundle.js"
