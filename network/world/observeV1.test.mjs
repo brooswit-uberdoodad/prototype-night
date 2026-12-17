@@ -41,6 +41,16 @@ const {joinId} = frames[0]
 assert.throws(()=>session.move({joinId:'foreign'}), /Inactive/)
 for (const {sequence,dx,dy} of steps) await session.move({joinId,sequence,dx,dy})
 assert.equal(moves.length,3)
+// Split the first west crossing across cache reads. The next position
+// must never be published with either the old footprint or a partial one.
+const west=steps[0]
+for (const chunks of [start.chunks,west.chunks.slice(1)]) {
+  current={...west,chunks}
+  fire()
+  await Promise.resolve()
+  assert.equal(frames.length,1)
+  assert.equal(clears,0)
+}
 for (const step of steps) {
   current = step
   fire(); fire() // one committed cache snapshot for delete+insert
