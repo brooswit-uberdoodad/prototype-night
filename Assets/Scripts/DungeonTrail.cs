@@ -130,6 +130,46 @@ namespace PrototypeNight
             "ahead", "ahead-right", "right", "back-right", "behind", "back-left", "left", "ahead-left"
         };
 
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+        // A party checkpoint isn't a personal waypoint. Offer a turn only
+        // on the approach itself, using the last tile confirmed for this player.
+        public string GalleryHint(float yaw, StaticVoidEntityState target)
+        {
+            if (map.Seed != 20262426 || target.health != 0 || trail.Count == 0)
+                return Objective(target);
+
+            int tile = trail[trail.Count-1], x = tile%map.Width, y = tile/map.Width;
+            int direction;
+            string leg;
+            if (target.objective == 0 && x == 9 && y >= 11 && y < 16)
+            {
+                direction = 0;
+                leg = "North";
+            }
+            else if (target.objective == 1 && y == 16 && x >= 7 && x <= 11)
+            {
+                // Credit at (9,16) precedes the through-passage by one tile.
+                direction = 0;
+                leg = "North 1 tile";
+            }
+            else if (target.objective == 1 && y == 17 && x >= 7 && x < 19)
+            {
+                direction = 2;
+                leg = "East";
+            }
+            else if (target.objective == 2 && x == 19 && y > 11 && y <= 17)
+            {
+                direction = 4;
+                leg = "South";
+            }
+            else return Objective(target);
+
+            // Match the eight sectors used for W (Unity +Z is grid north).
+            int facing = (int)Math.Round(yaw / 45.0);
+            return "Loop: " + leg + " (" + Bearings[(direction-facing)&7] + ")";
+        }
+#endif
+
         // Point only at the preceding observed tile, relative to current view.
         public string ReturnHint(float yaw, StaticVoidEntityState target)
         {

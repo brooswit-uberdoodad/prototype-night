@@ -388,7 +388,11 @@ namespace PrototypeNight
             {
                 var mark = discovery != null && Time.unscaledTime < discoveryUntil ? "New: " : "";
                 var bearing = trail.ReturnHint(view.localEulerAngles.y, slime);
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+                var objective = trail.GalleryHint(view.localEulerAngles.y, slime);
+#else
                 var objective = sentinel && slime.health > 0 ? "Break the Sentinel" : trail.Objective(slime);
+#endif
                 GUI.Box(new Rect(12, feedbackTop + 34, 600, 30),
                     $"{mark}{trail.Place}  |  Visited: {trail.Discovered}  |  {objective}  |  {bearing}");
             }
