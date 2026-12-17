@@ -55,8 +55,8 @@ an optional field guarded by STATIC_VOID_LAN_OBJECTIVE; other builds omit it.
 `PROTOTYPE_NIGHT_CHANNEL=private-lan` and `PROTOTYPE_NIGHT_PRIVATE_LAYOUT=split-gallery`
 for **both** `tools/build-web.sh` and `node tools/build-hosted.mjs ENGINE NEW_OUTPUT`.
 This opts into the encounter loop and seed 20262426 on the same 24×24 grid.
-The east passage from (9,11) has a second path around the north. The East Court
-Sentinel belongs only to the original seed. Pair with a new, disposable database
+The east passage from (9,11) has a second path around the north. The original
+East Court trigger is not used here. Pair with a new, disposable database
 only; never update an existing world. No runtime layout selector, save conversion,
 launcher pin change or hosting authorization is included. Omit the layout variable
 for the unchanged scene. The existing LAN menu rejects a different snapshot seed.
@@ -69,6 +69,15 @@ trail or combat revision. After victory cross north from (9,15), east from
 (18,17), then south from (19,12). Any standing teammate can advance the
 next gate. The objective remains complete away from the junction, including
 for new arrivals. N is optional throughout and resets progress on success.
+With this private pair, **N before completion** still starts a 4 HP slime.
+**N after completion** wakes the 5 HP Sentinel at (19,8), three tiles south
+of the junction. Any standing teammate can request it. If the plinth is
+occupied, move clear and retry: the room keeps its credit. The stationary
+blue pillar counters along clear rows and columns within five tiles on the
+next turn; step off the line after striking. It never grants a slime opening.
+After victory, N replays the slime or the party can earn another crossing.
+Use matching module and HUD revisions: the topology handshake authenticates
+neither encounter rules nor client text.
 Offline from the fresh module directory, set NODE_PATH to STATIC_VOID_SDK_ROOT
 and run `node /path/to/game/network/test-gallery-objective.mjs`.
 

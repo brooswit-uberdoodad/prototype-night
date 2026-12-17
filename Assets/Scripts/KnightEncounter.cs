@@ -25,12 +25,16 @@ namespace PrototypeNight
         private bool showTrail;
         private string discovery;
         private float discoveryUntil;
-        private bool sentinel, court, occupied;
+        private bool sentinel, canWake, occupied;
         private string EnemyName => sentinel ? "Sentinel" : "Slime";
 
         // The server reserves this one landmark. No HP/revision heuristic or
         // remembered spawn event: a late snapshot identifies the same foe.
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+        private static bool Plinth(int x, int y) => x == 19 && y == 8;
+#else
         private static bool Plinth(int x, int y) => x == 18 && y == 5;
+#endif
 
         internal void Track(DungeonLayout layout, Transform cameraView)
         {
@@ -78,7 +82,7 @@ namespace PrototypeNight
             if (!keepDiscoveries) trail?.Clear();
             showTrail = false;
             discovery = null;
-            sentinel = court = occupied = false;
+            sentinel = canWake = occupied = false;
 #endif
             if (model != null) model.SetActive(false);
         }
@@ -116,9 +120,13 @@ namespace PrototypeNight
                 var replay = sameActor && slime != null && slime.health == 0 && entity.health > 0;
                 if (!sameActor || recovered || replay) ClearEncounter(sameActor);
 #if ENCOUNTER_LOOP
-                var eastMap = snapshot.seed == 20261214;
-                sentinel = eastMap && Plinth(entity.x, entity.y);
-                court = eastMap && player.x >= 15 && player.x <= 22 && player.y >= 2 && player.y <= 8;
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+                sentinel = snapshot.seed == 20262426 && Plinth(entity.x, entity.y);
+                canWake = snapshot.seed == 20262426 && entity.objective == 3;
+#else
+                sentinel = snapshot.seed == 20261214 && Plinth(entity.x, entity.y);
+                canWake = snapshot.seed == 20261214 && player.x >= 15 && player.x <= 22 && player.y >= 2 && player.y <= 8;
+#endif
                 occupied = false;
                 showTrail = trail != null && player.health > 0 &&
                     trail.Observe(snapshot.seed, player.x, player.y, recovered);
@@ -326,8 +334,14 @@ namespace PrototypeNight
                 status = "[R] Recover at spawn with full HP   |   Keep your class and gear";
             else if (slime.health == 0)
             {
-                var next = court ? (occupied ? "Slime (plinth occupied)" : "Wake the Sentinel") : "Face a tougher slime";
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+                status = !canWake ? "Complete the north loop for the Sentinel   |   [N] Replay slime instead" :
+                    occupied ? "Clear the plinth 3 steps south of the junction, then press N." :
+                    "[N] Wake the Sentinel south of the junction   |   HP and gear carry over";
+#else
+                var next = canWake ? (occupied ? "Slime (plinth occupied)" : "Wake the Sentinel") : "Face a tougher slime";
                 status = $"[N] {next}   |   Your HP and gear carry over";
+#endif
             }
             else if (actor.loadout == 0)
             {
@@ -398,7 +412,8 @@ namespace PrototypeNight
                 var mark = discovery != null && Time.unscaledTime < discoveryUntil ? "New: " : "";
                 var bearing = trail.ReturnHint(view.localEulerAngles.y, slime);
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
-                var objective = trail.GalleryHint(view.localEulerAngles.y, slime);
+                var objective = sentinel && slime.health > 0 ? "Sentinel: south of junction" :
+                    trail.GalleryHint(view.localEulerAngles.y, slime);
 #else
                 var objective = sentinel && slime.health > 0 ? "Break the Sentinel" : trail.Objective(slime);
 #endif
