@@ -15,7 +15,25 @@ const source=read('network/world/survey.ts')
 assert.equal(bind(source,text),read(path.join(out,'src/survey.ts')))
 assert.throws(()=>bind(source,'[]'))
 assert.throws(()=>bind(source,text.replace('"radius": 7','"radius": 6')),/undersized/)
-assert.throws(()=>bind(source, text.replace('"id": 21','"id": 404')),/Unknown/)
+// JSON nests definitions by value: a back-edge is an ancestor ID used again,
+// not the same thing as two sibling slots with the same ID.
+function rejectChild(rule, reason) {
+  const copy=JSON.parse(text)
+  copy[0].children[3].rule=rule
+  assert.throws(()=>bind(source,JSON.stringify(copy)), {
+    message:'Assets/Editor/SurveyTown.json[0].children[3].rule: '+reason
+  })
+}
+rejectChild(undefined,'Missing rule or rule.id')
+rejectChild({id:404,radius:1},'Unknown rule 404')
+rejectChild({id:10,radius:1},'Cycle to ancestor rule 10 at Assets/Editor/SurveyTown.json[0]')
+rejectChild({id:20,radius:1},'Repeated rule 20 at Assets/Editor/SurveyTown.json[0].children[2].rule')
+const catalog=JSON.parse(read('Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/Tiles.json'))
+for (const id of [21,101,102,103]) {
+  const incomplete={...catalog,definitions:catalog.definitions.filter(t=>t.id!==id)}
+  assert.throws(()=>bind(source,text,incomplete),e=>
+    e.message.includes('Missing tile '+id+' for rule '+(id===21?21:11)) && e.message.endsWith('/Tiles.json'))
+}
 
 const alpha=snapshot(out,'alpha'),beta=snapshot(out,'beta')
 assert.deepEqual(alpha,JSON.parse(read(path.join(out,'Frame.json'))))
