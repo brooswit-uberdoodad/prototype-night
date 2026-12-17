@@ -14,6 +14,10 @@ case "${PROTOTYPE_NIGHT_CHANNEL:-offline}" in
   private-lan) channel=(-prototypeNightChannel private-lan) ;;
   *) exit 2 ;;
 esac
+if [[ -v PROTOTYPE_NIGHT_PRIVATE_LAYOUT ]]; then
+  [[ ${PROTOTYPE_NIGHT_CHANNEL:-} == private-lan && $PROTOTYPE_NIGHT_PRIVATE_LAYOUT == split-gallery ]] || exit 2
+  channel+=(-prototypeNightLayout split-gallery)
+fi
 exec "$unity_editor" "${channel[@]}" \
   -batchmode -quit -nographics \
   -projectPath "$project_root" \

@@ -11,6 +11,15 @@ namespace PrototypeNight
         [Min(1)] public int roomCount = 6;
         public float tileSize = 2f;
 
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+#if !STATIC_VOID_DESKTOP_LAN || STATIC_VOID_DESKTOP_SOLO || STATIC_VOID_BROWSER
+#error Split Gallery is a private LAN layout only
+#endif
+        // The hosted builder reads this same game-owned seed. Never select it
+        // from a player request, saved room, or server snapshot.
+        private const int SplitGallerySeed = 20262426;
+#endif
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureBootstrap()
         {
@@ -30,6 +39,11 @@ namespace PrototypeNight
 
         private void Start()
         {
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+            if (seed != 20261214 || width != 24 || height != 24 || roomCount != 6 || tileSize != 2f)
+                throw new System.InvalidOperationException("Split Gallery requires the reviewed base scene.");
+            seed = SplitGallerySeed;
+#endif
             var scene = StaticVoidDungeonPreview.EnsurePlayableScene(seed, width, height, roomCount, tileSize);
             Debug.Log($"Prototype Night startup: floors={scene.preview.FloorMeshCount} camera={scene.camera.name} enabled={scene.camera.enabled}");
             StaticVoidSessionMenu.BrowserRoute online = null;

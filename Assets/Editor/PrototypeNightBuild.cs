@@ -28,6 +28,14 @@ namespace PrototypeNight
                     ? new[] { "STATIC_VOID_DESKTOP_SOLO" }
                     : Argument("-prototypeNightChannel") == "private-lan"
                         ? new[] { "STATIC_VOID_DESKTOP_LAN" } : Array.Empty<string>();
+            var layout = Argument("-prototypeNightLayout");
+            if (layout != null)
+            {
+                if (layout != "split-gallery" || Argument("-prototypeNightChannel") != "private-lan")
+                    throw new InvalidOperationException("Unknown or incompatible private dungeon layout.");
+                defines = new[] { "STATIC_VOID_DESKTOP_LAN", "PROTOTYPE_NIGHT_ENCOUNTER_LOOP",
+                    "PROTOTYPE_NIGHT_SPLIT_GALLERY" };
+            }
             BuildReport report;
             try
             {

@@ -51,6 +51,16 @@ in a private browser or LAN test build only. Existing profiles do not set it.
 The embedded Unity package is unchanged; its historical lock is **not** the
 source reference for this new hosted module. No old deployment or save is upgraded.
 
+**Split Gallery (private LAN build only):** in an isolated build directory, set
+`PROTOTYPE_NIGHT_CHANNEL=private-lan` and `PROTOTYPE_NIGHT_PRIVATE_LAYOUT=split-gallery`
+for **both** `tools/build-web.sh` and `node tools/build-hosted.mjs ENGINE NEW_OUTPUT`.
+This opts into the encounter loop and seed 20262426 on the same 24×24 grid.
+The east passage from (9,11) has a second path around the north. The East Court
+Sentinel belongs only to the original seed. Pair with a new, disposable database
+only; never update an existing world. No runtime layout selector, save conversion,
+launcher pin change or hosting authorization is included. Omit the layout variable
+for the unchanged scene. The existing LAN menu rejects a different snapshot seed.
+
 - Once the initial 3 HP slime falls, a standing player can press **N**
   (choice 11). Ordinary replays use one 4 HP slime, not an escalating difficulty
   or a persistent round number. The server prefers a clear three-step lane
