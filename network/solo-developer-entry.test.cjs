@@ -26,6 +26,7 @@ async function exercise(args,choice,missing=false){
       if(missing)throw Error('private details')
       return claim({runId})
     }},
+    './playable/private-profile.cjs':{canOfferSlot:()=>true},
     './playable/linux-child.cjs':{claimLinux({runId,mode}){
       assert.equal(runId,label)
       events.push(mode)

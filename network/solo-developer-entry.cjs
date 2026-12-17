@@ -9,6 +9,7 @@ function playtest(args){
   return {mode:match[1],runId:match[2]}
 }
 const cancelled=Symbol('cancelled')
+const unavailable=Symbol('unavailable')
 async function launch(electron,{mode,runId}){
   if(process.type!=='browser' || !electron.app.isPackaged ||
     __dirname!==path.join(process.resourcesPath,'app'))throw Error('Private package only')
@@ -22,6 +23,8 @@ async function launch(electron,{mode,runId}){
     claim:scope=>{
       // After app readiness and the instance lock, before any lease, slot
       // creation or Unity startup. The operator selected ONE permitted action.
+      const {canOfferSlot}=require('./playable/private-profile.cjs')
+      if(!canOfferSlot(scope.profile,mode))throw unavailable
       const resume=mode==='reopen'
       const choice=electron.dialog.showMessageBoxSync({
         type:'question',title:'Offline Solo',
@@ -41,7 +44,10 @@ async function start(electron,args){
     await launch(electron,selection)
   }catch(error){
     try{
-      if(error!==cancelled)electron.dialog.showErrorBox('Offline Solo',!selection?
+      if(error===unavailable)electron.dialog.showErrorBox('Offline Solo',
+        (selection.mode==='reopen'?'This save is missing, busy or incomplete. ':'This slot is not available for a new game. ')+
+        'Check the selected profile and close any other session. Do not delete or reset the slot. If startup was interrupted, keep it for review.')
+      else if(error!==cancelled)electron.dialog.showErrorBox('Offline Solo',!selection?
         'Choose one new game or resume request. Reset is not supported.':
         selection.mode==='reopen'?
           'Cannot open the selected profile. Check the original session and unlock its keyring. Do not recreate the save.':
