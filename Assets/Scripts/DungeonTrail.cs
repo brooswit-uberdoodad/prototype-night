@@ -131,6 +131,40 @@ namespace PrototypeNight
         };
 
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
+        // Geometry only, from a confirmed room snapshot. Never promise a hit:
+        // turn order and recovery remain private to the server.
+        public string RangedWarning(StaticVoidPlayerState player, StaticVoidEntityState enemy)
+        {
+            bool bow = player.loadout == 2 && player.equipment == "Bow";
+            bool spark = player.loadout == 3 && player.equipment == "Spark";
+            if ((!bow && !spark) || map.Seed != 20262426 || enemy == null ||
+                player.health == 0 || enemy.health == 0 || string.IsNullOrEmpty(player.roomId) ||
+                player.roomId != enemy.roomId || !map.IsWalkable(player.x,player.y) ||
+                !map.IsWalkable(enemy.x,enemy.y)) return null;
+
+            int x = player.x, y = player.y;
+            int dx = Math.Abs(enemy.x-x), dy = Math.Abs(enemy.y-y);
+            if (dx+dy == 0) return null;
+            if (bow && dx+dy == 1) return "Too close for Bow. Step back or press Q for Knife.";
+            if (dx+dy > 5) return "Out of range. Move within 5 steps.";
+
+            // Match encounter.clearLine: at an exact corner both flanking
+            // tiles must be floor. No wall coordinates or hidden route shown.
+            const string blocked = "Wall in the way. Move for a clear line.";
+            int sx = Math.Sign(enemy.x-x), sy = Math.Sign(enemy.y-y);
+            int i = 0, j = 0;
+            while (i < dx || j < dy)
+            {
+                int cross = (2*i+1)*dy - (2*j+1)*dx;
+                if (cross == 0 && (!map.IsWalkable(x+sx,y) || !map.IsWalkable(x,y+sy)))
+                    return blocked;
+                if (cross <= 0) { x += sx; i++; }
+                if (cross >= 0) { y += sy; j++; }
+                if (!map.IsWalkable(x,y)) return blocked;
+            }
+            return null;
+        }
+
         // A party checkpoint isn't a personal waypoint. Offer a turn only
         // on the approach itself, using the last tile confirmed for this player.
         public string GalleryHint(float yaw, StaticVoidEntityState target)

@@ -280,6 +280,15 @@ namespace PrototypeNight
                     return "In line! After a hit, step off its row or column before the next turn.";
                 return "Fixed Sentinel: counters along clear rows and columns up to 5 steps.";
             }
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+            // Don't mask an urgent counter warning with the range hint.
+            if (showTrail && !(steps == 1 && actor.health == 1) &&
+                !(hitAtContact && Time.unscaledTime < damageUntil))
+            {
+                var warning = trail.RangedWarning(actor, slime);
+                if (warning != null) return warning;
+            }
+#endif
             if (steps == 1)
             {
                 if (actor.health == 1) return "Last HP! Break contact. One counter will drop you.";
