@@ -113,6 +113,26 @@ and style stay put but the long side rotates. The bake does not watch edits.
   `NODE_PATH="$STATIC_VOID_SDK_ROOT" node network/world/town.test.cjs /absolute/fresh/town-a/module`.
   This uses real reducer/view functions with in-memory storage, not a server.
 
+## One nested structure (opt-in)
+
+From the repo root with the same offline prerequisites as the town bake:
+
+    bash tools/world/town.sh /absolute/fresh/wreck --structure BeachedWreck.json
+    node network/world/structure.test.cjs /absolute/fresh/wreck/module
+
+Copy `Assets/Editor/BeachedWreck.json` to another simple JSON filename there
+and pass its basename after `--structure`. Use a fresh output each time.
+One root per file, one rule per ID, at most three levels below the root.
+Stay inside the parent's radius and keep visible tiles on distinct cells.
+The wreck (30) has a shrub (21) at local (3,1). Both rotate with the root.
+No water or new assets. Only flat tiles and heights reach the preview.
+
+Open the output's **Survey** project → **Tools → Static Void → Inspect Survey
+(offline)**. The stock example places the wreck at (21,−15), shrub at
+(20,−12). No house or dungeon required. This is a baked snapshot. The existing
+Unity inspector smoke still expects a solid and a chunk with at least two
+tiles; sparse custom arrangements may export without meeting that smoke.
+
 ## Replay the survey grid (offline)
 
 Use the fresh Survey project and module from the same check.sh output. In

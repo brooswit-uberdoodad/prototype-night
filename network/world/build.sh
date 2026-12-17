@@ -20,7 +20,8 @@ node -e 'for(const [key,v] of Object.entries(require("../hosted/package.json").d
 case "${2:-}" in
   '') cp survey.ts "$out/src/" ;;
   --town) node town.cjs "$out/src/survey.ts" ;;
-  *) echo "Expected optional --town" >&2; exit 2 ;;
+  --structure) [[ $# == 3 ]] || exit 2; node town.cjs "$out/src/survey.ts" --structure "$3" ;;
+  *) echo "Expected optional --town or --structure NAME.json" >&2; exit 2 ;;
 esac
 "$mono/bin/mono" "$mono/lib/mono/4.5/mcs.exe" -out:"$out/ExportGrid.exe" \
  ../../Packages/com.brooswit.staticvoid/Runtime/SeededDungeonGenerator.cs ../hosted/ExportGrid.cs
