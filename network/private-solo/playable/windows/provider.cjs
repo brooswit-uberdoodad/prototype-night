@@ -25,7 +25,7 @@ function claimWindows({enabled,profile,runId,mode,pins,moduleBytes,electron,prof
     check(Buffer.isBuffer(sealed) && sealed.length>0 && !sealed.includes(probe) &&
       s.decryptString(sealed)===probe)
   }
-  let worker
+  let worker,rejectedBeforeSpawn=false
   const driver={
     target,runtimeHash:targets[target],
     async reserve(){
@@ -53,12 +53,24 @@ function claimWindows({enabled,profile,runId,mode,pins,moduleBytes,electron,prof
         worker=supervise(spawn(helper,[],{cwd:slot.root,stdio:['pipe','pipe','ignore'],
           shell:false,windowsHide:true,env:{}}))
         return await worker.ready
-      }finally{check(await signer.clear()===true)}
+      }finally{
+        check(await signer.clear()===true)
+        if(worker?.vcRejected()){
+          rejectedBeforeSpawn=true
+          // Don't hold up abortStart and the guard's END on user input.
+          void electron.dialog.showMessageBox({type:'error',title:'Offline Solo cannot start',
+            message:'The local server needs the Microsoft Visual C++ v14 Redistributable (x64).',
+            detail:'MSVCP140.dll or a required component is missing or incompatible. Close the game and ask your administrator to install or repair the official x64 runtime.',
+            buttons:['OK']}).catch(()=>{})
+        }
+      }
     },
     alive:()=>worker?.alive()===true,
     listener:()=>worker.query(0),
     accepted:port=>worker.query(port),
-    stopAndConfirm:()=>worker?worker.stop():true
+    // Only a pre-admission abort can reach this without a listener stamp.
+    // A running server always requires STOPPED and a zero exit.
+    stopAndConfirm:()=>worker && !rejectedBeforeSpawn?worker.stop():true
   }
   return claimLease({profile,runId,mode,pins,moduleBytes,electron,driver,transport,WS})
 }
