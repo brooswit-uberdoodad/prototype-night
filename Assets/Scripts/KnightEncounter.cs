@@ -32,6 +32,8 @@ namespace PrototypeNight
         // remembered spawn event: a late snapshot identifies the same foe.
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
         private static bool Plinth(int x, int y) => x == 19 && y == 8;
+        private const string MoveHint = "WASD or arrows: Move    Mouse: Look";
+        private bool awaitingFirstStep;
 #else
         private static bool Plinth(int x, int y) => x == 18 && y == 5;
 #endif
@@ -83,6 +85,9 @@ namespace PrototypeNight
             showTrail = false;
             discovery = null;
             sentinel = canWake = occupied = false;
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+            awaitingFirstStep = false;
+#endif
 #endif
             if (model != null) model.SetActive(false);
         }
@@ -123,6 +128,13 @@ namespace PrototypeNight
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
                 sentinel = snapshot.seed == 20262426 && Plinth(entity.x, entity.y);
                 canWake = snapshot.seed == 20262426 && entity.objective == 3;
+                // A class pick can precede movement. Only this player's
+                // accepted tile change counts, not input, a peer or a turn.
+                if (!sameActor)
+                    awaitingFirstStep = snapshot.seed == 20262426 && player.loadout == 0;
+                if (sentinel || entity.health == 0 || player.health == 0 ||
+                    (sameActor && (player.x != actor.x || player.y != actor.y)))
+                    awaitingFirstStep = false;
 #else
                 sentinel = snapshot.seed == 20261214 && Plinth(entity.x, entity.y);
                 canWake = snapshot.seed == 20261214 && player.x >= 15 && player.x <= 22 && player.y >= 2 && player.y <= 8;
@@ -333,6 +345,7 @@ namespace PrototypeNight
             // A late join sees the same result without witnessing the kill.
             var runComplete = sentinel && slime.health == 0;
             if (runComplete) phase = "Split Gallery cleared";
+            else if (awaitingFirstStep && actor.loadout != 0) phase = MoveHint;
 #endif
             var target = slime.health == 0 ? EnemyName + " defeated" : $"{EnemyName}: {slime.health} HP";
             GUI.Box(new Rect(12, 54, 600, 30), $"{phase}   |   {target}   |   Standing: {standing}/{participants}");
@@ -368,7 +381,11 @@ namespace PrototypeNight
                     "[1] Knight: Sword for quick hits or Hammer for heavy hits\n" +
                     "[2] Archer: Bow at range, Knife up close. Q switches to manual.\n" +
                     "[3] Wizard: Spark at range or Burst up close\n" +
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+                    (awaitingFirstStep ? MoveHint + "    " : "") + "Space: Attack or cast    Q: Switch";
+#else
                     "WASD: Move    Mouse: Look    Space: Attack or cast    Q: Switch";
+#endif
             }
 #else
             const int top = 54;
