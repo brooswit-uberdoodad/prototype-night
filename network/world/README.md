@@ -76,3 +76,32 @@ moveIntent({dx,dy}); dispose the returned observer on exit/disconnect. The SDK
 transfers row changes; the adapter sends a complete bounded window locally to
 Unity. Clear before changing sessions. No endpoint selection, auth, transport,
 save lifecycle or input binding is supplied by this sample.
+
+## Replay the survey grid (offline)
+
+Use the fresh Survey project and module from the same check.sh output. In
+Edit Mode choose **Tools > Static Void > Replay survey grid (offline)**.
+This loads the recorded frame, checks the real rotated BoxCollider in a
+temporary preview scene, then prints the trace. No saved scene is required.
+For a comparison with the server, from the repository root use:
+
+```bash
+"$UNITY" -batchmode -quit -nographics -projectPath "$OUT/Survey" \
+  -executeMethod ReplayMenu.Run -logFile "$OUT/replay.log"
+# Only after a successful editor exit:
+node tools/world/compare-replay.mjs "$OUT/module" "$OUT/Survey" "$OUT/replay.log"
+```
+
+Here UNITY is the editor executable; OUT is the absolute check.sh output.
+Use a new log and a closed editor project. Replay v1 pins a format-2 frame
+and catalog. Both samplers evaluate cardinal destinations; only open steps
+advance. The comparison checks results **and** post-step coordinates against
+tools/world/replay.json. The C# grid sampler expects verified snapshot data.
+It does not drive the player.
+
+The fixture removes one owner at a time from a copy. A missing chunk within
+the catalog's maximum reach makes the answer unknown (`missing`), not empty.
+This coverage check belongs to the replay: real moveIntent calls blocked
+over its full resident window, and StreamedWorld rejects incomplete windows.
+The replay exercises that same server collision function, not authentication,
+timing, live subscriptions, Unity physics or predicted player movement.
