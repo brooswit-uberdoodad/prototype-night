@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Copy the opt-in sample to a fresh, local Unity project. No editor launch.
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")/../.." && pwd)
+dest=${1:?usage: bash tools/world/prepare-demo.sh /absolute/new/directory}
+[[ "$dest" == /* && ! -e "$dest" && ! -L "$dest" ]] || exit 2
+frame=${2:?provide the offline module test Frame.json}
+test -s "$frame"
+mkdir -- "$dest"
+mkdir "$dest"/{Assets,Packages,ProjectSettings}
+mkdir "$dest/Assets/Resources"
+cp "$frame" "$dest/Assets/Resources/Frame.json"
+pkg=com.brooswit.staticvoid
+cp -R "$root/Packages/$pkg" "$dest/Packages/"
+cp -R "$root/Packages/$pkg/Samples~/WorldSurvey" "$dest/Assets/"
+mv "$dest/Assets/WorldSurvey/Tiles.json" "$dest/Assets/Resources/"
+mv "$dest/Assets/WorldSurvey/Tiles.json.meta" "$dest/Assets/Resources/"
+cp "$root/tools/world/demo/SurveyEntry.cs" "$dest/Assets/"
+cp "$root/tools/world/demo/manifest.json" "$dest/Packages/"
+cp "$root/tools/world/demo/ProjectVersion.txt" "$dest/ProjectSettings/"
+printf 'Open %s in Unity 6000.3.30f1 with a blank scene. Play to survey.\n' "$dest"
