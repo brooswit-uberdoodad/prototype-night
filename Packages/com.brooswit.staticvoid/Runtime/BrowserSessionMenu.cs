@@ -111,8 +111,9 @@ namespace StaticVoid
 #if STATIC_VOID_DESKTOP_SOLO
             status = "Offline Solo unavailable. Close the app and check the local server and save directory.";
 #else
-            status = rejected ? (Application.absoluteURL.EndsWith("=host") ?
-                "Session already active. Choose Join." : "No active session. Choose Host.") :
+            // This generic signal also covers movement and transport errors.
+            // Only the browser adapter knows why the entry reducer rejected.
+            status = rejected ? "Request declined. Go back to the menu and try again." :
                 "Online unavailable. Return to the menu and try again.";
 #endif
             if (session != null) session.Disconnect();
