@@ -102,6 +102,20 @@ namespace PrototypeNight
 
         public string Objective(StaticVoidEntityState target)
         {
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+            // The party goal survives a late join. Local discoveries and
+            // backtracking never advance it or unlock the next encounter.
+            if (map.Seed == 20262426 && target.health == 0)
+            {
+                switch (target.objective)
+                {
+                    case 0: return "Loop: head north from start";
+                    case 1: return "Loop: cross east";
+                    case 2: return "Loop: south to junction";
+                    case 3: return "North loop complete!";
+                }
+            }
+#endif
             if (target.health == 0) return "Explore or replay";
             if (map.IsWalkable(target.x,target.y))
             {

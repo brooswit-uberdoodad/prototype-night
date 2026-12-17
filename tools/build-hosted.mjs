@@ -36,7 +36,8 @@ if (profile) {
   parameters[0] = seeds[0][1]
 }
 function compile(rules) {
-  execFileSync('bash', [join(engine, 'network/hosted/build.sh'), out, ...parameters, rules], {stdio:'inherit'})
+  const mode = profile ? ['--private-lan-objective'] : []
+  execFileSync('bash', [join(engine, 'network/hosted/build.sh'), out, ...parameters, rules, ...mode], {stdio:'inherit'})
 }
 if (profile) {
   // The grid exports a literal seed type. Widen only the comparison operand
@@ -47,7 +48,8 @@ if (profile) {
   assert.equal(rules.split('\n').filter(line => line === guard).length, 1)
   const dir = mkdtempSync(join(tmpdir(),'pn-gallery-'))
   const file = join(dir,'encounter.ts')
-  writeFileSync(file, rules.replace(guard,guard.replace('seed ===','(seed as number) ===')), {flag:'wx'})
+  const galleryRules = rules.replace(guard,guard.replace('seed ===','(seed as number) ==='))
+  writeFileSync(file, galleryRules + '\n' + read('network/gallery-objective.ts'), {flag:'wx'})
   try { compile(file) } finally { unlinkSync(file); rmdirSync(dir) }
 } else {
   compile(join(game, 'network/encounter.ts'))
@@ -55,6 +57,9 @@ if (profile) {
 const grid = createRequire(import.meta.url)(join(out, 'grid-check/grid.js'))
 assert.equal(grid.seed, Number(parameters[0]))
 if (profile) {
+  assert.equal(grid.seed, 20262426)
+  for (let x=9;x<=19;x++) assert(grid.safe(x,17))
+  for (let y=11;y<=17;y++) assert(grid.safe(9,y) && grid.safe(19,y))
   assert.deepEqual(grid.spawn, {x:9, y:11})
   assert.deepEqual(grid.step(grid.spawn, 1, 0), {x:10, y:11})
 } else {

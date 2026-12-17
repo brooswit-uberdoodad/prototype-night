@@ -54,5 +54,24 @@ class TestDungeonTrail
         Check(trail.Objective(slime) == "Explore or replay", "no stale hunt");
         Check(!trail.Observe(7319,7,5,false) && trail.Discovered==0, "wrong seed");
         Console.WriteLine("PASS real seeded chambers, discovery, objective masking, legal backtracking, resets and gaps");
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+        var gallery = new DungeonTrail(SeededDungeonGenerator.Generate(20262426,24,24,6));
+        Check(gallery.Observe(20262426,9,11,false), "late join");
+        var room = new StaticVoidEntityState { x=10,y=11,health=0,objective=3 };
+        Check(gallery.Objective(room) == "North loop complete!", "room credit without local trail");
+        Check(trail.Objective(room) == "Explore or replay", "not a gallery");
+        room.objective = 0;
+        string[] goals = { "Loop: head north from start", "Loop: cross east", "Loop: south to junction" };
+        for (uint n=0;n<3;n++) {
+            room.objective = n;
+            Check(gallery.Objective(room) == goals[n], "next gate");
+        }
+        gallery.Observe(20262426,19,11,false);
+        Check(gallery.Objective(room) == goals[2], "no local completion");
+        room.health = 4;
+        room.objective = 0;
+        Check(!gallery.Objective(room).Contains("oop"), "return to fight");
+        Console.WriteLine("PASS Split Gallery objective text, late join, no local completion, replay");
+#endif
     }
 }

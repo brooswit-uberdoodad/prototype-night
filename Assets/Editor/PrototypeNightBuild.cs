@@ -34,7 +34,7 @@ namespace PrototypeNight
                 if (layout != "split-gallery" || Argument("-prototypeNightChannel") != "private-lan")
                     throw new InvalidOperationException("Unknown or incompatible private dungeon layout.");
                 defines = new[] { "STATIC_VOID_DESKTOP_LAN", "PROTOTYPE_NIGHT_ENCOUNTER_LOOP",
-                    "PROTOTYPE_NIGHT_SPLIT_GALLERY" };
+                    "PROTOTYPE_NIGHT_SPLIT_GALLERY", "STATIC_VOID_LAN_OBJECTIVE" };
             }
             BuildReport report;
             try

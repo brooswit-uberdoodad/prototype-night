@@ -48,8 +48,8 @@ advice, not confirmation of a dodge; the slime can close again.
 Use the matching hosted engine source, game rules and new client adapter together.
 The Unity controls require the extra scripting define `PROTOTYPE_NIGHT_ENCOUNTER_LOOP`
 in a private browser or LAN test build only. Existing profiles do not set it.
-The embedded Unity package is unchanged; its historical lock is **not** the
-source reference for this new hosted module. No old deployment or save is upgraded.
+No old deployment or save is upgraded. The private gallery package pin includes
+an optional field guarded by STATIC_VOID_LAN_OBJECTIVE; other builds omit it.
 
 **Split Gallery (private LAN build only):** in an isolated build directory, set
 `PROTOTYPE_NIGHT_CHANNEL=private-lan` and `PROTOTYPE_NIGHT_PRIVATE_LAYOUT=split-gallery`
@@ -60,6 +60,17 @@ Sentinel belongs only to the original seed. Pair with a new, disposable database
 only; never update an existing world. No runtime layout selector, save conversion,
 launcher pin change or hosting authorization is included. Omit the layout variable
 for the unchanged scene. The existing LAN menu rejects a different snapshot seed.
+
+The new gallery uses the separate objective profile, not the old topology pair.
+Build the matching overlay with `--private-lan-objective` and the independently
+reviewed grid pin `e5795b5a6e661a5a7f520d8a06d045bc1b04362c9b846f54b092e20775e568b9`.
+The extra byte in the room-filtered encounter is party progress, not a personal
+trail or combat revision. After victory cross north from (9,15), east from
+(18,17), then south from (19,12). Any standing teammate can advance the
+next gate. The objective remains complete away from the junction, including
+for new arrivals. N is optional throughout and resets progress on success.
+Offline from the fresh module directory, set NODE_PATH to STATIC_VOID_SDK_ROOT
+and run `node /path/to/game/network/test-gallery-objective.mjs`.
 
 - Once the initial 3 HP slime falls, a standing player can press **N**
   (choice 11). Ordinary replays use one 4 HP slime, not an escalating difficulty

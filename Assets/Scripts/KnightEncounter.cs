@@ -102,6 +102,12 @@ namespace PrototypeNight
                 // Same-revision rows still carry player movement, counters and recovery.
                 if (sameActor && slime != null &&
                     (entity.revision < slime.revision || player.actionSeq < actor.actionSeq)) return;
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+                // Party checkpoints don't count as combat revisions. A replay
+                // does, so reject only backwards progress within one revision.
+                if (sameActor && slime != null && entity.revision == slime.revision &&
+                    entity.objective < slime.objective) return;
+#endif
                 var cleared = sameActor && slime != null && slime.health > 0 &&
                     entity.revision > slime.revision && entity.health == 0;
                 var priorSummary = clearSummary;
