@@ -328,8 +328,25 @@ namespace PrototypeNight
                 slime.health == 0 ? "Victory" :
                 Time.unscaledTime < arrivalUntil ? arrival :
                 actor.loadout == 0 ? "Choose a class" : "In combat";
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+            // The room keeps the defeated Sentinel on its reserved plinth.
+            // A late join sees the same result without witnessing the kill.
+            var runComplete = sentinel && slime.health == 0;
+            if (runComplete) phase = "Split Gallery cleared";
+#endif
             var target = slime.health == 0 ? EnemyName + " defeated" : $"{EnemyName}: {slime.health} HP";
             GUI.Box(new Rect(12, 54, 600, 30), $"{phase}   |   {target}   |   Standing: {standing}/{participants}");
+#if PROTOTYPE_NIGHT_SPLIT_GALLERY
+            if (runComplete)
+            {
+                // The party can cross the loop again before requesting replay.
+                var action = actor.health == 0 ? "[R] Recover to replay" :
+                    !canWake ? "[N] Replay slime" :
+                    occupied ? "Clear the plinth to replay the Sentinel" : "[N] Replay Sentinel";
+                status = action + "   |   [Esc] Leave Game";
+            }
+            else
+#endif
             if (actor.health == 0)
                 status = "[R] Recover at spawn with full HP   |   Keep your class and gear";
             else if (slime.health == 0)
@@ -412,7 +429,7 @@ namespace PrototypeNight
                 var mark = discovery != null && Time.unscaledTime < discoveryUntil ? "New: " : "";
                 var bearing = trail.ReturnHint(view.localEulerAngles.y, slime);
 #if PROTOTYPE_NIGHT_SPLIT_GALLERY
-                var objective = sentinel && slime.health > 0 ? "Sentinel: south of junction" :
+                var objective = runComplete ? "Explore freely" : sentinel ? "Sentinel: south of junction" :
                     trail.GalleryHint(view.localEulerAngles.y, slime);
 #else
                 var objective = sentinel && slime.health > 0 ? "Break the Sentinel" : trail.Objective(slime);
