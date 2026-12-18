@@ -1,7 +1,7 @@
-# Every push to main builds Prototype Night, deploys staging, and once staging
-# passes publishes a preview pre-release with desktop apps and stand-alone
-# servers. Publishing a full release (untick "Set as a pre-release" on a
-# preview) deploys that exact build to production. Pull requests only build.
+# Every push to main builds Prototype Night and deploys staging; it creates no
+# release. Publishing a stable GitHub release on a commit that passed staging
+# deploys that exact build to production and attaches the desktop apps and
+# stand-alone servers to the release. Pull requests only build.
 # The work itself lives in Static Void's reusable workflow, pinned to a
 # reviewed commit (keep engine-ref the same).
 name: Ship
@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@9ab4e3c2a1e5cf252d5064225b8482ce67dcbccd
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@347aa7632d1552543b5adf289440acfe3965d9af
     with:
       title: Prototype Night
       slug: prototype-night
@@ -28,7 +28,7 @@ jobs:
       web-finish: ci/build-web.sh
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: 9ab4e3c2a1e5cf252d5064225b8482ce67dcbccd
+      engine-ref: 347aa7632d1552543b5adf289440acfe3965d9af
       deploy: ${{ github.event_name != 'pull_request' }}
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
