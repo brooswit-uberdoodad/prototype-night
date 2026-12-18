@@ -22,6 +22,7 @@ else
 fi
 node "$NODE_PATH/typescript/bin/tsc" --skipLibCheck --strict --target es2020 --module commonjs --outDir "$out/check" "$out/src/survey.ts"
 if [[ "$sourceDir" == --seam-retry ]]; then
+  node network/world/shared-window.test.cjs "$out"
   node network/world/seam-retry.test.cjs "$out" > "$out/attempts.json"
   checks=(tools/world/SeamRetry.cs)
   inputs=("$out/attempts.json")
