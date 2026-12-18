@@ -19,7 +19,7 @@ jobs:
       contents: write
       actions: read
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@04e61e0a2224c88ed27a47e205a5d90fbd5f7f8f
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@473949fc72a7250134bc05c79086aa09ae96d2d7
     with:
       title: Prototype Night
       slug: prototype-night
@@ -34,7 +34,7 @@ jobs:
       production-host: prototype-night.brooswit.nexus
       # Deploy-free two-player browser smoke; the first label names the database.
       smoke-host: prototype-night-smoke.test
-      engine-ref: 04e61e0a2224c88ed27a47e205a5d90fbd5f7f8f
+      engine-ref: 473949fc72a7250134bc05c79086aa09ae96d2d7
       deploy: false
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
