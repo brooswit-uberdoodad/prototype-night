@@ -3,7 +3,7 @@
 --- !u!1 &1000
 GameObject:
   m_ObjectHideFlags: 0
-  m_Name: Prototype Night Dungeon
+  m_Name: Prototype Night
   m_Component:
   - component: {fileID: 1001}
   - component: {fileID: 1002}
@@ -11,18 +11,14 @@ GameObject:
 --- !u!4 &1001
 Transform:
   m_GameObject: {fileID: 1000}
-  m_LocalPosition: {x: -23, y: 0, z: -23}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalScale: {x: 1, y: 1, z: 1}
 --- !u!114 &1002
 MonoBehaviour:
   m_GameObject: {fileID: 1000}
   m_Script: {fileID: 11500000, guid: 3ae7cc2c00c74dc7ab40e554d56ff1a0, type: 3}
-  seed: 20261214
-  width: 24
-  height: 24
-  roomCount: 6
-  tileSize: 2
+  tiles: {fileID: 4900000, guid: 8264ca3cad0344c2bbe042e04fe1d9c2, type: 3}
 --- !u!1 &2000
 GameObject:
   m_ObjectHideFlags: 0
