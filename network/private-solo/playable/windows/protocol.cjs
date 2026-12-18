@@ -4,7 +4,7 @@
 const failure=()=>Error('Private Windows child unavailable')
 function supervise(child){
   let pending,stamp,buffer='',failed=false,stopping=false,closed=false
-  let finish
+  let finish,vcRejected=false
   const exit=new Promise(resolve=>{finish=resolve})
   function fail(){
     if(failed)return
@@ -38,6 +38,11 @@ function supervise(child){
   })
   child.once('close',(code,signal)=>{
     closed=true
+    // The pinned helper reserves 42 for requireVC, before CreateProcess.
+    // A partial reply, prior failure or anything after READY is ambiguous.
+    vcRejected=code===42 && signal===null && child.exitCode===42 &&
+      child.signalCode===null && !child.killed && !stamp && !!pending &&
+      !failed && !stopping && buffer===''
     if(!stopping || pending || failed || code!==0 || signal!==null)return fail()
     finish(true)
   })
@@ -77,6 +82,6 @@ function supervise(child){
     }catch{fail();return false}
     finally{clearTimeout(timer)}
   }
-  return {ready,alive,query,stop}
+  return {ready,alive,query,stop,vcRejected:()=>vcRejected}
 }
 module.exports={supervise}

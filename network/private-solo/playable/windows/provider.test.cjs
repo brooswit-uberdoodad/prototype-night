@@ -35,7 +35,9 @@ function fixture(){
   const root=path.join(profile,'private-gameplay-v1')
   const safeStorage={isEncryptionAvailable:()=>f.available,
     encryptString:s=>Buffer.from(f.plain?s:'ciphertext'),decryptString:()=>f.badDecrypt?'wrong':'private-solo-v1'}
-  const electron={app:{isReady:()=>true,isPackaged:true,getPath:k=>k==='temp'?temp:profile},safeStorage}
+  f.dialogs=[]
+  const electron={app:{isReady:()=>true,isPackaged:true,getPath:k=>k==='temp'?temp:profile},safeStorage,
+    dialog:{showMessageBox(options){f.dialogs.push(options);return new Promise(()=>{})}}}
   const profileStore={reserve(p,m,h){
     assert.deepEqual([p,m,h],[profile,'reopen',helper])
     f.log.push('reserve');f.held=true
@@ -52,7 +54,15 @@ function fixture(){
       assert.deepEqual(args,[])
       assert.deepEqual(opts,{cwd:root,stdio:['pipe','pipe','ignore'],shell:false,windowsHide:true,env:{}})
       f.log.push('spawn')
-      queueMicrotask(()=>{reply('REA');reply('DY '+stamp+'\n')})
+      queueMicrotask(()=>{
+        if(f.early){
+          if(f.early.output)reply(f.early.output)
+          if(f.early.error)child.emit('error',Error('not a prerequisite'))
+          child.exitCode=f.early.code
+          child.signalCode=f.early.signal??null
+          child.emit('close',child.exitCode,child.signalCode)
+        }else{reply('REA');reply('DY '+stamp+'\n')}
+      })
       return child
     }},
     '../owned-transport.cjs':{transport:({verify})=>{f.verify=verify;return {
@@ -114,6 +124,36 @@ function fixture(){
     moduleBytes,pins,electron,profileStore,...overrides})})
 }
 
+test('only silent preflight 42 explains the prerequisite; release guard without a saved game',async()=>{
+  for(const mode of ['create','reopen']){
+    const f=fixture(),lease=f.protected(mode)
+    f.early={code:42}
+    await lease.prepare()
+    await assert.rejects(lease.startOwned(),{message:'Private Windows child unavailable'})
+    await assert.rejects(lease.startOwned())
+    await assert.rejects(lease.stopOwned())
+    assert(await lease.abortStart())
+    assert.deepEqual(f.log,[mode,'SIGN','spawn','aborted','CLEAR','END'])
+    assert.equal(f.dialogs.length,1)
+    const [d]=f.dialogs
+    assert.match(d.message,/Microsoft Visual C\+\+ v14 Redistributable \(x64\)/)
+    assert.match(d.detail,/MSVCP140\.dll.*install or repair/)
+    assert.deepEqual(d.buttons,['OK'])
+  }
+})
+test('denial, bad output, signal, error or failed CLEAR cannot become a VC diagnosis or release',async()=>{
+  for(const early of [{code:1},{code:42,signal:'SIGTERM'},{code:42,output:'x'},
+    {code:42,error:true},{code:42,output:'READY '+stamp+'\n'},{code:42,clearFails:true}]){
+    const f=fixture(),lease=f.protected('reopen')
+    f.early=early
+    if(early.clearFails)f.bad='CLEAR'
+    await lease.prepare()
+    await assert.rejects(lease.startOwned())
+    await assert.rejects(lease.abortStart())
+    assert.deepEqual(f.dialogs,[])
+    assert(!f.log.includes('END'))
+  }
+})
 test('verified helper pin and real common lease; no credentials or address on control pipe',async()=>{
   const f=fixture(),lease=f.claim()
   await lease.prepare()
@@ -134,6 +174,7 @@ test('verified helper pin and real common lease; no credentials or address on co
   assert(await lease.stopOwned())
   assert.deepEqual(f.log.slice(-4),['committed','0','STOP','unlock'])
   assert.equal(f.held,false)
+  assert.deepEqual(f.dialogs,[])
 })
 
 test('pre-ready creation accepts only a fixed private directory; no ACL repair or mode fallback',()=>{
@@ -271,7 +312,7 @@ test('wrong child, listener, peer, malformed/duplicate response or late exit can
   assert(f.held)
 })
 test('EOF, wrong final acknowledgement or nonzero exit never releases the slot',async()=>{
-  for(const [ack,exit] of [[null,0],['READY',0],['STOPPED',1]]){
+  for(const [ack,exit] of [[null,0],['READY',0],['STOPPED',1],['STOPPED',42]]){
     const f=fixture(),lease=f.claim()
     await lease.prepare()
     assert(await lease.startOwned())
@@ -281,6 +322,7 @@ test('EOF, wrong final acknowledgement or nonzero exit never releases the slot',
     await assert.rejects(lease.stopOwned())
     assert(f.held)
     assert.equal(f.log.filter(s=>s==='STOP').length,1)
+    assert.deepEqual(f.dialogs,[])
   }
 })
 
