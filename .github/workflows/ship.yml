@@ -1,6 +1,7 @@
-# Every push to main builds Prototype Night, deploys staging, and only after
-# staging passes promotes the same build to production and publishes desktop
-# apps and stand-alone servers as a GitHub release. Pull requests only build.
+# Every push to main builds Prototype Night, deploys staging, and once staging
+# passes publishes a preview pre-release with desktop apps and stand-alone
+# servers. Publishing a full release (untick "Set as a pre-release" on a
+# preview) deploys that exact build to production. Pull requests only build.
 # The work itself lives in Static Void's reusable workflow, pinned to a
 # reviewed commit (keep engine-ref the same).
 name: Ship
@@ -8,12 +9,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  release:
+    types: [released]
   workflow_dispatch:
 jobs:
   ship:
     permissions:
       contents: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@897732fac39e41b002193a53b68a4a7b563c5eab
+      actions: read
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@9ab4e3c2a1e5cf252d5064225b8482ce67dcbccd
     with:
       title: Prototype Night
       slug: prototype-night
@@ -24,16 +28,16 @@ jobs:
       web-finish: ci/build-web.sh
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: 897732fac39e41b002193a53b68a4a7b563c5eab
-      deploy: ${{ github.event_name == 'push' }}
+      engine-ref: 9ab4e3c2a1e5cf252d5064225b8482ce67dcbccd
+      deploy: ${{ github.event_name != 'pull_request' }}
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
       UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-      # Deploy credentials only reach main pushes.
-      TS_OAUTH_CLIENT_ID: ${{ github.event_name == 'push' && secrets.TS_OAUTH_CLIENT_ID || '' }}
-      TS_OAUTH_SECRET: ${{ github.event_name == 'push' && secrets.TS_OAUTH_SECRET || '' }}
-      LINODE_HOST: ${{ github.event_name == 'push' && secrets.LINODE_HOST || '' }}
-      LINODE_USER: ${{ github.event_name == 'push' && secrets.LINODE_USER || '' }}
-      LINODE_SSH_KEY: ${{ github.event_name == 'push' && secrets.LINODE_SSH_KEY || '' }}
+      # Deploy credentials only reach main pushes and releases.
+      TS_OAUTH_CLIENT_ID: ${{ github.event_name != 'pull_request' && secrets.TS_OAUTH_CLIENT_ID || '' }}
+      TS_OAUTH_SECRET: ${{ github.event_name != 'pull_request' && secrets.TS_OAUTH_SECRET || '' }}
+      LINODE_HOST: ${{ github.event_name != 'pull_request' && secrets.LINODE_HOST || '' }}
+      LINODE_USER: ${{ github.event_name != 'pull_request' && secrets.LINODE_USER || '' }}
+      LINODE_SSH_KEY: ${{ github.event_name != 'pull_request' && secrets.LINODE_SSH_KEY || '' }}
