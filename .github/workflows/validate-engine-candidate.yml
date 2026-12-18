@@ -5,7 +5,7 @@
 # change to this file; there is no dispatch input. Nothing is committed or
 # deployed (deploy: false, no deploy secrets), and it runs only on main.
 #
-# Candidate: Static Void #13 (move refusal + terrain-readiness console trace).
+# Candidate: Static Void #13 (move refusal, terrain-readiness trace, render probe).
 name: Validate engine candidate
 on:
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
       smoke-host: prototype-night-smoke.test
       engine-ref: 683532d7d06da0ef47e82f5339f74b8873f2183b
       deploy: false
-      engine-commit: 57eefff37ae8fbc670ab26f34efb82fd71fcb464
+      engine-commit: a2e4c1d7de177a6b1ed64400e7c54be1e972fc4a
       engine-lock: staging/static-void-package.lock.json
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
