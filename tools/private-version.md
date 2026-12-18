@@ -27,3 +27,14 @@ The outer index is a private Play-only page. Desktop target is exactly win32-x64
 The Unity label uses Application.version in the bootstrap OnGUI, independent of menu or session state. Only a stamped build defines PROTOTYPE_NIGHT_BUILD_LABEL. The post-build check reads, never edits, Unity's productVersion. Keep a trusted build receipt binding source, manifest, compiler settings and final Web digest: a page or version alone cannot attest what was compiled.
 
 Offline regression: `node tools/test-private-version.mjs ENGINE LAN4_WEB_JSON`. Uses only the pinned LAN.4 path list and fresh synthetic bytes; set TMPDIR to private scratch. No editor, native app or network.
+
+## Private Solo writer check
+
+Run `python3 -IB tools/test-private-desktop.py ENGINE LAN4_WEB_JSON` with the
+matching private desktop-stamp engine checkout, not the older embedded Unity
+package alone. The test uses the same path list and real game manifest entry
+with synthetic observations, Web bytes and inert vendor substitutes. It never
+packages a native app. See ENGINE/desktop/solo/README.md for the versioned
+operator input contract. No checked-in Solo profile supplies those new pins.
+Use the verified private-solo export and its own compiler receipt, not browser
+or LAN bytes; keep the existing frozen profiles and staging lock untouched.
