@@ -14,7 +14,7 @@ permissions:
   actions: read
 concurrency: {group: validate-desktop, cancel-in-progress: false}
 env:
-  ENGINE: 473949fc72a7250134bc05c79086aa09ae96d2d7
+  ENGINE: 165ec2e6a202d4a5eba93fdf0c046b551d1f581b
 jobs:
   desktop:
     if: github.ref == 'refs/heads/main'
