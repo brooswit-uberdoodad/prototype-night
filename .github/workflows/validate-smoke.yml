@@ -21,7 +21,7 @@ permissions:
   actions: read
 concurrency: {group: validate-smoke, cancel-in-progress: false}
 env:
-  ENGINE: 165ec2e6a202d4a5eba93fdf0c046b551d1f581b
+  ENGINE: 04e61e0a2224c88ed27a47e205a5d90fbd5f7f8f
 jobs:
   smoke:
     if: github.ref == 'refs/heads/main'
