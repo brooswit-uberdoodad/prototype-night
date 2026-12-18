@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@c64b1d5d3943c2821430809cc8f530512fe9f135
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@65a08426ec84d9fb0c9306ba1e06715e09fa9f00
     with:
       title: Prototype Night
       slug: prototype-night
@@ -31,7 +31,7 @@ jobs:
       # and LAN. Until then the desktop apps are a window on the production site.
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: c64b1d5d3943c2821430809cc8f530512fe9f135
+      engine-ref: 65a08426ec84d9fb0c9306ba1e06715e09fa9f00
       deploy: ${{ github.event_name != 'pull_request' }}
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
