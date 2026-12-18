@@ -1,5 +1,5 @@
 # Manual check of the reusable engine workflow's Unity path, with deployment
-# disabled: it calls the same pinned Static Void workflow as PR #5's ship.yml,
+# disabled: it calls the same pinned Static Void workflow as ship.yml,
 # names only the Unity secrets (from the unity-build environment), and runs
 # only on main. Staging and production never run here (deploy: false, and no
 # deploy secrets are passed).
@@ -10,14 +10,15 @@ concurrency: {group: validate-ship, cancel-in-progress: false}
 jobs:
   ship:
     if: github.ref == 'refs/heads/main'
-    # The same permissions as ship.yml, because a called workflow can't ask
-    # for more than its caller grants; id-token is for the staging job, which
-    # can't run here.
+    # GitHub checks every job of the called workflow against the caller's grant,
+    # skipped ones included, so this matches ship.yml. The jobs that can run
+    # here (server, web, desktop) each ask only for contents: read; write and
+    # id-token belong to the release and staging jobs, which can't run here.
     permissions:
       contents: write
       actions: read
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@d9736cbbedfa9d4396868606fa551b01541e940f
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@a5706f52e492460bef73fda369db03a477bbc377
     with:
       title: Prototype Night
       slug: prototype-night
@@ -30,7 +31,7 @@ jobs:
       desktop-build: static-void
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: d9736cbbedfa9d4396868606fa551b01541e940f
+      engine-ref: a5706f52e492460bef73fda369db03a477bbc377
       deploy: false
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
