@@ -6,6 +6,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 from launcher import wrappers
+from stamp import package_metadata
 RUNTIMES = {
     "darwin-arm64": "6ccded869a1211225ae94258a0988429fe02aedbdafd979e09fb91c9445a01b3",
     "darwin-x64": "1c1610dd4f2176690ad8b89a4db62f1beef155c05db372bd5c5c4493f5bc3091",
@@ -57,6 +58,16 @@ def runtime(root, archive, target, cfg):
     require(len(links)==14 and all(p.resolve(strict=True).is_relative_to(contents/'Frameworks') for p,_ in links))
     for notice in ['LICENSE','LICENSES.chromium.html']:
         (root/notice).rename(contents/'Resources'/notice)
+    app_metadata(contents,cfg)
+    app=root/(product+'.app')
+    contents.parent.rename(app)
+    return app/'Contents/Resources/app'
+
+def app_metadata(contents,cfg):
+    name=product=cfg['productName']
+    require(type(cfg['macBuild']) is int and cfg['macBuild']>0)
+    short=cfg['version'].split('-',1)[0]
+    require(re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}',short))
     for role in [None,'','GPU','Renderer','Plugin']:
         suffix='' if role is None else ' Helper'+(' ('+role+')' if role else '')
         ident=cfg['appId']+('' if role is None else '.helper'+('.'+role.lower() if role else ''))
@@ -72,11 +83,8 @@ def runtime(root, archive, target, cfg):
         data=plistlib.loads(plist.read_bytes())
         data.update(CFBundleExecutable=exe,CFBundleName=product+suffix,CFBundleDisplayName=product+suffix,
                     CFBundleIdentifier=ident,CFBundleVersion=str(cfg['macBuild']),
-                    CFBundleShortVersionString=cfg['version'].split('-')[0])
+                    CFBundleShortVersionString=short)
         plist.write_bytes(plistlib.dumps(data))
-    app=root/(product+'.app')
-    contents.parent.rename(app)
-    return app/'Contents/Resources/app'
 
 DB=json.loads((HERE/'darwin-2.8.3.json').read_text())
 CPU={'arm64':0x100000c,'x64':0x1000007}
@@ -115,14 +123,13 @@ def populate(root,arch,profile,unity,module,electron,db,notices):
     spec=json.loads(read(profile))
     raw=read(profile.with_name('solo.json'),spec['configSha256'])
     cfg=json.loads(raw)
+    package=package_metadata('darwin-'+arch,profile,unity,cfg)
     web=read(unity/'web.json',spec['webManifestSha256'])
     assets=json.loads(web)['files']
     require(len(assets)==len({r['path'].casefold() for r in assets})==31)
-    app=runtime(root,electron,'darwin-'+arch,{**cfg,**spec})
+    app=runtime(root,electron,'darwin-'+arch,dict(cfg,appId=spec['appId'],macBuild=spec['macBuild']))
     require(read(root/'version').strip()==b'45.7.0')
     sidecars(db,arch,app.parents[1]/'Helpers')
-    package={k:cfg[k] for k in ('name','productName','version')}
-    package.update(main='main.cjs',private=True)
     put(app/'package.json',json.dumps(package,indent=2).encode())
     put(app/'solo.json',raw)
     put(app/'web.json',web)

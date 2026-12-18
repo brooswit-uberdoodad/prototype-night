@@ -14,6 +14,7 @@ APP='resources/app/'
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 from launcher import wrappers
+from stamp import package_metadata
 def require(ok):
     if not ok: raise ValueError('unexpected private Windows input')
 def sha(b):return sha256(b).hexdigest()
@@ -32,6 +33,7 @@ def inputs(config,web,vendor,server,helper,module,licenses,gocopy):
     require(profile['profile']=='private-solo-win32-x64-v1')
     conf=read(config.with_name('solo.json'),profile['soloSha256'])
     cfg=json.loads(conf)
+    pkg=package_metadata('win32-x64',config,web,cfg)
     raw=read(web/'web.json',profile['webManifest'])
     data=json.loads(raw)
     require(len(data['files'])==profile['webAssets'])
@@ -41,8 +43,7 @@ def inputs(config,web,vendor,server,helper,module,licenses,gocopy):
     yield APP+'web.json',raw
     yield APP+'solo.json',conf
     yield APP+'windows.json',encode(profile)
-    pkg={k:cfg[k] for k in ('name','productName','version')}
-    yield APP+'package.json',encode(dict(pkg,main='main.cjs',private=True))
+    yield APP+'package.json',encode(pkg)
     for name,source in wrappers('win32-x64').items():
         yield APP+name,read(source)
     yield APP+'sidecar/module.js',read(module,cfg['moduleSha256'])

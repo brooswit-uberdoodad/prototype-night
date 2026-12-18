@@ -23,7 +23,31 @@ game profile when changing this contract. Offline unpack-and-play is unproven:
 check both the missing-runtime message and a successful clean offline first
 start, shutdown and restart on Windows. Opening Electron alone is insufficient.
 
-Only when a new private build is authorized, append --out NEW_DIRECTORY.
+The old solo-targets.json above is read-only. To check a **new** versioned
+input set, substitute OPERATOR_DIR/versioned-targets.json. Use trusted Node 20
+on the offline build PATH in addition to Python. No packaging from an unstamped
+or historical profile. Only append --out NEW_DIRECTORY when separately authorized.
+
+Use an independently reviewed, read-only operator directory (never a directory
+supplied by the Web payload). Keep the private-solo channel, publishable=false,
+config, webManifest, windowsProfile and macProfile SHA-256 pins. Instead of
+treating frozen archive records as new source, provide a build object with:
+
+- game: project, product and numeric base used by tools/build-identity.mjs
+- source: the same trusted main or stable-candidate observation used at export
+- engine: full engine commit used for Unity
+- identitySha256: exact digest of sibling identity.json from that export
+
+Both platform profiles must still pin the same source, config and Web manifest.
+Set solo.json version from the identity; a disagreement fails. Supply a separate
+positive integer macBuild in mac-solo.json. The app and helpers use the numeric
+core as their short version. Windows retains the stock vendor PE. The standalone
+platform writers require the same sibling files. The app manifest keeps the Solo
+name, productName and main.cjs while carrying the full game version and target,
+source, identity and Web digest. No identity or profile is generated from an
+incoming archive. This checks consistency, not main authenticity, compiler
+provenance, native support or permission to publish.
+
 An existing output is refused. A failed run can leave partials: only candidate.json
 marks a completed packaging call, never native verification or publication.
 Do not reuse historical hashes for new packages. Verify prior artifacts separately

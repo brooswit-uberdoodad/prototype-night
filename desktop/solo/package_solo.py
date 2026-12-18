@@ -14,6 +14,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from launcher import TARGETS, wrappers
+from stamp import package_metadata
 from mac import package as mac
 from windows import package as win
 
@@ -93,8 +94,10 @@ def native_inputs(a, profile):
 def preflight(a):
     wrappers(a.target)
     spec = json.loads(a.profile.read_bytes())
-    require(spec['channel'] == 'private-solo' and spec['publishable'] is False
-            and set(spec['frozen']) == set(TARGETS), 'not a private Solo profile')
+    require(spec['channel'] == 'private-solo' and spec['publishable'] is False, 'not a private Solo profile')
+    versioned = a.profile.name == 'versioned-targets.json'
+    if not versioned:
+        require(not a.out and set(spec['frozen']) == set(TARGETS), 'historical profile is read-only')
     cfg = json.loads(mac.read(a.profile.with_name('solo.json'), spec['config']))
     require(re.fullmatch('[a-z0-9-]+', cfg['name']) and re.fullmatch('[A-Za-z0-9 -]+', cfg['productName'])
             and re.fullmatch('[a-zA-Z0-9.-]+', cfg['version'])
@@ -111,10 +114,15 @@ def preflight(a):
         check(a.notices/name, pin)
     win_profile = json.loads(mac.read(a.profile.with_name('windows-solo.json'), spec['windowsProfile']))
     mac_profile = json.loads(mac.read(a.profile.with_name('mac-solo.json'), spec['macProfile']))
+    if versioned:
+        package_metadata(a.target, a.profile, a.web, cfg)
+        source = dict(engine=spec['build']['engine'], game=spec['build']['source']['sourceCommit'])
+    else:
+        source = spec['frozen']['linux-x64']
     require(win_profile['webManifest'] == mac_profile['webManifestSha256'] == spec['webManifest']
             and win_profile['soloSha256'] == mac_profile['configSha256'] == spec['config']
-            and win_profile['webEngine'] == mac_profile['unityEngine'] == spec['frozen']['linux-x64']['engine']
-            and win_profile['webGame'] == mac_profile['unityGame'] == spec['frozen']['linux-x64']['game']
+            and win_profile['webEngine'] == mac_profile['unityEngine'] == source['engine']
+            and win_profile['webGame'] == mac_profile['unityGame'] == source['game']
             and win_profile['webDigest'] == web['digest'], 'cross-target input mismatch')
     pin, launcher = native_inputs(a, win_profile)
     check(a.electron, pin)
@@ -126,6 +134,7 @@ def preflight(a):
 
 def linux_files(a, cfg, web, spec):
     # Only enumerate known assets; no recursive copy of developer or save directories.
+    pkg = package_metadata('linux-x64', a.profile, a.web, cfg)
     check(a.electron, LINUX_ELECTRON)
     with zipfile.ZipFile(a.electron) as z:
         for item in z.infolist():
@@ -135,8 +144,7 @@ def linux_files(a, cfg, web, spec):
             yield (cfg['name'] if item.filename == 'electron' else item.filename,
                    z.read(item), 0o755 if item.external_attr >> 16 & 0o111 else 0o644)
     app = 'resources/app/'
-    pkg = {k: cfg[k] for k in ('name', 'productName', 'version')}
-    yield app+'package.json', win.encode(dict(pkg, main='main.cjs', private=True)), 0o600
+    yield app+'package.json', win.encode(pkg), 0o600
     yield app+'solo.json', mac.read(a.profile.with_name('solo.json'), spec['config']), 0o644
     yield app+'web.json', mac.read(a.web/'web.json', spec['webManifest']), 0o644
     for name, src in wrappers('linux-x64').items():
@@ -199,6 +207,8 @@ def main():
         mac.main(a.target.split('-')[1], a.profile.with_name('mac-solo.json'),
                  a.web, a.module, a.electron, a.runtime, a.notices, a.out)
     receipt = dict(target=a.target, archive=archive.name, bytes=archive.stat().st_size,
+                   version=cfg['version'], identitySha256=spec['build']['identitySha256'],
+                   sourceCommit=spec['build']['source']['sourceCommit'], channel=spec['channel'],
                    sha256=mac.digest(archive), web=web['digest'], module=cfg['moduleSha256'],
                    private=True, publishable=False, nativeTested=False)
     with (a.out/'candidate.json').open('xb') as f:
