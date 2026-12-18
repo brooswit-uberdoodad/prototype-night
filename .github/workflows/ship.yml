@@ -19,13 +19,15 @@ jobs:
       actions: read
       # Only the staging job uses it: Tailscale's federated identity, no secret.
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@4b1319830d6d3a7280a94b9de61cc8045131e714
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@dea1a5e15ee94dd195e3d11cad58730e2e598725
     with:
       title: Prototype Night
       slug: prototype-night
       unity-build-method: PrototypeNight.EditorBuild.BuildWeb
       unity-output-arg: -prototypeNightOutput
       unity-args: -prototypeNightChannel staging
+      # GameCI's default tag (webgl-3) isn't published for 6000.3.30f1.
+      unity-image: unityci/editor:ubuntu-6000.3.30f1-webgl-4.0.0@sha256:6b3df72d66a114e466a2a14d6238ac1a0182b14bb6199f8354ced3c322af78eb
       server-build: ci/build-server.sh
       web-finish: ci/build-web.sh
       # The engine's desktop app: offline solo, LAN host and join.
@@ -33,7 +35,7 @@ jobs:
       staging-host: prototype-night-staging.brooswit.nexus
       staging-tailscale-tag: tag:prototype-night-ci
       production-host: prototype-night.brooswit.nexus
-      engine-ref: 4b1319830d6d3a7280a94b9de61cc8045131e714
+      engine-ref: dea1a5e15ee94dd195e3d11cad58730e2e598725
       deploy: ${{ github.event_name != 'pull_request' }}
     # No secrets are passed. Unity credentials live on the unity-build
     # environment (main only); deploy secrets on staging and production.
