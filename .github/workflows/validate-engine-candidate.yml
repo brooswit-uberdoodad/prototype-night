@@ -38,7 +38,7 @@ jobs:
       smoke-host: prototype-night-smoke.test
       engine-ref: 683532d7d06da0ef47e82f5339f74b8873f2183b
       deploy: false
-      engine-commit: a2e4c1d7de177a6b1ed64400e7c54be1e972fc4a
+      engine-commit: c59c42a0d63d387e357d11c4ad78b60988f895da
       engine-lock: staging/static-void-package.lock.json
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
