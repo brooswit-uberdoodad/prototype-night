@@ -71,4 +71,11 @@ done
   -nowarn:0649 -out:"$out/check.exe" "${refs[@]}" "$pkg"/Runtime/{StreamedWorld,GridReplay}.cs \
   "$sample/GridPrediction.cs" tools/world/PredictionCoverage.cs "${checks[@]}"
 MONO_PATH="$managed" "$mono/bin/mono" "$out/check.exe" "${inputs[@]}"
-printf 'Offline evidence: %s\n' "$out"
+if [[ "$sourceDir" == --seam-retry ]]; then
+  printf 'Synthetic seam evidence: %s\n' "$out"
+else
+  # Both normal modes require parity. Use a separate scratch child so the
+  # synthetic inputs never replace the normal frame, catalog or V1 trace.
+  bash tools/world/prediction.sh --seam-retry
+  printf 'Offline evidence: %s\n' "$out"
+fi
