@@ -1,0 +1,40 @@
+# Manual check of the reusable engine workflow's Unity path, with deployment
+# disabled: it calls the same pinned Static Void workflow as ship.yml,
+# names only the Unity secrets (from the unity-build environment), and runs
+# only on main. Staging and production never run here (deploy: false, and no
+# deploy secrets are passed).
+name: Validate ship build
+on:
+  workflow_dispatch:
+concurrency: {group: validate-ship, cancel-in-progress: false}
+jobs:
+  ship:
+    if: github.ref == 'refs/heads/main'
+    # GitHub checks every job of the called workflow against the caller's grant,
+    # skipped ones included, so this matches ship.yml. The jobs that can run
+    # here (server, web, desktop) each ask only for contents: read; write and
+    # id-token belong to the release and staging jobs, which can't run here.
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@a5706f52e492460bef73fda369db03a477bbc377
+    with:
+      title: Prototype Night
+      slug: prototype-night
+      unity-build-method: PrototypeNight.EditorBuild.BuildWeb
+      unity-output-arg: -prototypeNightOutput
+      unity-args: -prototypeNightChannel staging
+      unity-image: unityci/editor:ubuntu-6000.3.30f1-webgl-4.0.0@sha256:6b3df72d66a114e466a2a14d6238ac1a0182b14bb6199f8354ced3c322af78eb
+      server-build: ci/build-server.sh
+      web-finish: ci/build-web.sh
+      desktop-build: static-void
+      staging-host: prototype-night-staging.brooswit.nexus
+      production-host: prototype-night.brooswit.nexus
+      engine-ref: a5706f52e492460bef73fda369db03a477bbc377
+      deploy: false
+    secrets:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
