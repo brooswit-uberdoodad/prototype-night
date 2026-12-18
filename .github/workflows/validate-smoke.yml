@@ -1,0 +1,68 @@
+# Manual, deploy-free run of the two-player browser smoke against the web and
+# server artifacts of an earlier successful main ship run, so Unity isn't
+# rebuilt. It first checks that the source run is this repo's ship.yml, a push
+# to main, finished with success, at exactly the given commit. Then it runs the
+# pinned Static Void smoke harness (the same one ship.yml calls) on this runner:
+# a local HTTPS site on a .test name, a CA trusted only by the test browser,
+# two browsers host and join, and the server must confirm both players and a
+# move. Read-only: no secrets, no environments, no release or deploy access.
+name: Validate browser smoke
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: Successful main ship run whose web and server artifacts to test
+        required: true
+      sha:
+        description: Full commit that run built (checked against the run)
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency: {group: validate-smoke, cancel-in-progress: false}
+env:
+  ENGINE: 165ec2e6a202d4a5eba93fdf0c046b551d1f581b
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the source run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run-id }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          [[ $RUN_ID =~ ^[0-9]+$ ]] || { echo "run-id must be a number" >&2; exit 1; }
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "sha must be a full commit" >&2; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '[.repository.full_name, .head_repository.full_name, .path, .event, .head_branch, .head_sha, .status, .conclusion] | @tsv' > run.tsv
+          IFS=$'\t' read -r repo head path event branch head_sha status conclusion < run.tsv
+          want=("$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY" .github/workflows/ship.yml push main "$SHA" completed success)
+          got=("$repo" "$head" "$path" "$event" "$branch" "$head_sha" "$status" "$conclusion")
+          for i in "${!want[@]}"; do
+            [[ ${got[$i]} == "${want[$i]}" ]] || { echo "source run mismatch: got '${got[$i]}', want '${want[$i]}'" >&2; exit 1; }
+          done
+          echo "source run $RUN_ID: ship.yml push to main at $SHA, success"
+      - uses: actions/checkout@v6
+        with:
+          repository: brooswit-uberdoodad/static-void
+          ref: ${{ env.ENGINE }}
+          path: engine
+          sparse-checkout: ci
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v7
+        with: {name: web, path: artifacts/web, run-id: "${{ inputs.run-id }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v7
+        with: {name: server, path: artifacts/server, run-id: "${{ inputs.run-id }}", github-token: "${{ github.token }}"}
+      - name: Two-player browser smoke
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          command -v certutil >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq libnss3-tools; }
+          engine/ci/smoke/run.sh artifacts/web artifacts/server/bundle.js prototype-night-smoke.test "$SHA" \
+            "Prototype Night" "$GITHUB_REPOSITORY" prototype-night smoke
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: {name: smoke, path: smoke, if-no-files-found: ignore}
