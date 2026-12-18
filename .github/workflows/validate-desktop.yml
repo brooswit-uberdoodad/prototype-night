@@ -1,0 +1,49 @@
+# Manual re-check of only the desktop packaging (Windows, macOS and Linux),
+# reusing the web and server artifacts of an earlier ship or validate run so
+# Unity isn't rebuilt. Read-only: no secrets, no deploys, main only. Runs the
+# same pinned Static Void packaging script as ship.yml's desktop job.
+name: Validate desktop build
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: Run whose web and server artifacts to reuse
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency: {group: validate-desktop, cancel-in-progress: false}
+env:
+  ENGINE: 473949fc72a7250134bc05c79086aa09ae96d2d7
+jobs:
+  desktop:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, platform: linux, arch: x64, file: linux-x64.tar.gz}
+          - {os: windows-2025, platform: win32, arch: x64, file: windows-x64.zip}
+          - {os: macos-15, platform: darwin, arch: universal, file: mac-universal.zip}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: brooswit-uberdoodad/static-void
+          ref: ${{ env.ENGINE }}
+          path: .static-void-ci
+          sparse-checkout: packaging/desktop
+      - uses: actions/setup-node@v6
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v7
+        with: {name: web, path: .artifacts/web, run-id: "${{ inputs.run-id }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v7
+        with: {name: server, path: .artifacts/server, run-id: "${{ inputs.run-id }}", github-token: "${{ github.token }}"}
+      - name: Build desktop app (offline solo and LAN)
+        shell: bash
+        env: {TITLE: Prototype Night}
+        run: |
+          .static-void-ci/packaging/desktop/build.sh ${{ matrix.platform }} ${{ matrix.arch }} \
+            .artifacts/web .artifacts/server/bundle.js "prototype-night-${{ matrix.file }}"
+      - uses: actions/upload-artifact@v6
+        with: {name: "desktop-${{ matrix.platform }}", path: "prototype-night-${{ matrix.file }}", if-no-files-found: error}
