@@ -5,7 +5,10 @@
 # change to this file; there is no dispatch input. Nothing is committed or
 # deployed (deploy: false, no deploy secrets), and it runs only on main.
 #
-# Candidate: Static Void #13 (move refusal, terrain-readiness trace, render probe).
+# Candidate: Static Void #13 (move refusal, terrain-readiness trace, render probe),
+# built with the game at Prototype Night #15's head (full-format camera scene)
+# rather than main. That is a literal pin too. The desktop apps are skipped here
+# only; Ship and releases still build them.
 name: Validate engine candidate
 on:
   workflow_dispatch:
@@ -21,7 +24,7 @@ jobs:
       contents: write
       actions: read
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@683532d7d06da0ef47e82f5339f74b8873f2183b
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@bf82676a1226c321992a90eb8bb40e266cb05fec
     with:
       title: Prototype Night
       slug: prototype-night
@@ -36,10 +39,12 @@ jobs:
       production-host: prototype-night.brooswit.nexus
       # Deploy-free two-player browser smoke; the first label names the database.
       smoke-host: prototype-night-smoke.test
-      engine-ref: 683532d7d06da0ef47e82f5339f74b8873f2183b
+      engine-ref: bf82676a1226c321992a90eb8bb40e266cb05fec
       deploy: false
       engine-commit: c59c42a0d63d387e357d11c4ad78b60988f895da
       engine-lock: staging/static-void-package.lock.json
+      game-commit: ccf421b09fa90aeefef695feb5938fb08d998867
+      desktop: false
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
