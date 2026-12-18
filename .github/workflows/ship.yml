@@ -19,7 +19,7 @@ jobs:
       actions: read
       # Only the staging job uses it: Tailscale's federated identity, no secret.
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@dea1a5e15ee94dd195e3d11cad58730e2e598725
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@473949fc72a7250134bc05c79086aa09ae96d2d7
     with:
       title: Prototype Night
       slug: prototype-night
@@ -34,8 +34,23 @@ jobs:
       desktop-build: static-void
       staging-host: prototype-night-staging.brooswit.nexus
       staging-tailscale-tag: tag:prototype-night-ci
+      # Staging has no public route to this build yet: check on the server.
+      staging-check: private
       production-host: prototype-night.brooswit.nexus
-      engine-ref: dea1a5e15ee94dd195e3d11cad58730e2e598725
+      engine-ref: 473949fc72a7250134bc05c79086aa09ae96d2d7
       deploy: ${{ github.event_name != 'pull_request' }}
-    # No secrets are passed. Unity credentials live on the unity-build
-    # environment (main only); deploy secrets on staging and production.
+    # Each secret is named (never `secrets: inherit`); its value comes from the
+    # environment of the job that uses it: Unity credentials from unity-build
+    # (main only), deploy credentials from staging and production.
+    secrets:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+      LINODE_HOST: ${{ secrets.LINODE_HOST }}
+      LINODE_USER: ${{ secrets.LINODE_USER }}
+      LINODE_SSH_KEY: ${{ secrets.LINODE_SSH_KEY }}
+      LINODE_HOST_KEY: ${{ secrets.LINODE_HOST_KEY }}
