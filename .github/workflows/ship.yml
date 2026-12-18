@@ -19,7 +19,7 @@ jobs:
       actions: read
       # Only the staging job uses it: Tailscale's federated identity, no secret.
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@6e5750e04633270dcaaddac7fbc1afbe0c412e9e
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@683532d7d06da0ef47e82f5339f74b8873f2183b
     with:
       title: Prototype Night
       slug: prototype-night
@@ -39,7 +39,7 @@ jobs:
       production-host: prototype-night.brooswit.nexus
       # Deploy-free two-player browser smoke; the first label names the database.
       smoke-host: prototype-night-smoke.test
-      engine-ref: 6e5750e04633270dcaaddac7fbc1afbe0c412e9e
+      engine-ref: 683532d7d06da0ef47e82f5339f74b8873f2183b
       deploy: ${{ github.event_name != 'pull_request' }}
     # Each secret is named (never `secrets: inherit`); its value comes from the
     # environment of the job that uses it: Unity credentials from unity-build
