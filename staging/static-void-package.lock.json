@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-private-sv-handoff",
+  "snapshot": "embedded-private-integration",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
   "base": "c68c9985883766ff0972793443be1c562d33c2a0",
-  "commit": "c0dd2a076ce88c8518cff43114664ca1b404cf8e",
-  "tree": "dc2dfb64219a8ca75a98c600587e8fddeb790752",
-  "patchSha256": "4141b26b06f75c445723e7412fc317216bc17825f8c3faf2ce704a4eeb9a0567",
+  "commit": "e311d41fb06233e497072916042d46ead9ac23a2",
+  "tree": "78174c76c3c285c7b40a12cb2ade8d646843d76e",
+  "patchSha256": "7455aaf79f993bbf4739d9a1d1ee2c23786ba42a5dcfe2abc9f6ca7969fa9b82",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -78,7 +78,7 @@
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/PrivateSessionMenu.cs",
-      "sha256": "d4dcef6b141b2b5708a502821d0145eeaebae60dae072ec5dacbf89a6ea7acb1"
+      "sha256": "a555f46d9287ca2912b38f488e549593deb0058adcab3d50a0355761ae97b1d5"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/PrivateSessionMenu.cs.meta",

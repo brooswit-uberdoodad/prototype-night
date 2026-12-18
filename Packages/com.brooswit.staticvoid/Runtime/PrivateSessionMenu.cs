@@ -15,7 +15,7 @@ namespace StaticVoid
         private StaticVoidRoomSession session;
         private string[] interfaces = new string[0];
         private string choice = "", address = "", mode = "", status = "", hosting = "";
-        private bool waiting, playing, stopping, entered;
+        private bool waiting, playing, stopping, entered, refreshing;
         private Vector3 initialFacing, menuPosition;
         private float deadline;
         private Vector2 scroll;
@@ -95,7 +95,13 @@ namespace StaticVoid
 
         private void Refresh()
         {
+            // Interface replies have no request ID. Only one lookup can be
+            // outstanding; the previous list is not valid while it runs.
+            if (refreshing || waiting || playing) return;
+            refreshing = true;
+            interfaces = System.Array.Empty<string>();
             choice = "";
+            scroll = default(Vector2);
             StaticVoid_LanMenu("interfaces", "");
         }
 
@@ -130,7 +136,13 @@ namespace StaticVoid
         public void LocalReply(string reply)
         {
             if (reply.StartsWith("interfaces:")) {
+                if (!refreshing) return;
+                refreshing = false;
                 interfaces = System.Array.FindAll(reply.Substring(11).Split(','), IsLan);
+                return;
+            }
+            if (refreshing && reply == "error" && mode == "") {
+                refreshing = false;
                 return;
             }
             if (reply == "stopped" || reply == "stop-error") {
@@ -170,12 +182,14 @@ namespace StaticVoid
             GUI.Box(new Rect(0,0,500,430), "Private LAN");
             GUI.Label(new Rect(30,35,440,56),
                 "Use the action for your launcher. Solo is not available here.\nHost starts a local server. Join connects to an existing host.");
-            GUI.enabled = !waiting && session != null;
+            GUI.enabled = !refreshing && !waiting && session != null;
             GUI.Label(new Rect(30,100,325,26),"Host launcher: choose a trusted interface");
             if (GUI.Button(new Rect(365,98,105,26),"Refresh")) Refresh();
             scroll = GUI.BeginScrollView(new Rect(30,132,440,76),scroll,
                 new Rect(0,0,408,Mathf.Max(70, interfaces.Length*34)));
-            if (interfaces.Length == 0) GUI.Label(new Rect(0,0,400,30),"No approved host interface listed. To join, enter the address below.");
+            if (interfaces.Length == 0) GUI.Label(new Rect(0,0,400,30),refreshing
+                ? "Checking approved host interfaces…"
+                : "No approved host interface listed. To join, enter the address below.");
             for (int i=0;i<interfaces.Length;i++)
                 if (GUI.Button(new Rect(0,i*34,405,32),(choice == interfaces[i] ? "Selected: " : "") + interfaces[i]))
                     choice = interfaces[i];
