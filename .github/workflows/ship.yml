@@ -17,7 +17,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@00d2ba9692067498f79b46d472dc7a4e541aecec
+      # Only the staging job uses it: Tailscale's federated identity, no secret.
+      id-token: write
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@4b1319830d6d3a7280a94b9de61cc8045131e714
     with:
       title: Prototype Night
       slug: prototype-night
@@ -29,8 +31,9 @@ jobs:
       # The engine's desktop app: offline solo, LAN host and join.
       desktop-build: static-void
       staging-host: prototype-night-staging.brooswit.nexus
+      staging-tailscale-tag: tag:prototype-night-ci
       production-host: prototype-night.brooswit.nexus
-      engine-ref: 00d2ba9692067498f79b46d472dc7a4e541aecec
+      engine-ref: 4b1319830d6d3a7280a94b9de61cc8045131e714
       deploy: ${{ github.event_name != 'pull_request' }}
     # No secrets are passed. Unity credentials live on the unity-build
     # environment (main only); deploy secrets on staging and production.
