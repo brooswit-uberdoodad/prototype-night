@@ -31,7 +31,8 @@ fails. Three ways to fix it, pick one before switching to public:
 1. Add a `staging-database` input to `game.yml` and pass it as `check.sh`'s
    second argument; set it to `prototype-night-ci-staging` in `ship.yml`.
 2. Keep `private` after the cutover. Ship still verifies the build on the server,
-   but nothing checks the public route.
+   and the public route is checked separately with the database named explicitly:
+   `check.sh prototype-night-staging.brooswit.nexus prototype-night-ci-staging`.
 3. Rename the receiver's database to `prototype-night-staging` (fresh root and
    database first, since `install.sh` refuses an existing web root).
 
@@ -43,8 +44,9 @@ own Ship run is the first public check.
 ## One-time routing (server side, done once)
 
 1. Confirm the latest Ship run on main passed staging (private) and note its SHA.
-2. Note the old publisher's current web root, the build it serves and its timer
-   state, for rollback.
+2. Save the public host's whole current virtual-host config (web root, identity
+   route and database routes) as one unit, and note the build it serves and the old
+   publisher's timer state, for rollback.
 3. Pause the old publisher's main polling, so it can't overwrite the route.
 4. Point the public host's web root at the CI receiver's `WEB_ROOT`.
 5. Route `/v1/database/prototype-night-ci-staging/*` and `/v1/identity/*` on the
@@ -68,13 +70,16 @@ The old database's players and world do not carry over: the CI site has its own.
 
 ## Rollback
 
-1. Point the public host's web root back at the old publisher's root noted in
-   one-time step 2. Its builds and its `prototype-night-staging` database were left
-   in place, so nothing needs rebuilding.
+1. Restore the virtual-host config saved in one-time step 2 as one unit: web root,
+   identity route and database routes together. Restoring only the web root can leave
+   the old build asking the new server for identity while its database routes point
+   at the old one. Its builds and its `prototype-night-staging` database were left in
+   place, so nothing needs rebuilding.
 2. If the guard was switched to `public`, set `DEPLOY_CHECK` back to `private` and
    revert the `ship.yml` change. CI then keeps deploying to its own root without
    touching the public host.
-3. Resume the old publisher's main polling.
-4. Check the public landing page serves the old build and Host and Join work.
+3. Check the public landing page serves the old build's SHA, and a fresh Host and
+   Join works with a server-confirmed move.
+4. Only then resume the old publisher's main polling.
 
 No repo change is needed to roll back unless the guard was switched.
