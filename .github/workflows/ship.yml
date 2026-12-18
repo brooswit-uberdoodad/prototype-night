@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@347aa7632d1552543b5adf289440acfe3965d9af
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@7619284c8798e39244eae1d55981d05448ee6600
     with:
       title: Prototype Night
       slug: prototype-night
@@ -26,9 +26,12 @@ jobs:
       unity-args: -prototypeNightChannel staging
       server-build: ci/build-server.sh
       web-finish: ci/build-web.sh
+      # Once engine-ref includes Static Void's desktop app (PR #12) and this game
+      # builds the world module, set `desktop-build: static-void` for offline solo
+      # and LAN. Until then the desktop apps are a window on the production site.
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: 347aa7632d1552543b5adf289440acfe3965d9af
+      engine-ref: 7619284c8798e39244eae1d55981d05448ee6600
       deploy: ${{ github.event_name != 'pull_request' }}
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
