@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@6582be901068690b75e3fc0014f786255c69c0fa
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@00d2ba9692067498f79b46d472dc7a4e541aecec
     with:
       title: Prototype Night
       slug: prototype-night
@@ -30,11 +30,7 @@ jobs:
       desktop-build: static-void
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: 6582be901068690b75e3fc0014f786255c69c0fa
+      engine-ref: 00d2ba9692067498f79b46d472dc7a4e541aecec
       deploy: ${{ github.event_name != 'pull_request' }}
-    secrets:
-      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-      UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-      # Deploy secrets live on the staging and production environments.
+    # No secrets are passed. Unity credentials live on the unity-build
+    # environment (main only); deploy secrets on staging and production.
