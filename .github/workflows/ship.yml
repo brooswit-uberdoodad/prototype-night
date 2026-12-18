@@ -19,7 +19,7 @@ jobs:
       actions: read
       # Only the staging job uses it: Tailscale's federated identity, no secret.
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@d9736cbbedfa9d4396868606fa551b01541e940f
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@a5706f52e492460bef73fda369db03a477bbc377
     with:
       title: Prototype Night
       slug: prototype-night
@@ -37,7 +37,7 @@ jobs:
       # Staging has no public route to this build yet: check on the server.
       staging-check: private
       production-host: prototype-night.brooswit.nexus
-      engine-ref: d9736cbbedfa9d4396868606fa551b01541e940f
+      engine-ref: a5706f52e492460bef73fda369db03a477bbc377
       deploy: ${{ github.event_name != 'pull_request' }}
     # Each secret is named (never `secrets: inherit`); its value comes from the
     # environment of the job that uses it: Unity credentials from unity-build
