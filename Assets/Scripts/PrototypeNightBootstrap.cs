@@ -23,7 +23,13 @@ namespace PrototypeNight
             var scene = StaticVoidDungeonPreview.EnsurePlayableScene(seed, width, height, roomCount, tileSize);
             Debug.Log($"Prototype Night startup: floors={scene.preview.FloorMeshCount} camera={scene.camera.name} enabled={scene.camera.enabled}");
 #if STATIC_VOID_BROWSER && UNITY_WEBGL && !UNITY_EDITOR
-            BrowserSessionMenu.Install("prototype-night-staging.brooswit.nexus", "prototype-night-staging",
+            // One web build serves staging and production: the page's own host picks
+            // the server, and its first DNS label names the database.
+            var host = "prototype-night-staging.brooswit.nexus";
+            if (System.Uri.TryCreate(Application.absoluteURL, System.UriKind.Absolute, out var page)
+                && page.Scheme == "https" && !string.IsNullOrEmpty(page.Host))
+                host = page.Host;
+            BrowserSessionMenu.Install(host, host.Split('.')[0],
                 (uint)seed, tileSize, Vector3.right, "/versions/{revision}/game/index.html");
 #endif
         }

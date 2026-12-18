@@ -1,0 +1,27 @@
+# Every push to main builds Prototype Night, deploys staging and production,
+# and publishes desktop apps and stand-alone servers as a GitHub release.
+# The work itself lives in Static Void's reusable workflow.
+name: Ship
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  ship:
+    permissions:
+      contents: write
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@claude/ci-pipeline
+    with:
+      title: Prototype Night
+      slug: prototype-night
+      unity-build-method: PrototypeNight.EditorBuild.BuildWeb
+      unity-output-arg: -prototypeNightOutput
+      unity-args: -prototypeNightChannel staging
+      server-build: ci/build-server.sh
+      web-finish: ci/build-web.sh
+      staging-host: prototype-night-staging.brooswit.nexus
+      production-host: ${{ vars.PRODUCTION_HOST }}
+      engine-ref: claude/ci-pipeline
+      deploy: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
