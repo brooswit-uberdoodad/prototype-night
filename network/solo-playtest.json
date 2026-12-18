@@ -1,0 +1,12 @@
+{
+  "profile": "solo-gameplay-dev-v1",
+  "bindingsSha256": "ef0e4523f433f18322e8ff32d3c2303a8f00658bf6df0be8df1f80986e8ed6ef",
+  "bridgeSha256": "9c2992829c7670612f98bc82a629c9de5ffe40c9f7174e60bfa48a0655d596d2",
+  "database": "solo-gameplay-probe",
+  "roomId": "alpha",
+  "seed": 20261214,
+  "moduleSha256": "50f2ad292d8512bd21c8f652f2e0bf58ca4b534d3cf0665dc05aa0dc143fc14c",
+  "webManifestSha256": "7d45399b84a389589a1a0dc0e47c334b578f5304dc8995df61769088e20a9690",
+  "loaderSha256": "c8d9ed6babb755288990f1132988b87b17bda74a6f4b7eb06f08da62e85bc681",
+  "frameworkSha256": "a0c345839c35eea9f52b8db78c46e4ada02a28a804d11da87a51521c21fc9b6e"
+}
