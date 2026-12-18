@@ -1,17 +1,14 @@
 # Validation only: build one reviewed Prototype Night commit with Unity, to
 # check Unity activation and the engine pin before the CI cutover (#1, #2).
+# The commit is pinned below (CANDIDATE, the reviewed head of #1); changing it
+# means changing this file through review.
 # Runs only when started by hand on main. It deploys nothing, publishes no
 # release, uses only the main-only unity-build environment and has no deploy
 # secrets. The web build is kept as a run artifact for inspection.
 name: Validate Unity build
 
 on:
-  workflow_dispatch:
-    inputs:
-      candidate:
-        description: "Full 40-character commit of Prototype Night to build (for example the reviewed head of #1)"
-        required: true
-        type: string
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -19,6 +16,7 @@ permissions:
 concurrency: {group: validate-unity, cancel-in-progress: false}
 
 env:
+  CANDIDATE: 576966800346c597ebab26d76db34af822d492a1
   SPACETIME_VERSION: 2.8.3
   SPACETIME_SHA256: e0f306bfa1e5e09c4243b8bc6075a6a390135830c9df600002fc986823c2f32a
   SPACETIME_STANDALONE_SHA256: d53ce792f9fa4a6ff3bca3831c67e5451f5fa45f8489e1d4f0f500bb7b15fd44
@@ -29,17 +27,15 @@ jobs:
     environment: unity-build
     runs-on: ubuntu-24.04
     steps:
-      - name: Check the candidate commit
-        env: {CANDIDATE: "${{ inputs.candidate }}"}
-        run: '[[ $CANDIDATE =~ ^[0-9a-f]{40}$ ]] || { echo "::error::candidate must be a full 40-character commit"; exit 1; }'
       - name: Free disk space for the Unity image
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: actions/checkout@v6
-        with: {ref: "${{ inputs.candidate }}", lfs: true, persist-credentials: false}
-      - name: Show the candidate and its engine pin
+        with: {ref: "${{ env.CANDIDATE }}", lfs: true, persist-credentials: false}
+      - name: Check out exactly the pinned candidate
         run: |
-          git rev-parse HEAD
-          node -p 'require("./staging/static-void-package.lock.json").commit'
+          head=$(git rev-parse HEAD)
+          [ "$head" = "$CANDIDATE" ] || { echo "::error::checked out $head, expected $CANDIDATE"; exit 1; }
+          echo "Building $head with engine $(node -p 'require("./staging/static-void-package.lock.json").commit')"
       - name: Install build tools
         run: |
           sudo apt-get update -q
@@ -75,4 +71,4 @@ jobs:
           SERVER_OUT="$PWD/build/server" ci/build-web.sh build/unity/out build/web
           test -f build/web/game/index.html
       - uses: actions/upload-artifact@v6
-        with: {name: "validate-web-${{ inputs.candidate }}", path: build/web, if-no-files-found: error, retention-days: 7}
+        with: {name: "validate-web-${{ env.CANDIDATE }}", path: build/web, if-no-files-found: error, retention-days: 7}
