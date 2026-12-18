@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
 # CI entry: turn Unity's WebGL export (folder named "out") into OUT/game/ with
-# Static Void's browser network overlay, using the pinned engine commit.
+# Static Void's browser network overlay, built from the world client that
+# ci/build-server.sh generated (SERVER_OUT) with the locked engine commit.
 set -euo pipefail
-unity=$(realpath "${1:?usage: ci/build-web.sh UNITY_OUT OUT_DIR}")
-out=$(realpath -m "${2:?usage: ci/build-web.sh UNITY_OUT OUT_DIR}")
+unity=$(realpath "${1:?usage: SERVER_OUT=DIR ci/build-web.sh UNITY_OUT OUT_DIR}")
+out=$(realpath -m "${2:?usage: SERVER_OUT=DIR ci/build-web.sh UNITY_OUT OUT_DIR}")
+server=$(realpath "${SERVER_OUT:?set SERVER_OUT to the ci/build-server.sh output}")
 game=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-engine_commit=$(node -p 'require(process.argv[1]).commit' "$game/staging/static-void-package.lock.json")
-git init -q "$work/engine"
-git -C "$work/engine" fetch -q --depth 1 https://github.com/brooswit-uberdoodad/static-void.git "$engine_commit"
-git -C "$work/engine" checkout -q FETCH_HEAD
-(cd "$work/engine/network/hosted" && npm ci --silent --ignore-scripts)
-node "$work/engine/tools/build-network-overlay.mjs" "$work/overlay"
+source "$game/ci/engine.sh" "$work/engine"
+node "$work/engine/tools/build-network-overlay.mjs" "$server" "$work/overlay"
 rm -rf "$out"
 node "$work/engine/tools/assemble-browser.mjs" "$unity" "$work/overlay" "$out"
 echo "Web build: $out/game"
