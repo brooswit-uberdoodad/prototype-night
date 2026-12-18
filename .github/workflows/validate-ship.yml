@@ -2,7 +2,8 @@
 # disabled: it calls the same pinned Static Void workflow as ship.yml,
 # names only the Unity secrets (from the unity-build environment), and runs
 # only on main. Staging and production never run here (deploy: false, and no
-# deploy secrets are passed).
+# deploy secrets are passed). It also runs the deploy-free two-player browser
+# smoke on the runner, which needs no secrets.
 name: Validate ship build
 on:
   workflow_dispatch:
@@ -18,7 +19,7 @@ jobs:
       contents: write
       actions: read
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@473949fc72a7250134bc05c79086aa09ae96d2d7
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@683532d7d06da0ef47e82f5339f74b8873f2183b
     with:
       title: Prototype Night
       slug: prototype-night
@@ -31,7 +32,9 @@ jobs:
       desktop-build: static-void
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: 473949fc72a7250134bc05c79086aa09ae96d2d7
+      # Deploy-free two-player browser smoke; the first label names the database.
+      smoke-host: prototype-night-smoke.test
+      engine-ref: 683532d7d06da0ef47e82f5339f74b8873f2183b
       deploy: false
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
