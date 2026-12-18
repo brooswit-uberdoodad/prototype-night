@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/StaticVoidMVP.unity
+    guid: e8d7c1446e7440b2b7ef1db0ee82d8bd
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
