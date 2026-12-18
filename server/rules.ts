@@ -1,0 +1,83 @@
+// Prototype Night's rules for the Static Void world server. Built in with
+// STATIC_VOID_RULES=/abs/path/server/rules.ts (see network/world/build.sh).
+// Kept small on purpose: one creature, a sword and a bow, enough to exercise
+// the engine's combat path. Cells are world cells: x east, z north.
+export type Cell = {x:number, z:number};
+export interface Ground { walkable(x:number, z:number):boolean }
+export type Hit = number | {health:number, cooldownMicros:bigint};
+
+export const turnMicros = 1_000_000n;
+export const initialPlayerHealth = 3;
+const creatureHealth = 3;
+const bowRange = 6;
+
+// Choice numbers the client sends with actionIntent.
+export const SWORD = 1, BOW = 2;           // pick a loadout (once)
+export const USE_SWORD = 3, USE_BOW = 4;   // switch equipment afterwards
+export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creature
+
+const adjacent = (a:Cell, b:Cell) => Math.abs(a.x-b.x) + Math.abs(a.z-b.z) === 1;
+
+// True when a straight row or column joins a and b within range and every cell
+// between them is open ground: walls block arrows.
+export function clearShot(a:Cell, b:Cell, ground:Ground):boolean {
+  if (a.x !== b.x && a.z !== b.z) return false;
+  const distance = Math.abs(a.x-b.x) + Math.abs(a.z-b.z);
+  if (distance < 1 || distance > bowRange) return false;
+  const dx = Math.sign(b.x-a.x), dz = Math.sign(b.z-a.z);
+  for (let i = 1; i < distance; i++)
+    if (!ground.walkable(a.x+dx*i, a.z+dz*i)) return false;
+  return true;
+}
+
+// The creature waits a few cells east of the start, on the first open cell.
+export function initialEntity(origin:Cell, ground:Ground) {
+  for (let x = origin.x + 3; x < origin.x + 16; x++)
+    if (ground.walkable(x, origin.z)) return {x, z:origin.z, health:creatureHealth};
+  return undefined;
+}
+
+// It hits back only when standing next to the player who struck it.
+export function counterDamage(from:Cell, target:Cell, _ground:Ground) { return adjacent(from,target) ? 1 : 0; }
+
+// One step toward the nearest player, along whichever axis is open.
+export function entityStep(from:Cell, players:Cell[], ground:Ground):Cell|undefined {
+  let target:Cell|undefined, best = Infinity;
+  for (const p of players) {
+    const d = Math.abs(p.x-from.x) + Math.abs(p.z-from.z);
+    if (d < best) { best = d; target = p; }
+  }
+  if (!target || best <= 1) return undefined;
+  const dx = Math.sign(target.x-from.x), dz = Math.sign(target.z-from.z);
+  const steps = Math.abs(target.x-from.x) >= Math.abs(target.z-from.z)
+    ? [{x:from.x+dx, z:from.z}, {x:from.x, z:from.z+dz}]
+    : [{x:from.x, z:from.z+dz}, {x:from.x+dx, z:from.z}];
+  for (const c of steps)
+    if ((c.x !== from.x || c.z !== from.z) && ground.walkable(c.x, c.z)) return c;
+  return undefined;
+}
+
+export function validLoadout(choice:number) { return choice === SWORD || choice === BOW; }
+export function selectEquipment(loadout:number, choice:number) {
+  if (!loadout) return undefined;
+  if (choice === USE_SWORD) return 'sword';
+  if (choice === USE_BOW) return 'bow';
+  return undefined;
+}
+export function equipmentFor(loadout:number, _player:Cell, _entity?:Cell) {
+  return loadout === BOW ? 'bow' : loadout === SWORD ? 'sword' : '';
+}
+
+export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {health:number}, ground:Ground):Hit {
+  if (player.equipment === 'sword' && adjacent(player, entity))
+    return {health:entity.health-1, cooldownMicros:500_000n};
+  if (player.equipment === 'bow' && clearShot(player, entity, ground))
+    return {health:entity.health-1, cooldownMicros:1_000_000n};
+  return entity.health;
+}
+
+export function encounterRequest(choice:number) {
+  if (choice === RECOVER) return 'recover' as const;
+  if (choice === NEXT) return 'next' as const;
+  return undefined;
+}
