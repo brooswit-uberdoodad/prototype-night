@@ -1,0 +1,131 @@
+diff --git a/Assets/Editor/PrototypeNightBuild.cs b/Assets/Editor/PrototypeNightBuild.cs
+index 7d2b6d1..cb1f2d5 100644
+--- a/Assets/Editor/PrototypeNightBuild.cs
++++ b/Assets/Editor/PrototypeNightBuild.cs
+@@ -9,11 +9,16 @@ namespace PrototypeNight
+     {
+         public static void BuildWeb()
+         {
++            if (Argument("-prototypeNightChannel") != "survey-v1")
++                throw new InvalidOperationException("Private Survey V1 project only.");
+             var output = Argument("-prototypeNightOutput");
+             if (string.IsNullOrWhiteSpace(output))
+                 throw new InvalidOperationException("Pass -prototypeNightOutput <mount-backed-output-directory>.");
+
++            if (!Path.IsPathRooted(output) || Directory.Exists(output))
++                throw new InvalidOperationException("Expected a new absolute Survey output.");
+             Directory.CreateDirectory(output);
++            var priorTemplate = PlayerSettings.WebGL.template;
+             var priorStripEngineCode = PlayerSettings.stripEngineCode;
+             var priorCompression = PlayerSettings.WebGL.compressionFormat;
+             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+@@ -21,18 +26,19 @@ namespace PrototypeNight
+             BuildReport report;
+             try
+             {
++                PlayerSettings.WebGL.template = "PROJECT:SurveyV1";
+                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                 {
+                     scenes = new[] { "Assets/Scenes/PrototypeNight.unity" },
+                     locationPathName = output,
+                     target = BuildTarget.WebGL,
+-                    options = BuildOptions.None,
+-                    extraScriptingDefines = Argument("-prototypeNightChannel") == "staging"
+-                        ? new[] { "STATIC_VOID_BROWSER" } : Array.Empty<string>()
++                    options = BuildOptions.StrictMode,
++                    extraScriptingDefines = new[] { "PN_SURVEY_V1" }
+                 });
+             }
+             finally
+             {
++                PlayerSettings.WebGL.template = priorTemplate;
+                 PlayerSettings.stripEngineCode = priorStripEngineCode;
+                 PlayerSettings.WebGL.compressionFormat = priorCompression;
+             }
+diff --git a/Assets/Scripts/PrototypeNightBootstrap.cs b/Assets/Scripts/PrototypeNightBootstrap.cs
+index ceb9df6..14d4728 100644
+--- a/Assets/Scripts/PrototypeNightBootstrap.cs
++++ b/Assets/Scripts/PrototypeNightBootstrap.cs
+@@ -20,11 +20,25 @@ namespace PrototypeNight
+
+         private void Start()
+         {
++#if PN_SURVEY_V1 && UNITY_WEBGL && !UNITY_EDITOR
++#if STATIC_VOID_BROWSER
++#error Survey V1 cannot share the staging dungeon transport.
++#endif
++            var eye = FindObjectOfType<Camera>();
++            eye.tag = "MainCamera";
++            eye.GetComponent<StaticVoidFirstPerson>().enabled = false;
++            var body = eye.GetComponent<CharacterController>();
++            if (body) body.enabled = false;
++            var root = new GameObject("SurveyV1");
++            root.AddComponent<StaticVoid.Samples.WorldSurvey>();
++            root.AddComponent<SurveyController>();
++#else
+             var scene = StaticVoidDungeonPreview.EnsurePlayableScene(seed, width, height, roomCount, tileSize);
+             Debug.Log($"Prototype Night startup: floors={scene.preview.FloorMeshCount} camera={scene.camera.name} enabled={scene.camera.enabled}");
+ #if STATIC_VOID_BROWSER && UNITY_WEBGL && !UNITY_EDITOR
+             BrowserSessionMenu.Install("prototype-night-staging.brooswit.nexus", "prototype-night-staging",
+                 (uint)seed, tileSize, Vector3.right, "/versions/{revision}/game/index.html");
++#endif
+ #endif
+         }
+     }
+diff --git a/Assets/SurveyController.cs b/Assets/SurveyController.cs
+index 61634cd..867094a 100644
+--- a/Assets/SurveyController.cs
++++ b/Assets/SurveyController.cs
+@@ -18,7 +18,7 @@ public sealed class SurveyController : MonoBehaviour
+     Camera eye;
+     SurveyPredictionV1 prediction;
+     Window confirmed;
+-    bool open;
++    bool open, frozen;
+     string status = "";
+
+     void Open(bool host)
+@@ -51,7 +51,7 @@ public sealed class SurveyController : MonoBehaviour
+     [UnityEngine.Scripting.Preserve]
+     private void SurveyFrame(string json)
+     {
+-        if (!open) return;
++        if (!open || frozen) return;
+         var frame = new Window { processed = uint.MaxValue, x = int.MinValue, z = int.MinValue };
+         try { JsonUtility.FromJsonOverwrite(json, frame); }
+         catch (ArgumentException) { Close("Invalid survey data."); return; }
+@@ -62,6 +62,17 @@ public sealed class SurveyController : MonoBehaviour
+             return;
+         }
+
++        // A later catalog change must not erase or advance the last good view.
++        // Drop the transport and freeze input until Esc disposes the old join.
++        if (confirmed != null && frame.chunks != null &&
++            Array.Exists(frame.chunks, chunk => chunk?.catalog != CatalogHash))
++        {
++            frozen = true;
++            status = "Terrain definitions changed. Esc: leave; use matching builds.";
++            SVSurveyClose();
++            return;
++        }
++
+         // ApplyWindow returns void and clears invalid windows. Only this call's
+         // synchronous Positioned signal admits the snapshot to prediction.
+         bool positioned = false;
+@@ -103,6 +114,7 @@ public sealed class SurveyController : MonoBehaviour
+     {
+         if (!open) return;
+         open = false;
++        frozen = false;
+         status = message;
+         confirmed = null;
+         prediction?.Dispose();
+@@ -115,7 +127,7 @@ public sealed class SurveyController : MonoBehaviour
+     {
+         if (!open) return;
+         if (Input.GetKeyDown(KeyCode.Escape)) { Close("Left survey."); return; }
+-        if (confirmed == null) return;
++        if (confirmed == null || frozen) return;
+         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Step(0, 1);
+         else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Step(0, -1);
+         else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Step(-1, 0);
