@@ -27,3 +27,11 @@ The outer index is a private Play-only page. Desktop target is exactly win32-x64
 The Unity label uses Application.version in the bootstrap OnGUI, independent of menu or session state. Only a stamped build defines PROTOTYPE_NIGHT_BUILD_LABEL. The post-build check reads, never edits, Unity's productVersion. Keep a trusted build receipt binding source, manifest, compiler settings and final Web digest: a page or version alone cannot attest what was compiled.
 
 Offline regression: `node tools/test-private-version.mjs ENGINE LAN4_WEB_JSON`. Uses only the pinned LAN.4 path list and fresh synthetic bytes; set TMPDIR to private scratch. No editor, native app or network.
+
+## Private download comparison (no links)
+
+Run `stamp check-downloads "$out/identity.json" "$assembled" MATRIX REVIEW REVIEW_SHA256` after the Play-only page is assembled. Use a private, immutable input directory. The matrix contains product, sourceCommit, version, webDigest, identitySha256 and downloads (one proposed row per available target, archive beside matrix). Historical preview lists are separate, never candidates by default.
+
+Supply the SHA-256 of a separately reviewed receipt from outside the candidate. Its browser record binds those five fields to the measured Unity version. Each archives record binds the exact proposed row to the reviewed target, sourceCommit, identitySha256, webDigest, unityVersion and packageVersion. See `test-check-downloads.mjs` for the exact shapes. Archive bytes, name, URL, verified signing, native acceptance and Mac notarization must agree. The checker compares these attestations; it cannot verify signatures, establish that the reviewer is trusted, or perform native testing. Missing evidence cannot establish availability. Even a match produces no link or publication authority.
+
+Offline regression: `node tools/test-check-downloads.mjs ENGINE PRIVATE_VERSION_WEB_FIXTURE [EARLIER_MATRIX ...]`. Uses the pinned private Web fixture and inert desktop files in private TMPDIR.
