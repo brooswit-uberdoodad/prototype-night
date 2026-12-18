@@ -18,7 +18,7 @@ jobs:
       contents: write
       actions: read
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@a5706f52e492460bef73fda369db03a477bbc377
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@3d3c46ad2ddd530d4c77a079083237ebaef33799
     with:
       title: Prototype Night
       slug: prototype-night
@@ -31,7 +31,7 @@ jobs:
       desktop-build: static-void
       staging-host: prototype-night-staging.brooswit.nexus
       production-host: prototype-night.brooswit.nexus
-      engine-ref: a5706f52e492460bef73fda369db03a477bbc377
+      engine-ref: 3d3c46ad2ddd530d4c77a079083237ebaef33799
       deploy: false
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
