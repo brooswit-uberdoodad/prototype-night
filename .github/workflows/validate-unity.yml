@@ -16,7 +16,7 @@ permissions:
 concurrency: {group: validate-unity, cancel-in-progress: false}
 
 env:
-  CANDIDATE: 576966800346c597ebab26d76db34af822d492a1
+  CANDIDATE: 09eeeb3a4425310f197105dba083722c1af114d3
   SPACETIME_VERSION: 2.8.3
   SPACETIME_SHA256: e0f306bfa1e5e09c4243b8bc6075a6a390135830c9df600002fc986823c2f32a
   SPACETIME_STANDALONE_SHA256: d53ce792f9fa4a6ff3bca3831c67e5451f5fa45f8489e1d4f0f500bb7b15fd44
@@ -65,6 +65,8 @@ jobs:
           customParameters: -prototypeNightOutput /github/workspace/build/unity/out -prototypeNightChannel staging
           versioning: None
           allowDirtyBuild: true
+          # GameCI's default tag (webgl-3) isn't published for 6000.3.30f1.
+          customImage: unityci/editor:ubuntu-6000.3.30f1-webgl-4.0.0@sha256:6b3df72d66a114e466a2a14d6238ac1a0182b14bb6199f8354ced3c322af78eb
       - name: Finish web build
         run: |
           sudo chown -R "$(id -u):$(id -g)" build
