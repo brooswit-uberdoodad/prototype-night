@@ -4,9 +4,18 @@
 # only on main. Staging and production never run here (deploy: false, and no
 # deploy secrets are passed). It also runs the deploy-free two-player browser
 # smoke on the runner, which needs no secrets.
+#
+# engine-commit (optional) builds against that Static Void commit instead of the
+# one staging/static-void-package.lock.json names, to prove an engine pull
+# request in WebGL before main changes. Nothing is committed or deployed.
 name: Validate ship build
 on:
   workflow_dispatch:
+    inputs:
+      engine-commit:
+        description: "Static Void commit to build against instead of the locked one (full hash; empty for the lock)"
+        type: string
+        default: ""
 concurrency: {group: validate-ship, cancel-in-progress: false}
 jobs:
   ship:
@@ -19,7 +28,7 @@ jobs:
       contents: write
       actions: read
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@7c51b02f7f358fd6cdbd9cde79e38a9aa790516e
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@6e5750e04633270dcaaddac7fbc1afbe0c412e9e
     with:
       title: Prototype Night
       slug: prototype-night
@@ -34,8 +43,10 @@ jobs:
       production-host: prototype-night.brooswit.nexus
       # Deploy-free two-player browser smoke; the first label names the database.
       smoke-host: prototype-night-smoke.test
-      engine-ref: 7c51b02f7f358fd6cdbd9cde79e38a9aa790516e
+      engine-ref: 6e5750e04633270dcaaddac7fbc1afbe0c412e9e
       deploy: false
+      engine-commit: ${{ inputs.engine-commit }}
+      engine-lock: staging/static-void-package.lock.json
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
