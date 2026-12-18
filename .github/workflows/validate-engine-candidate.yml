@@ -1,13 +1,15 @@
-# Manual, deploy-free WebGL proof of one reviewed Static Void candidate before
-# Prototype Night's engine lock moves. It is validate-ship.yml with one change:
-# the build swaps the locked engine commit for the commit pinned below, in the
-# runner's checkout only. The pin is a literal, so each candidate is a reviewed
-# change to this file; there is no dispatch input. Nothing is committed or
+# Manual, deploy-free WebGL proof of one reviewed candidate before it reaches
+# main. It is validate-ship.yml with the candidate pinned below: an engine commit
+# swapped in for the locked one (engine-commit), a game commit other than main
+# (game-commit), or both, in the runner's checkout only. The pins are literals,
+# so each candidate is a reviewed change to this file; there is no dispatch
+# input. Nothing is committed or
 # deployed (deploy: false, no deploy secrets), and it runs only on main.
 #
-# Candidate: Static Void #13 (move refusal, terrain-readiness trace, render probe),
-# built with the game at Prototype Night #15's head (full-format camera scene)
-# rather than main. That is a literal pin too. The desktop apps are skipped here
+# Candidate: Prototype Night #15's head, the release candidate (full-format
+# camera scene, and the engine lock on Static Void ab02753, #13 without its
+# diagnostics). It builds with its own lock, so no engine commit is swapped.
+# The game commit is a literal pin too. The desktop apps are skipped here
 # only; Ship and releases still build them.
 name: Validate engine candidate
 on:
@@ -41,9 +43,7 @@ jobs:
       smoke-host: prototype-night-smoke.test
       engine-ref: bf82676a1226c321992a90eb8bb40e266cb05fec
       deploy: false
-      engine-commit: c59c42a0d63d387e357d11c4ad78b60988f895da
-      engine-lock: staging/static-void-package.lock.json
-      game-commit: ccf421b09fa90aeefef695feb5938fb08d998867
+      game-commit: a022378dec1174d7c7484344090ff452b2e61281
       desktop: false
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
