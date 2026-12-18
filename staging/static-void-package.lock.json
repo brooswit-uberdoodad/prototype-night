@@ -1,12 +1,12 @@
 {
   "package": "com.brooswit.staticvoid",
   "owner": "Static Void",
-  "snapshot": "embedded-private-online-rejection",
+  "snapshot": "embedded-private-sv-handoff",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
   "base": "c68c9985883766ff0972793443be1c562d33c2a0",
-  "commit": "a84c976b9a76d0eef79f6752c4a860054e91b5a4",
-  "tree": "aceef9f6fc3aa59753da1839ae4006a53b856c41",
-  "patchSha256": "934ddde08d473123521b9ce61e50c7d73451599574e2502a6c0e104779d1caa8",
+  "commit": "c0dd2a076ce88c8518cff43114664ca1b404cf8e",
+  "tree": "dc2dfb64219a8ca75a98c600587e8fddeb790752",
+  "patchSha256": "4141b26b06f75c445723e7412fc317216bc17825f8c3faf2ce704a4eeb9a0567",
   "files": [
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime.meta",
@@ -35,6 +35,14 @@
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/BrowserSessionMenu.cs.meta",
       "sha256": "c164e5a4ac43c5e292fcbb12af50266cc794504ac253ec61eefa7d8b7d0bf904"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/GridReplay.cs",
+      "sha256": "e97e93b59051e826bb10d359c6217652882fc9c01f194ba53295e0c6b15f7908"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/GridReplay.cs.meta",
+      "sha256": "a09eb1f378e627979e4df31f18baf2c5b9f41a871e9af57079bdbf83421a764a"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/Plugins.meta",
@@ -131,6 +139,70 @@
     {
       "path": "Packages/com.brooswit.staticvoid/Runtime/StaticVoidSessionMenu.cs.meta",
       "sha256": "162d9441b811a6a554f51b46f4fb082621799f323bd25b584cf2be5c62c57616"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StreamedWorld.cs",
+      "sha256": "670b0fb22880126fd3bd6263f459880017e0b94cd884f5eafa0c804c31dd4f34"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Runtime/StreamedWorld.cs.meta",
+      "sha256": "3bd4a687839e0fe7c519a6d431231ea659560b5987d1cb6e1a750e8434e9bde6"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/GridPrediction.cs",
+      "sha256": "3760cca2296c37a9efea571c40d7521e55c61fc35ce5742e77ffb777e3399986"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/GridPrediction.cs.meta",
+      "sha256": "580b9bb871737c154a2f6ea4d1263ca1b773f3be9c820916486210d6b7410578"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/OwnedMesh.cs",
+      "sha256": "4ff93f327df634bca1d3381aa024ab754a5e41aa3a2839a52311e1c179458fa2"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/OwnedMesh.cs.meta",
+      "sha256": "2bc726b6c63e8f249ddc5bc52e2a316235cc906ce3e427c1bd1f72d8effde7c4"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/Survey.shader",
+      "sha256": "80117bb951784c32ecf5c2b7a8cf4cb65aed4856c809015faf3d44ba8a3a3378"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/Survey.shader.meta",
+      "sha256": "90ceca3f8a73df4ea64b243315dbfb2fc10e90fa83d7922163a4829dcd750100"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/SurveyMesh.cs",
+      "sha256": "8e55b1145fd26c52d43b39ed87c2accad81302270f21aa03da3829fd608d7a5c"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/SurveyMesh.cs.meta",
+      "sha256": "6a17214a3b2e9b109a3e4b05b2b9266b945d853b343b6ae680f169c2944824fd"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/SurveyPredictionV1.cs",
+      "sha256": "13f49effc75ed1b745f41f69e4dc4c4445c4549911d69fcdec2d44d629435eea"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/SurveyPredictionV1.cs.meta",
+      "sha256": "16fbfa23368a060d585e6f57a16f8cd7f3ee3b25b0a14a577ac5425ccad8a1dc"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/Tiles.json",
+      "sha256": "f65a4b9f718edd04c5921717a5632ac65dbd0ff7cc75577b929830c9e078a10e"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/Tiles.json.meta",
+      "sha256": "e5e6e1473642c19cdc11cc2cc0febc8ac98cf250cfdabe7cfb7758342985bdd8"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/WorldSurvey.cs",
+      "sha256": "f40629c90212f3ba5a3dd92ae9ec1b7fa3d5d974390a920637122df097387e34"
+    },
+    {
+      "path": "Packages/com.brooswit.staticvoid/Samples~/WorldSurvey/WorldSurvey.cs.meta",
+      "sha256": "64507cbb879356e0c3adac19a88c83677eedde51136e54027a2fae5c18ee1533"
     },
     {
       "path": "Packages/com.brooswit.staticvoid/package.json",
