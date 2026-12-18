@@ -1,0 +1,47 @@
+# Manual, deploy-free WebGL proof of one reviewed Static Void candidate before
+# Prototype Night's engine lock moves. It is validate-ship.yml with one change:
+# the build swaps the locked engine commit for the commit pinned below, in the
+# runner's checkout only. The pin is a literal, so each candidate is a reviewed
+# change to this file; there is no dispatch input. Nothing is committed or
+# deployed (deploy: false, no deploy secrets), and it runs only on main.
+#
+# Candidate: Static Void #13 (move refusal + terrain-readiness console trace).
+name: Validate engine candidate
+on:
+  workflow_dispatch:
+concurrency: {group: validate-engine-candidate, cancel-in-progress: false}
+jobs:
+  ship:
+    if: github.ref == 'refs/heads/main'
+    # GitHub checks every job of the called workflow against the caller's grant,
+    # skipped ones included, so this matches ship.yml. The jobs that can run
+    # here (server, web, desktop) each ask only for contents: read; write and
+    # id-token belong to the release and staging jobs, which can't run here.
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@683532d7d06da0ef47e82f5339f74b8873f2183b
+    with:
+      title: Prototype Night
+      slug: prototype-night
+      unity-build-method: PrototypeNight.EditorBuild.BuildWeb
+      unity-output-arg: -prototypeNightOutput
+      unity-args: -prototypeNightChannel staging
+      unity-image: unityci/editor:ubuntu-6000.3.30f1-webgl-4.0.0@sha256:6b3df72d66a114e466a2a14d6238ac1a0182b14bb6199f8354ced3c322af78eb
+      server-build: ci/build-server.sh
+      web-finish: ci/build-web.sh
+      desktop-build: static-void
+      staging-host: prototype-night-staging.brooswit.nexus
+      production-host: prototype-night.brooswit.nexus
+      # Deploy-free two-player browser smoke; the first label names the database.
+      smoke-host: prototype-night-smoke.test
+      engine-ref: 683532d7d06da0ef47e82f5339f74b8873f2183b
+      deploy: false
+      engine-commit: 57eefff37ae8fbc670ab26f34efb82fd71fcb464
+      engine-lock: staging/static-void-package.lock.json
+    secrets:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
