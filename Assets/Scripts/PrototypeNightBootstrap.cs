@@ -8,8 +8,8 @@ namespace PrototypeNight
     // PrototypeNightEncounter adds the game's one-creature fight.
     public sealed class PrototypeNightBootstrap : MonoBehaviour
     {
-        // The tile catalog the world server is built with. It must stay a copy of
-        // the engine's Samples~/WorldSurvey/Tiles.json at the locked commit.
+        // The tile catalog the world server is built with (STATIC_VOID_CATALOG in
+        // ci/build-server.sh): the engine's sample objects plus this game's own.
         public TextAsset tiles;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -28,6 +28,8 @@ namespace PrototypeNight
                 player.tag = "MainCamera";
             }
             StaticVoidSessionMenu.Install(tiles, Vector3.right, PrototypeNightEncounter.Attach, Route());
+            // This milestone's opt-in goals panel (G), from Resources/PlaytestGoals.json.
+            PlaytestGoals.Install();
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()

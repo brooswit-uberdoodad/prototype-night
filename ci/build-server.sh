@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # CI entry: build Prototype Night's world server module with the locked Static
-# Void commit and the game's rules (server/rules.ts). Writes OUT/bundle.js and
-# OUT/client/ (the client generated with it, for ci/build-web.sh).
+# Void commit and the game's data: rules (server/rules.ts), world pack
+# (server/world.json) and tile catalog (Assets/Resources/PrototypeNightTiles.json).
+# Writes OUT/bundle.js and OUT/client/ (the client generated with it, for ci/build-web.sh).
 # Needs node, bwrap and SPACETIMEDB_283 (the SpacetimeDB 2.8.3 CLI and standalone folder).
 set -euo pipefail
 out=$(realpath -m "${1:?usage: ci/build-server.sh OUT_DIR}")
@@ -10,9 +11,14 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 source "$game/ci/engine.sh" "$work/engine"
 node "$game/server/check-engine.mjs" "$work/engine"
-rules=$game/$(node -p 'require(process.argv[1]).rules' "$game/staging/static-void-package.lock.json")
+lockfile=$game/staging/static-void-package.lock.json
+rules=$game/$(node -p 'require(process.argv[1]).rules' "$lockfile")
+world=$game/$(node -p 'require(process.argv[1]).world' "$lockfile")
+catalog=$game/$(node -p 'require(process.argv[1]).tiles' "$lockfile")
+# The engine's own generation checks, run on this game's world pack and catalog.
+NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/generation.test.cjs" --world "$world" --catalog "$catalog"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
-STATIC_VOID_RULES="$rules" bash "$work/engine/network/world/build.sh" "$work/world"
+STATIC_VOID_RULES="$rules" STATIC_VOID_WORLD="$world" STATIC_VOID_CATALOG="$catalog" bash "$work/engine/network/world/build.sh" "$work/world"
 rm -rf "$out"; mkdir -p "$out"
 cp "$work/world/dist/bundle.js" "$out/bundle.js"
 cp -R "$work/world/client" "$out/client"

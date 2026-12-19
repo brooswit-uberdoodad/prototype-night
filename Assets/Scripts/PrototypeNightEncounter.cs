@@ -8,7 +8,7 @@ namespace PrototypeNight
     // choice numbers here match it.
     public sealed class PrototypeNightEncounter : MonoBehaviour
     {
-        const uint Attack = 0, Sword = 1, Bow = 2, UseSword = 3, UseBow = 4, Recover = 10, Next = 11;
+        const uint Attack = 0, Sword = 1, Bow = 2, UseSword = 3, UseBow = 4, Recover = 10, Next = 11, NewWorld = 100;
 
         StaticVoidRoomSession session;
         StaticVoidPlayerState me;
@@ -49,6 +49,8 @@ namespace PrototypeNight
             if (Input.GetKeyDown(KeyCode.Space)) Send(Attack);
             if (Input.GetKeyDown(KeyCode.R)) Send(Recover);
             if (Input.GetKeyDown(KeyCode.N)) Send(Next);
+            // The server moves everyone in the room to the next seed's world.
+            if (Input.GetKeyDown(KeyCode.L)) Send(NewWorld);
         }
 
         // The server takes exactly the next number in this player's sequence, so a
@@ -63,7 +65,7 @@ namespace PrototypeNight
             else if (me.loadout == 0) line = "Pick a weapon: 1 sword, 2 bow.";
             else if (creature == null || creature.health == 0) line = $"Health {me.health} · {me.equipment} · N for the next creature";
             else line = $"Health {me.health} · {me.equipment} · creature {creature.health} · Space to attack, 1 or 2 to switch";
-            GUI.Box(new Rect(12, Screen.height - 56, 520, 44), line);
+            GUI.Box(new Rect(12, Screen.height - 56, 520, 44), line + " · L for a new world");
         }
     }
 }
