@@ -35,17 +35,38 @@ namespace PrototypeNight
         private static StaticVoidSessionMenu.BrowserRoute Route()
         {
 #if STATIC_VOID_BROWSER && UNITY_WEBGL && !UNITY_EDITOR
-            // One web build serves staging and production: the page's own host picks
-            // the server, and its first DNS label names the database. The desktop
-            // app's pages name their own server and database instead.
-            var host = "prototype-night-staging.brooswit.nexus";
-            if (System.Uri.TryCreate(Application.absoluteURL, System.UriKind.Absolute, out var page)
-                && page.Scheme == "https" && !string.IsNullOrEmpty(page.Host))
-                host = page.Host;
-            return new StaticVoidSessionMenu.BrowserRoute(host, host.Split('.')[0], "/versions/{revision}/game/index.html");
+            // One web build serves staging, production and the CI smoke: the page's
+            // own host picks the server, and Resources/PrototypeNightRoutes.json
+            // names that host's database (the database each deploy actually
+            // publishes to, checked by ci/browser-routes.mjs). A host not listed
+            // gets staging's route, which BrowserSessionAddress refuses because
+            // it isn't the page's host. The desktop app's pages name their own
+            // server and database instead.
+            var routes = Routes();
+            var route = routes[0];
+            if (System.Uri.TryCreate(Application.absoluteURL, System.UriKind.Absolute, out var page) && page.Scheme == "https")
+                foreach (var r in routes)
+                    if (r.host == page.Host) route = r;
+            return new StaticVoidSessionMenu.BrowserRoute(route.host, route.database, "/versions/{revision}/game/index.html");
 #else
             return null;
 #endif
+        }
+
+        [System.Serializable] private sealed class HostRoute { public string host, database; }
+        [System.Serializable] private sealed class RouteTable { public int format; public HostRoute[] routes; }
+
+        // The first route is staging's, the fallback.
+        private static HostRoute[] Routes()
+        {
+            var text = Resources.Load<TextAsset>("PrototypeNightRoutes");
+            var table = text == null ? null : JsonUtility.FromJson<RouteTable>(text.text);
+            if (table == null || table.format != 1 || table.routes == null || table.routes.Length == 0)
+                throw new System.InvalidOperationException("Resources/PrototypeNightRoutes.json is missing or not format 1");
+            foreach (var r in table.routes)
+                if (string.IsNullOrEmpty(r.host) || string.IsNullOrEmpty(r.database))
+                    throw new System.InvalidOperationException("Resources/PrototypeNightRoutes.json has an empty host or database");
+            return table.routes;
         }
     }
 }
