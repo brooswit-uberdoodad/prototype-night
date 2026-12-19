@@ -60,11 +60,15 @@ jobs:
   # the landing page names this build, then identity, websocket-token and the
   # database's WebSocket upgrade answer from the public host. Staging only; no
   # secrets, no deploy, and it prints statuses only, never a token. Pull
-  # requests run only its local test.
+  # requests run only its local test. It runs after the called workflow's
+  # staging lock is released, so if a later main deploy has already taken the
+  # landing page, it reads this repository's Ship runs (actions: read, the
+  # run's own token) to confirm that build is newer on main and its staging
+  # job succeeded, then checks that build instead.
   staging-handshake:
     needs: ship
     if: github.event_name != 'release'
-    permissions: {contents: read}
+    permissions: {contents: read, actions: read}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -75,4 +79,5 @@ jobs:
         run: node ci/staging-handshake.test.mjs
       - name: Check staging's public handshake
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
         run: node ci/staging-handshake.mjs https://prototype-night-staging.brooswit.nexus/ "$GITHUB_SHA"
