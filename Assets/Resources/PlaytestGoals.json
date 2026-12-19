@@ -25,6 +25,10 @@
         {
           "key": "kind",
           "value": "wfc"
+        },
+        {
+          "key": "region",
+          "value": "keep"
         }
       ],
       "prompt": "The keep is a walled stone building 11 to 14 cells from the start. Walk up to it.",
