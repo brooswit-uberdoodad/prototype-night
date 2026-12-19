@@ -11,4 +11,6 @@
     <type fullname="UnityEngine.CharacterController" preserve="all" />
   </assembly>
   <shader fullname="Static Void/Flat Color" preserve="all" />
+  <shader fullname="Prototype Night/Ground" preserve="all" />
+  <shader fullname="Prototype Night/Landmarks" preserve="all" />
 </linker>

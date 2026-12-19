@@ -27,9 +27,15 @@ namespace PrototypeNight
                 var player = new GameObject("Main Camera", typeof(Camera), typeof(StaticVoidFirstPerson));
                 player.tag = "MainCamera";
             }
-            StaticVoidSessionMenu.Install(tiles, Vector3.right, PrototypeNightEncounter.Attach, Route());
+            // The lit ground (Resources/PrototypeNightGround.mat); without it the engine's flat floor.
+            StaticVoidSessionMenu.Install(tiles, Vector3.right, PrototypeNightEncounter.Attach, Route(),
+                Resources.Load<Material>("PrototypeNightGround"));
             // This milestone's opt-in goals panel (G), from Resources/PlaytestGoals.json.
             PlaytestGoals.Install();
+            // Display only: the tile pieces the engine doesn't draw, and the compass strip
+            // (with the keep while that goal is tracked).
+            PrototypeNightLandmarks.Install();
+            PrototypeNightCompass.Install();
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()
