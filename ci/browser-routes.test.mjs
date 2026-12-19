@@ -39,7 +39,11 @@ async function check(route, {status, host = 'prototype-night-staging.brooswit.ne
   process.env.BROWSER_ROUTES_HOST = host
   try { return await deployed(`http://127.0.0.1:${server.address().port}/`, commit, table) } finally { server.close() }
 }
-assert.match(await check('/v1/database/prototype-night-ci-staging/subscribe\n'), /both name prototype-night-ci-staging/)
+assert.match(await check('/v1/database/prototype-night-ci-staging/subscribe'), /both name prototype-night-ci-staging/)
+// The bridge compares the exact body, so any surrounding whitespace is the same user-facing 'Invalid route'.
+for (const bad of ['/v1/database/prototype-night-ci-staging/subscribe\n', ' /v1/database/prototype-night-ci-staging/subscribe',
+  '/v1/database/prototype-night-ci-staging/subscribe\r\n'])
+  await assert.rejects(check(bad), /serves online\.route .* but the build compiles in/)
 // fef989c's case: the receiver publishes to prototype-night-ci-staging, the build compiled prototype-night-staging.
 await assert.rejects(check('/v1/database/prototype-night-ci-staging/subscribe',
   {table: edit(r => { r[0].database = 'prototype-night-staging' })}), /compiles in \/v1\/database\/prototype-night-staging\/subscribe/)

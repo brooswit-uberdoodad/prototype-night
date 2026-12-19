@@ -9,7 +9,7 @@
 //   node ci/browser-routes.mjs --deployed ORIGIN COMMIT
 //     Deploy contract, run after Ship deploys staging: that build's public
 //     online.route (written by the deploy receiver from the database it really
-//     published to) must name the database the table compiles in for ORIGIN's host.
+//     published to) must be exactly, byte for byte, the route for the database the table compiles in for ORIGIN's host.
 import {readFileSync} from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'
@@ -64,13 +64,14 @@ export async function deployed(origin, commit, routes = read('Assets/Resources/P
     const req = client.get(new URL(path, base), {agent: false, timeout: 15000}, res => {
       const parts = []; let size = 0
       res.on('data', b => { size += b.length; if (size <= 4096) parts.push(b) })
-      res.on('end', () => resolve({status: res.statusCode, body: Buffer.concat(parts).toString('utf8').trim()}))
+      res.on('end', () => resolve({status: res.statusCode, body: Buffer.concat(parts).toString('utf8')}))
     })
     req.on('timeout', () => req.destroy(Error('timed out')))
     req.on('error', e => reject(Error(`GET ${path}: ${e.message}`)))
   })
   if (status !== 200) throw Error(`GET ${path} answered ${status}`)
   const expected = `/v1/database/${route.database}/subscribe`
+  // The WebGL bridge compares the body byte for byte, so no trimming here either.
   if (body !== expected) throw Error(`${host} serves online.route ${JSON.stringify(body.slice(0, 120))} for ${commit}, but the build compiles in ${expected}`)
   return `${host} ${commit}: online.route and the compiled route both name ${route.database}`
 }
