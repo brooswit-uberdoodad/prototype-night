@@ -6,11 +6,12 @@
 # input. Nothing is committed or
 # deployed (deploy: false, no deploy secrets), and it runs only on main.
 #
-# Candidate: the seeded world slice, Prototype Night #20's head (df0b931),
-# whose own engine lock and package pin are Static Void #14's head (1b7da72).
-# It builds with its own lock, so no engine commit is swapped. The game commit
-# is a literal pin too. The desktop apps are skipped here only; Ship and
-# releases still build them. The CI helper files (engine-ref) are Static Void
+# Candidate: the playtest wayfinding polish, Prototype Night #25's head
+# (2b53453: compass strip with the keep, lit ground, drawn tile pieces), on main
+# 2a25645, whose own engine lock and package pin are still Static Void
+# 1b7da72. It builds with its own lock, so no engine commit is swapped. The
+# game commit is a literal pin too. The desktop apps are skipped here only;
+# Ship and releases still build them. The CI helper files (engine-ref) are Static Void
 # #15's head (ac04d3b): bf82676's helpers plus a smoke check that the guest
 # page is handed the host's move. The called workflow stays at bf82676.
 name: Validate engine candidate
@@ -45,7 +46,7 @@ jobs:
       smoke-host: prototype-night-smoke.test
       engine-ref: ac04d3b090f2d31c1e573b4a428c81cf0d73bc86
       deploy: false
-      game-commit: df0b9319d94038a9eb138dbfbc31df803ebefe69
+      game-commit: 2b534532fa6f9a0d1941a8f52ca2cd2fedf60716
       desktop: false
     secrets:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
