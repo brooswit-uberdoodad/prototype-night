@@ -99,8 +99,9 @@ namespace PrototypeNight
             var eye = Camera.main;
             if (world == null || world.Seed < 0 || eye == null) return;
             Styles();
-            float width = Mathf.Clamp(Screen.width - 300, 220, 460), height = 30;
-            var strip = new Rect((Screen.width - width) / 2, 8, width, height);
+            var strip = Layout(Screen.width, Screen.height, out bool labelsAbove);
+            float width = strip.width, height = strip.height;
+            float labelY = labelsAbove ? strip.y - 22 : strip.yMax + 12;
             Fill(strip, new Color(0, 0, 0, .55f));
             float heading = Heading(eye.transform.forward), mid = strip.center.x, half = width / 2 - 14;
             for (int mark = 0; mark < 360; mark += 15)
@@ -128,7 +129,9 @@ namespace PrototypeNight
             {
                 float x = mid + turn / Span * half;
                 Fill(new Rect(x - 2, strip.y, 4, height), amber);
-                GUI.Label(new Rect(x - 70, strip.yMax + 12, 140, 18), text, keepLabel);
+                // Keep the label inside the strip's own width, clear of the Goals column.
+                float lx = Mathf.Clamp(x - 70, strip.x, Mathf.Max(strip.x, strip.xMax - 140));
+                GUI.Label(new Rect(lx, labelY, 140, 18), text, keepLabel);
             }
             else
             {
@@ -136,11 +139,38 @@ namespace PrototypeNight
                 bool right = turn > 0;
                 float x = right ? strip.xMax - 4 : strip.x;
                 Fill(new Rect(x, strip.y, 4, height), amber);
-                var r = right ? new Rect(strip.xMax - 150, strip.yMax + 12, 150, 18) : new Rect(strip.x, strip.yMax + 12, 150, 18);
+                float w = Mathf.Min(150, width);
+                var r = right ? new Rect(strip.xMax - w, labelY, w, 18) : new Rect(strip.x, labelY, w, 18);
                 keepLabel.alignment = right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
                 GUI.Label(r, right ? text + " \u25B6" : "\u25C0 " + text, keepLabel);
                 keepLabel.alignment = TextAnchor.MiddleCenter;
             }
+        }
+
+        // Where the strip goes. PlaytestGoals owns the right-hand column (its closed button, and
+        // the open panel min(420, W - 20) wide from y 10), and exposes no open flag, so the strip
+        // keeps out of that column whether or not the panel is open: centered in the free width
+        // to its left, 220-460 px wide. When that is under 220 px it drops to the bottom edge,
+        // below the open panel, with the keep label above it. Only a viewport too small for
+        // either (under about 670 x 640) lets the open panel cover it; Close or G hides the panel.
+        public static Rect Layout(float screenW, float screenH, out bool labelsAbove)
+        {
+            const float height = 30, min = 220, max = 460;
+            float panelW = Mathf.Min(420, screenW - 20), panelBottom = 10 + Mathf.Min(560, screenH - 20);
+            float free = screenW - panelW - 10 - 20;
+            labelsAbove = false;
+            if (free >= min)
+            {
+                float w = Mathf.Min(max, free);
+                return new Rect(10 + (free - w) / 2, 8, w, height);
+            }
+            float width = Mathf.Max(0, Mathf.Min(max, screenW - 20));
+            if (screenH - panelBottom >= 74)
+            {
+                labelsAbove = true;
+                return new Rect((screenW - width) / 2, screenH - height - 22, width, height);
+            }
+            return new Rect((screenW - width) / 2, 8, width, height);
         }
 
         void Styles()

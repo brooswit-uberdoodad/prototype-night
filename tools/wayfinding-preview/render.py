@@ -2,7 +2,10 @@
 window from window.cjs the way the game draws it, with numpy, not Unity.
   python3 tools/wayfinding-preview/render.py WINDOW.json OUT_DIR
 Writes spawn-before.png / spawn-after.png (the heading a new host starts with,
-east) and keep-before.png / keep-after.png (the same spawn turned to the keep).
+east) and keep-before.png / keep-after.png (the same spawn turned to the keep),
+then goals-WxH-{keep,left,right}.png at 1280x720 and 1024x576 with the open
+Playtester Goals panel drawn where PlaytestGoals puts it (a stand-in box, not
+its contents): the keep tick in the strip, and pinned to each side.
 Before: the engine's flat unlit floor and no tile pieces (only their colliders).
 After: Prototype Night/Ground lighting, cell lines and distance fade, the tile
 pieces, and the compass strip with the keep tick (goal tracked, not yet met).
@@ -126,6 +129,30 @@ def boxes_after(world, vals, eye):
     dist = np.linalg.norm(world - eye, axis=1)
     return vals[0] + (BG - vals[0]) * (np.clip(dist / FOG_END, 0, 1) * .6)[:, None]
 
+def layout(sw, sh):
+    """PrototypeNightCompass.Layout: x, y, width, height, labels above."""
+    panel_w, panel_bottom = min(420, sw - 20), 10 + min(560, sh - 20)
+    free = sw - panel_w - 30
+    if free >= 220:
+        w = min(460, free)
+        return 10 + (free - w) / 2, 8, w, 30, False
+    w = max(0, min(460, sw - 20))
+    if sh - panel_bottom >= 74:
+        return (sw - w) / 2, sh - 52, w, 30, True
+    return (sw - w) / 2, 8, w, 30, False
+
+def goals_panel(im):
+    """Stand-in for the open PlaytestGoals panel: its rect only."""
+    over = Image.new('RGBA', im.size); d = ImageDraw.Draw(over)
+    w, h = min(420, W - 20), min(560, H - 20)
+    x0 = W - w - 10
+    d.rectangle([x0, 10, x0 + w, 10 + h], fill=(40, 40, 48, 235), outline=(200, 200, 200, 255))
+    try: f = ImageFont.truetype('DejaVuSans.ttf', 13)
+    except OSError: f = ImageFont.load_default()
+    d.text((x0 + 10, 22), 'Playtester goals (open panel stand-in)', font=f, fill='white')
+    d.rectangle([x0 + w - 70, 16, x0 + w - 10, 36], outline='white'); d.text((x0 + w - 40, 26), 'Close', font=f, fill='white', anchor='mm')
+    return Image.alpha_composite(im.convert('RGBA'), over).convert('RGB')
+
 def compass(img, heading, keep, eye):
     """PrototypeNightCompass.OnGUI, drawn with PIL."""
     im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
@@ -135,8 +162,8 @@ def compass(img, heading, keep, eye):
         mid13 = ImageFont.truetype('DejaVuSans-Bold.ttf', 13)
     except OSError:
         bold = small = mid13 = ImageFont.load_default()
-    width, hgt = min(max(W - 300, 220), 460), 30
-    x0, y0 = (W - width) / 2, 8
+    x0, y0, width, hgt, above = layout(W, H)
+    label_y = y0 - 13 if above else y0 + hgt + 21
     d.rectangle([x0, y0, x0 + width, y0 + hgt], fill=(0, 0, 0, 140))
     mid, half = x0 + width / 2, width / 2 - 14
     delta = lambda a, b: (b - a + 180) % 360 - 180
@@ -159,13 +186,14 @@ def compass(img, heading, keep, eye):
         if abs(turn) <= 60:
             x = mid + turn / 60 * half
             d.rectangle([x - 2, y0, x + 2, y0 + hgt], fill=amber)
-            d.text((x, y0 + hgt + 21), text, font=mid13, fill=label, anchor='mm')
+            lx = min(max(x - 70, x0), max(x0, x0 + width - 140))
+            d.text((lx + 70, label_y), text, font=mid13, fill=label, anchor='mm')
         elif turn > 0:
             d.rectangle([x0 + width - 4, y0, x0 + width, y0 + hgt], fill=amber)
-            d.text((x0 + width, y0 + hgt + 21), text + ' \u25b6', font=mid13, fill=label, anchor='rm')
+            d.text((x0 + width, label_y), text + ' \u25b6', font=mid13, fill=label, anchor='rm')
         else:
             d.rectangle([x0, y0, x0 + 4, y0 + hgt], fill=amber)
-            d.text((x0, y0 + hgt + 21), '\u25c0 ' + text, font=mid13, fill=label, anchor='lm')
+            d.text((x0, label_y), '\u25c0 ' + text, font=mid13, fill=label, anchor='lm')
     return Image.alpha_composite(im, over).convert('RGB')
 
 def main(path, out):
@@ -192,6 +220,24 @@ def main(path, out):
         after = render(tris, attrs, cam, shade)
         compass(after, heading, keep, eye).save(os.path.join(out, name + '-after.png'))
         print(name, f'heading {heading:.0f}', 'keep', keep)
+    # The open Goals panel at review sizes: keep in the strip, then pinned left and right.
+    global W, H
+    if keep:
+        for W, H in ((1280, 720), (1024, 576)):
+            views = {'keep': toward}
+            for side, sign in (('left', -1), ('right', 1)):
+                views[side] = (toward - sign * 110) % 360
+            for side, heading in views.items():
+                cam = camera(eye, heading)
+                tris = np.concatenate([gt, bt]); kind = np.concatenate([np.zeros(len(gt)), np.ones(len(bt))])
+                attrs = [np.concatenate([gc, bc]), np.concatenate([gn, np.tile([0, 1, 0], (len(bt), 3, 1))]), np.repeat(kind[:, None, None], 3, 1)]
+                def shade(w, v, e):
+                    g = v[2][:, 0] < .5
+                    out_ = np.empty((len(w), 3)); out_[g] = ground_after(w[g], [v[0][g], v[1][g]], e); out_[~g] = boxes_after(w[~g], [v[0][~g]], e)
+                    return out_
+                img = compass(render(tris, attrs, cam, shade), heading, keep, eye)
+                goals_panel(img).save(os.path.join(out, f'goals-{W}x{H}-{side}.png'))
+                print(f'goals {W}x{H} {side}', layout(W, H))
 
 if __name__ == '__main__':
     main(*sys.argv[1:3])

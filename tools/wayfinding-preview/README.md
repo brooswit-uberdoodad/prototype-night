@@ -13,3 +13,8 @@ python3 -I tools/wayfinding-preview/render.py /tmp/window.json /tmp/preview
 alpha for the room's first seed (or the given seed index), with this game's
 world pack and tile catalog. `render.py` draws them with numpy, mirroring the
 shaders and `PrototypeNightCompass.cs`; Unity's own frames differ in detail.
+
+It also writes `goals-1280x720-*.png` and `goals-1024x576-*.png`: the compass
+with the open Playtester Goals panel's rectangle drawn in (a stand-in box, not
+its contents), with the keep in the strip and pinned to the left and right.
+These check the layout only; the real WebGL build is the check of record.
