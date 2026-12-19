@@ -13,6 +13,7 @@ A small game that exercises the [Static Void](https://github.com/brooswit-uberdo
 
 The web page's host and join links start a session; the desktop app's menu does the same for solo and LAN. Move with WASD and the mouse.
 
+- **Click the game:** captures the mouse so you can keep turning. Esc or opening the goals panel releases it; click the game again to recapture.
 - **1 / 2:** pick the sword or the bow, then switch between them.
 - **Space:** attack.
 - **R:** stand up after you're knocked down.

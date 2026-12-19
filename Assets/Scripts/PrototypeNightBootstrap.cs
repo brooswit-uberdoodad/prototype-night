@@ -36,6 +36,8 @@ namespace PrototypeNight
             // (with the keep while that goal is tracked).
             PrototypeNightLandmarks.Install();
             PrototypeNightCompass.Install();
+            // Click the game to capture the mouse; Esc or the goals panel releases it.
+            PrototypeNightPointerLock.Install();
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()
