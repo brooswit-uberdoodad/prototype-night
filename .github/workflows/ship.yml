@@ -56,3 +56,23 @@ jobs:
       LINODE_USER: ${{ secrets.LINODE_USER }}
       LINODE_SSH_KEY: ${{ secrets.LINODE_SSH_KEY }}
       LINODE_HOST_KEY: ${{ secrets.LINODE_HOST_KEY }}
+  # After a staging deploy, the public browser handshake that Host and Join need:
+  # the landing page names this build, then identity, websocket-token and the
+  # database's WebSocket upgrade answer from the public host. Staging only; no
+  # secrets, no deploy, and it prints statuses only, never a token. Pull
+  # requests run only its local test.
+  staging-handshake:
+    needs: ship
+    if: github.event_name != 'release'
+    permissions: {contents: read}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false, sparse-checkout: ci}
+      - uses: actions/setup-node@v6
+        with: {node-version: 22}
+      - name: Test the handshake check
+        run: node ci/staging-handshake.test.mjs
+      - name: Check staging's public handshake
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node ci/staging-handshake.mjs https://prototype-night-staging.brooswit.nexus/ "$GITHUB_SHA"
