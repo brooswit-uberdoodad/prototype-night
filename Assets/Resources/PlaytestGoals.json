@@ -55,7 +55,7 @@
     },
     {
       "id": "new-seed-layout",
-      "title": "Switch seeds and get a different layout",
+      "title": "Switch seeds and get different buildings",
       "kind": "event",
       "event": "world.seedChanged",
       "where": [
@@ -68,7 +68,8 @@
       "evidence": [
         "fromSeed",
         "toSeed",
-        "layoutChanged"
+        "layoutChanged",
+        "terrainChanged"
       ]
     },
     {
