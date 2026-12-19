@@ -45,9 +45,9 @@ Shader "Prototype Night/Ground"
                 float3 c = i.color.rgb * light * 1.25;
                 // Tiles sit on whole cells; lines run between them, on the half cells.
                 float2 cell = abs(frac(i.world.xz + 0.5) - 0.5) / fwidth(i.world.xz);
-                float line = 1 - saturate(min(cell.x, cell.y));
+                float gridLine = 1 - saturate(min(cell.x, cell.y));
                 float dist = distance(i.world, _WorldSpaceCameraPos);
-                c *= 1 - _Grid * line * saturate(1 - dist / _GridFade);
+                c *= 1 - _Grid * gridLine * saturate(1 - dist / _GridFade);
                 c = lerp(c, _Fog.rgb, saturate(dist / _FogEnd) * 0.75);
                 return fixed4(c, 1);
             }
