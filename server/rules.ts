@@ -15,6 +15,7 @@ const bowRange = 6;
 export const SWORD = 1, BOW = 2;           // pick a loadout (once)
 export const USE_SWORD = 3, USE_BOW = 4;   // switch equipment afterwards
 export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creature
+export const WORLD = 100;                  // move the whole room to the next seed's world
 
 const adjacent = (a:Cell, b:Cell) => Math.abs(a.x-b.x) + Math.abs(a.z-b.z) === 1;
 
@@ -79,5 +80,6 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 export function encounterRequest(choice:number) {
   if (choice === RECOVER) return 'recover' as const;
   if (choice === NEXT) return 'next' as const;
+  if (choice === WORLD) return 'world' as const;
   return undefined;
 }

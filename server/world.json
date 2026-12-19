@@ -1,0 +1,365 @@
+{
+ "format": 1,
+ "seeds": [
+  1337,
+  2718,
+  31415,
+  8086
+ ],
+ "terrain": {
+  "amplitude": 5,
+  "scale": 22
+ },
+ "spawn": {
+  "clear": 4
+ },
+ "tilesets": {
+  "keep": {
+   "tileSize": 3,
+   "border": "wall",
+   "entrance": "hall",
+   "connected": true,
+   "tiles": [
+    {
+     "name": "alcove",
+     "weight": 2,
+     "rotate": true,
+     "sockets": [
+      "hall",
+      "wall",
+      "wall",
+      "wall"
+     ],
+     "objects": [
+      {
+       "id": 200,
+       "x": 0,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 0,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 2,
+       "z": 1,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 1,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 0,
+       "z": 1,
+       "turns": 0
+      },
+      {
+       "id": 202,
+       "x": 1,
+       "z": 1,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "name": "hall",
+     "weight": 3,
+     "rotate": true,
+     "sockets": [
+      "hall",
+      "wall",
+      "hall",
+      "wall"
+     ],
+     "objects": [
+      {
+       "id": 200,
+       "x": 0,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 0,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 2,
+       "z": 1,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 0,
+       "z": 1,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "name": "turn",
+     "weight": 3,
+     "rotate": true,
+     "sockets": [
+      "hall",
+      "hall",
+      "wall",
+      "wall"
+     ],
+     "objects": [
+      {
+       "id": 200,
+       "x": 0,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 0,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 1,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 0,
+       "z": 1,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "name": "junction",
+     "weight": 2,
+     "rotate": true,
+     "sockets": [
+      "hall",
+      "hall",
+      "hall",
+      "wall"
+     ],
+     "objects": [
+      {
+       "id": 200,
+       "x": 0,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 0,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 201,
+       "x": 0,
+       "z": 1,
+       "turns": 0
+      }
+     ]
+    },
+    {
+     "name": "crossing",
+     "weight": 1,
+     "rotate": true,
+     "sockets": [
+      "hall",
+      "hall",
+      "hall",
+      "hall"
+     ],
+     "objects": [
+      {
+       "id": 200,
+       "x": 0,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 0,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 0,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 200,
+       "x": 2,
+       "z": 2,
+       "turns": 0
+      },
+      {
+       "id": 202,
+       "x": 1,
+       "z": 1,
+       "turns": 0
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "structures": [
+  {
+   "id": 1,
+   "name": "tree",
+   "root": true,
+   "radius": 1,
+   "minHeight": -0.5,
+   "object": 20
+  },
+  {
+   "id": 2,
+   "name": "shrub",
+   "root": true,
+   "radius": 1,
+   "maxSlope": 0.35,
+   "object": 21
+  },
+  {
+   "id": 10,
+   "name": "camp",
+   "root": true,
+   "radius": 5,
+   "oneIn": 3,
+   "maxSlope": 0.4,
+   "flatten": true,
+   "object": 205,
+   "children": [
+    {
+     "structure": "tent",
+     "x": -3,
+     "z": 0,
+     "turns": 1
+    },
+    {
+     "structure": "tent",
+     "x": 3,
+     "z": 0,
+     "turns": 1
+    },
+    {
+     "structure": "tent",
+     "x": 0,
+     "z": 3
+    },
+    {
+     "structure": "supplies",
+     "x": 0,
+     "z": -3
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "tent",
+   "radius": 1,
+   "object": 204
+  },
+  {
+   "id": 12,
+   "name": "supplies",
+   "radius": 1,
+   "object": 203
+  },
+  {
+   "id": 20,
+   "name": "keep",
+   "root": true,
+   "radius": 6,
+   "landmark": {
+    "min": 11,
+    "max": 14
+   },
+   "flatten": true,
+   "build": {
+    "tileset": "keep",
+    "width": 4,
+    "depth": 4
+   }
+  },
+  {
+   "id": 21,
+   "name": "ruin",
+   "root": true,
+   "radius": 5,
+   "oneIn": 5,
+   "maxSlope": 0.5,
+   "flatten": true,
+   "build": {
+    "tileset": "keep",
+    "width": 3,
+    "depth": 3
+   }
+  }
+ ]
+}

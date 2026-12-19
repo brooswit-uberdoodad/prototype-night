@@ -3,9 +3,11 @@
 A small game that exercises the [Static Void](https://github.com/brooswit-uberdoodad/static-void) engine. Build with Unity 6000.3.30f1 and its Web module.
 
 - **Engine:** `Packages/manifest.json` pulls `com.brooswit.staticvoid` from Static Void at the commit in `staging/static-void-package.lock.json`. Change both together.
-- **World server:** the engine's world server, built with this game's rules: `STATIC_VOID_RULES=$PWD/server/rules.ts network/world/build.sh OUT` from a Static Void checkout at the locked commit.
+- **World server:** the engine's world server, built with this game's data: `STATIC_VOID_RULES=$PWD/server/rules.ts STATIC_VOID_WORLD=$PWD/server/world.json STATIC_VOID_CATALOG=$PWD/Assets/Resources/PrototypeNightTiles.json network/world/build.sh OUT` from a Static Void checkout at the locked commit. `ci/build-server.sh` does this and first runs the engine's generation checks on the world pack.
+- **World:** `server/world.json` is a Static Void world pack, data only: four seeds, gentle hills, trees and shrubs, camps (a fire with tents and supplies as nested children), and a stone keep near the start plus smaller ruins, both laid out by the engine's wave function collapse building generator from stone pillar, wall and brazier tiles. The engine generates everything from it and the room's seed.
 - **Rules:** one creature east of the start, a sword (next to it) and a bow (straight line, up to 6 cells, walls block arrows). Test with `node --experimental-strip-types server/rules.test.mjs`.
-- **Tiles:** `Assets/Resources/PrototypeNightTiles.json` is a copy of the engine's tile catalog. `node server/check-engine.mjs ENGINE_CHECKOUT` checks it, and the pins, against the locked engine.
+- **Tiles:** `Assets/Resources/PrototypeNightTiles.json` is the engine's sample objects, unchanged, plus this game's stone pillar, wall, brazier, crate, tent and campfire. The client and the world server are both built from it. `node server/check-engine.mjs ENGINE_CHECKOUT` checks it, the world pack and the pins against the locked engine.
+- **Playtester goals:** `Assets/Resources/PlaytestGoals.json` is this milestone's goal list for the engine's opt-in goals panel (G). A new milestone ships a new list with a higher `version`.
 
 ## Playing
 
@@ -15,3 +17,5 @@ The web page's host and join links start a session; the desktop app's menu does 
 - **Space:** attack.
 - **R:** stand up after you're knocked down.
 - **N:** call the next creature once this one is down.
+- **L:** move everyone in the room to the next seed's world.
+- **G:** open the playtester goals panel.
