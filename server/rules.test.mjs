@@ -37,3 +37,25 @@ assert.equal(r.encounterRequest(r.NEXT), 'next')
 assert.equal(r.encounterRequest(r.WORLD), 'world')
 assert.equal(r.encounterRequest(r.SWORD), undefined)
 console.log('PASS loadouts, equipment and encounter choices')
+
+// Items: every ground item is a known item on open ground, off the creature's
+// row, and item data stays within what the engine accepts.
+const placed = r.roomItems({x:0, z:0}, ground)
+assert.equal(placed.length, 12)
+for (const p of placed) {
+  assert(r.items[p.item], `unknown item ${p.item}`)
+  assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)
+}
+assert.equal(new Set(placed.map(p => p.x + ',' + p.z)).size, placed.length, 'one item per cell')
+assert.equal(placed.filter(p => p.item === 'sword').length, 2, 'a sword for each of two players')
+const blocked = {walkable: (x, z) => x === 5 && z === 7}
+assert.deepEqual(r.roomItems({x:0, z:0}, blocked), [{item:'sword', x:5, z:7}], 'only open cells are used')
+for (const [id, def] of Object.entries(r.items)) {
+  for (const s of def.slots ?? []) assert(r.equipmentSlots.includes(s), `${id} names slot ${s}`)
+  for (const stat of ['pierce', 'cleave'])
+    assert(def[stat] === undefined || (Number.isInteger(def[stat]) && def[stat] >= 0 && def[stat] <= 16), `${id} ${stat}`)
+  if (def.dual) assert(def.hand === 'one' || def.hand === 'versatile', `${id} dual`)
+}
+assert.equal(r.items.quiver.hand, undefined, 'the quiver is worn, never held')
+assert.equal(r.items.bow.hand, 'two')
+console.log('PASS ground items, slots, Pierce and Cleave data')
