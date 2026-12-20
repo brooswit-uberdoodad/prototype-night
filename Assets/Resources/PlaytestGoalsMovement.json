@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 1,
-  "title": "Prototype Night: jump, crouch and the attack input",
+  "version": 2,
+  "title": "Prototype Night: jump, crouch, mantle and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -26,13 +26,31 @@
       "id": "space-not-attack",
       "title": "Space only jumps, and a click only attacks",
       "kind": "observation",
-      "prompt": "Draw the bow (F). Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Open the equipment screen (I) or the Goals panel (G) and click around in it: nothing fires. Try the same with the sword."
+      "prompt": "Put the bow in kit 2 on the equipment screen (I) and press 2 to draw it. Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Open the equipment screen (I) or the Goals panel (G) and click around in it: nothing fires. Try the same with the sword."
     },
     {
       "id": "shoot-from-view",
       "title": "Arrows leave from where you look, jumping or crouched",
       "kind": "observation",
       "prompt": "Shoot the bow standing, in the middle of a jump and crouched. Does each arrow start from your view and fly where you aimed, not from the floor or above your head?"
+    },
+    {
+      "id": "mantle",
+      "title": "Mantle onto a three-cube wall, but not four",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, run at a wall three cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. A four-cube wall stays out of reach. Without holding Space, or from standing still on the ground, nothing happens, and you mantle only once per jump."
+    },
+    {
+      "id": "kit-shortcuts",
+      "title": "1 and 2 draw your real kits, F frees your hands",
+      "kind": "observation",
+      "prompt": "Put a sword in kit 1 and the bow in kit 2 (I). Press 1: the sword is drawn and shows in your hand. Press 2: the bow. Press F: it goes away and your hands are empty. With empty kits, 1 and 2 give you no weapon at all."
+    },
+    {
+      "id": "mantle-hands",
+      "title": "A drawn weapon stops a mantle",
+      "kind": "observation",
+      "prompt": "Draw a kit (1 or 2) and try the three-cube mantle: you can't climb it. Press F to holster and try again: now you can. Start a mantle and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
     }
   ]
 }

@@ -40,22 +40,22 @@ assert.equal(r.counterDamage({x:1, z:0}, {x:0, z:0}, ground), 1)
 assert.equal(r.counterDamage({x:2, z:0}, {x:0, z:0}, ground), 0)
 console.log('PASS creature placement, steps and counter hits')
 
-// Choices.
-assert(r.validLoadout(r.SWORD) && r.validLoadout(r.BOW) && !r.validLoadout(r.USE_BOW))
-assert.equal(r.equipmentFor(r.BOW, {x:0, z:0}), 'bow')
-assert.equal(r.selectEquipment(r.SWORD, r.USE_BOW), 'bow')
-assert.equal(r.selectEquipment(0, r.USE_BOW), undefined)
+// Choices. The old loadout picks and switches are refused: weapons come only
+// from real kits, so nothing armed exists outside them.
+for (const choice of [r.SWORD, r.BOW, r.USE_SWORD, r.USE_BOW, 5, 6])
+  assert.equal(r.validLoadout(choice), false, `loadout pick ${choice} is refused`)
+for (const loadout of [0, r.SWORD, r.BOW]) {
+  assert.equal(r.equipmentFor(loadout, {x:0, z:0}), '', `a stale loadout ${loadout} carries no weapon`)
+  for (const choice of [r.USE_SWORD, r.USE_BOW, 5, 6]) assert.equal(r.selectEquipment(loadout, choice), undefined)
+}
 assert.equal(r.encounterRequest(r.RECOVER), 'recover')
 assert.equal(r.encounterRequest(r.NEXT), 'next')
 assert.equal(r.encounterRequest(r.WORLD), 'world')
 assert.equal(r.encounterRequest(r.SWORD), undefined)
-// Boots come from the Feet slot now; the old stand-in choices do nothing.
-assert.equal(r.selectEquipment(r.SWORD, 5), undefined)
-assert.equal(r.selectEquipment(r.SWORD, 6), undefined)
 assert.equal(r.USE_SWORD_BOOTS, undefined)
-assert.equal(r.selectEquipment(r.BOW, r.USE_BOW), 'bow')
+// A drawn kit weapon still fights as it did.
 assert.deepEqual(r.primaryAction({x:0, z:0, equipment:'sword boots_leather'}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n})
-console.log('PASS loadouts, equipment and encounter choices')
+console.log('PASS no loadout weapons, encounter choices')
 
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.

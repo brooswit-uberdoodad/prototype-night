@@ -34,6 +34,18 @@ for (const call of ['Shoot()', 'Send(Attack)'])
   assert.equal(encounter.split(call).length - 1, call === 'Shoot()' ? 2 : 1, `${call} is reached only from the attack input`)
 assert.match(encounter, /if \(Ranged\) Shoot\(\); else Send\(Attack\);/)
 
+// 1 and 2 draw the real kits through the engine's stance reducers; there are
+// no loadout weapons, so a holstered kit always leaves the hands free to mantle.
+assert.match(encounter, /GetKeyDown\(KeyCode\.Alpha1\)\) DrawKit\(0\);/, '1 draws kit 1')
+assert.match(encounter, /GetKeyDown\(KeyCode\.Alpha2\)\) DrawKit\(1\);/, '2 draws kit 2')
+assert.match(encounter, /session\.SetKit\(kit\)/)
+assert.match(encounter, /session\.SetDrawn\(true\)/)
+assert(!/\b(Sword|Bow|UseSword|UseBow)\b\s*[=,)]/.test(encounter.replace(/\/\/.*$/gm, '')), 'the fight still sends loadout picks')
+assert(!/me\.equipment/.test(encounter), 'the fight reads the old loadout equipment')
+const rules = read('server/rules.ts')
+assert.match(rules, /export function validLoadout\(_choice:number\) \{ return false; \}/, 'the server still takes loadout picks')
+assert.match(rules, /export function equipmentFor\([^)]*\) \{ return ''; \}/, 'loadouts still carry a weapon')
+
 // The player is given exactly these movement keys.
 const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
 for (const [field, constant] of [['jumpKey', 'Jump'], ['crouchKey', 'Crouch'], ['crouchKeyAlt', 'CrouchAlt']])
@@ -51,7 +63,7 @@ const tower = goalList('PlaytestGoals.json'), movement = goalList('PlaytestGoals
 assert.equal(tower.milestone, 'climbable-tower')
 assert.equal(movement.milestone, 'jump-and-crouch')
 const towerIds = new Set(tower.goals.map(g => g.id))
-for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'shoot-from-view']) {
+for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'shoot-from-view', 'mantle', 'kit-shortcuts', 'mantle-hands']) {
   assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
   assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
 }
@@ -64,5 +76,6 @@ if (engine) {
   assert.match(player, /Input\.GetKeyDown\(jumpKey\)\) jumpPressed = true;/, 'the engine jumps on jumpKey')
   assert.match(player, /Input\.GetKey\(crouchKey\) \|\| Input\.GetKey\(crouchKeyAlt\)/, 'the engine crouches on its crouch keys')
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
+  assert.match(player, /\(Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, ${keys.crouch} or ${keys.crouchAlt} crouch, ${keys.attack} attacks once the pointer is captured, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, ${keys.crouch} or ${keys.crouchAlt} crouch, ${keys.attack} attacks once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
