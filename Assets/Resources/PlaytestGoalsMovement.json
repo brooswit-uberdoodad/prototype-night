@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 2,
+  "version": 3,
   "title": "Prototype Night: jump, crouch, mantle and the attack input",
   "goals": [
     {
@@ -14,7 +14,7 @@
       "id": "crouch",
       "title": "Crouch and stand up again",
       "kind": "observation",
-      "prompt": "Hold Left Ctrl or C. Your view drops to about half height and you move at half speed. You can't jump while crouched. Let go and you stand up, unless something low is over your head."
+      "prompt": "Hold C. Your view drops to about half height and you move at half speed. Hold C and W together: you walk forward crouched and the browser tab stays open. You can't jump while crouched. Let go and you stand up, unless something low is over your head."
     },
     {
       "id": "others-see-moves",

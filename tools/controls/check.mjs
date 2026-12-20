@@ -18,6 +18,15 @@ const key = name => {
 }
 const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), attack:key('Attack')}
 assert.equal(keys.jump, 'Space', 'Space is the jump')
+// In the browser (the first, UNITY_WEBGL branch) crouch is C alone, because
+// Ctrl+W closes the tab; the desktop app wraps the same web build. Only the
+// Unity editor keeps Left Ctrl.
+const web = controls.match(/#if UNITY_WEBGL && !UNITY_EDITOR([\s\S]*?)#else([\s\S]*?)#endif/)
+assert(web, 'the crouch keys have a browser branch')
+assert(/Crouch = KeyCode\.C;/.test(web[1]) && /CrouchAlt = KeyCode\.C;/.test(web[1]) && /CrouchKeys = "C";/.test(web[1]),
+  'in the browser, C is the only crouch key')
+assert(!/Control|Command|Alt\b|Shift/.test(web[1].replace(/CrouchAlt/g, '')), 'no modifier key crouches in the browser')
+assert(/Crouch = KeyCode\.LeftControl;/.test(web[2]), 'in the editor, Left Ctrl still crouches')
 assert(![keys.jump, keys.crouch, keys.crouchAlt].includes(keys.attack), `attack (${keys.attack}) shares a movement key`)
 assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt \}/, 'every movement key is listed as one')
 assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown && captured;/,
@@ -27,6 +36,11 @@ assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown 
 const encounter = read('Assets/Scripts/PrototypeNightEncounter.cs')
 assert(!/KeyCode\.Space/.test(encounter), 'the fight reads Space')
 assert(!/KeyCode\.(LeftControl|C)\b/.test(encounter), 'the fight reads a crouch key')
+assert(encounter.includes('{PrototypeNightControls.CrouchKeys} crouches') && !/Ctrl/.test(encounter),
+  'the HUD names the crouch keys of this build')
+// The page leaves the browser's own shortcuts alone: no key handlers of its own.
+const plugin = read('Assets/Plugins/WebGL/PrototypeNightPointerLock.jslib')
+assert(!/keydown|keyup|keypress|preventDefault/.test(plugin), 'the page catches keys')
 assert.equal(encounter.split('PrototypeNightControls.Attacks(').length - 1, 1, 'one place decides an attack')
 assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), PrototypeNightPointerLock.Captured))'),
   'the attack is the attack input with the pointer state')
@@ -68,6 +82,10 @@ for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'sho
   assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
 }
 assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
+const crouch = movement.goals.find(g => g.id === 'crouch').prompt
+assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
+assert(movement.version >= 3, 'the combined movement list (crouch on C, mantle) has a new version')
+for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(doc), 'docs still offer Ctrl in the browser')
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.
 const engine = process.argv[2]
@@ -78,4 +96,4 @@ if (engine) {
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
   assert.match(player, /\(Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, ${keys.crouch} or ${keys.crouchAlt} crouch, ${keys.attack} attacks once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), ${keys.attack} attacks once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)

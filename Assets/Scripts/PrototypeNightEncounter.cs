@@ -107,7 +107,7 @@ namespace PrototypeNight
             else if (Wielded == null && creature != null && creature.health > 0)
                 line = $"Health {me.health} · hands free · creature {creature.health} · pick up a weapon (E), put it in kit 1 or 2 (I), then 1 or 2 draws it and F holsters";
             else if (creature == null || creature.health == 0) line = $"Health {me.health} · {Hands} · N for the next creature, I for items";
-            else line = $"Health {me.health} · {Hands} · creature {creature.health} · click to {(Ranged ? "shoot" : "attack")}, Space jumps (hold it into a ledge to climb, holstered), Ctrl or C crouches, 1 or 2 draws a kit, F holsters, I for items";
+            else line = $"Health {me.health} · {Hands} · creature {creature.health} · click to {(Ranged ? "shoot" : "attack")}, Space jumps (hold it into a ledge to climb, holstered), {PrototypeNightControls.CrouchKeys} crouches, 1 or 2 draws a kit, F holsters, I for items";
             GUI.Box(new Rect(12, Screen.height - 56, 960, 44), line + " · L for a new world");
         }
     }
