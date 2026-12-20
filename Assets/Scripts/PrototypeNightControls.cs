@@ -13,12 +13,13 @@ namespace PrototypeNight
         public const KeyCode Jump = KeyCode.Space;
 #if UNITY_WEBGL && !UNITY_EDITOR
         // In a browser, Ctrl with W closes the tab, and the page doesn't (and
-        // shouldn't) catch browser shortcuts. So crouch is C alone there.
+        // shouldn't) catch browser shortcuts. So crouch is C alone there. The
+        // desktop app runs this same web build, so it crouches on C too.
         public const KeyCode Crouch = KeyCode.C;
         public const KeyCode CrouchAlt = KeyCode.C;
         public const string CrouchKeys = "C";
 #else
-        // Outside a browser (the editor, a desktop build), Left Ctrl crouches too.
+        // In the Unity editor, Left Ctrl crouches too.
         public const KeyCode Crouch = KeyCode.LeftControl;
         public const KeyCode CrouchAlt = KeyCode.C;
         public const string CrouchKeys = "Ctrl or C";

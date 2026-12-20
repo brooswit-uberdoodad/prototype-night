@@ -19,13 +19,14 @@ const key = name => {
 const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), attack:key('Attack')}
 assert.equal(keys.jump, 'Space', 'Space is the jump')
 // In the browser (the first, UNITY_WEBGL branch) crouch is C alone, because
-// Ctrl+W closes the tab; the editor and desktop builds keep Left Ctrl.
+// Ctrl+W closes the tab; the desktop app wraps the same web build. Only the
+// Unity editor keeps Left Ctrl.
 const web = controls.match(/#if UNITY_WEBGL && !UNITY_EDITOR([\s\S]*?)#else([\s\S]*?)#endif/)
 assert(web, 'the crouch keys have a browser branch')
 assert(/Crouch = KeyCode\.C;/.test(web[1]) && /CrouchAlt = KeyCode\.C;/.test(web[1]) && /CrouchKeys = "C";/.test(web[1]),
   'in the browser, C is the only crouch key')
 assert(!/Control|Command|Alt\b|Shift/.test(web[1].replace(/CrouchAlt/g, '')), 'no modifier key crouches in the browser')
-assert(/Crouch = KeyCode\.LeftControl;/.test(web[2]), 'outside a browser, Left Ctrl still crouches')
+assert(/Crouch = KeyCode\.LeftControl;/.test(web[2]), 'in the editor, Left Ctrl still crouches')
 assert(![keys.jump, keys.crouch, keys.crouchAlt].includes(keys.attack), `attack (${keys.attack}) shares a movement key`)
 assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt \}/, 'every movement key is listed as one')
 assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown && captured;/,
@@ -82,4 +83,4 @@ if (engine) {
   assert.match(player, /Input\.GetKey\(crouchKey\) \|\| Input\.GetKey\(crouchKeyAlt\)/, 'the engine crouches on its crouch keys')
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
 }
-console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too outside a browser), ${keys.attack} attacks once the pointer is captured, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), ${keys.attack} attacks once the pointer is captured, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
