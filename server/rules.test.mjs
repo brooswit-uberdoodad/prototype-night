@@ -55,7 +55,8 @@ assert.equal(r.encounterRequest(r.SWORD), undefined)
 assert.equal(r.USE_SWORD_BOOTS, undefined)
 // A drawn kit weapon still fights as it did.
 assert.deepEqual(r.primaryAction({x:0, z:0, equipment:'sword boots_leather'}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n})
-console.log('PASS no loadout weapons, encounter choices')
+assert.equal(r.kitsOnly, true, 'the engine takes weapons only from kits')
+console.log('PASS no loadout weapons, kits only, encounter choices')
 
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.

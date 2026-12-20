@@ -50,7 +50,10 @@ export function entityStep(from:Cell, players:Cell[], ground:Ground):Cell|undefi
 }
 
 // No loadout weapons: a weapon in hand is always a drawn kit, which the engine
-// counts as busy hands for mantling, ledges and climbing.
+// counts as busy hands for mantling, ledges and climbing. kitsOnly makes the
+// engine hold to that too: it never attacks or shoots with a player's loadout
+// equipment, even one resumed from before the picks were retired.
+export const kitsOnly = true;
 export function validLoadout(_choice:number) { return false; }
 export function selectEquipment(_loadout:number, _choice:number):string|undefined { return undefined; }
 export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { return ''; }
