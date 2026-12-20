@@ -7,6 +7,7 @@ A small game that exercises the [Static Void](https://github.com/brooswit-uberdo
 - **World:** `server/world.json` is a Static Void world pack, data only: four seeds, gentle hills, trees and shrubs, camps (a fire with tents and supplies as nested children), and a stone keep near the start plus smaller ruins, both laid out by the engine's wave function collapse building generator from stone pillar, wall and brazier tiles. The engine generates everything from it and the room's seed.
 - **Rules:** one creature east of the start, a sword (next to it) and a bow (straight line, up to 6 cells, walls block arrows). Test with `node --experimental-strip-types server/rules.test.mjs`.
 - **Tiles:** `Assets/Resources/PrototypeNightTiles.json` is the engine's sample objects, unchanged, plus this game's stone pillar, wall, brazier, crate, tent and campfire. The client and the world server are both built from it. `node server/check-engine.mjs ENGINE_CHECKOUT` checks it, the world pack and the pins against the locked engine.
+- **Characters:** `Assets/Resources/PrototypeNightCharacters.json` is this game's voxel art for the engine's rigged characters: a humanoid player rig, a hunched creature rig with the same bone names, first-person arms, clips for idle, walk, run, attack, hurt, death, jump and crouch, and the sword, bow, quiver and two pairs of boots. Edit `tools/characters/build.py` and run it to rewrite the JSON (`--check` fails if the JSON is stale); `node tools/characters/check.mjs` checks every reference and that each pair of boots replaces both feet and nothing else. The creature wears iron boots until creatures carry items.
 - **Playtester goals:** `Assets/Resources/PlaytestGoals.json` is this milestone's goal list for the engine's opt-in goals panel (G). A new milestone ships a new list with a higher `version`.
 
 ## Playing
@@ -15,6 +16,7 @@ The web page's host and join links start a session; the desktop app's menu does 
 
 - **Click the game:** captures the mouse so you can keep turning. Esc or opening the goals panel releases it; click the game again to recapture.
 - **1 / 2:** pick the sword or the bow, then switch between them.
+- **B:** put on or take off leather boots (a stand-in until items can be picked up). Both feet change for everyone in the room; the weapon stays.
 - **Space:** attack.
 - **R:** stand up after you're knocked down.
 - **N:** call the next creature once this one is down.
