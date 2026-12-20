@@ -97,7 +97,7 @@ namespace PrototypeNight
             if (me.health == 0) line = "You are down. R to stand up.";
             else if (me.loadout == 0) line = "Pick a weapon: 1 sword, 2 bow, or pick one up (E) and draw it (F).";
             else if (creature == null || creature.health == 0) line = $"Health {me.health} · {me.equipment} · N for the next creature, I for items";
-            else line = $"Health {me.health} · {me.equipment} · creature {creature.health} · click to {(Ranged ? "shoot" : "attack")}, Space jumps, Ctrl or C crouches, 1 or 2 to switch, I for items";
+            else line = $"Health {me.health} · {me.equipment} · creature {creature.health} · click to {(Ranged ? "shoot" : "attack")}, Space jumps, {PrototypeNightControls.CrouchKeys} crouches, 1 or 2 to switch, I for items";
             GUI.Box(new Rect(12, Screen.height - 56, 640, 44), line + " · L for a new world");
         }
     }

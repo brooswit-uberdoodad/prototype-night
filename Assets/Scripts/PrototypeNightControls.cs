@@ -3,16 +3,26 @@ using UnityEngine;
 namespace PrototypeNight
 {
     // Which input does what. Movement and fighting never share an input: Space
-    // jumps and Left Ctrl or C crouch (the engine's StaticVoidFirstPerson reads
-    // them), and Attack, the left mouse button, swings or shoots. A click only
+    // jumps and C crouches (the engine's StaticVoidFirstPerson reads them), and
+    // Attack, the left mouse button, swings or shoots. A click only
     // attacks while the game already has the pointer: the click that captures
     // it (PrototypeNightPointerLock) does nothing else. Checked by
     // tools/controls/ControlsCheck.cs.
     public static class PrototypeNightControls
     {
         public const KeyCode Jump = KeyCode.Space;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // In a browser, Ctrl with W closes the tab, and the page doesn't (and
+        // shouldn't) catch browser shortcuts. So crouch is C alone there.
+        public const KeyCode Crouch = KeyCode.C;
+        public const KeyCode CrouchAlt = KeyCode.C;
+        public const string CrouchKeys = "C";
+#else
+        // Outside a browser (the editor, a desktop build), Left Ctrl crouches too.
         public const KeyCode Crouch = KeyCode.LeftControl;
         public const KeyCode CrouchAlt = KeyCode.C;
+        public const string CrouchKeys = "Ctrl or C";
+#endif
         public const KeyCode Attack = KeyCode.Mouse0;
 
         /// The movement keys: none of them ever attacks.

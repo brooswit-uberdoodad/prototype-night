@@ -29,7 +29,7 @@ namespace PrototypeNight
                 camera.tag = "MainCamera";
                 player = camera.GetComponent<StaticVoidFirstPerson>();
             }
-            // Space jumps and Left Ctrl or C crouch; attacking has its own input
+            // Space jumps and C crouches (Left Ctrl too outside a browser); attacking has its own input
             // (PrototypeNightControls), so neither ever triggers the other.
             player.jumpKey = PrototypeNightControls.Jump;
             player.crouchKey = PrototypeNightControls.Crouch;
