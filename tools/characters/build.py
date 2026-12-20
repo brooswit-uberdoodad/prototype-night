@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""Writes Assets/Resources/PrototypeNightCharacters.json, Prototype Night's
+character set for the Static Void engine (format: the engine's
+Runtime/CharacterLook.cs).
+
+    python3 tools/characters/build.py          # rewrite the JSON
+    python3 tools/characters/build.py --check  # fail if the JSON is stale
+
+Models are voxel art built from boxes and painted details, one voxel = 1/16 of
+a world cell. A standing player is about two cells tall (30 voxels). Edit
+here, not in the JSON. Coordinates: x right, y up, z forward (the way a
+character faces); the front of a model is its highest z.
+"""
+import json
+import sys
+from pathlib import Path
+
+V = 1 / 16  # world units per voxel
+
+PALETTE = {
+    's': '#d9a37e', 'S': '#b27b58',  # skin, shade
+    'h': '#4a3222',                  # hair
+    'e': '#1d1a24',                  # eyes
+    't': '#3f6f8f', 'T': '#2c4f66',  # tunic
+    'l': '#6b4a2f', 'L': '#4b321e',  # belt / leather
+    'p': '#5a5048', 'P': '#433b35',  # trousers
+    'f': '#6e5240', 'F': '#4e3a2d',  # bare foot wrap
+    'b': '#7a4f2c', 'B': '#4a2e18',  # leather boot, sole
+    'i': '#8f979f', 'I': '#5d646b',  # iron, dark iron
+    'm': '#c9d3dc', 'M': '#9aa6b1',  # blade, blade edge
+    'g': '#c9a23a',                  # brass
+    'w': '#8a6038', 'W': '#5e3f22',  # wood
+    'c': '#5f7a4c', 'C': '#435936',  # creature hide
+    'k': '#d8d0b8',                  # claw / horn
+    'r': '#e0452f',                  # creature eye
+    'q': '#6a4428', 'u': '#e8e2d0',  # quiver, fletching
+}
+
+
+class Model:
+    def __init__(self, model_id, w, h, d, pivot):
+        self.id, self.w, self.h, self.d, self.pivot = model_id, w, h, d, pivot
+        self.grid = [[['.'] * w for _ in range(d)] for _ in range(h)]
+
+    def fill(self, ch, x0=0, x1=None, y0=0, y1=None, z0=0, z1=None):
+        """Paint the inclusive box (defaults: the whole model) with ch ('.' clears)."""
+        x1 = self.w - 1 if x1 is None else x1
+        y1 = self.h - 1 if y1 is None else y1
+        z1 = self.d - 1 if z1 is None else z1
+        for y in range(y0, y1 + 1):
+            for z in range(z0, z1 + 1):
+                for x in range(x0, x1 + 1):
+                    self.grid[y][z][x] = ch
+        return self
+
+    def mirror(self, model_id):
+        m = Model(model_id, self.w, self.h, self.d, [self.w - self.pivot[0], self.pivot[1], self.pivot[2]])
+        m.grid = [[row[::-1] for row in layer] for layer in self.grid]
+        return m
+
+    def data(self):
+        used = sorted({ch for layer in self.grid for row in layer for ch in row if ch != '.'})
+        return {
+            'id': self.id,
+            'pivot': self.pivot,
+            'palette': [f'{ch}={PALETTE[ch]}' for ch in used],
+            'layers': ['/'.join(''.join(row) for row in layer) for layer in self.grid],
+        }
+
+
+def v(*xs):
+    return [round(x * V, 5) for x in xs]
+
+
+# ---------------------------------------------------------------- models
+models = []
+
+
+def add(m):
+    models.append(m)
+    return m
+
+
+# Player: hips at 14 voxels; thigh 6, shin 6, foot 2.
+head = add(Model('head', 7, 7, 7, [3.5, 0, 3.5]).fill('s'))
+head.fill('h', y0=5).fill('h', z1=1).fill('h', y0=3, z1=2)     # hair on top and back
+head.fill('e', x0=1, x1=1, y0=3, y1=3, z0=6, z1=6).fill('e', x0=5, x1=5, y0=3, y1=3, z0=6, z1=6)
+head.fill('S', x0=3, x1=3, y0=2, y1=2, z0=6, z1=6)              # nose shadow
+torso = add(Model('torso', 9, 9, 5, [4.5, 0, 2.5]).fill('t'))
+torso.fill('T', y0=7, z0=4).fill('l', y0=0, y1=1).fill('g', x0=4, x1=4, y0=0, y1=1, z0=4, z1=4)
+torso.fill('s', x0=3, x1=5, y0=8, z0=4)                         # collar
+upper_arm_r = add(Model('upper_arm_r', 3, 5, 3, [1.5, 5, 1.5]).fill('t').fill('T', y0=0, y1=0))
+add(upper_arm_r.mirror('upper_arm_l'))
+fore_r = add(Model('forearm_r', 3, 4, 3, [1.5, 4, 1.5]).fill('s').fill('T', y0=3))
+add(fore_r.mirror('forearm_l'))
+hand_r = add(Model('hand_r', 3, 3, 3, [1.5, 3, 1.5]).fill('s').fill('S', y0=0, y1=0))
+add(hand_r.mirror('hand_l'))
+thigh_r = add(Model('thigh_r', 4, 6, 4, [2, 6, 2]).fill('p').fill('P', z0=0, z1=0))
+add(thigh_r.mirror('thigh_l'))
+shin_r = add(Model('shin_r', 4, 6, 4, [2, 6, 2]).fill('p').fill('P', y0=0, y1=1))
+add(shin_r.mirror('shin_l'))
+# Bare feet: a wrapped foot reaching forward from the ankle.
+foot_r = add(Model('foot_r', 4, 2, 6, [2, 2, 2]).fill('f').fill('F', y0=0, y1=0))
+add(foot_r.mirror('foot_l'))
+# Boots: taller than the bare foot, a dark sole and a turned-down cuff.
+boot_r = add(Model('boot_leather_r', 4, 3, 6, [2, 2, 2]).fill('b').fill('B', y0=0, y1=0).fill('L', y0=2, z1=3))
+add(boot_r.mirror('boot_leather_l'))
+iron_r = add(Model('boot_iron_r', 5, 3, 6, [2.5, 2, 2]).fill('i').fill('I', y0=0, y1=0).fill('I', y0=2, z1=2))
+add(iron_r.mirror('boot_iron_l'))
+quiver = add(Model('quiver', 3, 9, 3, [1.5, 0, 1.5]).fill('q').fill('L', y0=7, y1=7).fill('u', y0=8).fill('.', x0=1, x1=1, y0=8, z0=1, z1=1))
+
+# Held items stand along +y from the grip (pivot) at the bottom of the handle.
+sword = add(Model('sword', 1, 20, 3, [0.5, 2, 1.5]))
+sword.fill('W', y1=3, z0=1, z1=1).fill('g', y0=4, y1=4).fill('m', y0=5, z0=1, z1=1).fill('M', y0=5, y1=18, z0=0, z1=0)
+sword.fill('.', y0=19, z0=0, z1=0).fill('.', y0=19, z0=2, z1=2)
+bow = add(Model('bow', 1, 22, 5, [0.5, 11, 1.5]))
+for y, z in [(0, 3), (1, 3), (2, 2), (3, 2), (4, 1), (5, 1), (6, 1), (7, 1), (8, 0), (9, 0), (10, 0), (11, 0),
+             (12, 0), (13, 0), (14, 1), (15, 1), (16, 1), (17, 1), (18, 2), (19, 2), (20, 3), (21, 3)]:
+    bow.fill('w', y0=y, y1=y, z0=z, z1=z)
+bow.fill('L', y0=10, y1=12, z0=0, z1=0)          # grip wrap
+bow.fill('u', y0=1, y1=20, z0=4, z1=4)           # string
+
+# Creature: hunched, broad, horned; clawed feet the boots replace.
+c_head = add(Model('creature_head', 8, 7, 8, [4, 0, 4]).fill('c').fill('C', y0=0, y1=1))
+c_head.fill('r', x0=1, x1=2, y0=4, y1=4, z0=7, z1=7).fill('r', x0=5, x1=6, y0=4, y1=4, z0=7, z1=7)
+c_head.fill('k', x0=0, x1=0, y0=6, z0=3, z1=4).fill('k', x0=7, x1=7, y0=6, z0=3, z1=4)
+c_head.fill('k', x0=2, x1=5, y0=0, y1=0, z0=7, z1=7)          # teeth
+c_torso = add(Model('creature_torso', 11, 9, 6, [5.5, 0, 3]).fill('c').fill('C', z1=1).fill('C', y0=0, y1=1))
+c_upper_r = add(Model('creature_upper_arm_r', 4, 6, 4, [2, 6, 2]).fill('c').fill('C', x0=3))
+add(c_upper_r.mirror('creature_upper_arm_l'))
+c_fore_r = add(Model('creature_forearm_r', 4, 5, 4, [2, 5, 2]).fill('c').fill('C', y0=0, y1=0))
+add(c_fore_r.mirror('creature_forearm_l'))
+c_hand_r = add(Model('creature_hand_r', 4, 3, 4, [2, 3, 2]).fill('C').fill('k', y0=0, y1=0, z0=3))
+add(c_hand_r.mirror('creature_hand_l'))
+c_thigh_r = add(Model('creature_thigh_r', 5, 5, 5, [2.5, 5, 2.5]).fill('c').fill('C', z0=0, z1=0))
+add(c_thigh_r.mirror('creature_thigh_l'))
+c_shin_r = add(Model('creature_shin_r', 4, 5, 4, [2, 5, 2]).fill('c').fill('C', y0=0, y1=1))
+add(c_shin_r.mirror('creature_shin_l'))
+c_foot_r = add(Model('creature_foot_r', 5, 2, 6, [2.5, 2, 2]).fill('C').fill('k', y0=0, y1=0, z0=5))
+add(c_foot_r.mirror('creature_foot_l'))
+
+# ---------------------------------------------------------------- rigs
+def bone(name, parent, pivot, rest=(0, 0, 0)):
+    return {'name': name, 'parent': parent, 'pivot': pivot, 'rest': list(rest)}
+
+
+def part(name, bone_name, model):
+    return {'name': name, 'bone': bone_name, 'model': model}
+
+
+def socket(name, bone_name, offset, rotation=(0, 0, 0)):
+    return {'name': name, 'bone': bone_name, 'offset': offset, 'rotation': list(rotation)}
+
+
+STATES = ['idle', 'walk', 'run', 'attack', 'hurt', 'death', 'jump', 'crouch', 'crouchWalk']
+
+
+def states(prefix=''):
+    return [{'state': s, 'clip': prefix + s} for s in STATES]
+
+
+humanoid = {
+    'id': 'humanoid', 'walkSpeed': 0.3, 'runSpeed': 4.5,
+    'bones': [
+        bone('hips', '', v(0, 14, 0)),
+        bone('spine', 'hips', v(0, 0, 0)),
+        bone('head', 'spine', v(0, 9, 0)),
+        bone('arm.l', 'spine', v(-6, 8.5, 0)), bone('forearm.l', 'arm.l', v(0, -5, 0)), bone('hand.l', 'forearm.l', v(0, -4, 0)),
+        bone('arm.r', 'spine', v(6, 8.5, 0)), bone('forearm.r', 'arm.r', v(0, -5, 0)), bone('hand.r', 'forearm.r', v(0, -4, 0)),
+        bone('leg.l', 'hips', v(-2.5, 0, 0)), bone('shin.l', 'leg.l', v(0, -6, 0)), bone('foot.l', 'shin.l', v(0, -6, 0)),
+        bone('leg.r', 'hips', v(2.5, 0, 0)), bone('shin.r', 'leg.r', v(0, -6, 0)), bone('foot.r', 'shin.r', v(0, -6, 0)),
+    ],
+    'parts': [
+        part('torso', 'spine', 'torso'), part('head', 'head', 'head'),
+        part('arm.upper.l', 'arm.l', 'upper_arm_l'), part('arm.lower.l', 'forearm.l', 'forearm_l'), part('hand.l', 'hand.l', 'hand_l'),
+        part('arm.upper.r', 'arm.r', 'upper_arm_r'), part('arm.lower.r', 'forearm.r', 'forearm_r'), part('hand.r', 'hand.r', 'hand_r'),
+        part('leg.upper.l', 'leg.l', 'thigh_l'), part('leg.lower.l', 'shin.l', 'shin_l'), part('foot.l', 'foot.l', 'foot_l'),
+        part('leg.upper.r', 'leg.r', 'thigh_r'), part('leg.lower.r', 'shin.r', 'shin_r'), part('foot.r', 'foot.r', 'foot_r'),
+        {'name': 'quiver', 'bone': 'spine', 'model': '', 'offset': v(3, 2, -3.5)},
+    ],
+    'sockets': [
+        socket('grip.r', 'hand.r', v(0, -1.5, 0.5), (90, 0, 0)),
+        socket('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
+        socket('back', 'spine', v(0, 4.5, -3.5), (0, 0, 35)),
+        socket('back.l', 'spine', v(-1, 4.5, -3.5), (0, 0, -35)),
+    ],
+    'states': states(),
+}
+
+creature = {
+    'id': 'creature', 'walkSpeed': 0.3, 'runSpeed': 4.5,
+    'bones': [
+        bone('hips', '', v(0, 12, 0)),
+        bone('spine', 'hips', v(0, 0, 0), (14, 0, 0)),
+        bone('head', 'spine', v(0, 9, 1), (-14, 0, 0)),
+        bone('arm.l', 'spine', v(-7.5, 8, 0)), bone('forearm.l', 'arm.l', v(0, -6, 0)), bone('hand.l', 'forearm.l', v(0, -5, 0)),
+        bone('arm.r', 'spine', v(7.5, 8, 0)), bone('forearm.r', 'arm.r', v(0, -6, 0)), bone('hand.r', 'forearm.r', v(0, -5, 0)),
+        bone('leg.l', 'hips', v(-3, 0, 0)), bone('shin.l', 'leg.l', v(0, -5, 0)), bone('foot.l', 'shin.l', v(0, -5, 0)),
+        bone('leg.r', 'hips', v(3, 0, 0)), bone('shin.r', 'leg.r', v(0, -5, 0)), bone('foot.r', 'shin.r', v(0, -5, 0)),
+    ],
+    # No quiver part and no grip or holster sockets: this rig wears boots but holds nothing.
+    'parts': [
+        part('torso', 'spine', 'creature_torso'), part('head', 'head', 'creature_head'),
+        part('arm.upper.l', 'arm.l', 'creature_upper_arm_l'), part('arm.lower.l', 'forearm.l', 'creature_forearm_l'), part('hand.l', 'hand.l', 'creature_hand_l'),
+        part('arm.upper.r', 'arm.r', 'creature_upper_arm_r'), part('arm.lower.r', 'forearm.r', 'creature_forearm_r'), part('hand.r', 'hand.r', 'creature_hand_r'),
+        part('leg.upper.l', 'leg.l', 'creature_thigh_l'), part('leg.lower.l', 'shin.l', 'creature_shin_l'), part('foot.l', 'foot.l', 'creature_foot_l'),
+        part('leg.upper.r', 'leg.r', 'creature_thigh_r'), part('leg.lower.r', 'shin.r', 'creature_shin_r'), part('foot.r', 'foot.r', 'creature_foot_r'),
+    ],
+    'sockets': [],
+    'states': states(),
+}
+
+# First-person arms, in camera space: forearms reach forward from below the view.
+viewmodel = {
+    'id': 'viewmodel',
+    'bones': [
+        bone('view', '', [0, 0, 0]),
+        bone('forearm.r', 'view', [0.2, -0.3, 0.12], (-78, 0, 0)), bone('hand.r', 'forearm.r', v(0, -4, 0)),
+        bone('forearm.l', 'view', [-0.2, -0.3, 0.12], (-78, 0, 0)), bone('hand.l', 'forearm.l', v(0, -4, 0)),
+    ],
+    'parts': [
+        part('arm.lower.r', 'forearm.r', 'forearm_r'), part('hand.r', 'hand.r', 'hand_r'),
+        part('arm.lower.l', 'forearm.l', 'forearm_l'), part('hand.l', 'hand.l', 'hand_l'),
+    ],
+    # Held items point up and a little forward in view.
+    'sockets': [socket('grip.r', 'hand.r', v(0, -1.5, 0.5), (105, 0, 0)), socket('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0))],
+    'states': [{'state': 'idle', 'clip': 'view.idle'}, {'state': 'walk', 'clip': 'view.walk'},
+               {'state': 'attack', 'clip': 'view.attack'}],
+    'walkSpeed': 0.3, 'runSpeed': 99,
+}
+
+# ---------------------------------------------------------------- clips
+def track(bone_name, times, rotations=None, positions=None):
+    t = {'bone': bone_name, 'times': times}
+    if rotations:
+        t['rotations'] = [c for r in rotations for c in r]
+    if positions:
+        t['positions'] = [round(c, 4) for p in positions for c in p]
+    return t
+
+
+def clip(name, length, loop, *tracks):
+    return {'name': name, 'length': length, 'loop': loop, 'tracks': list(tracks)}
+
+
+def swing(bone_name, length, amount, phase=0):
+    """A loop forward and back: amount degrees about x, half a period apart for phase 1."""
+    a, b = (-amount, amount) if phase == 0 else (amount, -amount)
+    return track(bone_name, [0, length / 2, length], [(a, 0, 0), (b, 0, 0), (a, 0, 0)])
+
+
+def knee(bone_name, length, amount, phase=0):
+    bend, straight = (amount, 0, 0), (0, 0, 0)
+    keys = [straight, bend, straight] if phase == 0 else [bend, straight, bend]
+    return track(bone_name, [0, length / 2, length], keys)
+
+
+W, R = 0.6, 0.4
+clips = [
+    clip('idle', 2.4, True,
+         track('spine', [0, 1.2, 2.4], [(0, 0, 0), (2, 0, 0), (0, 0, 0)]),
+         track('arm.l', [0, 1.2, 2.4], [(0, 0, -3), (2, 0, -5), (0, 0, -3)]),
+         track('arm.r', [0, 1.2, 2.4], [(0, 0, 3), (2, 0, 5), (0, 0, 3)])),
+    clip('walk', W, True,
+         swing('leg.l', W, 24, 0), swing('leg.r', W, 24, 1),
+         knee('shin.l', W, 30, 1), knee('shin.r', W, 30, 0),
+         swing('arm.l', W, 18, 1), swing('arm.r', W, 18, 0),
+         track('hips', [0, W / 4, W / 2, 3 * W / 4, W], positions=[(0, 0, 0), (0, .03, 0), (0, 0, 0), (0, .03, 0), (0, 0, 0)])),
+    clip('run', R, True,
+         swing('leg.l', R, 42, 0), swing('leg.r', R, 42, 1),
+         knee('shin.l', R, 70, 1), knee('shin.r', R, 70, 0),
+         swing('arm.l', R, 40, 1), swing('arm.r', R, 40, 0),
+         track('forearm.l', [0, R], [(-60, 0, 0), (-60, 0, 0)]), track('forearm.r', [0, R], [(-60, 0, 0), (-60, 0, 0)]),
+         track('spine', [0, R], [(10, 0, 0), (10, 0, 0)]),
+         track('hips', [0, R / 4, R / 2, 3 * R / 4, R], positions=[(0, 0, 0), (0, .06, 0), (0, 0, 0), (0, .06, 0), (0, 0, 0)])),
+    clip('attack', 0.45, False,
+         track('arm.r', [0, .15, .28, .45], [(0, 0, 0), (-160, 0, 10), (-40, 0, -10), (0, 0, 0)]),
+         track('forearm.r', [0, .15, .28, .45], [(0, 0, 0), (-20, 0, 0), (-10, 0, 0), (0, 0, 0)]),
+         track('spine', [0, .15, .28, .45], [(0, 0, 0), (-4, -18, 0), (8, 22, 0), (0, 0, 0)])),
+    clip('hurt', 0.35, False,
+         track('spine', [0, .08, .35], [(0, 0, 0), (-14, 6, 0), (0, 0, 0)]),
+         track('head', [0, .08, .35], [(0, 0, 0), (-12, 0, 0), (0, 0, 0)]),
+         track('arm.l', [0, .08, .35], [(0, 0, 0), (-20, 0, -25), (0, 0, 0)]),
+         track('arm.r', [0, .08, .35], [(0, 0, 0), (-20, 0, 25), (0, 0, 0)])),
+    clip('death', 1.0, False,
+         track('hips', [0, .5, .8, 1.0], [(0, 0, 0), (-50, 0, 6), (-88, 0, 8), (-90, 0, 8)],
+               [(0, 0, 0), (0, -.25, -.1), (0, -.7, -.2), (0, -.72, -.2)]),
+         track('arm.l', [0, .8], [(0, 0, 0), (-30, 0, -60)]), track('arm.r', [0, .8], [(0, 0, 0), (-30, 0, 70)]),
+         track('leg.l', [0, .8], [(0, 0, 0), (-20, 0, -8)]), track('shin.l', [0, .8], [(0, 0, 0), (25, 0, 0)])),
+    clip('jump', 0.55, False,
+         track('leg.l', [0, .15, .55], [(0, 0, 0), (-45, 0, 0), (0, 0, 0)]), track('leg.r', [0, .15, .55], [(0, 0, 0), (-30, 0, 0), (0, 0, 0)]),
+         track('shin.l', [0, .15, .55], [(0, 0, 0), (70, 0, 0), (0, 0, 0)]), track('shin.r', [0, .15, .55], [(0, 0, 0), (55, 0, 0), (0, 0, 0)]),
+         track('arm.l', [0, .15, .55], [(0, 0, 0), (-70, 0, -15), (0, 0, 0)]), track('arm.r', [0, .15, .55], [(0, 0, 0), (-70, 0, 15), (0, 0, 0)])),
+    clip('crouch', 1.6, True,
+         track('hips', [0, 1.6], [(0, 0, 0), (0, 0, 0)], [(0, -.3, 0), (0, -.3, 0)]),
+         track('spine', [0, .8, 1.6], [(20, 0, 0), (22, 0, 0), (20, 0, 0)]),
+         track('leg.l', [0, 1.6], [(-60, 0, 0), (-60, 0, 0)]), track('leg.r', [0, 1.6], [(-60, 0, 0), (-60, 0, 0)]),
+         track('shin.l', [0, 1.6], [(100, 0, 0), (100, 0, 0)]), track('shin.r', [0, 1.6], [(100, 0, 0), (100, 0, 0)]),
+         track('foot.l', [0, 1.6], [(-40, 0, 0), (-40, 0, 0)]), track('foot.r', [0, 1.6], [(-40, 0, 0), (-40, 0, 0)])),
+    clip('crouchWalk', 0.8, True,
+         track('hips', [0, .8], [(0, 0, 0), (0, 0, 0)], [(0, -.3, 0), (0, -.3, 0)]),
+         track('spine', [0, .8], [(22, 0, 0), (22, 0, 0)]),
+         track('leg.l', [0, .4, .8], [(-75, 0, 0), (-45, 0, 0), (-75, 0, 0)]), track('leg.r', [0, .4, .8], [(-45, 0, 0), (-75, 0, 0), (-45, 0, 0)]),
+         track('shin.l', [0, .8], [(100, 0, 0), (100, 0, 0)]), track('shin.r', [0, .8], [(100, 0, 0), (100, 0, 0)]),
+         track('foot.l', [0, .8], [(-40, 0, 0), (-40, 0, 0)]), track('foot.r', [0, .8], [(-40, 0, 0), (-40, 0, 0)])),
+    clip('view.idle', 2.4, True,
+         track('forearm.r', [0, 1.2, 2.4], [(0, 0, 0), (1.5, 0, 0), (0, 0, 0)]),
+         track('forearm.l', [0, 1.2, 2.4], [(0, 0, 0), (1.5, 0, 0), (0, 0, 0)])),
+    clip('view.walk', 0.6, True,
+         track('forearm.r', [0, .3, .6], [(-2, 0, 0), (2, 0, 0), (-2, 0, 0)]),
+         track('forearm.l', [0, .3, .6], [(2, 0, 0), (-2, 0, 0), (2, 0, 0)])),
+    clip('view.attack', 0.4, False,
+         track('forearm.r', [0, .12, .24, .4], [(0, 0, 0), (40, -10, 20), (-35, 20, -25), (0, 0, 0)],
+               [(0, 0, 0), (0, .05, -.04), (-.08, -.04, .08), (0, 0, 0)]),
+         track('forearm.l', [0, .12, .24, .4], [(0, 0, 0), (10, 0, 0), (-12, 0, 0), (0, 0, 0)],
+               [(0, 0, 0), (0, 0, -.06), (0, 0, .05), (0, 0, 0)])),
+]
+
+# ---------------------------------------------------------------- items and kinds
+items = [
+    {'id': 'boots_leather', 'parts': [{'part': 'foot.l', 'model': 'boot_leather_l'}, {'part': 'foot.r', 'model': 'boot_leather_r'}]},
+    {'id': 'boots_iron', 'parts': [{'part': 'foot.l', 'model': 'boot_iron_l'}, {'part': 'foot.r', 'model': 'boot_iron_r'}]},
+    {'id': 'quiver_basic', 'parts': [{'part': 'quiver', 'model': 'quiver'}]},
+    {'id': 'sword', 'held': 'sword', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
+    {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
+]
+
+kinds = [
+    {'kind': 'player', 'rig': 'humanoid'},
+    # Until NPC rows carry items, the creature always shows iron boots.
+    {'kind': 'creature', 'rig': 'creature', 'worn': ['boots_iron']},
+    {'kind': 'viewmodel', 'rig': 'viewmodel', 'offset': [0, 0, 0]},
+]
+
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel],
+       'clips': clips, 'items': items, 'kinds': kinds}
+
+
+def main():
+    out = Path(__file__).resolve().parents[2] / 'Assets/Resources/PrototypeNightCharacters.json'
+    text = json.dumps(SET, indent=1) + '\n'
+    if '--check' in sys.argv:
+        if not out.exists() or out.read_text() != text:
+            sys.exit(f'{out} is stale: run python3 tools/characters/build.py')
+        print('PASS character set is up to date')
+        return
+    out.write_text(text)
+    print(f'wrote {out} ({len(models)} models, {len(clips)} clips)')
+
+
+if __name__ == '__main__':
+    main()
