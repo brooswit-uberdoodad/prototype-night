@@ -589,6 +589,61 @@
    ]
   }
  },
+ "spawnLists": {
+  "camp-folk": {
+   "empty": 2,
+   "entries": [
+    {
+     "creature": "trader",
+     "weight": 3,
+     "stance": "friendly"
+    },
+    {
+     "creature": "wanderer",
+     "weight": 2,
+     "stance": "neutral"
+    }
+   ]
+  },
+  "tower-guard": {
+   "empty": 1,
+   "entries": [
+    {
+     "creature": "knight",
+     "weight": 4,
+     "stance": "hostile",
+     "health": 3
+    },
+    {
+     "creature": "archer",
+     "weight": 2,
+     "stance": "hostile",
+     "health": 2
+    },
+    {
+     "creature": "captive",
+     "weight": 1,
+     "stance": "friendly"
+    }
+   ]
+  },
+  "ruin-dwellers": {
+   "empty": 3,
+   "entries": [
+    {
+     "creature": "scavenger",
+     "weight": 3,
+     "stance": "neutral"
+    },
+    {
+     "creature": "bandit",
+     "weight": 2,
+     "stance": "hostile",
+     "health": 2
+    }
+   ]
+  }
+ },
  "structures": [
   {
    "id": 1,
@@ -638,6 +693,28 @@
      "x": 0,
      "z": -3
     }
+   ],
+   "spawns": [
+    {
+     "list": "camp-folk",
+     "x": -2,
+     "z": 2
+    },
+    {
+     "list": "camp-folk",
+     "x": 2,
+     "z": 2
+    },
+    {
+     "list": "camp-folk",
+     "x": -2,
+     "z": -2
+    },
+    {
+     "list": "camp-folk",
+     "x": 2,
+     "z": -2
+    }
    ]
   },
   {
@@ -667,7 +744,54 @@
     "width": 4,
     "depth": 4,
     "storeys": 4
-   }
+   },
+   "spawns": [
+    {
+     "list": "tower-guard",
+     "x": -9,
+     "z": -9
+    },
+    {
+     "list": "tower-guard",
+     "x": 3,
+     "z": -9
+    },
+    {
+     "list": "tower-guard",
+     "x": 9,
+     "z": -3
+    },
+    {
+     "list": "tower-guard",
+     "x": -3,
+     "z": -3
+    },
+    {
+     "list": "tower-guard",
+     "x": 3,
+     "z": 3
+    },
+    {
+     "list": "tower-guard",
+     "x": -9,
+     "z": 3
+    },
+    {
+     "list": "tower-guard",
+     "x": 9,
+     "z": 9
+    },
+    {
+     "list": "tower-guard",
+     "x": -3,
+     "z": 9
+    },
+    {
+     "list": "tower-guard",
+     "x": -9,
+     "z": 9
+    }
+   ]
   },
   {
    "id": 21,
@@ -681,7 +805,34 @@
     "tileset": "keep",
     "width": 3,
     "depth": 3
-   }
+   },
+   "spawns": [
+    {
+     "list": "ruin-dwellers",
+     "x": -3,
+     "z": -3
+    },
+    {
+     "list": "ruin-dwellers",
+     "x": 0,
+     "z": -3
+    },
+    {
+     "list": "ruin-dwellers",
+     "x": 3,
+     "z": 0
+    },
+    {
+     "list": "ruin-dwellers",
+     "x": 0,
+     "z": 3
+    },
+    {
+     "list": "ruin-dwellers",
+     "x": -3,
+     "z": 3
+    }
+   ]
   }
  ]
 }
