@@ -22,11 +22,18 @@ namespace PrototypeNight
         private void Start()
         {
             if (tiles == null) tiles = Resources.Load<TextAsset>("PrototypeNightTiles");
-            if (FindObjectOfType<StaticVoidFirstPerson>() == null)
+            var player = FindObjectOfType<StaticVoidFirstPerson>();
+            if (player == null)
             {
-                var player = new GameObject("Main Camera", typeof(Camera), typeof(StaticVoidFirstPerson));
-                player.tag = "MainCamera";
+                var camera = new GameObject("Main Camera", typeof(Camera), typeof(StaticVoidFirstPerson));
+                camera.tag = "MainCamera";
+                player = camera.GetComponent<StaticVoidFirstPerson>();
             }
+            // Space jumps and Left Ctrl or C crouch; attacking has its own input
+            // (PrototypeNightControls), so neither ever triggers the other.
+            player.jumpKey = PrototypeNightControls.Jump;
+            player.crouchKey = PrototypeNightControls.Crouch;
+            player.crouchKeyAlt = PrototypeNightControls.CrouchAlt;
             // Rigged voxel players, creature and first-person arms from
             // Resources/PrototypeNightCharacters.json (tools/characters/build.py),
             // drawn with the landmarks' vertex-colour material. Before the menu so

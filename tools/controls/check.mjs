@@ -1,0 +1,68 @@
+// node tools/controls/check.mjs [STATIC_VOID_CHECKOUT]
+// Movement and fighting never share an input. Reads the game's sources (and,
+// given a checkout of the locked engine, its first-person controller) and
+// checks both directions: Space and the crouch keys never attack, and the
+// attack input never jumps or crouches. A click attacks only while the game
+// already has the pointer, so the click that captures it does nothing else.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {join} from 'node:path'
+const game = new URL('../..', import.meta.url).pathname
+const read = file => readFileSync(join(game, file), 'utf8')
+
+const controls = read('Assets/Scripts/PrototypeNightControls.cs')
+const key = name => {
+  const m = controls.match(new RegExp(`public const KeyCode ${name} = KeyCode\\.(\\w+);`))
+  assert(m, `PrototypeNightControls has no ${name} key`)
+  return m[1]
+}
+const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), attack:key('Attack')}
+assert.equal(keys.jump, 'Space', 'Space is the jump')
+assert(![keys.jump, keys.crouch, keys.crouchAlt].includes(keys.attack), `attack (${keys.attack}) shares a movement key`)
+assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt \}/, 'every movement key is listed as one')
+assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown && captured;/,
+  'an attack needs the attack input and a captured pointer, nothing else')
+
+// The fight reads only the attack input, through Attacks, with the pointer state.
+const encounter = read('Assets/Scripts/PrototypeNightEncounter.cs')
+assert(!/KeyCode\.Space/.test(encounter), 'the fight reads Space')
+assert(!/KeyCode\.(LeftControl|C)\b/.test(encounter), 'the fight reads a crouch key')
+assert.equal(encounter.split('PrototypeNightControls.Attacks(').length - 1, 1, 'one place decides an attack')
+assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), PrototypeNightPointerLock.Captured))'),
+  'the attack is the attack input with the pointer state')
+for (const call of ['Shoot()', 'Send(Attack)'])
+  assert.equal(encounter.split(call).length - 1, call === 'Shoot()' ? 2 : 1, `${call} is reached only from the attack input`)
+assert.match(encounter, /if \(Ranged\) Shoot\(\); else Send\(Attack\);/)
+
+// The player is given exactly these movement keys.
+const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
+for (const [field, constant] of [['jumpKey', 'Jump'], ['crouchKey', 'Crouch'], ['crouchKeyAlt', 'CrouchAlt']])
+  assert.match(bootstrap, new RegExp(`player\\.${field} = PrototypeNightControls\\.${constant};`), `the player's ${field} isn't the game's`)
+
+// The capturing click: Captured is false until the browser is seen holding the lock,
+// and while the Goals panel or the equipment screen is open, so clicks there never attack.
+const lock = read('Assets/Scripts/PrototypeNightPointerLock.cs')
+assert.match(lock, /public static bool Captured =>\s*current != null && current\.wanted && current\.held && !current\.GoalsOpen\(\) && !current\.InventoryOpen\(\);/,
+  'Captured needs the lock held and no panel open')
+
+// The tower goals stay this milestone's list; movement goals are a list of their own.
+const goalList = file => JSON.parse(read(`Assets/Resources/${file}`))
+const tower = goalList('PlaytestGoals.json'), movement = goalList('PlaytestGoalsMovement.json')
+assert.equal(tower.milestone, 'climbable-tower')
+assert.equal(movement.milestone, 'jump-and-crouch')
+const towerIds = new Set(tower.goals.map(g => g.id))
+for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'shoot-from-view']) {
+  assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
+  assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
+}
+assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
+
+// The engine jumps and crouches only on its own keys, never on a mouse button.
+const engine = process.argv[2]
+if (engine) {
+  const player = readFileSync(join(engine, 'Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs'), 'utf8')
+  assert.match(player, /Input\.GetKeyDown\(jumpKey\)\) jumpPressed = true;/, 'the engine jumps on jumpKey')
+  assert.match(player, /Input\.GetKey\(crouchKey\) \|\| Input\.GetKey\(crouchKeyAlt\)/, 'the engine crouches on its crouch keys')
+  assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
+}
+console.log(`PASS controls: Space jumps, ${keys.crouch} or ${keys.crouchAlt} crouch, ${keys.attack} attacks once the pointer is captured, and none of them does another's job${engine ? ' (engine checked)' : ''}`)

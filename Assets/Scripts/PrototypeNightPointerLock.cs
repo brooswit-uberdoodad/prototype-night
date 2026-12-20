@@ -47,6 +47,16 @@ namespace PrototypeNight
         StaticVoidFirstPerson stilled;  // the player whose look is held while the panel is open
         float lookSpeed;                // its look speed before that
 
+        static PrototypeNightPointerLock current;
+
+        /// Whether the game has the pointer now: asked for by a click and seen
+        /// held by the browser since, with neither the Goals panel nor the
+        /// equipment screen open. False on the frame of the capturing click, and
+        /// on the frame a panel opens (before Update releases the lock), so neither
+        /// that click nor a click in a panel ever attacks (PrototypeNightControls.Attacks).
+        public static bool Captured =>
+            current != null && current.wanted && current.held && !current.GoalsOpen() && !current.InventoryOpen();
+
         public static PrototypeNightPointerLock Install()
         {
             var existing = FindAnyObjectByType<PrototypeNightPointerLock>();
@@ -58,6 +68,7 @@ namespace PrototypeNight
 
         void Awake()
         {
+            current = this;
 #if UNITY_WEBGL && !UNITY_EDITOR
             // Unity 6 keeps its cursor lock after the browser drops it (Esc, blur) and
             // takes it back on the next click anywhere. Unsticky follows the browser.

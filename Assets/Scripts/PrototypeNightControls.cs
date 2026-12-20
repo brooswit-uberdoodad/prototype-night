@@ -1,0 +1,28 @@
+using UnityEngine;
+
+namespace PrototypeNight
+{
+    // Which input does what. Movement and fighting never share an input: Space
+    // jumps and Left Ctrl or C crouch (the engine's StaticVoidFirstPerson reads
+    // them), and Attack, the left mouse button, swings or shoots. A click only
+    // attacks while the game already has the pointer: the click that captures
+    // it (PrototypeNightPointerLock) does nothing else. Checked by
+    // tools/controls/ControlsCheck.cs.
+    public static class PrototypeNightControls
+    {
+        public const KeyCode Jump = KeyCode.Space;
+        public const KeyCode Crouch = KeyCode.LeftControl;
+        public const KeyCode CrouchAlt = KeyCode.C;
+        public const KeyCode Attack = KeyCode.Mouse0;
+
+        /// The movement keys: none of them ever attacks.
+        public static readonly KeyCode[] Movement = { Jump, Crouch, CrouchAlt };
+
+        /// Whether this frame attacks: the Attack input went down while the
+        /// pointer was already captured. Nothing else, Space included, attacks.
+        public static bool Attacks(bool attackDown, bool captured) => attackDown && captured;
+
+        /// Whether a key moves the player (and so must never attack).
+        public static bool Moves(KeyCode key) => System.Array.IndexOf(Movement, key) >= 0;
+    }
+}
