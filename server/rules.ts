@@ -104,8 +104,8 @@ export const items: Record<string, ItemDef> = {
   battleaxe:  {hand:'two', equipment:'sword', pierce:3, cleave:2},
   greatsword: {hand:'two', equipment:'sword', pierce:1, cleave:1},
   bow:        {hand:'two', equipment:'bow'},
-  quiver:     {slots:['ammo']},
-  boots:      {slots:['feet']},
+  quiver_basic: {slots:['ammo']},
+  boots_leather: {slots:['feet']},
   helmet:     {slots:['head']},
 };
 
@@ -113,8 +113,8 @@ export const items: Record<string, ItemDef> = {
 // second player can arm too. Placed on the first open cells north and east of
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
-const groundItems = ['sword', 'shield', 'bow', 'quiver', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots', 'helmet'];
+const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
+  'greatsword', 'sword', 'boots_leather', 'helmet'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)

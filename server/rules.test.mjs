@@ -1,6 +1,7 @@
 // node --experimental-strip-types server/rules.test.mjs
 import assert from 'node:assert/strict'
 import * as r from './rules.ts'
+import {readFileSync} from 'node:fs'
 
 // A small map: open ground except a wall at (3,0).
 const walls = new Set(['3,0'])
@@ -56,6 +57,19 @@ for (const [id, def] of Object.entries(r.items)) {
     assert(def[stat] === undefined || (Number.isInteger(def[stat]) && def[stat] >= 0 && def[stat] <= 16), `${id} ${stat}`)
   if (def.dual) assert(def.hand === 'one' || def.hand === 'versatile', `${id} dual`)
 }
-assert.equal(r.items.quiver.hand, undefined, 'the quiver is worn, never held')
+assert.equal(r.items.quiver_basic.hand, undefined, 'the quiver is worn, never held')
 assert.equal(r.items.bow.hand, 'two')
 console.log('PASS ground items, slots, Pierce and Cleave data')
+
+// Playtest goals: event goals use only events the engine raises from what the
+// server confirmed. There is no confirmed swing yet, so weapon use is an
+// observation: no selection or refused attack can tick it.
+const goals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url)))
+const confirmed = ['items.pickedUp', 'items.equipped', 'items.drawn', 'items.dropped', 'items.takenByOther']
+for (const goal of goals.goals)
+  if (goal.kind === 'event') assert(confirmed.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing confirms`)
+assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
+// Every item has a look, and every look is an item.
+const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
+assert.deepEqual(looks.items.map(item => item.id).sort(), Object.keys(r.items).sort())
+console.log('PASS playtest goals tick only on confirmed events, item looks match item data')

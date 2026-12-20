@@ -40,13 +40,8 @@
     {
       "id": "use",
       "title": "Hit with a drawn weapon",
-      "kind": "event",
-      "event": "items.used",
-      "prompt": "With a weapon drawn, press Space next to the creature (or in line with it, with the bow).",
-      "evidence": [
-        "item",
-        "twoHanded"
-      ]
+      "kind": "observation",
+      "prompt": "With a weapon drawn, press Space next to the creature (or in line with it, with the bow). Did the creature take the hit?"
     },
     {
       "id": "drop",
