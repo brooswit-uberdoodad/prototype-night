@@ -39,7 +39,7 @@ namespace PrototypeNight
             // This milestone's opt-in goals panel (G), from Resources/PlaytestGoals.json.
             PlaytestGoals.Install();
             // Display only: the tile pieces the engine doesn't draw, and the compass strip
-            // (with the keep while that goal is tracked).
+            // (with the tower while that goal is tracked).
             PrototypeNightLandmarks.Install();
             PrototypeNightCompass.Install();
             // Click the game to capture the mouse; Esc or the goals panel releases it.

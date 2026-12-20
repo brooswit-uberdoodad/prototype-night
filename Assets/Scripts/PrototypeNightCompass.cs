@@ -6,9 +6,10 @@ namespace PrototypeNight
 {
     // A compact compass strip at the top of the screen: N/E/S/W around the camera's
     // heading (north is +Z, east is +X, one cell per unit). While the playtest goal
-    // "Reach the stone keep" is tracked and not yet met, it also shows a labeled
-    // tick for the nearest keep the server streamed, with its distance in cells.
-    // The keep comes only from the server's chunk regions, so it follows a seed
+    // that names a landmark ("Reach the tower's entrance") is tracked and not yet
+    // met, it also shows a labeled tick for the nearest such region the server
+    // streamed, with its distance in cells. The region (still called the keep in
+    // this file) comes only from the server's chunk regions, so it follows a seed
     // change. Display only: it reads the camera and the world, and changes nothing
     // in the game or on the server.
     public sealed class PrototypeNightCompass : MonoBehaviour

@@ -68,10 +68,13 @@ assert.equal(r.items.quiver_basic.hand, undefined, 'the quiver is worn, never he
 assert.equal(r.items.bow.hand, 'two')
 console.log('PASS ground items, slots, Pierce and Cleave data')
 
-// Playtest goals: event goals use only events the engine raises from what the
-// server confirmed. There is no confirmed swing yet, so weapon use is an
-// observation: no selection or refused attack can tick it.
-const goals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url)))
+// Items playtest goals (their own list; the default list stays the tower's):
+// event goals use only events the engine raises from what the server
+// confirmed. There is no confirmed swing yet, so weapon use is an observation:
+// no selection or refused attack can tick it.
+const goals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsItems.json', import.meta.url)))
+assert.equal(goals.milestone, 'items-and-kits')
+assert.equal(JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url))).milestone, 'climbable-tower')
 const confirmed = ['items.pickedUp', 'items.equipped', 'items.drawn', 'items.dropped', 'items.takenByOther']
 for (const goal of goals.goals)
   if (goal.kind === 'event') assert(confirmed.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing confirms`)
