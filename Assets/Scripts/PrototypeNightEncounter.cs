@@ -47,7 +47,12 @@ namespace PrototypeNight
             if (session == null || !session.IsConnected || !joined) return;
             if (Input.GetKeyDown(KeyCode.Alpha1)) Send(me.loadout == 0 ? Sword : UseSword);
             if (Input.GetKeyDown(KeyCode.Alpha2)) Send(me.loadout == 0 ? Bow : UseBow);
-            if (Input.GetKeyDown(KeyCode.Space)) { if (Ranged) Shoot(); else Send(Attack); }
+            // Attack is the left mouse button, and only once the game has the
+            // pointer; Space is the engine's jump and never attacks.
+            if (PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), PrototypeNightPointerLock.Captured))
+            {
+                if (Ranged) Shoot(); else Send(Attack);
+            }
             if (Input.GetKeyDown(KeyCode.R)) Send(Recover);
             if (Input.GetKeyDown(KeyCode.N)) Send(Next);
             // The server moves everyone in the room to the next seed's world.
@@ -92,8 +97,8 @@ namespace PrototypeNight
             if (me.health == 0) line = "You are down. R to stand up.";
             else if (me.loadout == 0) line = "Pick a weapon: 1 sword, 2 bow, or pick one up (E) and draw it (F).";
             else if (creature == null || creature.health == 0) line = $"Health {me.health} · {me.equipment} · N for the next creature, I for items";
-            else line = $"Health {me.health} · {me.equipment} · creature {creature.health} · Space to {(Ranged ? "shoot" : "attack")}, 1 or 2 to switch, I for items";
-            GUI.Box(new Rect(12, Screen.height - 56, 520, 44), line + " · L for a new world");
+            else line = $"Health {me.health} · {me.equipment} · creature {creature.health} · click to {(Ranged ? "shoot" : "attack")}, Space jumps, Ctrl or C crouches, 1 or 2 to switch, I for items";
+            GUI.Box(new Rect(12, Screen.height - 56, 640, 44), line + " · L for a new world");
         }
     }
 }

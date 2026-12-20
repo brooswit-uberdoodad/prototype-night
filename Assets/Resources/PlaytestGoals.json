@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "climbable-tower",
-  "version": 2,
-  "title": "Prototype Night: seeded climbable tower",
+  "version": 3,
+  "title": "Prototype Night: seeded climbable tower, with jump and crouch",
   "goals": [
     {
       "id": "reach-building",
@@ -124,6 +124,36 @@
       "title": "Each floor reads as roomy chambers joined by corridors",
       "kind": "observation",
       "prompt": "Walk a floor or two. Are there broad rooms linked by corridors, with stairs and doorways you fit through without crouching?"
+    },
+    {
+      "id": "jump",
+      "title": "Jump onto something one cube high, but not two",
+      "kind": "observation",
+      "prompt": "Press Space to jump. You rise a little over one cube and land. Jump onto the side of a staircase partway up, or any one-cube block. A wall two cubes high stays out of reach."
+    },
+    {
+      "id": "crouch",
+      "title": "Crouch and stand up again",
+      "kind": "observation",
+      "prompt": "Hold Left Ctrl or C. Your view drops to about half height and you move at half speed. You can't jump while crouched. Let go and you stand up, unless something low is over your head."
+    },
+    {
+      "id": "others-see-moves",
+      "title": "The second player sees you jump and crouch",
+      "kind": "observation",
+      "prompt": "With two players in the room, take turns jumping and crouching. Does the other player's character hop and duck where they are?"
+    },
+    {
+      "id": "space-not-attack",
+      "title": "Space only jumps, and a click only attacks",
+      "kind": "observation",
+      "prompt": "Draw the bow (F). Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Try the same with the sword."
+    },
+    {
+      "id": "shoot-from-view",
+      "title": "Arrows leave from where you look, jumping or crouched",
+      "kind": "observation",
+      "prompt": "Shoot the bow standing, in the middle of a jump and crouched. Does each arrow start from your view and fly where you aimed, not from the floor or above your head?"
     }
   ]
 }
