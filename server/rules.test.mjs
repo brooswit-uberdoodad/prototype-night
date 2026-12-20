@@ -49,11 +49,11 @@ assert.equal(r.encounterRequest(r.RECOVER), 'recover')
 assert.equal(r.encounterRequest(r.NEXT), 'next')
 assert.equal(r.encounterRequest(r.WORLD), 'world')
 assert.equal(r.encounterRequest(r.SWORD), undefined)
-// Placeholder boots: worn after the weapon, and the weapon still decides the attack.
-assert.equal(r.selectEquipment(r.SWORD, r.USE_SWORD_BOOTS), 'sword boots_leather')
-assert.equal(r.selectEquipment(r.SWORD, r.USE_BOW_BOOTS), 'bow boots_leather')
-assert.equal(r.selectEquipment(r.BOW, r.USE_BOW), 'bow', 'the plain choice takes the boots off')
-assert.equal(r.encounterRequest(r.USE_SWORD_BOOTS), undefined)
+// Boots come from the Feet slot now; the old stand-in choices do nothing.
+assert.equal(r.selectEquipment(r.SWORD, 5), undefined)
+assert.equal(r.selectEquipment(r.SWORD, 6), undefined)
+assert.equal(r.USE_SWORD_BOOTS, undefined)
+assert.equal(r.selectEquipment(r.BOW, r.USE_BOW), 'bow')
 assert.deepEqual(r.primaryAction({x:0, z:0, equipment:'sword boots_leather'}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n})
 console.log('PASS loadouts, equipment and encounter choices')
 

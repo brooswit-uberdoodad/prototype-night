@@ -14,11 +14,6 @@ const creatureHealth = 3;
 // Choice numbers the client sends with actionIntent.
 export const SWORD = 1, BOW = 2;           // pick a loadout (once)
 export const USE_SWORD = 3, USE_BOW = 4;   // switch equipment afterwards
-// Placeholder until inventory lands: the same weapons with leather boots on,
-// so the character rig's boots check has something replicated to show. The
-// client sends the plain choice to take the boots off again.
-export const USE_SWORD_BOOTS = 5, USE_BOW_BOOTS = 6;
-const BOOTS = 'boots_leather';
 export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creature
 export const WORLD = 100;                  // move the whole room to the next seed's world
 
@@ -56,8 +51,6 @@ export function selectEquipment(loadout:number, choice:number) {
   if (!loadout) return undefined;
   if (choice === USE_SWORD) return 'sword';
   if (choice === USE_BOW) return 'bow';
-  if (choice === USE_SWORD_BOOTS) return `sword ${BOOTS}`;
-  if (choice === USE_BOW_BOOTS) return `bow ${BOOTS}`;
   return undefined;
 }
 export function equipmentFor(loadout:number, _player:Cell, _entity?:Cell) {
