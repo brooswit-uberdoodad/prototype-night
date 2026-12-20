@@ -11,9 +11,12 @@ export const turnMicros = 1_000_000n;
 export const initialPlayerHealth = 3;
 const creatureHealth = 3;
 
-// Choice numbers the client sends with actionIntent.
-export const SWORD = 1, BOW = 2;           // pick a loadout (once)
-export const USE_SWORD = 3, USE_BOW = 4;   // switch equipment afterwards
+// Choice numbers the client sends with actionIntent. Weapons come only from
+// the player's real weapon kits (items below): the old 1 sword / 2 bow
+// loadout picks (1 to 4) are refused, so no weapon exists outside the kits and
+// F always frees the hands. 1 and 2 on the keyboard now draw kit 1 or kit 2.
+export const SWORD = 1, BOW = 2;           // retired loadout picks, refused
+export const USE_SWORD = 3, USE_BOW = 4;   // retired equipment switches, refused
 export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creature
 export const WORLD = 100;                  // move the whole room to the next seed's world
 
@@ -46,16 +49,14 @@ export function entityStep(from:Cell, players:Cell[], ground:Ground):Cell|undefi
   return undefined;
 }
 
-export function validLoadout(choice:number) { return choice === SWORD || choice === BOW; }
-export function selectEquipment(loadout:number, choice:number) {
-  if (!loadout) return undefined;
-  if (choice === USE_SWORD) return 'sword';
-  if (choice === USE_BOW) return 'bow';
-  return undefined;
-}
-export function equipmentFor(loadout:number, _player:Cell, _entity?:Cell) {
-  return loadout === BOW ? 'bow' : loadout === SWORD ? 'sword' : '';
-}
+// No loadout weapons: a weapon in hand is always a drawn kit, which the engine
+// counts as busy hands for mantling, ledges and climbing. kitsOnly makes the
+// engine hold to that too: it never attacks or shoots with a player's loadout
+// equipment, even one resumed from before the picks were retired.
+export const kitsOnly = true;
+export function validLoadout(_choice:number) { return false; }
+export function selectEquipment(_loadout:number, _choice:number):string|undefined { return undefined; }
+export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { return ''; }
 
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';

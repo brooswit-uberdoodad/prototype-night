@@ -8,8 +8,7 @@ namespace PrototypeNight
     // choice numbers here match it.
     public sealed class PrototypeNightEncounter : MonoBehaviour
     {
-        const uint Attack = 0, Sword = 1, Bow = 2, UseSword = 3, UseBow = 4,
-            Recover = 10, Next = 11, NewWorld = 100;
+        const uint Attack = 0, Recover = 10, Next = 11, NewWorld = 100;
 
         StaticVoidRoomSession session;
         StaticVoidPlayerState me;
@@ -45,8 +44,11 @@ namespace PrototypeNight
         private void Update()
         {
             if (session == null || !session.IsConnected || !joined) return;
-            if (Input.GetKeyDown(KeyCode.Alpha1)) Send(me.loadout == 0 ? Sword : UseSword);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) Send(me.loadout == 0 ? Bow : UseBow);
+            // 1 and 2 draw that real weapon kit (kit 1 or kit 2 on the equipment
+            // screen); F holsters it. There is no other weapon, so a holstered
+            // kit always leaves the hands free to mantle.
+            if (Input.GetKeyDown(KeyCode.Alpha1)) DrawKit(0);
+            if (Input.GetKeyDown(KeyCode.Alpha2)) DrawKit(1);
             // Attack is the left mouse button, and only once the game has the
             // pointer; Space is the engine's jump and never attacks.
             if (PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), PrototypeNightPointerLock.Captured))
@@ -57,6 +59,15 @@ namespace PrototypeNight
             if (Input.GetKeyDown(KeyCode.N)) Send(Next);
             // The server moves everyone in the room to the next seed's world.
             if (Input.GetKeyDown(KeyCode.L)) Send(NewWorld);
+        }
+
+        // Make a kit active and draw it, through the engine's own stance
+        // reducers, which apply them in order. The server refuses a draw that
+        // would fill the hands mid-mantle.
+        private void DrawKit(int kit)
+        {
+            if (!session.TryStance(session.Identity, out var stance) || stance.activeKit != kit) session.SetKit(kit);
+            if (!session.TryStance(session.Identity, out stance) || !stance.drawn || stance.activeKit != kit) session.SetDrawn(true);
         }
 
         // The server takes exactly the next number in this player's sequence, so a
@@ -71,8 +82,8 @@ namespace PrototypeNight
             session.SendShoot(me.actionSeq + 1, view.forward);
         }
 
-        // What the server attacks with: the drawn main-hand item first, then the
-        // loadout's weapon. Item ids and attack names agree for the bows.
+        // What the server attacks with: the drawn kit's main-hand item, or
+        // nothing. Item ids and attack names agree for the bows.
         static readonly string[] Bows = { "bow", "longbow" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
@@ -83,22 +94,21 @@ namespace PrototypeNight
                 if (frame != null && frame.items != null && session.TryStance(session.Identity, out var stance) && stance.drawn)
                     foreach (var item in frame.items)
                         if (item.owner == session.Identity && item.slot == "kit" + stance.activeKit + ".mainHand") return item.def;
-                return Weapon;
+                return null;
             }
         }
-
-        // The server's equipment string: item ids, weapon first.
-        string Weapon => (me.equipment ?? "").Split(' ')[0];
+        string Hands => Wielded ?? "hands free";
 
         private void OnGUI()
         {
             if (!joined) return;
             string line;
             if (me.health == 0) line = "You are down. R to stand up.";
-            else if (me.loadout == 0) line = "Pick a weapon: 1 sword, 2 bow, or pick one up (E) and draw it (F).";
-            else if (creature == null || creature.health == 0) line = $"Health {me.health} · {me.equipment} · N for the next creature, I for items";
-            else line = $"Health {me.health} · {me.equipment} · creature {creature.health} · click to {(Ranged ? "shoot" : "attack")}, Space jumps, {PrototypeNightControls.CrouchKeys} crouches, 1 or 2 to switch, I for items";
-            GUI.Box(new Rect(12, Screen.height - 56, 640, 44), line + " · L for a new world");
+            else if (Wielded == null && creature != null && creature.health > 0)
+                line = $"Health {me.health} · hands free · creature {creature.health} · pick up a weapon (E), put it in kit 1 or 2 (I), then 1 or 2 draws it and F holsters";
+            else if (creature == null || creature.health == 0) line = $"Health {me.health} · {Hands} · N for the next creature, I for items";
+            else line = $"Health {me.health} · {Hands} · creature {creature.health} · click to {(Ranged ? "shoot" : "attack")}, Space jumps (hold it into a ledge to climb, holstered), {PrototypeNightControls.CrouchKeys} crouches, 1 or 2 draws a kit, F holsters, I for items";
+            GUI.Box(new Rect(12, Screen.height - 56, 960, 44), line + " · L for a new world");
         }
     }
 }
