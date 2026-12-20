@@ -119,6 +119,22 @@ for y, z in [(0, 3), (1, 3), (2, 2), (3, 2), (4, 1), (5, 1), (6, 1), (7, 1), (8,
     bow.fill('w', y0=y, y1=y, z0=z, z1=z)
 bow.fill('L', y0=10, y1=12, z0=0, z1=0)          # grip wrap
 bow.fill('u', y0=1, y1=20, z0=4, z1=4)           # string
+# The longbow: taller and darker, with a flatter curve; it pierces one target.
+longbow = add(Model('longbow', 1, 28, 5, [0.5, 14, 1.5]))
+for y in range(28):
+    end = min(y, 27 - y)  # distance from the nearer tip
+    longbow.fill('W', y0=y, y1=y, z0=3 if end < 2 else 2 if end < 5 else 1 if end < 9 else 0,
+                 z1=3 if end < 2 else 2 if end < 5 else 1 if end < 9 else 0)
+longbow.fill('L', y0=13, y1=15, z0=0, z1=0)      # grip wrap
+longbow.fill('u', y0=1, y1=26, z0=4, z1=4)       # string
+
+# Shots in flight (the engine's StaticVoidShots draws "shot_" + kind) point
+# along +z with the pivot at the head, where the server puts the arrow.
+arrow = add(Model('shot_arrow', 3, 3, 12, [1.5, 1.5, 11]))
+arrow.fill('w', x0=1, x1=1, y0=1, y1=1)                     # shaft
+arrow.fill('u', x0=0, x1=2, y0=1, y1=1, z0=0, z1=2)         # fletching, flat
+arrow.fill('u', x0=1, x1=1, y0=0, y1=2, z0=0, z1=2)         # and upright
+arrow.fill('I', x0=1, x1=1, y0=1, y1=1, z0=10, z1=11)       # iron head
 
 # Creature: hunched, broad, horned; clawed feet the boots replace.
 c_head = add(Model('creature_head', 8, 7, 8, [4, 0, 4]).fill('c').fill('C', y0=0, y1=1))
@@ -323,6 +339,7 @@ items = [
     {'id': 'quiver_basic', 'parts': [{'part': 'quiver', 'model': 'quiver'}]},
     {'id': 'sword', 'held': 'sword', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
+    {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
 ]
 
 kinds = [

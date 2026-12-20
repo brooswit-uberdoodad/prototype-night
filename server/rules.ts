@@ -10,7 +10,6 @@ export type Hit = number | {health:number, cooldownMicros:bigint};
 export const turnMicros = 1_000_000n;
 export const initialPlayerHealth = 3;
 const creatureHealth = 3;
-const bowRange = 6;
 
 // Choice numbers the client sends with actionIntent.
 export const SWORD = 1, BOW = 2;           // pick a loadout (once)
@@ -24,18 +23,6 @@ export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creatur
 export const WORLD = 100;                  // move the whole room to the next seed's world
 
 const adjacent = (a:Cell, b:Cell) => Math.abs(a.x-b.x) + Math.abs(a.z-b.z) === 1;
-
-// True when a straight row or column joins a and b within range and every cell
-// between them is open ground: walls block arrows.
-export function clearShot(a:Cell, b:Cell, ground:Ground):boolean {
-  if (a.x !== b.x && a.z !== b.z) return false;
-  const distance = Math.abs(a.x-b.x) + Math.abs(a.z-b.z);
-  if (distance < 1 || distance > bowRange) return false;
-  const dx = Math.sign(b.x-a.x), dz = Math.sign(b.z-a.z);
-  for (let i = 1; i < distance; i++)
-    if (!ground.walkable(a.x+dx*i, a.z+dz*i)) return false;
-  return true;
-}
 
 // The creature waits a few cells east of the start, on the first open cell.
 export function initialEntity(origin:Cell, ground:Ground) {
@@ -80,13 +67,25 @@ export function equipmentFor(loadout:number, _player:Cell, _entity?:Cell) {
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
 
-export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {health:number}, ground:Ground):Hit {
+export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {health:number}, _ground:Ground):Hit {
   const held = weapon(player.equipment);
   if (held === 'sword' && adjacent(player, entity))
     return {health:entity.health-1, cooldownMicros:500_000n};
-  if (held === 'bow' && clearShot(player, entity, ground))
-    return {health:entity.health-1, cooldownMicros:1_000_000n};
   return entity.health;
+}
+
+// Bows don't swing: they release an arrow the server flies (Static Void's
+// network/world/README.md, "shootIntent and projectile"). Speed and range in
+// cells, gravity in cells per second squared. pierce N passes through N
+// targets and stops at the next; solid ground and walls stop it anyway. The
+// plain bow doesn't pierce; the longbow passes through one.
+type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number};
+const bows: Record<string, Shot> = {
+  bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
+  longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
+};
+export function projectile(player:Cell & {equipment:string}) {
+  return bows[weapon(player.equipment)];
 }
 
 export function encounterRequest(choice:number) {
@@ -115,6 +114,7 @@ export const items: Record<string, ItemDef> = {
   battleaxe:  {hand:'two', equipment:'sword', pierce:3, cleave:2},
   greatsword: {hand:'two', equipment:'sword', pierce:1, cleave:1},
   bow:        {hand:'two', equipment:'bow'},
+  longbow:    {hand:'two', equipment:'longbow', pierce:1},
   quiver_basic: {slots:['ammo']},
   boots_leather: {slots:['feet']},
   helmet:     {slots:['head']},
@@ -125,7 +125,7 @@ export const items: Record<string, ItemDef> = {
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
 const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots_leather', 'helmet'];
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)

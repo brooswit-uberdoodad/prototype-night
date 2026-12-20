@@ -12,12 +12,24 @@ const creature = (x, z, health = 3) => ({x, z, health})
 assert.deepEqual(r.primaryAction({x:0, z:0, equipment:'sword'}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n})
 assert.equal(r.primaryAction({x:0, z:0, equipment:'sword'}, creature(2, 0), ground), 3)
 
-// Bow: straight line, in range, nothing solid between.
-assert.deepEqual(r.primaryAction({x:0, z:5, equipment:'bow'}, creature(5, 5), ground), {health:2, cooldownMicros:1_000_000n})
-assert.equal(r.primaryAction({x:0, z:0, equipment:'bow'}, creature(5, 0), ground), 3, 'the wall at (3,0) blocks the arrow')
-assert.equal(r.primaryAction({x:0, z:5, equipment:'bow'}, creature(7, 5), ground), 3, 'out of range')
-assert.equal(r.primaryAction({x:0, z:0, equipment:'bow'}, creature(2, 2), ground), 3, 'not in a straight line')
-console.log('PASS sword reach, bow line of sight, walls block arrows')
+// Bows don't swing, even next to the creature: they shoot arrows the server
+// flies, so walls and range are the engine's to check.
+assert.equal(r.primaryAction({x:0, z:0, equipment:'bow'}, creature(1, 0), ground), 3)
+const bow = r.projectile({x:0, z:0, equipment:'bow'})
+assert(bow && bow.speed > 0 && bow.range > 0 && bow.damage === 1 && bow.cooldownMicros > 0n)
+assert.equal(bow.pierce ?? 0, 0, 'the plain bow stops at its first target')
+assert.equal(r.projectile({x:0, z:0, equipment:'longbow'}).pierce, 1, 'the longbow passes through one')
+assert.equal(r.projectile({x:0, z:0, equipment:'bow boots_leather'}), bow, 'boots don\'t change the bow')
+assert.equal(r.projectile({x:0, z:0, equipment:'sword'}), undefined, 'swords don\'t shoot')
+assert.equal(r.projectile({x:0, z:0, equipment:''}), undefined)
+// Within what the engine flies (arrow.ts MAX_SPEED, MAX_RANGE, MAX_PIERCE, MAX_GRAVITY).
+for (const equipment of ['bow', 'longbow']) {
+  const s = r.projectile({x:0, z:0, equipment})
+  assert(s.speed <= 120 && s.range <= 64 && (s.pierce ?? 0) <= 15 && s.gravity <= 100, equipment)
+  assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
+  assert.equal(r.items[equipment].pierce ?? 0, s.pierce ?? 0, `item data and the shot agree on ${equipment} Pierce`)
+}
+console.log('PASS sword reach, bows shoot, the longbow pierces one')
 
 // Placement and movement stay on open ground.
 assert.deepEqual(r.initialEntity({x:0, z:0}, ground), creature(4, 0), 'skips the wall east of the start')
@@ -43,13 +55,12 @@ assert.equal(r.selectEquipment(r.SWORD, r.USE_BOW_BOOTS), 'bow boots_leather')
 assert.equal(r.selectEquipment(r.BOW, r.USE_BOW), 'bow', 'the plain choice takes the boots off')
 assert.equal(r.encounterRequest(r.USE_SWORD_BOOTS), undefined)
 assert.deepEqual(r.primaryAction({x:0, z:0, equipment:'sword boots_leather'}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n})
-assert.deepEqual(r.primaryAction({x:0, z:5, equipment:'bow boots_leather'}, creature(5, 5), ground), {health:2, cooldownMicros:1_000_000n})
 console.log('PASS loadouts, equipment and encounter choices')
 
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.
 const placed = r.roomItems({x:0, z:0}, ground)
-assert.equal(placed.length, 12)
+assert.equal(placed.length, 13)
 for (const p of placed) {
   assert(r.items[p.item], `unknown item ${p.item}`)
   assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)
