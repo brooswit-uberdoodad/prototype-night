@@ -50,9 +50,12 @@ namespace PrototypeNight
         static PrototypeNightPointerLock current;
 
         /// Whether the game has the pointer now: asked for by a click and seen
-        /// held by the browser since. False on the frame of the capturing click,
-        /// so that click never also attacks (PrototypeNightControls.Attacks).
-        public static bool Captured => current != null && current.wanted && current.held;
+        /// held by the browser since, with neither the Goals panel nor the
+        /// equipment screen open. False on the frame of the capturing click, and
+        /// on the frame a panel opens (before Update releases the lock), so neither
+        /// that click nor a click in a panel ever attacks (PrototypeNightControls.Attacks).
+        public static bool Captured =>
+            current != null && current.wanted && current.held && !current.GoalsOpen() && !current.InventoryOpen();
 
         public static PrototypeNightPointerLock Install()
         {

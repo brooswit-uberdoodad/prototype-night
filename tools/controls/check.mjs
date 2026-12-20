@@ -39,9 +39,23 @@ const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
 for (const [field, constant] of [['jumpKey', 'Jump'], ['crouchKey', 'Crouch'], ['crouchKeyAlt', 'CrouchAlt']])
   assert.match(bootstrap, new RegExp(`player\\.${field} = PrototypeNightControls\\.${constant};`), `the player's ${field} isn't the game's`)
 
-// The capturing click: Captured is false until the browser is seen holding the lock.
+// The capturing click: Captured is false until the browser is seen holding the lock,
+// and while the Goals panel or the equipment screen is open, so clicks there never attack.
 const lock = read('Assets/Scripts/PrototypeNightPointerLock.cs')
-assert.match(lock, /public static bool Captured => current != null && current\.wanted && current\.held;/)
+assert.match(lock, /public static bool Captured =>\s*current != null && current\.wanted && current\.held && !current\.GoalsOpen\(\) && !current\.InventoryOpen\(\);/,
+  'Captured needs the lock held and no panel open')
+
+// The tower goals stay this milestone's list; movement goals are a list of their own.
+const goalList = file => JSON.parse(read(`Assets/Resources/${file}`))
+const tower = goalList('PlaytestGoals.json'), movement = goalList('PlaytestGoalsMovement.json')
+assert.equal(tower.milestone, 'climbable-tower')
+assert.equal(movement.milestone, 'jump-and-crouch')
+const towerIds = new Set(tower.goals.map(g => g.id))
+for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'shoot-from-view']) {
+  assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
+  assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
+}
+assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.
 const engine = process.argv[2]

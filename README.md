@@ -10,7 +10,7 @@ A small game that exercises the [Static Void](https://github.com/brooswit-uberdo
 - **Items:** `server/rules.ts` lists the items (`items`, `equipmentSlots`, `backpackSize`, and `roomItems`, which lays a dozen on open ground north of the start). Every blade and axe fights as the sword for now. `pierce` and `cleave` wait for the melee sweep and arrows. `Assets/Resources/PrototypeNightItems.json` holds names, colours, sizes and the equipment screen's slot layout. The engine owns pick up, drop, slots and grip rules.
 - **Characters:** `Assets/Resources/PrototypeNightCharacters.json` is this game's voxel art for the engine's rigged characters: a humanoid player rig, a hunched creature rig with the same bone names, first-person arms, clips for idle, walk, run, attack, hurt, death, jump and crouch, and the sword, bow, quiver and two pairs of boots. Edit `tools/characters/build.py` and run it to rewrite the JSON (`--check` fails if the JSON is stale); `node tools/characters/check.mjs` checks every reference and that each pair of boots replaces both feet and nothing else. The creature wears iron boots until creatures carry items.
 - **Controls:** `Assets/Scripts/PrototypeNightControls.cs` names the inputs: Space jumps, Left Ctrl or C crouch (the engine's first-person player reads them) and the left mouse button attacks. `node tools/controls/check.mjs [ENGINE_CHECKOUT]` checks that no input does another's job.
-- **Playtester goals:** `Assets/Resources/PlaytestGoals.json` is this milestone's goal list for the engine's opt-in goals panel (G): the climbable tower, then jump, crouch and the attack input (version 3). `Assets/Resources/PlaytestGoalsItems.json` is the items-and-kits list, kept for its own milestone and not loaded by default. A new milestone ships a new list with a higher `version`.
+- **Playtester goals:** `Assets/Resources/PlaytestGoals.json` is this milestone's goal list for the engine's opt-in goals panel (G): the climbable tower (version 2). `Assets/Resources/PlaytestGoalsMovement.json` is the jump, crouch and attack-input list, and `Assets/Resources/PlaytestGoalsItems.json` is the items-and-kits list; each is kept for its own milestone and not loaded by default. A new milestone ships a new list with a higher `version`.
 
 ## Playing
 
@@ -21,7 +21,7 @@ The web page's host and join links start a session; the desktop app's menu does 
 - **E:** pick up the item at your feet. **I:** equipment screen (click an item, then the slot for it). **F:** draw or holster the active kit. **Q:** swap kits (stays holstered). **V:** one- or two-handed grip. **X:** drop the active kit's weapon. Each can be rebound on the equipment screen.
 - **B:** put on or take off leather boots (a stand-in until the characters read worn items; the leather boots on the ground go in the Feet slot). Both feet change for everyone in the room; the weapon stays.
 - **Space:** jump (one cube high, not two). **Left Ctrl or C:** crouch while held (half height, half speed).
-- **Left click:** attack or shoot, once the game has the mouse. The click that captures the mouse does nothing else, and Space never attacks.
+- **Left click:** attack or shoot, once the game has the mouse. The click that captures the mouse does nothing else, clicks in the equipment screen or the goals panel never attack, and Space never attacks.
 - **R:** stand up after you're knocked down.
 - **N:** call the next creature once this one is down.
 - **L:** move everyone in the room to the next seed's world.
