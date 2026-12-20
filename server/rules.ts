@@ -1,7 +1,8 @@
 // Prototype Night's rules for the Static Void world server. Built in with
 // STATIC_VOID_RULES=/abs/path/server/rules.ts (see network/world/build.sh).
 // Kept small on purpose: one creature, a sword and a bow, enough to exercise
-// the engine's combat path. Cells are world cells: x east, z north.
+// the engine's combat path, plus a few items on the ground to pick up, wear and
+// wield. Cells are world cells: x east, z north.
 export type Cell = {x:number, z:number};
 export interface Ground { walkable(x:number, z:number):boolean }
 export type Hit = number | {health:number, cooldownMicros:bigint};
@@ -93,4 +94,42 @@ export function encounterRequest(choice:number) {
   if (choice === NEXT) return 'next' as const;
   if (choice === WORLD) return 'world' as const;
   return undefined;
+}
+
+// Items (Static Void's network/world/README.md, "Items and weapon kits"). The
+// engine owns pick up, drop, slots and grip rules; this is only what exists.
+// equipment is the name primaryAction sees while the item is drawn in the main
+// hand: every blade and axe fights as 'sword' for now. pierce and cleave are
+// kept for the coming melee sweep and arrows: pierce N passes through N targets
+// and stops at the next; cleave widens the swing past the narrow front arc.
+type Hand = 'one' | 'versatile' | 'two' | 'off';
+type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
+  pierce?:number, cleave?:number};
+export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
+export const backpackSize = 24;
+export const items: Record<string, ItemDef> = {
+  sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword'},
+  knife:      {hand:'one', dual:true, equipment:'sword'},
+  shield:     {hand:'off'},
+  handaxe:    {hand:'one', equipment:'sword', pierce:1},
+  battleaxe:  {hand:'two', equipment:'sword', pierce:3, cleave:2},
+  greatsword: {hand:'two', equipment:'sword', pierce:1, cleave:1},
+  bow:        {hand:'two', equipment:'bow'},
+  quiver_basic: {slots:['ammo']},
+  boots_leather: {slots:['feet']},
+  helmet:     {slots:['head']},
+};
+
+// What lies on the ground near the start, two of the things a duel needs so a
+// second player can arm too. Placed on the first open cells north and east of
+// the start (cells west and south sit in chunks whose neighbours aren't
+// streamed in yet), off the creature's row.
+const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
+  'greatsword', 'sword', 'boots_leather', 'helmet'];
+export function roomItems(origin:Cell, ground:Ground) {
+  const placed:{item:string, x:number, z:number}[] = [];
+  for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)
+    for (let x = origin.x; x <= origin.x + 6 && placed.length < groundItems.length; x++)
+      if (ground.walkable(x, z)) placed.push({item:groundItems[placed.length], x, z});
+  return placed;
 }

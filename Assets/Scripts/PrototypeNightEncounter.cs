@@ -70,7 +70,7 @@ namespace PrototypeNight
             if (!joined) return;
             string line;
             if (me.health == 0) line = "You are down. R to stand up.";
-            else if (me.loadout == 0) line = "Pick a weapon: 1 sword, 2 bow.";
+            else if (me.loadout == 0) line = "Pick a weapon: 1 sword, 2 bow, or pick one up (E) and draw it (F).";
             else if (creature == null || creature.health == 0) line = $"Health {me.health} · {me.equipment} · N for the next creature, B for boots";
             else line = $"Health {me.health} · {me.equipment} · creature {creature.health} · Space to attack, 1 or 2 to switch, B for boots";
             GUI.Box(new Rect(12, Screen.height - 56, 520, 44), line + " · L for a new world");
