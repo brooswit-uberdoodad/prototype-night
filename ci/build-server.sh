@@ -10,6 +10,8 @@ game=$(cd "$(dirname "$0")/.." && pwd)
 # The browser build's compiled host -> database routes must agree with Ship's deploys.
 node "$game/ci/browser-routes.test.mjs"
 node "$game/ci/browser-routes.mjs"
+# The character art the client loads: every reference resolves, boots swap both feet.
+node "$game/tools/characters/check.mjs"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 source "$game/ci/engine.sh" "$work/engine"
