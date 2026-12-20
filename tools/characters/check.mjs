@@ -1,0 +1,93 @@
+// node tools/characters/check.mjs [path]
+// Checks Prototype Night's character set (Assets/Resources/PrototypeNightCharacters.json,
+// written by tools/characters/build.py) against the engine's format: every
+// reference resolves, every model's layers are a full box, and the boots swap
+// both feet on every rig that has feet and nothing else.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+
+const path = process.argv[2] ?? fileURLToPath(new URL('../../Assets/Resources/PrototypeNightCharacters.json', import.meta.url))
+const set = JSON.parse(readFileSync(path, 'utf8'))
+assert.equal(set.format, 1, 'format 1')
+assert(set.voxel > 0, 'voxel size')
+
+const byId = (list, key, what) => {
+  const map = new Map()
+  for (const x of list ?? []) {
+    assert(x[key], `${what} without ${key}`)
+    assert(!map.has(x[key]), `duplicate ${what} ${x[key]}`)
+    map.set(x[key], x)
+  }
+  return map
+}
+const models = byId(set.models, 'id', 'model')
+const rigs = byId(set.rigs, 'id', 'rig')
+const clips = byId(set.clips, 'name', 'clip')
+const items = byId(set.items, 'id', 'item')
+const kinds = byId(set.kinds, 'kind', 'kind')
+const model = id => { assert(id === '' || models.has(id), `unknown model ${id}`) }
+
+for (const m of models.values()) {
+  assert.equal(m.pivot?.length, 3, `${m.id} pivot`)
+  const colors = new Set(m.palette.map(p => { assert.match(p, /^.=#[0-9a-f]{6}$/i, `${m.id} palette ${p}`); return p[0] }))
+  const width = m.layers[0].split('/')[0].length, depth = m.layers[0].split('/').length
+  let solid = 0
+  for (const layer of m.layers) {
+    const rows = layer.split('/')
+    assert.equal(rows.length, depth, `${m.id} depth`)
+    for (const row of rows) {
+      assert.equal(row.length, width, `${m.id} width`)
+      for (const ch of row) if (ch !== '.' && ch !== ' ') { assert(colors.has(ch), `${m.id} colour ${ch}`); solid++ }
+    }
+  }
+  assert(solid > 0, `${m.id} is empty`)
+}
+
+for (const rig of rigs.values()) {
+  const bones = byId(rig.bones, 'name', `${rig.id} bone`)
+  for (const b of bones.values()) {
+    assert(!b.parent || bones.has(b.parent), `${rig.id} bone ${b.name} parent ${b.parent}`)
+    assert.equal(b.pivot.length, 3, `${rig.id} bone ${b.name} pivot`)
+  }
+  for (const p of byId(rig.parts, 'name', `${rig.id} part`).values()) {
+    assert(bones.has(p.bone), `${rig.id} part ${p.name} bone`)
+    model(p.model)
+  }
+  for (const s of byId(rig.sockets, 'name', `${rig.id} socket`).values()) assert(bones.has(s.bone), `${rig.id} socket ${s.name} bone`)
+  for (const s of rig.states ?? []) {
+    const clip = clips.get(s.clip)
+    assert(clip, `${rig.id} state ${s.state} clip ${s.clip}`)
+    for (const t of clip.tracks) {
+      assert(bones.has(t.bone), `${rig.id} plays ${clip.name} on missing bone ${t.bone}`)
+      if (t.rotations) assert.equal(t.rotations.length, t.times.length * 3, `${clip.name} ${t.bone} rotations`)
+      if (t.positions) assert.equal(t.positions.length, t.times.length * 3, `${clip.name} ${t.bone} positions`)
+      for (let i = 1; i < t.times.length; i++) assert(t.times[i] > t.times[i - 1], `${clip.name} ${t.bone} times`)
+      assert(t.times.at(-1) <= clip.length + 1e-6, `${clip.name} ${t.bone} past the clip's length`)
+    }
+  }
+}
+
+const partNames = new Set([...rigs.values()].flatMap(r => r.parts.map(p => p.name)))
+const socketNames = new Set([...rigs.values()].flatMap(r => r.sockets.map(s => s.name)))
+for (const item of items.values()) {
+  for (const swap of item.parts ?? []) { assert(partNames.has(swap.part), `${item.id} swaps unknown part ${swap.part}`); model(swap.model) }
+  if (item.held) model(item.held)
+  for (const s of [item.socket, item.offSocket, item.holster, item.holsterOff]) assert(!s || socketNames.has(s), `${item.id} socket ${s}`)
+}
+for (const k of kinds.values()) {
+  assert(rigs.has(k.rig), `kind ${k.kind} rig ${k.rig}`)
+  for (const id of [...(k.worn ?? []), k.mainHand, k.offHand]) assert(!id || items.has(id), `kind ${k.kind} item ${id}`)
+}
+for (const kind of ['player', 'creature', 'viewmodel']) assert(kinds.has(kind), `kind ${kind}`)
+
+// The boots acceptance check: each pair replaces both feet and nothing else.
+for (const id of ['boots_leather', 'boots_iron']) {
+  const swaps = items.get(id).parts.map(p => p.part).sort()
+  assert.deepEqual(swaps, ['foot.l', 'foot.r'], `${id} replaces exactly both feet`)
+}
+for (const kind of ['player', 'creature']) {
+  const parts = rigs.get(kinds.get(kind).rig).parts.map(p => p.name)
+  assert(parts.includes('foot.l') && parts.includes('foot.r'), `${kind} rig has both feet`)
+}
+console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)

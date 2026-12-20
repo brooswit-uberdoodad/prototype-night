@@ -27,6 +27,12 @@ namespace PrototypeNight
                 var player = new GameObject("Main Camera", typeof(Camera), typeof(StaticVoidFirstPerson));
                 player.tag = "MainCamera";
             }
+            // Rigged voxel players, creature and first-person arms from
+            // Resources/PrototypeNightCharacters.json (tools/characters/build.py),
+            // drawn with the landmarks' vertex-colour material. Before the menu so
+            // the first session gets them.
+            StaticVoidCharacters.Install(Resources.Load<TextAsset>("PrototypeNightCharacters"),
+                Resources.Load<Material>("PrototypeNightLandmarks"));
             // The lit ground (Resources/PrototypeNightGround.mat); without it the engine's flat floor.
             StaticVoidSessionMenu.Install(tiles, Vector3.right, PrototypeNightEncounter.Attach, Route(),
                 Resources.Load<Material>("PrototypeNightGround"));
