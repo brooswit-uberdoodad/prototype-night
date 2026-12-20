@@ -1,6 +1,7 @@
 // node --experimental-strip-types server/rules.test.mjs
 import assert from 'node:assert/strict'
 import * as r from './rules.ts'
+import {readFileSync} from 'node:fs'
 
 // A small map: open ground except a wall at (3,0).
 const walls = new Set(['3,0'])
@@ -44,3 +45,41 @@ assert.equal(r.encounterRequest(r.USE_SWORD_BOOTS), undefined)
 assert.deepEqual(r.primaryAction({x:0, z:0, equipment:'sword boots_leather'}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n})
 assert.deepEqual(r.primaryAction({x:0, z:5, equipment:'bow boots_leather'}, creature(5, 5), ground), {health:2, cooldownMicros:1_000_000n})
 console.log('PASS loadouts, equipment and encounter choices')
+
+// Items: every ground item is a known item on open ground, off the creature's
+// row, and item data stays within what the engine accepts.
+const placed = r.roomItems({x:0, z:0}, ground)
+assert.equal(placed.length, 12)
+for (const p of placed) {
+  assert(r.items[p.item], `unknown item ${p.item}`)
+  assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)
+}
+assert.equal(new Set(placed.map(p => p.x + ',' + p.z)).size, placed.length, 'one item per cell')
+assert.equal(placed.filter(p => p.item === 'sword').length, 2, 'a sword for each of two players')
+const blocked = {walkable: (x, z) => x === 5 && z === 7}
+assert.deepEqual(r.roomItems({x:0, z:0}, blocked), [{item:'sword', x:5, z:7}], 'only open cells are used')
+for (const [id, def] of Object.entries(r.items)) {
+  for (const s of def.slots ?? []) assert(r.equipmentSlots.includes(s), `${id} names slot ${s}`)
+  for (const stat of ['pierce', 'cleave'])
+    assert(def[stat] === undefined || (Number.isInteger(def[stat]) && def[stat] >= 0 && def[stat] <= 16), `${id} ${stat}`)
+  if (def.dual) assert(def.hand === 'one' || def.hand === 'versatile', `${id} dual`)
+}
+assert.equal(r.items.quiver_basic.hand, undefined, 'the quiver is worn, never held')
+assert.equal(r.items.bow.hand, 'two')
+console.log('PASS ground items, slots, Pierce and Cleave data')
+
+// Items playtest goals (their own list; the default list stays the tower's):
+// event goals use only events the engine raises from what the server
+// confirmed. There is no confirmed swing yet, so weapon use is an observation:
+// no selection or refused attack can tick it.
+const goals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsItems.json', import.meta.url)))
+assert.equal(goals.milestone, 'items-and-kits')
+assert.equal(JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url))).milestone, 'climbable-tower')
+const confirmed = ['items.pickedUp', 'items.equipped', 'items.drawn', 'items.dropped', 'items.takenByOther']
+for (const goal of goals.goals)
+  if (goal.kind === 'event') assert(confirmed.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing confirms`)
+assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
+// Every item has a look, and every look is an item.
+const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
+assert.deepEqual(looks.items.map(item => item.id).sort(), Object.keys(r.items).sort())
+console.log('PASS playtest goals tick only on confirmed events, item looks match item data')

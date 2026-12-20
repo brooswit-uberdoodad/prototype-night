@@ -44,6 +44,10 @@ namespace PrototypeNight
             PrototypeNightCompass.Install();
             // Click the game to capture the mouse; Esc or the goals panel releases it.
             PrototypeNightPointerLock.Install();
+            // Ground items, the equipment screen (I) and weapon kits, from
+            // Resources/PrototypeNightItems.json; the server's rules.ts says
+            // which items exist and how they're held.
+            StaticVoidInventory.Install(Resources.Load<TextAsset>("PrototypeNightItems"));
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()

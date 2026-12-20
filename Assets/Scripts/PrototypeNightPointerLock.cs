@@ -11,8 +11,8 @@ namespace PrototypeNight
     // of the page. Only a deliberate left click on the game while you're playing
     // captures it: not a click on the Goals button or panel, not while the panel is
     // open, and not before the server has let you in. Esc (the browser's own) and
-    // the Goals panel (G or its button) release it, so the panel, its note fields
-    // and the page stay usable. It is never taken back by itself: after Esc, or
+    // the Goals panel (G or its button) release it, and so does the equipment
+    // screen (I), so the panel, its note fields and the page stay usable. It is never taken back by itself: after Esc, or
     // after closing the panel, click the game again.
     //
     // Mouse look stays the engine's (StaticVoidFirstPerson reads Mouse X/Y); while
@@ -72,7 +72,7 @@ namespace PrototypeNight
             if (Locked()) held = true;
             // Held, then gone: Esc, the page losing focus, or the browser ended it. Stay free.
             else if (held || Time.realtimeSinceStartup - askedAt > GrantWait) { Release(); return; }
-            if (!Playing() || GoalsOpen() || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.G))
+            if (!Playing() || GoalsOpen() || InventoryOpen() || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.G))
                 Release();
         }
 
@@ -82,7 +82,7 @@ namespace PrototypeNight
             GUI.depth = 100;
             var e = Event.current;
             if (e.type != EventType.MouseDown || e.button != 0 || wanted) return;
-            if (GUIUtility.hotControl != 0 || !Playing() || GoalsOpen()) return;
+            if (GUIUtility.hotControl != 0 || !Playing() || GoalsOpen() || InventoryOpen()) return;
             if (e.mousePosition.x >= Screen.width - GoalsButtonLeft && e.mousePosition.y <= GoalsButtonBottom) return;
             Capture();
         }
@@ -130,6 +130,15 @@ namespace PrototypeNight
             if (goals == null) goals = FindAnyObjectByType<PlaytestGoals>();
             return goals != null && goals.isActiveAndEnabled && GoalsOpenField != null &&
                    (bool)GoalsOpenField.GetValue(goals);
+        }
+
+        // The equipment screen (StaticVoidInventory) needs the pointer while open;
+        // it holds mouse look itself.
+        StaticVoidInventory inventory;
+        bool InventoryOpen()
+        {
+            if (inventory == null) inventory = FindAnyObjectByType<StaticVoidInventory>();
+            return inventory != null && inventory.isActiveAndEnabled && inventory.IsOpen;
         }
 
         void Capture()
