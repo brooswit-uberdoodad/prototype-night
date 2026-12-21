@@ -173,7 +173,7 @@ for (const [name, resource] of offered) {
   milestones.add(list.milestone)
 }
 const movementList = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsMovement.json', import.meta.url)))
-for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others'])
+for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others'])
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
 const bootstrap = readFileSync(new URL('../Assets/Scripts/PrototypeNightBootstrap.cs', import.meta.url), 'utf8')
 assert(bootstrap.includes('PrototypeNightGoalLists.Install();') && !bootstrap.includes('PlaytestGoals.Install('),

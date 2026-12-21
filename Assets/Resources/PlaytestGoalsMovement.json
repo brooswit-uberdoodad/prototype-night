@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 4,
-  "title": "Prototype Night: jump, crouch, mantle, climbing and the attack input",
+  "version": 5,
+  "title": "Prototype Night: jump, crouch, mantle, climbing, ledges and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -38,7 +38,7 @@
       "id": "mantle",
       "title": "Mantle onto a three-cube wall, but not four",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run at a wall three cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. A four-cube wall stays out of reach. Without holding Space, or from standing still on the ground, nothing happens, and you mantle only once per jump."
+      "prompt": "With your weapon holstered, run at a wall three cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. A four-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
     },
     {
       "id": "kit-shortcuts",
@@ -75,6 +75,36 @@
       "title": "The second player sees you climb",
       "kind": "observation",
       "prompt": "With two players in the room, one climbs a ladder while the other watches from the ground. Does the climber go up the wall smoothly, without jumping around or sinking into it?"
+    },
+    {
+      "id": "ledge-catch",
+      "title": "Catch a three-cube ledge and hang, but not four",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, jump at a wall three cubes high without holding Space. As you come down your hands catch the top edge and you hang there, facing the wall. It works from any side, also jumping straight up while pressed against the wall. A four-cube wall stays out of reach."
+    },
+    {
+      "id": "ledge-pull-peek",
+      "title": "Hold Space to pull up, let go to drop back to hanging",
+      "kind": "observation",
+      "prompt": "While hanging, hold Space: you pull yourself up and can see over the edge. Let go before you reach the top: you lower back down and keep hanging. Hold Space all the way and you climb over and stand on top. Pressing Space while hanging never jumps you off."
+    },
+    {
+      "id": "ledge-drop",
+      "title": "C lets go of a ledge, and a drawn weapon can't catch one",
+      "kind": "observation",
+      "prompt": "While hanging, hold C: you let go and fall, and you don't catch the same ledge again until you land. Draw a kit (1 or 2) and jump at the wall: your hands don't catch it. Press F to holster and try again: now they do. Pressing 1 or 2 while hanging draws nothing."
+    },
+    {
+      "id": "ladder-top",
+      "title": "The top of a ladder is a ledge you climb over with Space",
+      "kind": "observation",
+      "prompt": "Climb a ladder, vines or a brick face up the tower's outside. When your hands reach the top edge, let go of Space: you hang from the edge instead of falling. Hold Space again and you climb over onto the top. Inside the tower the stairs still lead all the way up."
+    },
+    {
+      "id": "ledge-others",
+      "title": "The second player sees you hang and pull up",
+      "kind": "observation",
+      "prompt": "With two players in the room, one hangs from a ledge and pulls up while the other watches. Does the hanging character stay against the wall and rise smoothly, without jumping around or sinking into it?"
     }
   ]
 }
