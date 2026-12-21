@@ -9,10 +9,10 @@ namespace PrototypeNight
     // Display only: no input, no intents, no change to timing or rules.
     //
     // Each confirmed swing (StaticVoidCharacterDriver.SwingConfirmed) draws a
-    // short trail at the blade's tip, around the swinger, that
-    // flashes for one frame along the server-confirmed blade path. Its
-    // thickness follows the held model; a wall or last target clips the arc.
-    // Contacts and wall effects still follow the cut clock. Older servers
+    // short swipe on the server-confirmed arc. The release shows the whole
+    // clipped swipe at once; it shrinks in place instead of growing with the
+    // hand. The first-person weapon snaps to its finish and lowers to recover.
+    // Older servers
     // that do not send melee timings keep the legacy growing ribbon.
     //
     // Contacts come from the server's strike rows for that swing (Static Void
@@ -159,6 +159,7 @@ namespace PrototypeNight
             public Mesh mesh;
             public bool local, smear;
             public int smearFrame = -1;
+            public float smearShownAt, viewRecovery;
             public float smearLength;
             public float? smearSwordTip;
             // For the local sword only: measured tip height over the feet at
@@ -188,6 +189,7 @@ namespace PrototypeNight
                 swing = w, local = Id(w.identity) == Id(session.Identity), feet = feet, forward = f, right = new Vector3(f.z, 0, -f.x),
                 started = Time.time, rightToLeft = w.side != "lr",
                 seconds = seconds, smear = timed, stopAt = seconds * stop / arc,
+                viewRecovery = timed ? Mathf.Max(.10f, timing.RecoverySeconds) : SwordSettle,
                 fadeFor = w.reason == "end" ? FadeMiss : FadeStop,
             };
             t.origin = feet();
@@ -300,8 +302,10 @@ namespace PrototypeNight
             {
                 var t = trails[i];
                 float age = now - t.started;
-                float finish = t.stopAt + Mathf.Max(t.fadeFor + .02f, t.local ? SwordSettle : 0);
-                if (age > finish && (!t.smear || t.smearFrame >= 0) && AllFired(t))
+                float finish = t.smear ? (t.local ? ViewRecovery(t) : 0) + SwipeFlashSeconds
+                    : t.stopAt + Mathf.Max(t.fadeFor + .02f, t.local ? SwordSettle : 0);
+                float visualAge = t.smear && t.smearFrame >= 0 ? now - t.smearShownAt : age;
+                if (visualAge > finish && (!t.smear || t.smearFrame >= 0) && AllFired(t))
                 {
                     if (t.shown != null) Destroy(t.shown);
                     if (t.mesh != null) Destroy(t.mesh);
@@ -310,46 +314,53 @@ namespace PrototypeNight
                 }
                 var arc = (float)t.swing.arc;
                 var stopProgress = arc * Mathf.Clamp01(t.stopAt / t.seconds);
-                var head = Mathf.Min(arc * age / t.seconds, stopProgress);
+                // Present the confirmed cut as a release, not as a visible
+                // traversal of the blade. It lands even on a slow render frame.
+                var head = t.smear ? stopProgress : Mathf.Min(arc * age / t.seconds, stopProgress);
                 var origin = t.feet();
                 if (t.local && !posedLocal)
                 {
                     posedLocal = true;
-                    PoseViewSword(viewRig, t, origin, head, age);
+                    if (t.smear) PoseViewRelease(viewRig, t, origin, stopProgress,
+                        t.smearFrame < 0 ? 0 : visualAge);
+                    else PoseViewSword(viewRig, t, origin, head, age);
                 }
                 Resolve(t, age);
                 foreach (var c in t.contacts)
                 {
                     if (c.fired || head + 1e-3f < c.progress || (!t.smear && age < .05f)) continue;
                     c.fired = true;
-                    Impact(t, c, origin);
+                    Impact(t, c, t.smear ? t.origin : origin);
                 }
-                if (!t.wallFired && t.swing.reason == "wall" && age >= t.stopAt)
+                if (!t.wallFired && t.swing.reason == "wall" && (t.smear || age >= t.stopAt))
                 {
                     t.wallFired = true;
-                    Wall(t, origin, AngleAt(t.rightToLeft, arc, stopProgress));
+                    Wall(t, t.smear ? t.origin : origin, AngleAt(t.rightToLeft, arc, stopProgress));
                 }
                 if (t.smear)
                 {
-                    // Put the completed, server-clipped arc on one render
-                    // frame, even if a slow client skipped over the cut.
-                    if (t.smearFrame < 0 && age >= t.stopAt)
+                    // The swipe leaves the weapon at release and lives in
+                    // world space. All angles appear together, then fade.
+                    if (t.smearFrame < 0)
                     {
                         t.smearFrame = Time.frameCount;
+                        t.smearShownAt = now;
                         var rig = t.local ? viewRig : StaticVoidCharacters.Find(StaticVoidCharacters.Player, t.swing.identity);
-                        var held = rig != null ? rig.HeldIn("grip.r") : null;
+                        var held = rig != null && rig.ShownModel("grip.r") == t.swing.weapon ? rig.HeldIn("grip.r") : null;
                         var mesh = held != null ? held.GetComponent<MeshFilter>()?.sharedMesh : null;
                         if (mesh != null)
                         {
                             var size = Vector3.Scale(mesh.bounds.size, held.lossyScale);
                             t.smearLength = Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
-                            if (t.local && held == fittedSword)
-                                t.smearSwordTip = mesh.bounds.max.y * Mathf.Abs(held.lossyScale.y);
+                            if (t.local) t.smearSwordTip = mesh.bounds.max.y * Mathf.Abs(held.lossyScale.y);
                         }
-                        DrawTrail(t, origin, stopProgress, 1);
+                        DrawTrail(t, t.origin, stopProgress, 1);
                     }
-                    else if (t.smearFrame >= 0 && Time.frameCount > t.smearFrame && t.shown != null)
-                        t.shown.SetActive(false);
+                    else if (t.shown != null && t.shown.activeSelf)
+                    {
+                        if (visualAge >= SwipeFlashSeconds) t.shown.SetActive(false);
+                        else DrawTrail(t, t.origin, stopProgress, 1 - visualAge / SwipeFlashSeconds);
+                    }
                 }
                 else
                 {
@@ -464,6 +475,60 @@ namespace PrototypeNight
 
         static float CutPitch(float phase) => Mathf.Lerp(15f, -9f, phase);
         static float CutGripHeight(float phase) => EyeHeight - .34f + .05f * Mathf.Sin(Mathf.PI * phase);
+
+        const float SwipeFlashSeconds = .075f;
+
+        // The engine keeps the same cooldown. This is only the view: a snap
+        // at release, a short recoil/downstroke, then a return from below.
+        static float ViewRecovery(Trail t) => t.swing.reason == "end"
+            ? t.viewRecovery : Mathf.Max(t.viewRecovery, .27f);
+
+        void PoseViewRelease(VoxelCharacter rig, Trail t, Vector3 feet, float stop, float age)
+        {
+            float duration = ViewRecovery(t);
+            if (rig == null || age >= duration || rig.ShownModel("grip.r") != t.swing.weapon) return;
+            var weapon = rig.HeldIn("grip.r");
+            var hand = rig.Bone("hand.r");
+            var forearm = rig.Bone("forearm.r");
+            var mesh = weapon != null ? weapon.GetComponent<MeshFilter>()?.sharedMesh : null;
+            if (mesh == null || hand == null || forearm == null) return;
+
+            float arc = (float)t.swing.arc, phase = Mathf.Clamp01(stop / arc);
+            float sign = t.rightToLeft ? 1 : -1;
+            var finish = Direction(t.forward, t.right, AngleAt(t.rightToLeft, arc, stop));
+            var guide = feet + t.right * (.60f * Mathf.SmoothStep(1, -1, phase) * sign)
+                + t.forward * (.78f + .17f * Mathf.Sin(Mathf.PI * phase));
+            var flatTip = feet + finish * TrailOuter;
+            var yaw = (flatTip - guide).normalized;
+            if (yaw.sqrMagnitude < .0001f) yaw = finish;
+
+            // Keep the finish direction during withdrawal. Only blend back to
+            // the ready pose after lowering, so recovery never reads as a
+            // second, slow sweep across the player's face.
+            float lower = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / Mathf.Min(.085f, duration * .45f)));
+            float returnWeight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(duration * .60f, duration, age));
+            float pitch = (CutPitch(phase) - 24f * lower) * Mathf.Deg2Rad;
+            var along = yaw * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch);
+            var aim = Quaternion.AngleAxis(sign * Mathf.Lerp(-24, 42, phase), along)
+                * Quaternion.LookRotation(Vector3.Cross(Vector3.up, yaw), along);
+            var localTip = new Vector3(mesh.bounds.center.x, mesh.bounds.max.y, mesh.bounds.center.z);
+            var offset = aim * Vector3.Scale(localTip, weapon.lossyScale);
+            float pull = t.swing.reason == "end" ? .17f : .30f;
+            var tip = flatTip - t.forward * (pull * lower)
+                + Vector3.up * (CutGripHeight(phase) + offset.y - .60f * lower);
+            var baseTip = weapon.TransformPoint(localTip);
+            var baseRotation = weapon.rotation;
+            var grip = tip - offset;
+            var elbow = feet + Vector3.up * (EyeHeight - .79f) + t.right * .20f + t.forward * .10f;
+            var forearmUp = (elbow - grip).normalized;
+            var forearmForward = Vector3.ProjectOnPlane(t.forward, forearmUp).normalized;
+            if (forearmForward.sqrMagnitude > .0001f)
+                forearm.rotation = Quaternion.Slerp(Quaternion.LookRotation(forearmForward, forearmUp),
+                    forearm.rotation, returnWeight);
+            var goal = Quaternion.Slerp(aim, baseRotation, returnWeight);
+            hand.rotation = goal * Quaternion.Inverse(weapon.rotation) * hand.rotation;
+            forearm.position += Vector3.Lerp(tip, baseTip, returnWeight) - weapon.TransformPoint(localTip);
+        }
 
         void PoseViewSword(VoxelCharacter rig, Trail t, Vector3 feet, float head, float age)
         {
@@ -608,7 +673,7 @@ namespace PrototypeNight
                         // streak's thickness, not the attack's reach.
                         float thickness = t.smearLength > 0
                             ? Mathf.Lerp(.13f, .36f, Mathf.Clamp01(t.smearLength)) : .22f;
-                        half = thickness * .5f * Mathf.Sin(Mathf.PI * u);
+                        half = thickness * .5f * Mathf.Sin(Mathf.PI * u) * fade;
                         float phase = Mathf.Clamp01(p / arc);
                         if (t.smearSwordTip.HasValue)
                             height = CutGripHeight(phase) + t.smearSwordTip.Value * Mathf.Sin(CutPitch(phase) * Mathf.Deg2Rad)
