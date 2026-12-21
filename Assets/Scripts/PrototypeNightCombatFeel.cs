@@ -77,6 +77,7 @@ namespace PrototypeNight
                 if (trail.mesh != null) Destroy(trail.mesh);
             }
             trails.Clear();
+            RestoreSwordScale();
         }
 
         void Watch()
@@ -283,6 +284,8 @@ namespace PrototypeNight
         {
             float now = Time.time;
             bool posedLocal = false;
+            var viewRig = FindViewRig();
+            FitViewSword(viewRig);
             for (int i = trails.Count - 1; i >= 0; i--)
             {
                 var t = trails[i];
@@ -302,7 +305,7 @@ namespace PrototypeNight
                 if (t.local && !posedLocal)
                 {
                     posedLocal = true;
-                    PoseViewWeapon(t, origin, head, age);
+                    PoseViewSword(viewRig, t, origin, head, age);
                 }
                 Resolve(t, age);
                 foreach (var c in t.contacts)
@@ -384,54 +387,104 @@ namespace PrototypeNight
             Sound(Thud, point, .8f);
         }
 
-        // The original arc drives the view-model, not the other way around.
-        // Work after normal animation and move the forearm as a unit so the
-        // hand stays on the grip. Gameplay, camera, and off-hand are untouched.
-        const float SwordSettle = .22f;
-        void PoseViewWeapon(Trail t, Vector3 feet, float head, float age)
+        // The sweep owns the blade tip, but the attacking hand is animated
+        // independently. With a radial sword its full length leaves the grip
+        // by the camera and every cut looks like a wrist turn.
+        const float SwordSettle = .22f, ViewSwordScale = .82f;
+        Camera viewOwner;
+        VoxelCharacter viewRigCache;
+        Transform fittedSword;
+        Vector3 originalSwordScale;
+
+        VoxelCharacter FindViewRig()
+        {
+            var cam = Camera.main;
+            if (cam == viewOwner && viewRigCache != null) return viewRigCache;
+            viewOwner = cam;
+            viewRigCache = null;
+            if (cam == null) return null;
+            foreach (var rig in cam.GetComponentsInChildren<VoxelCharacter>())
+                if (rig.Rig?.id == StaticVoidCharacters.ViewModel) return viewRigCache = rig;
+            return null;
+        }
+
+        void RestoreSwordScale()
+        {
+            if (fittedSword != null) fittedSword.localScale = originalSwordScale;
+            fittedSword = null;
+        }
+
+        void FitViewSword(VoxelCharacter rig)
+        {
+            var sword = rig != null && rig.ShownModel("grip.r") == "sword"
+                ? rig.HeldIn("grip.r") : null;
+            if (sword == fittedSword) return;
+            RestoreSwordScale();
+            if (sword == null) return;
+            fittedSword = sword;
+            originalSwordScale = sword.localScale;
+            // Use the same lens fit at rest, on wind-up, and throughout the
+            // cut. Never resize on impact or resize a world/other item mesh.
+            sword.localScale = originalSwordScale * ViewSwordScale;
+        }
+
+        void PoseViewSword(VoxelCharacter rig, Trail t, Vector3 feet, float head, float age)
         {
             float after = Mathf.Max(0, age - t.stopAt);
-            if (after >= SwordSettle) return;
-            var camera = Camera.main;
-            if (camera == null) return;
-            foreach (var rig in camera.GetComponentsInChildren<VoxelCharacter>())
-            {
-                if (rig.Rig?.id != StaticVoidCharacters.ViewModel) continue;
-                var forearm = rig.Bone("forearm.r");
-                var weapon = rig.HeldIn("grip.r");
-                if (forearm == null || weapon == null || !weapon.gameObject.activeInHierarchy) return;
-                var model = rig.ShownModel("grip.r");
-                var mesh = weapon.GetComponent<MeshFilter>()?.sharedMesh;
-                // This pass is for the sword. Short weapons and oversized
-                // two-handers need their own grip and extension distances.
-                if (mesh == null || model != "sword") return;
+            if (rig == null || fittedSword == null || after >= SwordSettle) return;
+            var forearm = rig.Bone("forearm.r");
+            var hand = rig.Bone("hand.r");
+            var weapon = fittedSword;
+            var mesh = weapon.GetComponent<MeshFilter>()?.sharedMesh;
+            if (forearm == null || hand == null || mesh == null) return;
 
-                var arc = (float)t.swing.arc;
-                // Hold the endpoint on contact, then kick the blade back toward
-                // the side it came from. A miss carries all the way through.
-                float recovery = Mathf.Clamp01(after / SwordSettle);
-                float recoil = t.swing.reason == "end" ? 0f :
-                    Mathf.Sin(Mathf.PI * recovery) * Mathf.Min(14f, head);
-                var radial = Direction(t.forward, t.right, AngleAt(t.rightToLeft, arc, head - recoil));
-                float reach = TrailOuter - Mathf.Sin(Mathf.PI * recovery) * (t.swing.reason == "end" ? .08f : .23f);
-                Vector3 tip = feet + Vector3.up * (Chest - TrailDroop) + radial * reach;
+            float arc = (float)t.swing.arc;
+            float recovery = Mathf.Clamp01(after / SwordSettle);
+            bool contact = t.swing.reason != "end";
+            float settleBeat = Mathf.Sin(Mathf.PI * Mathf.Pow(recovery, .65f));
+            float angle = AngleAt(t.rightToLeft, arc, head);
+            float sign = t.rightToLeft ? 1 : -1;
+            float deflection = (contact ? Mathf.Min(13, head) : -8f) * settleBeat;
+            var radial = Direction(t.forward, t.right, angle + sign * deflection);
+            float reach = TrailOuter - settleBeat * (contact ? .23f : .03f);
+            var tip = feet + Vector3.up * (Chest - TrailDroop - (contact ? 0 : .10f * settleBeat)) + radial * reach;
 
-                // +Y is the blade's length axis; turn it outward and across
-                // the view, instead of yawing an upright sword around the eye.
-                Vector3 along = (radial + Vector3.down * .12f).normalized;
-                Vector3 normal = Vector3.Cross(Vector3.up, along).normalized;
-                var aimed = Quaternion.LookRotation(normal, along);
-                Vector3 localTip = new Vector3(mesh.bounds.center.x, mesh.bounds.max.y, mesh.bounds.center.z);
-                // Match the advancing bright edge while the strike is active.
-                // Only the recovery blends back to the engine's normal pose.
-                float weight = 1f - Mathf.SmoothStep(0f, 1f, recovery);
-                var goal = Quaternion.Slerp(weapon.rotation, aimed, weight);
-                Vector3 targetTip = Vector3.Lerp(weapon.TransformPoint(localTip), tip, weight);
-                var delta = goal * Quaternion.Inverse(weapon.rotation);
-                forearm.rotation = delta * forearm.rotation;
-                forearm.position += targetTip - weapon.TransformPoint(localTip);
-                return;
-            }
+            // Wind-up starts low and wide. The grip punches forward and
+            // crosses the center before the wrist rolls through the finish.
+            // Keep the path in the original swing's frame, not the player's
+            // new aim if they look away while the swing is in flight.
+            float phase = Mathf.Clamp01(head / arc);
+            float cross = Mathf.SmoothStep(1, -1, phase) * sign;
+            float drive = Mathf.Sin(Mathf.PI * phase);
+            var guide = feet + Vector3.up * (EyeHeight - .49f - (contact ? 0 : .11f * settleBeat))
+                + t.right * (.60f * cross - (contact ? 0 : .14f * sign * settleBeat))
+                + t.forward * (.68f + .24f * drive - (contact ? .19f * settleBeat : 0));
+            var along = (tip - guide).normalized;
+            var normal = Vector3.Cross(Vector3.up, along).normalized;
+            if (normal.sqrMagnitude < .0001f) normal = t.forward;
+            var aimed = Quaternion.AngleAxis(sign * Mathf.Lerp(-26, 52, phase), along)
+                * Quaternion.LookRotation(normal, along);
+            var localTip = new Vector3(mesh.bounds.center.x, mesh.bounds.max.y, mesh.bounds.center.z);
+            float weight = 1f - Mathf.SmoothStep(0, 1, recovery);
+            if (t.stopAt > .06f) weight *= Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / .035f));
+
+            // Aim the forearm toward the hand from low on the right, then
+            // rotate the wrist separately. Translating the connected arm
+            // after that keeps the grip in the palm and the tip on the trail.
+            var originalTip = weapon.TransformPoint(localTip);
+            var originalWeapon = weapon.rotation;
+            var goal = Quaternion.Slerp(originalWeapon, aimed, weight);
+            var rotatedTipOffset = aimed * Vector3.Scale(localTip, weapon.lossyScale);
+            var grip = tip - rotatedTipOffset;
+            var elbow = feet + Vector3.up * (EyeHeight - .79f)
+                + t.right * .20f + t.forward * .10f;
+            var forearmUp = (elbow - grip).normalized;
+            var forearmForward = Vector3.ProjectOnPlane(t.forward, forearmUp).normalized;
+            if (forearmForward.sqrMagnitude > .0001f)
+                forearm.rotation = Quaternion.Slerp(forearm.rotation,
+                    Quaternion.LookRotation(forearmForward, forearmUp), weight);
+            hand.rotation = goal * Quaternion.Inverse(weapon.rotation) * hand.rotation;
+            forearm.position += Vector3.Lerp(originalTip, tip, weight) - weapon.TransformPoint(localTip);
         }
 
         // ------------------------------------------------------------ trail
