@@ -69,7 +69,7 @@ function arm(p, def, slot = 'kit0.mainHand') {
   assert.equal(db.item.id.find(it.id).slot, slot, def + ' in ' + slot)
 }
 const north = {ax:0, az:1_000_000}, south = {ax:0, az:-1_000_000}, east = {ax:1_000_000, az:0}, west = {ax:-1_000_000, az:0}
-const guard = (p, face, up = true) => api.setBlocking(p, {blocking:up, ...face})
+const guard = (p, face, up = true) => api.setGuard(p, {blocking:up, ...face})
 const swing = (p, face) => {
   later()
   api.swingIntent(p, {sequence:me(p).actionSeq + 1, ...face, strafe:0})
@@ -115,7 +115,7 @@ goTo(b, bx, bz); goTo(a, bx, bz - 1)
 guard(b, south)
 rolls.push(0)
 let row = swing(a, north)
-assert.deepEqual([row.hits, row.blocked], [1, 1], 'the blade met the shield')
+assert.equal(row.hits, 1, 'the blade met the shield')
 assert.equal(me(b).health, rules.initialPlayerHealth, 'a front strike into the shield deals nothing')
 assert.equal(hitOf(b), undefined, 'and no reaction, even on a roll of 0')
 assert.deepEqual(rolls.splice(0), [0], 'no reaction was rolled')
@@ -124,14 +124,25 @@ assert.deepEqual([blockOf(b).seq, blockOf(b).by, blockOf(b).cause, blockOf(b).sw
 row = swing(a, north)
 assert.equal(blockOf(b).seq, 2, 'each strike is one block'); assert.equal(blockOf(b).swing, row.seq)
 
+// A tab on an older build raises with the one-argument setBlocking: the
+// shield goes up with no facing, so the strike lands, and it lowers again.
+guard(b, south, false)
+api.setBlocking(b, {blocking:true})
+assert.equal(stance(b).blocking, true, 'the older call still raises the shield')
+row = swing(a, north)
+assert.equal(me(b).health, rules.initialPlayerHealth - 1, 'with no facing it blocks nothing')
+api.setBlocking(b, {blocking:false})
+assert.equal(stance(b).blocking, false, 'and the older call lowers it')
+heal(b)
+
 // From behind: it lands. Lowered: it lands.
 guard(b, north)
 row = swing(a, north)
-assert.equal(row.blocked, 0); assert.equal(me(b).health, rules.initialPlayerHealth - 1, 'struck from behind')
+assert.equal(me(b).health, rules.initialPlayerHealth - 1, 'struck from behind')
 heal(b)
 guard(b, south, false)
 row = swing(a, north)
-assert.equal(row.blocked, 0); assert.equal(me(b).health, rules.initialPlayerHealth - 1, 'struck with the shield lowered')
+assert.equal(me(b).health, rules.initialPlayerHealth - 1, 'struck with the shield lowered')
 assert.equal(blockOf(b).seq, 2)
 
 // A flinch, stagger or knockdown from a hit the shield didn't take (from
@@ -156,4 +167,4 @@ for (const [r, state] of [[0.25, 'flinch'], [0.1, 'stagger'], [0.01, 'knockdown'
 }
 
 console.log('PASS guard: a front strike into a raised shield deals nothing, rolls nothing and keeps the guard, one block per strike; ' +
-  'from behind or lowered it lands; flinch, stagger and knockdown drop the guard and refuse it until recovery; arrows are never blocked')
+  'from behind or lowered it lands; flinch, stagger and knockdown drop the guard and refuse it until recovery; arrows are never blocked; the one-argument setBlocking of older builds still raises and lowers, with no facing')
