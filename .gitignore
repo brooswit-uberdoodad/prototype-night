@@ -4,3 +4,6 @@
 /UserSettings/
 /Build/
 /Builds/
+
+# Python bytecode from the generator tools
+__pycache__/

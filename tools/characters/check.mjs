@@ -2,8 +2,8 @@
 // Checks Prototype Night's character set (Assets/Resources/PrototypeNightCharacters.json,
 // written by tools/characters/build.py) against the engine's format: every
 // reference resolves, every model's layers are a full box, every world character
-// matches the base rig, and the boots swap both feet on every rig that has feet
-// and nothing else.
+// (spawned NPCs included) matches the base rig, every spawn-list creature has a
+// kind, and the boots swap both feet on every rig that has feet and nothing else.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -81,6 +81,16 @@ for (const k of kinds.values()) {
   for (const id of [...(k.worn ?? []), k.mainHand, k.offHand]) assert(!id || items.has(id), `kind ${k.kind} item ${id}`)
 }
 for (const kind of ['player', 'creature', 'viewmodel']) assert(kinds.has(kind), `kind ${kind}`)
+
+// Spawned NPCs: every creature a spawn list names has its own kind
+// ('npc:<creature>', what the engine draws it with), and the default 'npc'
+// kind covers anything else. NPC kinds are world characters, so the base-rig
+// check below holds them to the same skeleton as the player.
+const worldPack = JSON.parse(readFileSync(new URL('../../server/world.json', import.meta.url), 'utf8'))
+assert(kinds.has('npc'), 'default npc kind')
+for (const [list, spawns] of Object.entries(worldPack.spawnLists ?? {}))
+  for (const entry of spawns.entries ?? []) assert(kinds.has(`npc:${entry.creature}`), `spawn list ${list} creature ${entry.creature} has no npc kind`)
+for (const k of kinds.values()) if (k.kind.startsWith('npc')) assert(k.rig !== 'viewmodel', `${k.kind} uses the first-person rig`)
 
 // One base rig: every character in the world (not the first-person arms)
 // shares the same skeleton, part slots, sockets and animation states. Only
