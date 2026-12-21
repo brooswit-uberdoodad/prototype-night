@@ -11,7 +11,41 @@ namespace PrototypeNight
     // no colliders and no change to generation or movement.
     public sealed class PrototypeNightLandmarks : MonoBehaviour
     {
-        static Material material;
+        static Material material, masonry;
+        static readonly Dictionary<int, ArtBox[]> Visuals = new Dictionary<int, ArtBox[]>();
+
+        [System.Serializable] sealed class ArtBox
+        {
+            public float x, z, width, depth, height, @base;
+            public int rgb;
+        }
+        [System.Serializable] sealed class PropArt
+        {
+            public int id;
+            public ArtBox[] boxes;
+        }
+        [System.Serializable] sealed class PropArtCatalog { public PropArt[] props; }
+
+        static void LoadArt()
+        {
+            if (Visuals.Count != 0) return;
+            var asset = Resources.Load<TextAsset>("PrototypeNightPropArt");
+            if (asset == null) return;
+            foreach (var art in JsonUtility.FromJson<PropArtCatalog>(asset.text).props ?? System.Array.Empty<PropArt>())
+                if (art.boxes != null) Visuals[art.id] = art.boxes;
+        }
+
+        // Match the server's quarter turns: (x,z) -> (-z,x).
+        static Vector2 Turn(float x, float z, int turns)
+        {
+            switch (turns & 3)
+            {
+                case 1: return new Vector2(-z, x);
+                case 2: return new Vector2(-x, -z);
+                case 3: return new Vector2(z, -x);
+                default: return new Vector2(x, z);
+            }
+        }
 
         public static void Install()
         {
@@ -24,11 +58,19 @@ namespace PrototypeNight
             if (world == null) return;
             if (material == null) material = Resources.Load<Material>("PrototypeNightLandmarks");
             if (material == null) return;
+            LoadArt();
+            if (masonry == null) masonry = Resources.Load<Material>("PrototypeNightMasonry");
             world.Placed += Draw;
         }
 
         static void Draw(ChunkData chunk, Transform tile, IReadOnlyDictionary<int, TileDefinition> definitions)
         {
+            // StreamedWorld has already added its cube renderer before Placed.
+            // Only that renderer gets masonry; the terrain and character rigs
+            // retain their own materials and all colliders remain untouched.
+            var cubes = tile.Find("Cubes");
+            if (cubes != null && masonry != null && cubes.TryGetComponent<MeshRenderer>(out var stone))
+                stone.sharedMaterial = masonry;
             var mesh = Build(chunk, definitions);
             if (mesh == null) return;
             var child = new GameObject("Landmarks");
@@ -54,6 +96,17 @@ namespace PrototypeNight
                 int x = p.x - chunk.cx * size, z = p.z - chunk.cz * size;
                 float y = chunk.heights[z * (size + 1) + x];
                 bool turn = (p.turns & 1) != 0;
+                if (Visuals.TryGetValue(p.id, out var painted))
+                {
+                    foreach (var box in painted)
+                    {
+                        var offset = Turn(box.x, box.z, p.turns);
+                        var color = new Color32((byte)(box.rgb >> 16), (byte)(box.rgb >> 8), (byte)box.rgb, 255);
+                        Box(points, tints, indices, new Vector3(x + offset.x, y + box.@base, z + offset.y),
+                            turn ? box.depth : box.width, turn ? box.width : box.depth, box.height, color);
+                    }
+                    continue;
+                }
                 foreach (var box in d.boxes)
                 {
                     var color = new Color32((byte)(box.rgb >> 16), (byte)(box.rgb >> 8), (byte)box.rgb, 255);

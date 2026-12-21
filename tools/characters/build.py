@@ -15,6 +15,8 @@ import json
 import sys
 from pathlib import Path
 
+from art_pass import refine
+
 V = 1 / 16  # world units per voxel
 
 PALETTE = {
@@ -184,6 +186,8 @@ c_shin_r = add(Model('creature_shin_r', 4, 5, 4, [2, 5, 2]).fill('c').fill('C', 
 add(c_shin_r.mirror('creature_shin_l'))
 c_foot_r = add(Model('creature_foot_r', 5, 2, 6, [2.5, 2, 2]).fill('C').fill('k', y0=0, y1=0, z0=5))
 add(c_foot_r.mirror('creature_foot_l'))
+
+refine(models, PALETTE, Model)
 
 # ---------------------------------------------------------------- rigs
 def bone(name, parent, pivot, rest=(0, 0, 0)):
@@ -422,6 +426,7 @@ clips = [
 
 # ---------------------------------------------------------------- items and kinds
 items = [
+    {'id': 'helmet', 'parts': [{'part': 'head', 'model': 'helm_expedition'}]},
     {'id': 'boots_leather', 'parts': [{'part': 'foot.l', 'model': 'boot_leather_l'}, {'part': 'foot.r', 'model': 'boot_leather_r'}]},
     {'id': 'boots_iron', 'parts': [{'part': 'foot.l', 'model': 'boot_iron_l'}, {'part': 'foot.r', 'model': 'boot_iron_r'}]},
     {'id': 'quiver_basic', 'parts': [{'part': 'quiver', 'model': 'quiver'}]},

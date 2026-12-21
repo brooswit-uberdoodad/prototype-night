@@ -12,6 +12,14 @@ A small game that exercises the [Static Void](https://github.com/brooswit-uberdo
 - **Controls:** `Assets/Scripts/PrototypeNightControls.cs` names the inputs: Space jumps, C crouches (the engine's first-person player reads them; only C in the web build and the desktop app that wraps it, since in a browser Ctrl+W closes the tab; Left Ctrl also works in the Unity editor) the left mouse button swings or shoots, the right mouse button holds a shield up and B bashes. `node tools/controls/check.mjs [ENGINE_CHECKOUT]` checks that no input does another's job.
 - **Playtester goals:** `Assets/Resources/PlaytestGoals.json` is this milestone's goal list for the engine's opt-in goals panel (G): the climbable tower (version 2). `Assets/Resources/PlaytestGoalsMovement.json` is the jump, crouch, mantle, climbing and attack-input list (version 4), `Assets/Resources/PlaytestGoalsItems.json` is the items-and-kits list, and `Assets/Resources/PlaytestGoalsCombat.json` is the melee combat list (sword contact, miss and wall, shield, bash, kick, reactions, axe Pierce and Cleave). The tower list loads by default; with the panel open, the Goal list buttons under it switch between Tower, Combat and Movement (`Assets/Scripts/PrototypeNightGoalLists.cs`), the choice stays on the device, and each list keeps its own progress. The items list is kept for its own milestone and not offered. A new milestone ships a new list with a higher `version`.
 
+## Art direction
+
+**Dusk Expedition** gives the adventurer dyed quilted cloth, brass hardware and a field helmet, and the Mossback amber eyes, bone tusks and shale-green hide. First- and third-person arms share the same bracers. Blade edges, grips, fletching and the painted shield are separate voxel details. The character generator still owns the existing rigs, sockets and clips.
+
+- Edit `tools/characters/art_pass.py` for the paint and detail plates, then run `python3 tools/characters/build.py`.
+- Edit `tools/art/build-props.py` for the 13 landmark models, then run it to regenerate `PrototypeNightPropArt.json`. These boxes are client visuals; `PrototypeNightTiles.json` still owns collision geometry and generation. The tower stone uses the separate masonry material.
+- Both generators support `--check`. Run `node tools/characters/check.mjs` for rig/item references and `python3 tools/art/render-sheet.py art.png` for an offline visual proof (Pillow required).
+
 ## Playing
 
 The web page's host and join links start a session; the desktop app's menu does the same for solo and LAN. Move with WASD and the mouse.
