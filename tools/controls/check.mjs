@@ -107,6 +107,16 @@ const rules = read('server/rules.ts')
 assert.match(rules, /export function validLoadout\(_choice:number\) \{ return false; \}/, 'the server still takes loadout picks')
 assert.match(rules, /export function equipmentFor\([^)]*\) \{ return ''; \}/, 'loadouts still carry a weapon')
 
+// First-person timing is independent of the server's unchanged 20 ms cut.
+const feel = read('Assets/Scripts/PrototypeNightCombatFeel.cs')
+assert.match(feel, /var head = t\.smear \? stopProgress :/, 'the swipe starts fully extended to the confirmed stop')
+assert.match(feel, /PoseViewRelease\(viewRig, t, origin, stopProgress,\s*t\.smearFrame < 0 \? 0 : visualAge\)/,
+  'first-person melee renders the finish pose on its first release frame, even after a slow frame')
+assert.match(feel, /DrawTrail\(t, t\.origin, stopProgress, 1\);[\s\S]*DrawTrail\(t, t\.origin, stopProgress, 1 - visualAge \/ SwipeFlashSeconds\)/,
+  'the already-complete swipe stays at the launch point while fading')
+assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/,
+  'recovery first lowers the weapon out of the sweep instead of tracking the arc back')
+
 // The player is given exactly these movement keys.
 const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
 for (const [field, constant] of [['jumpKey', 'Jump'], ['crouchKey', 'Crouch'], ['crouchKeyAlt', 'CrouchAlt']])
