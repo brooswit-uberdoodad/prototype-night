@@ -2589,6 +2589,7 @@
    "name": "mossback.counter",
    "length": 0.38,
    "loop": false,
+   "active": 0.13,
    "tracks": [
     {
      "bone": "spine",
@@ -3139,6 +3140,7 @@
    "name": "attack",
    "length": 0.45,
    "loop": false,
+   "active": 0.28,
    "tracks": [
     {
      "bone": "arm.r",
@@ -4612,6 +4614,7 @@
    "name": "swing_rl",
    "length": 0.45,
    "loop": false,
+   "active": 0.35,
    "tracks": [
     {
      "bone": "arm.r",
@@ -4665,6 +4668,7 @@
    "name": "swing_lr",
    "length": 0.45,
    "loop": false,
+   "active": 0.35,
    "tracks": [
     {
      "bone": "arm.r",
@@ -4718,6 +4722,7 @@
    "name": "view.swing_rl",
    "length": 0.45,
    "loop": false,
+   "active": 0.25,
    "tracks": [
     {
      "bone": "forearm.r",
@@ -4807,6 +4812,7 @@
    "name": "view.swing_lr",
    "length": 0.45,
    "loop": false,
+   "active": 0.25,
    "tracks": [
     {
      "bone": "forearm.r",

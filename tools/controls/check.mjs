@@ -53,26 +53,33 @@ assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(Proto
 for (const call of ['Shoot()', 'Swing()', 'Bash()'])
   assert.equal(encounter.split(call).length - 1, 2, `${call} is reached only from its input`)
 assert.match(encounter, /if \(Ranged\) Shoot\(\); else Swing\(\);/)
-// Telegraphed melee: the press readies (a wind-up everyone sees), letting go
-// swings exactly once, and holding never repeats. A readied swing is dropped,
-// never fired later, when the pointer or focus goes, a panel opens or the
-// weapon in hand changes.
-assert.match(controls, /Releases\(bool attackUp, bool held\) => attackUp && held;/, 'only a held swing is released')
-assert.match(controls, /CancelsAttack\(bool held, bool captured, bool focused, bool sameWeapon\) =>\s*held && \(!captured \|\| !focused \|\| !sameWeapon\);/,
-  'a lost pointer, lost focus or a new weapon drops a readied swing')
-assert(encounter.includes('PrototypeNightControls.Releases(Input.GetKeyUp(PrototypeNightControls.Attack), attackHeld)) Release();'),
-  'letting go of the attack input releases the readied swing')
-assert.equal(encounter.split('Release()').length - 1, 2, 'Release() is reached only from letting go')
-assert(encounter.includes('PrototypeNightControls.CancelsAttack(Armed, captured, focused, Wielded == heldWeapon)) CancelAttack();'))
-assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[^}]*CancelAttack\(\);\s*return;/, 'opening a panel drops a readied swing')
-assert.match(encounter, /OnApplicationFocus\(bool hasFocus\)[\s\S]*?if \(!hasFocus[^)]*\) CancelAttack\(\);/, 'losing focus drops a readied swing')
-assert(/session\.SendWindUp\(/.test(encounter) && /session\.SendReleaseAttack\(/.test(encounter) && /session\.SendCancelAttack\(\)/.test(encounter))
-assert(!/session\.SendSwing\(/.test(encounter), 'a press swings at once')
+// Telegraphed melee, one press: the press commits one attack (a wind-up
+// everyone sees, then the fast cut lands by itself), holding keeps attacking,
+// and letting go stops the next one; PrototypeNightMeleeInput decides, and
+// tools/controls/melee-check.sh runs it against a model of the server. The
+// held loop ends, dropping anything buffered, when the pointer or focus goes,
+// a panel opens, the player goes down or the weapon in hand changes. Bows
+// never come through it: they shoot on the press as before.
+const melee = read('Assets/Scripts/PrototypeNightMeleeInput.cs')
+assert(!/Releases\(|CancelsAttack\(/.test(controls), 'the old hold-to-ready helpers are gone')
+assert(!/session\.SendReleaseAttack\(/.test(encounter), 'letting go no longer releases a swing')
+assert(!/GetKeyUp\(PrototypeNightControls\.Attack\)/.test(encounter), 'the swing never waits for the button to come up')
+assert(encounter.includes('var act = melee.Frame(Time.unscaledTime, swingPressed, Input.GetKey(PrototypeNightControls.Attack), captured, focused,'),
+  'every frame hands the press, the held button and the pointer state to the melee input')
+assert(encounter.includes('me.health > 0, Ranged ? null : Wielded, seq, phase);'), 'a bow or nothing drawn never repeats a swing')
+assert.equal(encounter.split('melee.Frame(').length - 1, 1, 'one place runs the melee input')
+assert.match(encounter, /private void Swing\(\)\s*\{\s*if \(Wielded == null\) return;\s*swingPressed = true;\s*\}/, 'a press only marks the press')
+assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[^}]*LoseAttack\(\);\s*return;/, 'opening a panel ends the loop')
+assert.match(encounter, /OnApplicationFocus\(bool hasFocus\)[\s\S]*?if \(!hasFocus[^)]*\) LoseAttack\(\);/, 'losing focus ends the loop')
+assert.match(encounter, /SendWindUp\(NextSeq\(\), View\.forward, 0\)/, 'a press sends no strafe: movement never picks the side')
+assert(/session\.SendCancelAttack\(\)/.test(encounter))
+assert.match(melee, /if \(!captured \|\| !focused \|\| !alive \|\| wielded == null \|\| \(weapon != null && wielded != weapon\)\)\s*return Lose\(/,
+  'a lost pointer or focus, going down, nothing drawn or a new weapon ends the loop')
 // Every action is numbered by PrototypeNightSequence (tools/controls/sequence-check.sh
 // runs it against a model of the server), never straight from the snapshot.
 assert(encounter.includes('uint NextSeq() => sequence.Next(me.actionSeq, Time.unscaledTime);'), 'actions are numbered by PrototypeNightSequence')
 assert(!/me\.actionSeq \+ 1/.test(encounter), 'no action counts on the snapshot alone')
-assert.equal(encounter.split('GetKeyDown(PrototypeNightControls.Attack)').length - 1, 1, 'only a new press readies a swing (no hold-to-repeat)')
+assert.equal(encounter.split('GetKeyDown(PrototypeNightControls.Attack)').length - 1, 1, 'only a new press starts an attack; holding repeats through the melee input')
 // The melee swing is the engine's sweep, never the old one-cell attack choice.
 assert(!/Send\(Attack\)|SendActionIntent\([^)]*, 0\)/.test(encounter), 'the fight still sends the old attack choice')
 assert.equal(encounter.split('PrototypeNightControls.Blocks(').length - 1, 1, 'one place decides the shield')
@@ -146,4 +153,4 @@ if (engine) {
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
   assert.match(player, /\(Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), ${keys.attack} swings or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)

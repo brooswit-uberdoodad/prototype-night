@@ -21,6 +21,30 @@ for (const id of ['sword', 'knife', 'mace', 'handaxe', 'battleaxe', 'greatsword'
   assert.deepEqual(r.primaryAction({x:0, z:0, equipment:id}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n}, `the ${id} hits`)
 }
 assert.equal(r.items.katana.twoHandedEquipment, 'katana')
+// Every weapon that swings has its own wind-up, cut and recovery. Weight is
+// in the wind-up and recovery: light blades quickest, one-handed weapons in
+// the middle, two-handed weapons slowest. The cut itself stays a quick woosh
+// (at most 150 ms) and shorter than either side of it.
+const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace'], heavy = ['greatsword', 'battleaxe']
+const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow'].includes(d.equipment)).map(([id]) => id)
+assert.deepEqual([...swinging].sort(), [...light, ...oneHanded, ...heavy].sort(), 'every swing-capable weapon is classed')
+const ms = v => Number(v) / 1000
+for (const id of swinging) {
+  const t = r.items[id].swing
+  assert(t && typeof t.windupMicros === 'bigint' && typeof t.activeMicros === 'bigint' && typeof t.recoveryMicros === 'bigint', `the ${id} has swing timing`)
+  assert(ms(t.activeMicros) >= 40 && ms(t.activeMicros) <= 150, `the ${id}'s cut is quick (${ms(t.activeMicros)} ms)`)
+  assert(t.activeMicros < t.windupMicros && t.activeMicros < t.recoveryMicros, `the ${id}'s weight is in its wind-up and recovery`)
+}
+for (const id of ['bow', 'longbow', 'shield']) assert.equal(r.items[id].swing, undefined, `the ${id} doesn't swing`)
+const longest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.windupMicros)))
+const shortest = ids => Math.min(...ids.map(id => ms(r.items[id].swing.windupMicros)))
+assert(longest(light) < shortest(oneHanded), 'light blades wind up quicker than one-handed weapons')
+assert(longest(oneHanded) < shortest(heavy), 'one-handed weapons wind up quicker than two-handed ones')
+const slowest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
+const quickest = ids => Math.min(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
+assert(slowest(light) < quickest(oneHanded) && slowest(oneHanded) < quickest(heavy), 'recovery follows the same order')
+assert.equal(r.sweep, undefined, 'no shared sweep wind-up: each weapon times its own')
+assert(r.counterActiveMicros > 0n && r.counterActiveMicros < r.counterWindupMicros, 'the creature\'s cut is short beside its tell')
 assert.equal(r.primaryAction({x:0, z:0, equipment:'shield'}, creature(1, 0), ground), 3, 'a shield alone doesn\'t hit')
 const bow = r.projectile({x:0, z:0, equipment:'bow'})
 assert(bow && bow.speed > 0 && bow.range > 0 && bow.damage === 1 && bow.cooldownMicros > 0n)
@@ -151,6 +175,15 @@ for (const goal of combat.goals) {
   if (goal.kind === 'event') assert(raised.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing raises`)
   assert(!/Space/.test(goal.prompt) || /never|only jumps|doesn't/.test(goal.prompt), `${goal.id} asks for Space to fight`)
 }
+// One press swings and holding repeats, alternating whatever the movement, so
+// the old goal (A and D force the side) is gone, and the list's version moved
+// on so a pass saved against it can't count for the new one.
+assert(combat.version >= 2, 'the combat list has a new version for press-to-swing')
+assert(!combat.goals.some(g => g.id === 'alternate'), 'the old strafing-picks-the-side goal is gone')
+assert(!combat.goals.some(g => /strafing picks|every swing goes/i.test(g.title + ' ' + (g.prompt ?? ''))), 'no goal says movement picks the side')
+const tapHold = combat.goals.find(g => g.id === 'tap-hold-alternate')
+assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) && /A and D/.test(tapHold.prompt) && /Let go/.test(tapHold.prompt),
+  'the goal asks for a tap, a hold while switching strafe, then letting go')
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
 // Tower stays the default list; Combat and Movement are picked under the open panel, never in its place.
@@ -182,4 +215,4 @@ assert(bootstrap.includes('PrototypeNightGoalLists.Install();') && !bootstrap.in
 const encounter = readFileSync(new URL('../Assets/Scripts/PrototypeNightEncounter.cs', import.meta.url), 'utf8')
 const swung = encounter.slice(encounter.indexOf('void Swung('), encounter.indexOf('static void Forget('))
 assert(swung.includes('var weapon = w.weapon;') && !swung.includes('Wielded'), 'a swing is reported under the drawn weapon, not the one that swung')
-console.log('PASS playtest goals tick only on confirmed events, item looks match item data')
+console.log('PASS playtest goals tick only on confirmed events, item looks match item data, per-weapon swing timing in weight order')
