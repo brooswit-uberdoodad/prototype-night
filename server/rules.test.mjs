@@ -15,6 +15,13 @@ assert.equal(r.primaryAction({x:0, z:0, equipment:'sword'}, creature(2, 0), grou
 // Bows don't swing, even next to the creature: they shoot arrows the server
 // flies, so walls and range are the engine's to check.
 assert.equal(r.primaryAction({x:0, z:0, equipment:'bow'}, creature(1, 0), ground), 3)
+// Each melee weapon swings under its own name, so a confirmed swing says which one.
+for (const id of ['sword', 'knife', 'mace', 'handaxe', 'battleaxe', 'greatsword', 'katana']) {
+  assert.equal(r.items[id].equipment, id, `the ${id} swings as ${id}`)
+  assert.deepEqual(r.primaryAction({x:0, z:0, equipment:id}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n}, `the ${id} hits`)
+}
+assert.equal(r.items.katana.twoHandedEquipment, 'katana')
+assert.equal(r.primaryAction({x:0, z:0, equipment:'shield'}, creature(1, 0), ground), 3, 'a shield alone doesn\'t hit')
 const bow = r.projectile({x:0, z:0, equipment:'bow'})
 assert(bow && bow.speed > 0 && bow.range > 0 && bow.damage === 1 && bow.cooldownMicros > 0n)
 assert.equal(bow.pierce ?? 0, 0, 'the plain bow stops at its first target')
@@ -146,4 +153,16 @@ for (const goal of combat.goals) {
 }
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
+// Tower stays the default list; Combat is picked under the open panel, never in its place.
+const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
+const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat']], 'the lists offered, Tower first')
+for (const [, resource] of offered) readFileSync(new URL(`../Assets/Resources/${resource}.json`, import.meta.url))
+const bootstrap = readFileSync(new URL('../Assets/Scripts/PrototypeNightBootstrap.cs', import.meta.url), 'utf8')
+assert(bootstrap.includes('PrototypeNightGoalLists.Install();') && !bootstrap.includes('PlaytestGoals.Install('),
+  'the game installs the goals panel through the list chooser')
+// A combat line and its goal evidence name the weapon the server swung.
+const encounter = readFileSync(new URL('../Assets/Scripts/PrototypeNightEncounter.cs', import.meta.url), 'utf8')
+const swung = encounter.slice(encounter.indexOf('void Swung('), encounter.indexOf('static void Forget('))
+assert(swung.includes('var weapon = w.weapon;') && !swung.includes('Wielded'), 'a swing is reported under the drawn weapon, not the one that swung')
 console.log('PASS playtest goals tick only on confirmed events, item looks match item data')

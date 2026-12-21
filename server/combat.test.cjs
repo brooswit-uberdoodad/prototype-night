@@ -138,6 +138,7 @@ assert.equal(creature().health, 3)
 arm('battleaxe'); face()
 const axe = swing()
 assert.equal(axe.hits, 1)
+assert.equal(axe.weapon, 'battleaxe', 'the swing names the battle axe')
 assert(axe.arc > swordArc, `the battle axe arc (${axe.arc}) is wider than the sword's (${swordArc})`)
 arm('handaxe'); face()
 assert.equal(swing().arc, swordArc, 'the hand axe pierces but sweeps the sword\'s arc')
@@ -146,8 +147,19 @@ assert.equal(swing().arc, swordArc, 'the hand axe pierces but sweeps the sword\'
 arm('mace'); face()
 const mace = swing()
 assert.equal(mace.hits, 1)
+assert.equal(mace.weapon, 'mace', 'the swing names the mace')
 assert.equal(seen.at(-1).impact, 1, 'a mace hit carries Impact 1')
 assert.equal(seen.at(-1).damage, 1, 'and the same one point of damage')
+
+// The swing row keeps the weapon that swung after the kit changes: the
+// client reports this confirmed weapon, not whatever is drawn when it arrives.
+const sent = swing()
+assert.equal(sent.weapon, 'mace')
+arm('katana')
+assert.equal(swingRow().weapon, 'mace', 'a kit change after the swing leaves its weapon as it was')
+assert.equal(swingRow().seq, sent.seq)
+face()
+assert.equal(swing().weapon, 'katana', 'the next swing names the katana')
 
 // The Bash control. A shield in kit 1's off hand: right mouse raises it, and
 // B is a shield bash (no shove). A roll of 0 lands the worst reaction.
@@ -186,5 +198,5 @@ swing()
 assert.equal(creature().health, 3, 'a holstered kit swings nothing')
 
 console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once, alternates sides and ' +
-  'follows strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; B is a shield bash ' +
+  'follows strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
   'while blocking and a shoving kick otherwise; holstering lowers the shield')

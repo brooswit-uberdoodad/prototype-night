@@ -179,7 +179,9 @@ namespace PrototypeNight
                 bool known = swingSeq.TryGetValue(w.identity, out var before);
                 swingSeq[w.identity] = w.seq;
                 if (frame.initial || (known && w.seq == before) || w.identity != session.Identity) continue;
-                var weapon = Wielded ?? w.weapon;
+                // The weapon the server swung, not the one drawn now: a kit can
+                // change while the confirmation is on its way.
+                var weapon = w.weapon;
                 var result = w.hits > 0 ? "contact" : w.reason == "wall" ? "wall" : "miss";
                 if (result == "contact") Show(w.hits == 1 ? $"Contact: {weapon} hit 1" : $"Contact: {weapon} hit {w.hits}", Contact);
                 else if (result == "wall") Show("Wall: the blade stopped on it", Wall);

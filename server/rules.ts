@@ -60,12 +60,14 @@ export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { ret
 
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
+// A melee weapon: an item that swings under its own name (every one but the bows).
+const melee = (held:string) => items[held]?.equipment === held && !(held in bows);
 
 // The old one-cell attack (actionIntent). The client swings with the melee
 // sweep (sweepHit below) instead; this stays for the engine's legacy path.
 export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {health:number}, _ground:Ground):Hit {
   const held = weapon(player.equipment);
-  if (held === 'sword' && adjacent(player, entity))
+  if (melee(held) && adjacent(player, entity))
     return {health:entity.health-1, cooldownMicros:500_000n};
   return entity.health;
 }
@@ -94,7 +96,7 @@ export function encounterRequest(choice:number) {
 // Items (Static Void's network/world/README.md, "Items and weapon kits"). The
 // engine owns pick up, drop, slots and grip rules; this is only what exists.
 // equipment is the name the rules see while the item is drawn in the main
-// hand: every blade, axe and the mace fights as 'sword' for now. pierce N
+// hand: each weapon's own id, so a confirmed swing names the item that swung. pierce N
 // passes through N targets and stops at the next (Pierce 0 hits one); cleave
 // widens the melee swing past the narrow front arc, 20 degrees each, without
 // more reach or more hits. impact is the Impact a drawn weapon adds to every
@@ -108,13 +110,13 @@ export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
   sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword'},
-  knife:      {hand:'one', dual:true, equipment:'sword'},
+  knife:      {hand:'one', dual:true, equipment:'knife'},
   shield:     {hand:'off', block:true},
-  mace:       {hand:'one', equipment:'sword', impact:1},
-  handaxe:    {hand:'one', equipment:'sword', pierce:1},
-  battleaxe:  {hand:'two', equipment:'sword', pierce:3, cleave:2},
-  greatsword: {hand:'two', equipment:'sword', pierce:1, cleave:1},
-  katana:     {hand:'versatile', equipment:'sword', twoHandedEquipment:'sword', pierce:1},
+  mace:       {hand:'one', equipment:'mace', impact:1},
+  handaxe:    {hand:'one', equipment:'handaxe', pierce:1},
+  battleaxe:  {hand:'two', equipment:'battleaxe', pierce:3, cleave:2},
+  greatsword: {hand:'two', equipment:'greatsword', pierce:1, cleave:1},
+  katana:     {hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1},
   bow:        {hand:'two', equipment:'bow'},
   longbow:    {hand:'two', equipment:'longbow', pierce:1},
   // The quiver is a worn slot and a look, never an ammunition count: bows
