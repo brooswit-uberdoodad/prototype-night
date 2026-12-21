@@ -1,8 +1,9 @@
 // node tools/characters/check.mjs [path]
 // Checks Prototype Night's character set (Assets/Resources/PrototypeNightCharacters.json,
 // written by tools/characters/build.py) against the engine's format: every
-// reference resolves, every model's layers are a full box, and the boots swap
-// both feet on every rig that has feet and nothing else.
+// reference resolves, every model's layers are a full box, every world character
+// matches the base rig, and the boots swap both feet on every rig that has feet
+// and nothing else.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -80,6 +81,18 @@ for (const k of kinds.values()) {
   for (const id of [...(k.worn ?? []), k.mainHand, k.offHand]) assert(!id || items.has(id), `kind ${k.kind} item ${id}`)
 }
 for (const kind of ['player', 'creature', 'viewmodel']) assert(kinds.has(kind), `kind ${kind}`)
+
+// One base rig: every character in the world (not the first-person arms)
+// shares the same skeleton, part slots, sockets and animation states. Only
+// joint positions, rest poses, part models and socket offsets may differ.
+const shape = rig => JSON.stringify({
+  bones: rig.bones.map(b => [b.name, b.parent]),
+  parts: rig.parts.map(p => [p.name, p.bone]),
+  sockets: rig.sockets.map(s => [s.name, s.bone, s.rotation]),
+  states: rig.states.map(s => [s.state, s.clip]),
+})
+const world = [...kinds.values()].filter(k => k.kind !== 'viewmodel').map(k => rigs.get(k.rig))
+for (const rig of world) assert.equal(shape(rig), shape(world[0]), `${rig.id} drifts from the base rig`)
 
 // The shield is a plate with a +Y face. In camera space the forearm is pitched
 // forward; its shield-only grip must counter that so the plate faces +Z.

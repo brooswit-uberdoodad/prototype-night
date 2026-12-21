@@ -223,60 +223,98 @@ def states(*extra):
     return [{'state': s, 'clip': s} for group in (STATES, *extra) for s in group]
 
 
-humanoid = {
-    'id': 'humanoid', 'walkSpeed': 0.3, 'runSpeed': 4.5,
-    'bones': [
-        bone('hips', '', v(0, 14, 0)),
-        bone('spine', 'hips', v(0, 0, 0)),
-        bone('head', 'spine', v(0, 9, 0)),
-        bone('arm.l', 'spine', v(-6, 8.5, 0)), bone('forearm.l', 'arm.l', v(0, -5, 0)), bone('hand.l', 'forearm.l', v(0, -4, 0)),
-        bone('arm.r', 'spine', v(6, 8.5, 0)), bone('forearm.r', 'arm.r', v(0, -5, 0)), bone('hand.r', 'forearm.r', v(0, -4, 0)),
-        bone('leg.l', 'hips', v(-2.5, 0, 0)), bone('shin.l', 'leg.l', v(0, -6, 0)), bone('foot.l', 'shin.l', v(0, -6, 0)),
-        bone('leg.r', 'hips', v(2.5, 0, 0)), bone('shin.r', 'leg.r', v(0, -6, 0)), bone('foot.r', 'shin.r', v(0, -6, 0)),
-    ],
-    'parts': [
-        part('torso', 'spine', 'torso'), part('head', 'head', 'head'),
-        part('arm.upper.l', 'arm.l', 'upper_arm_l'), part('arm.lower.l', 'forearm.l', 'forearm_l'), part('hand.l', 'hand.l', 'hand_l'),
-        part('arm.upper.r', 'arm.r', 'upper_arm_r'), part('arm.lower.r', 'forearm.r', 'forearm_r'), part('hand.r', 'hand.r', 'hand_r'),
-        part('leg.upper.l', 'leg.l', 'thigh_l'), part('leg.lower.l', 'shin.l', 'shin_l'), part('foot.l', 'foot.l', 'foot_l'),
-        part('leg.upper.r', 'leg.r', 'thigh_r'), part('leg.lower.r', 'shin.r', 'shin_r'), part('foot.r', 'foot.r', 'foot_r'),
-        {'name': 'quiver', 'bone': 'spine', 'model': '', 'offset': v(3, 2, -3.5)},
-    ],
-    'sockets': [
-        socket('grip.r', 'hand.r', v(0, -1.5, 0.5), (90, 0, 0)),
-        socket('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
-        socket('shield.r', 'hand.r', v(0, -1.5, 0.5), (90, 0, 0)),
-        socket('shield.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
-        socket('back', 'spine', v(0, 4.5, -3.5), (0, 0, 35)),
-        socket('back.l', 'spine', v(-1, 4.5, -3.5), (0, 0, -35)),
-        # A bow in the bow hand: limbs up and down, string toward the archer.
-        socket('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
-    ],
-    'states': states(REACTIONS, MOVES, HELD),
+# One base rig for every character in the world, players and NPCs alike: the
+# same skeleton, part slots, sockets and animation states. A character is only
+# overrides on top of it: where its joints sit (its proportions), how it rests
+# (a hunch), which voxel model fills each part, and where its back sockets sit
+# against its own torso. Clips name base bones, so every character can play
+# every clip. Who drives a character (player input or NPC rules) is not part of
+# the rig. The first-person arms below are a separate presentation layer.
+SKELETON = [
+    ('hips', ''), ('spine', 'hips'), ('head', 'spine'),
+    ('arm.l', 'spine'), ('forearm.l', 'arm.l'), ('hand.l', 'forearm.l'),
+    ('arm.r', 'spine'), ('forearm.r', 'arm.r'), ('hand.r', 'forearm.r'),
+    ('leg.l', 'hips'), ('shin.l', 'leg.l'), ('foot.l', 'shin.l'),
+    ('leg.r', 'hips'), ('shin.r', 'leg.r'), ('foot.r', 'shin.r'),
+]
+# Body-part slots, bound to bones. Equipment swaps these by name (boots replace
+# foot.l and foot.r); the quiver starts empty and only shows when worn.
+PART_SLOTS = [
+    ('torso', 'spine'), ('head', 'head'),
+    ('arm.upper.l', 'arm.l'), ('arm.lower.l', 'forearm.l'), ('hand.l', 'hand.l'),
+    ('arm.upper.r', 'arm.r'), ('arm.lower.r', 'forearm.r'), ('hand.r', 'hand.r'),
+    ('leg.upper.l', 'leg.l'), ('leg.lower.l', 'shin.l'), ('foot.l', 'foot.l'),
+    ('leg.upper.r', 'leg.r'), ('leg.lower.r', 'shin.r'), ('foot.r', 'foot.r'),
+    ('quiver', 'spine'),
+]
+# Named sockets that held and holstered items attach to: bone, offset, rotation.
+SOCKETS = [
+    ('grip.r', 'hand.r', v(0, -1.5, 0.5), (90, 0, 0)),
+    ('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
+    ('shield.r', 'hand.r', v(0, -1.5, 0.5), (90, 0, 0)),
+    ('shield.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
+    ('back', 'spine', v(0, 4.5, -3.5), (0, 0, 35)),
+    ('back.l', 'spine', v(-1, 4.5, -3.5), (0, 0, -35)),
+    # A bow in the bow hand: limbs up and down, string toward the archer.
+    ('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
+]
+QUIVER_OFFSET = v(3, 2, -3.5)
+# The animation contract: every state, on every character.
+CONTRACT = states(REACTIONS, MOVES, HELD)
+
+
+def character_rig(rig_id, joints, models, rest=None, sockets=None, quiver=QUIVER_OFFSET):
+    """The base rig with one character's overrides. joints and models must name
+    every base bone and every body part (not the quiver); rest and sockets
+    override only what they name."""
+    rest, sockets = rest or {}, sockets or {}
+    bones = [name for name, _ in SKELETON]
+    parts = [name for name, _ in PART_SLOTS if name != 'quiver']
+    assert sorted(joints) == sorted(bones), f'{rig_id} joints must name exactly the base bones'
+    assert sorted(models) == sorted(parts), f'{rig_id} models must name exactly the base parts'
+    assert set(rest) <= set(bones), f'{rig_id} rests an unknown bone'
+    assert set(sockets) <= {s[0] for s in SOCKETS}, f'{rig_id} moves an unknown socket'
+    return {
+        'id': rig_id, 'walkSpeed': 0.3, 'runSpeed': 4.5,
+        'bones': [bone(name, parent, joints[name], rest.get(name, (0, 0, 0))) for name, parent in SKELETON],
+        'parts': [part(name, b, models[name]) if name != 'quiver' else {'name': name, 'bone': b, 'model': '', 'offset': quiver}
+                  for name, b in PART_SLOTS],
+        'sockets': [socket(name, b, sockets.get(name, offset), rotation) for name, b, offset, rotation in SOCKETS],
+        'states': CONTRACT,
+    }
+
+
+def limbs(prefix, names):
+    """The same body-part models under a character's own prefix."""
+    return {slot: prefix + model for slot, model in names.items()}
+
+
+BODY_MODELS = {
+    'torso': 'torso', 'head': 'head',
+    'arm.upper.l': 'upper_arm_l', 'arm.lower.l': 'forearm_l', 'hand.l': 'hand_l',
+    'arm.upper.r': 'upper_arm_r', 'arm.lower.r': 'forearm_r', 'hand.r': 'hand_r',
+    'leg.upper.l': 'thigh_l', 'leg.lower.l': 'shin_l', 'foot.l': 'foot_l',
+    'leg.upper.r': 'thigh_r', 'leg.lower.r': 'shin_r', 'foot.r': 'foot_r',
 }
 
-creature = {
-    'id': 'creature', 'walkSpeed': 0.3, 'runSpeed': 4.5,
-    'bones': [
-        bone('hips', '', v(0, 12, 0)),
-        bone('spine', 'hips', v(0, 0, 0), (14, 0, 0)),
-        bone('head', 'spine', v(0, 9, 1), (-14, 0, 0)),
-        bone('arm.l', 'spine', v(-7.5, 8, 0)), bone('forearm.l', 'arm.l', v(0, -6, 0)), bone('hand.l', 'forearm.l', v(0, -5, 0)),
-        bone('arm.r', 'spine', v(7.5, 8, 0)), bone('forearm.r', 'arm.r', v(0, -6, 0)), bone('hand.r', 'forearm.r', v(0, -5, 0)),
-        bone('leg.l', 'hips', v(-3, 0, 0)), bone('shin.l', 'leg.l', v(0, -5, 0)), bone('foot.l', 'shin.l', v(0, -5, 0)),
-        bone('leg.r', 'hips', v(3, 0, 0)), bone('shin.r', 'leg.r', v(0, -5, 0)), bone('foot.r', 'shin.r', v(0, -5, 0)),
-    ],
-    # No quiver part and no grip or holster sockets: this rig wears boots but holds nothing.
-    'parts': [
-        part('torso', 'spine', 'creature_torso'), part('head', 'head', 'creature_head'),
-        part('arm.upper.l', 'arm.l', 'creature_upper_arm_l'), part('arm.lower.l', 'forearm.l', 'creature_forearm_l'), part('hand.l', 'hand.l', 'creature_hand_l'),
-        part('arm.upper.r', 'arm.r', 'creature_upper_arm_r'), part('arm.lower.r', 'forearm.r', 'creature_forearm_r'), part('hand.r', 'hand.r', 'creature_hand_r'),
-        part('leg.upper.l', 'leg.l', 'creature_thigh_l'), part('leg.lower.l', 'shin.l', 'creature_shin_l'), part('foot.l', 'foot.l', 'creature_foot_l'),
-        part('leg.upper.r', 'leg.r', 'creature_thigh_r'), part('leg.lower.r', 'shin.r', 'creature_shin_r'), part('foot.r', 'foot.r', 'creature_foot_r'),
-    ],
-    'sockets': [],
-    'states': states(REACTIONS),
-}
+humanoid = character_rig('humanoid', joints={
+    'hips': v(0, 14, 0), 'spine': v(0, 0, 0), 'head': v(0, 9, 0),
+    'arm.l': v(-6, 8.5, 0), 'forearm.l': v(0, -5, 0), 'hand.l': v(0, -4, 0),
+    'arm.r': v(6, 8.5, 0), 'forearm.r': v(0, -5, 0), 'hand.r': v(0, -4, 0),
+    'leg.l': v(-2.5, 0, 0), 'shin.l': v(0, -6, 0), 'foot.l': v(0, -6, 0),
+    'leg.r': v(2.5, 0, 0), 'shin.r': v(0, -6, 0), 'foot.r': v(0, -6, 0),
+}, models=limbs('', BODY_MODELS))
+
+# The creature: shorter legs, longer arms, a forward hunch, its own hide, and a
+# deeper torso, so its back sockets and quiver sit half a voxel further back.
+creature = character_rig('creature', joints={
+    'hips': v(0, 12, 0), 'spine': v(0, 0, 0), 'head': v(0, 9, 1),
+    'arm.l': v(-7.5, 8, 0), 'forearm.l': v(0, -6, 0), 'hand.l': v(0, -5, 0),
+    'arm.r': v(7.5, 8, 0), 'forearm.r': v(0, -6, 0), 'hand.r': v(0, -5, 0),
+    'leg.l': v(-3, 0, 0), 'shin.l': v(0, -5, 0), 'foot.l': v(0, -5, 0),
+    'leg.r': v(3, 0, 0), 'shin.r': v(0, -5, 0), 'foot.r': v(0, -5, 0),
+}, models=limbs('creature_', BODY_MODELS), rest={'spine': (14, 0, 0), 'head': (-14, 0, 0)},
+    sockets={'back': v(0, 4.5, -4), 'back.l': v(-1, 4.5, -4)}, quiver=v(3, 2, -4))
 
 # First-person arms, in camera space: forearms reach forward from below the view.
 viewmodel = {
