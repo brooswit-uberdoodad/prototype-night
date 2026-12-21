@@ -12,8 +12,7 @@ namespace PrototypeNight
     // short swipe on the server-confirmed arc. The release shows the whole
     // clipped swipe at once; it shrinks in place instead of growing with the
     // hand. The first-person weapon snaps to its finish and lowers to recover.
-    // Older servers
-    // that do not send melee timings keep the legacy growing ribbon.
+    // A missing timing row falls back to a visual recovery, not a slow swing.
     //
     // Contacts come from the server's strike rows for that swing (Static Void
     // strikes_in_my_room): who the blade actually met, in blade order, and
@@ -31,15 +30,12 @@ namespace PrototypeNight
         public StaticVoidRoomSession session;
 
         // The engine's sweep (Static Void sweep.ts defaults; Prototype Night
-        // keeps them): blade reach and target radius, in world cells, and the
-        // old whole-clip cut, for a server that sends no melee timings.
-        const float Reach = 1.5f, TargetRadius = .4f, LegacySwingSeconds = .45f;
+        // keeps them): blade reach and target radius, in world cells.
+        const float Reach = 1.5f, TargetRadius = .4f;
         // Chest height over the feet (the server's BODY * CHEST).
         const float Chest = 1.8f * .55f;
         const float EyeHeight = 1.6f;
-        // The trail: the band near the blade's tip, and how long it lasts.
-        const float TrailInner = 1.05f, TrailOuter = 1.45f, TrailDroop = .12f;
-        const float FadeMiss = .2f, FadeStop = .09f; // legacy untimed swings
+        const float TrailOuter = 1.45f;
 
         public static void Install()
         {
@@ -137,7 +133,6 @@ namespace PrototypeNight
         {
             public string identity;        // a player's, else ""
             public bool blocked;
-            public float progress;         // degrees along the arc the blade meets it
             public Func<Vector3> feet;     // where the target stands now
             public bool fired;
         }
@@ -147,9 +142,8 @@ namespace PrototypeNight
             public StaticVoidSwing swing;
             public Func<Vector3> feet;     // the swinger's feet, followed
             public Vector3 forward, right;
-            public float started, stopAt, fadeFor;
-            public float seconds;          // the active cut: the blade crosses the whole arc in this
-            public bool stopped, rightToLeft;
+            public float started;
+            public bool rightToLeft;
             public List<Contact> contacts = new List<Contact>();
             public Vector3 origin;         // the swinger's feet as it swung
             public float stopProgress;
@@ -157,14 +151,11 @@ namespace PrototypeNight
             public bool wallFired;
             public GameObject shown;
             public Mesh mesh;
-            public bool local, smear;
-            public int smearFrame = -1;
+            public bool local;
+            public bool launched;
             public float smearShownAt, viewRecovery;
             public float smearLength;
             public float? smearSwordTip;
-            // For the local sword only: measured tip height over the feet at
-            // each visible blade angle. The tail keeps its earlier heights.
-            public List<Vector2> swordHeights;
         }
 
         readonly List<Trail> trails = new List<Trail>();
@@ -180,17 +171,13 @@ namespace PrototypeNight
             f.Normalize();
             var arc = (float)w.arc;
             var stop = w.reason == "end" ? arc : Mathf.Clamp((float)w.stop, 0, arc);
-            // The weapon's own active cut (server/rules.ts items[].swing), the
-            // same time the engine plays the swing clip's cut over.
-            bool timed = session.TryMeleeTiming(w.weapon, out var timing) && timing.ActiveSeconds > 0;
-            float seconds = timed ? timing.ActiveSeconds : LegacySwingSeconds;
+            // Timing metadata tunes only the recovery, never whether the visual snap runs.
+            bool timed = session.TryMeleeTiming(w.weapon, out var timing);
             var t = new Trail
             {
                 swing = w, local = Id(w.identity) == Id(session.Identity), feet = feet, forward = f, right = new Vector3(f.z, 0, -f.x),
                 started = Time.time, rightToLeft = w.side != "lr",
-                seconds = seconds, smear = timed, stopAt = seconds * stop / arc,
-                viewRecovery = timed ? Mathf.Max(.10f, timing.RecoverySeconds) : SwordSettle,
-                fadeFor = w.reason == "end" ? FadeMiss : FadeStop,
+                viewRecovery = timed ? Mathf.Max(.10f, timing.RecoverySeconds) : .33f,
             };
             t.origin = feet();
             t.stopProgress = stop;
@@ -200,7 +187,6 @@ namespace PrototypeNight
 
         // The angle right of facing at a progress along the arc (sweep.ts angleAt).
         static float AngleAt(bool rightToLeft, float arc, float p) => rightToLeft ? arc / 2 - p : p - arc / 2;
-        static float ProgressOf(bool rightToLeft, float arc, float a) => rightToLeft ? arc / 2 - a : a + arc / 2;
 
         static Vector3 Direction(Vector3 forward, Vector3 right, float degreesRight)
         {
@@ -216,21 +202,13 @@ namespace PrototypeNight
             if (t.resolved) return;
             seenStrikes.TryGetValue(StrikeKey(t.swing.identity, t.swing.seq), out var seen);
             var rows = seen != null ? new List<StaticVoidStrike>(seen.rows) : new List<StaticVoidStrike>();
-            if (rows.Count < t.swing.hits && age < t.seconds + 1f) return;
+            if (rows.Count < t.swing.hits && age < 1f) return;
             t.resolved = true;
             rows.Sort((x, y) => x.place.CompareTo(y.place));
-            float arc = (float)t.swing.arc, last = 0;
-            foreach (var r in rows)
+            foreach (var row in rows)
             {
-                var c = ContactFor(r);
-                if (c == null) continue;
-                // Where along the arc the blade gets there, from where it stood.
-                var d = new Vector3((float)r.x - t.origin.x, 0, (float)r.z - t.origin.z);
-                float p = d.sqrMagnitude < 1e-6f ? 0
-                    : ProgressOf(t.rightToLeft, arc, Mathf.Atan2(Vector3.Dot(d, t.right), Vector3.Dot(d, t.forward)) * Mathf.Rad2Deg);
-                c.progress = Mathf.Clamp(Mathf.Max(p, last), 0, t.stopProgress);
-                last = c.progress;
-                t.contacts.Add(c);
+                var c = ContactFor(row);
+                if (c != null) t.contacts.Add(c);
             }
         }
 
@@ -302,70 +280,54 @@ namespace PrototypeNight
             {
                 var t = trails[i];
                 float age = now - t.started;
-                float finish = t.smear ? (t.local ? ViewRecovery(t) : 0) + SwipeFlashSeconds
-                    : t.stopAt + Mathf.Max(t.fadeFor + .02f, t.local ? SwordSettle : 0);
-                float visualAge = t.smear && t.smearFrame >= 0 ? now - t.smearShownAt : age;
-                if (visualAge > finish && (!t.smear || t.smearFrame >= 0) && AllFired(t))
+                float visualAge = t.launched ? now - t.smearShownAt : 0;
+                float finish = Mathf.Max(t.local ? ViewRecovery(t) : 0, SwipeFlashSeconds);
+                if (t.launched && visualAge > finish && AllFired(t))
                 {
                     if (t.shown != null) Destroy(t.shown);
                     if (t.mesh != null) Destroy(t.mesh);
                     trails.RemoveAt(i);
                     continue;
                 }
-                var arc = (float)t.swing.arc;
-                var stopProgress = arc * Mathf.Clamp01(t.stopAt / t.seconds);
-                // Present the confirmed cut as a release, not as a visible
-                // traversal of the blade. It lands even on a slow render frame.
-                var head = t.smear ? stopProgress : Mathf.Min(arc * age / t.seconds, stopProgress);
-                var origin = t.feet();
-                if (t.local && !posedLocal)
+                if (t.local && !posedLocal && visualAge < ViewRecovery(t))
                 {
                     posedLocal = true;
-                    if (t.smear) PoseViewRelease(viewRig, t, origin, stopProgress,
-                        t.smearFrame < 0 ? 0 : visualAge);
-                    else PoseViewSword(viewRig, t, origin, head, age);
+                    PoseViewRelease(viewRig, t, t.feet(), t.stopProgress, visualAge);
                 }
                 Resolve(t, age);
                 foreach (var c in t.contacts)
                 {
-                    if (c.fired || head + 1e-3f < c.progress || (!t.smear && age < .05f)) continue;
+                    if (c.fired) continue;
                     c.fired = true;
-                    Impact(t, c, t.smear ? t.origin : origin);
+                    Impact(t, c, t.origin);
                 }
-                if (!t.wallFired && t.swing.reason == "wall" && (t.smear || age >= t.stopAt))
+                if (!t.wallFired && t.swing.reason == "wall")
                 {
                     t.wallFired = true;
-                    Wall(t, t.smear ? t.origin : origin, AngleAt(t.rightToLeft, arc, stopProgress));
+                    Wall(t, t.origin, AngleAt(t.rightToLeft, (float)t.swing.arc, t.stopProgress));
                 }
-                if (t.smear)
+
+                // Confirmation launches the whole clipped arc immediately.
+                // A long render frame still gets the first full-intensity frame.
+                if (!t.launched)
                 {
-                    // The swipe leaves the weapon at release and lives in
-                    // world space. All angles appear together, then fade.
-                    if (t.smearFrame < 0)
+                    t.launched = true;
+                    t.smearShownAt = now;
+                    var rig = t.local ? viewRig : StaticVoidCharacters.Find(StaticVoidCharacters.Player, t.swing.identity);
+                    var held = rig != null && rig.ShownModel("grip.r") == t.swing.weapon ? rig.HeldIn("grip.r") : null;
+                    var mesh = held != null ? held.GetComponent<MeshFilter>()?.sharedMesh : null;
+                    if (mesh != null)
                     {
-                        t.smearFrame = Time.frameCount;
-                        t.smearShownAt = now;
-                        var rig = t.local ? viewRig : StaticVoidCharacters.Find(StaticVoidCharacters.Player, t.swing.identity);
-                        var held = rig != null && rig.ShownModel("grip.r") == t.swing.weapon ? rig.HeldIn("grip.r") : null;
-                        var mesh = held != null ? held.GetComponent<MeshFilter>()?.sharedMesh : null;
-                        if (mesh != null)
-                        {
-                            var size = Vector3.Scale(mesh.bounds.size, held.lossyScale);
-                            t.smearLength = Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
-                            if (t.local) t.smearSwordTip = mesh.bounds.max.y * Mathf.Abs(held.lossyScale.y);
-                        }
-                        DrawTrail(t, t.origin, stopProgress, 1);
+                        var size = Vector3.Scale(mesh.bounds.size, held.lossyScale);
+                        t.smearLength = Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
+                        if (t.local) t.smearSwordTip = mesh.bounds.max.y * Mathf.Abs(held.lossyScale.y);
                     }
-                    else if (t.shown != null && t.shown.activeSelf)
-                    {
-                        if (visualAge >= SwipeFlashSeconds) t.shown.SetActive(false);
-                        else DrawTrail(t, t.origin, stopProgress, 1 - visualAge / SwipeFlashSeconds);
-                    }
+                    DrawTrail(t, t.origin, t.stopProgress, 1);
                 }
-                else
+                else if (t.shown != null && t.shown.activeSelf)
                 {
-                    float fade = age <= t.stopAt ? 1 : 1 - Mathf.Clamp01((age - t.stopAt) / t.fadeFor);
-                    DrawTrail(t, origin, head, fade);
+                    if (visualAge >= SwipeFlashSeconds) t.shown.SetActive(false);
+                    else DrawTrail(t, t.origin, t.stopProgress, 1 - visualAge / SwipeFlashSeconds);
                 }
             }
             StepParticles(Time.deltaTime);
@@ -435,7 +397,7 @@ namespace PrototypeNight
 
         // The sweep owns the horizontal blade path and its stop. The sword
         // owns vertical motion; the local ribbon remembers that silhouette.
-        const float SwordSettle = .22f, ViewSwordScale = .82f;
+        const float ViewSwordScale = .82f;
         Camera viewOwner;
         VoxelCharacter viewRigCache;
         Transform fittedSword;
@@ -476,7 +438,7 @@ namespace PrototypeNight
         static float CutPitch(float phase) => Mathf.Lerp(15f, -9f, phase);
         static float CutGripHeight(float phase) => EyeHeight - .34f + .05f * Mathf.Sin(Mathf.PI * phase);
 
-        const float SwipeFlashSeconds = .075f;
+        const float SwipeFlashSeconds = .18f;
 
         // The engine keeps the same cooldown. This is only the view: a snap
         // at release, a short recoil/downstroke, then a return from below.
@@ -530,114 +492,18 @@ namespace PrototypeNight
             forearm.position += Vector3.Lerp(tip, baseTip, returnWeight) - weapon.TransformPoint(localTip);
         }
 
-        void PoseViewSword(VoxelCharacter rig, Trail t, Vector3 feet, float head, float age)
-        {
-            float after = Mathf.Max(0, age - t.stopAt);
-            if (rig == null || fittedSword == null || after >= SwordSettle) return;
-            var forearm = rig.Bone("forearm.r");
-            var hand = rig.Bone("hand.r");
-            var weapon = fittedSword;
-            var mesh = weapon.GetComponent<MeshFilter>()?.sharedMesh;
-            if (forearm == null || hand == null || mesh == null) return;
-
-            float arc = (float)t.swing.arc;
-            float recovery = Mathf.Clamp01(after / SwordSettle);
-            bool contact = t.swing.reason != "end";
-            float settleBeat = Mathf.Sin(Mathf.PI * Mathf.Pow(recovery, .65f));
-            float angle = AngleAt(t.rightToLeft, arc, head);
-            float sign = t.rightToLeft ? 1 : -1;
-            float deflection = (contact ? Mathf.Min(13, head) : -8f) * settleBeat;
-            var radial = Direction(t.forward, t.right, angle + sign * deflection);
-            float reach = TrailOuter - settleBeat * (contact ? .23f : .03f);
-            var flatTip = feet + radial * reach;
-
-            // Lead with the cutting edge, not the forearm. The wrist begins
-            // slightly raised, flattens across the middle, and rolls down
-            // through the finish. The grip stays low and reaches out.
-            float phase = Mathf.Clamp01(head / arc);
-            float cross = Mathf.SmoothStep(1, -1, phase) * sign;
-            float drive = Mathf.Sin(Mathf.PI * phase);
-            var guide = feet + t.right * (.60f * cross - (contact ? 0 : .14f * sign * settleBeat))
-                + t.forward * (.78f + .17f * drive - (contact ? .19f * settleBeat : 0));
-            var bladeYaw = (flatTip - guide).normalized;
-            if (bladeYaw.sqrMagnitude < .0001f) bladeYaw = radial;
-            float pitch = (CutPitch(phase)
-                + (contact ? 8f : -4f) * settleBeat) * Mathf.Deg2Rad;
-            var along = bladeYaw * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch);
-            var normal = Vector3.Cross(Vector3.up, bladeYaw);
-            var aimed = Quaternion.AngleAxis(sign * Mathf.Lerp(-24, 42, phase), along)
-                * Quaternion.LookRotation(normal, along);
-            var localTip = new Vector3(mesh.bounds.center.x, mesh.bounds.max.y, mesh.bounds.center.z);
-            var tipOffset = aimed * Vector3.Scale(localTip, weapon.lossyScale);
-            float gripHeight = CutGripHeight(phase) - (contact ? 0 : .05f * settleBeat);
-            // Solve only X/Z against the arc. Height comes from the actual
-            // wrist pitch and grip, not the old chest-height ribbon.
-            var tip = flatTip + Vector3.up * (gripHeight + tipOffset.y);
-            float weight = 1f - Mathf.SmoothStep(0, 1, recovery);
-            if (t.stopAt > .06f) weight *= Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / .035f));
-
-            // Aim the forearm toward the hand from low on the right, then
-            // rotate the wrist separately. Translating the connected arm
-            // after that keeps the grip in the palm and the tip on the trail.
-            var originalTip = weapon.TransformPoint(localTip);
-            var originalWeapon = weapon.rotation;
-            var goal = Quaternion.Slerp(originalWeapon, aimed, weight);
-            var grip = tip - tipOffset;
-            var elbow = feet + Vector3.up * (EyeHeight - .79f)
-                + t.right * .20f + t.forward * .10f;
-            var forearmUp = (elbow - grip).normalized;
-            var forearmForward = Vector3.ProjectOnPlane(t.forward, forearmUp).normalized;
-            if (forearmForward.sqrMagnitude > .0001f)
-                forearm.rotation = Quaternion.Slerp(forearm.rotation,
-                    Quaternion.LookRotation(forearmForward, forearmUp), weight);
-            hand.rotation = goal * Quaternion.Inverse(weapon.rotation) * hand.rotation;
-            forearm.position += Vector3.Lerp(originalTip, tip, weight) - weapon.TransformPoint(localTip);
-            if (age <= t.stopAt)
-                RememberSwordHeight(t, head, weapon.TransformPoint(localTip).y - feet.y);
-            else if (t.swordHeights == null || t.swordHeights[t.swordHeights.Count - 1].x < head)
-            {
-                // The first rendered frame at the stop can already be in
-                // recovery. Finish the trail at the contact pose, then leave
-                // it there rather than letting recoil drag the mark up/down.
-                float contactPitch = CutPitch(phase) * Mathf.Deg2Rad;
-                float cuttingTipY = CutGripHeight(phase)
-                    + localTip.y * weapon.lossyScale.y * Mathf.Sin(contactPitch);
-                RememberSwordHeight(t, head, cuttingTipY);
-            }
-        }
-
-        static void RememberSwordHeight(Trail t, float progress, float height)
-        {
-            if (t.swordHeights == null) t.swordHeights = new List<Vector2>(32);
-            var points = t.swordHeights;
-            if (points.Count > 0 && progress <= points[points.Count - 1].x + .001f) return;
-            points.Add(new Vector2(progress, height));
-        }
-
-        static float SwordHeightOffset(Trail t, float progress)
-        {
-            var points = t.swordHeights;
-            if (points == null) return 0;
-            float height = points[0].y;
-            for (int i = 1; i < points.Count; ++i)
-            {
-                var previous = points[i - 1];
-                var next = points[i];
-                height = Mathf.Lerp(previous.y, next.y, Mathf.InverseLerp(previous.x, next.x, progress));
-                if (progress <= next.x) break;
-            }
-            return height - (Chest - TrailDroop);
-        }
-
         // ------------------------------------------------------------ trail
-        static readonly Color TrailHead = new Color(.96f, .97f, 1f), TrailTail = new Color(.55f, .62f, .72f);
+        static readonly Color TrailHead = new Color(1f, .94f, .70f), TrailTail = new Color(.99f, .54f, .17f);
+        static readonly Color TrailCore = new Color(1f, 1f, .94f);
+        Material swipeMaterial;
         const int TrailSegments = 24;
 
         void DrawTrail(Trail t, Vector3 feet, float head, float fade)
         {
             if (t.shown == null)
             {
-                var material = StaticVoidCharacters.Library?.material;
+                if (swipeMaterial == null) swipeMaterial = Resources.Load<Material>("PrototypeNightSwipe");
+                var material = swipeMaterial ?? StaticVoidCharacters.Library?.material;
                 if (material == null) return;
                 t.shown = new GameObject("Prototype Night Swing Trail");
                 t.mesh = new Mesh { name = "swing trail" };
@@ -649,49 +515,45 @@ namespace PrototypeNight
                 r.receiveShadows = false;
             }
             var arc = (float)t.swing.arc;
-            // A short trail: it trails the head by part of the arc, thinning
-            // toward its tail, and the whole of it thins out as it fades.
-            float span = Mathf.Max(45, arc * .7f);
-            float tail = t.smear ? 0 : Mathf.Max(0, head - span);
-            var vertices = new List<Vector3>();
-            var colors = new List<Color>();
-            var triangles = new List<int>();
-            var center = feet + Vector3.up * Chest;
-            if (head - tail > .5f && fade > 0)
+            var vertices = new List<Vector3>((TrailSegments + 1) * 3);
+            var colors = new List<Color>(vertices.Capacity);
+            var triangles = new List<int>(TrailSegments * 12);
+            if (head > .5f && fade > 0)
             {
+                // Face the player with a curved, upright ribbon rather than
+                // a flat ring that reads edge-on. Move the whole crescent
+                // outward a little without revealing angles or extending reach.
+                float flight = Mathf.Clamp01((1 - fade) * 4);
+                float radius = Mathf.Lerp(TrailOuter - .23f, TrailOuter, flight);
+                float opacity = Mathf.SmoothStep(0, 1, Mathf.Clamp01(fade * 1.50f));
                 for (int i = 0; i <= TrailSegments; i++)
                 {
-                    float p = Mathf.Lerp(tail, head, i / (float)TrailSegments);
-                    float u = (p - tail) / Mathf.Max(1e-3f, head - tail);     // 0 tail, 1 head
-                    float width = Mathf.SmoothStep(0, 1, u) * fade;
+                    float u = i / (float)TrailSegments;
+                    float p = head * u, phase = p / arc;
                     var dir = Direction(t.forward, t.right, AngleAt(t.rightToLeft, arc, p));
-                    float mid = (TrailInner + TrailOuter) / 2, half = (TrailOuter - TrailInner) / 2 * width;
-                    float height = SwordHeightOffset(t, p);
-                    if (t.smear)
+                    float tipHeight = CutGripHeight(phase) +
+                        (t.smearSwordTip ?? .32f) * Mathf.Sin(CutPitch(phase) * Mathf.Deg2Rad);
+                    float thickness = t.smearLength > 0
+                        ? Mathf.Lerp(.25f, .41f, Mathf.Clamp01(t.smearLength)) : .32f;
+                    float taper = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * u)), .65f);
+                    float half = thickness * .5f * taper;
+                    var center = feet + dir * radius + Vector3.up * tipHeight;
+                    vertices.Add(center - Vector3.up * half - dir * (.04f * taper));
+                    vertices.Add(center);
+                    vertices.Add(center + Vector3.up * half + dir * (.04f * taper));
+                    var rim = Color.Lerp(TrailTail, TrailHead, u);
+                    rim.a = opacity * .76f;
+                    var core = TrailCore;
+                    core.a = opacity;
+                    colors.Add(rim);
+                    colors.Add(core);
+                    colors.Add(rim);
+                    if (i == 0) continue;
+                    int at = (i - 1) * 3;
+                    for (int j = 0; j < 2; j++)
                     {
-                        // Taper the ends and let the equipped mesh set the
-                        // streak's thickness, not the attack's reach.
-                        float thickness = t.smearLength > 0
-                            ? Mathf.Lerp(.13f, .36f, Mathf.Clamp01(t.smearLength)) : .22f;
-                        half = thickness * .5f * Mathf.Sin(Mathf.PI * u) * fade;
-                        float phase = Mathf.Clamp01(p / arc);
-                        if (t.smearSwordTip.HasValue)
-                            height = CutGripHeight(phase) + t.smearSwordTip.Value * Mathf.Sin(CutPitch(phase) * Mathf.Deg2Rad)
-                                - (Chest - TrailDroop);
-                    }
-                    var bandCenter = center + Vector3.up * height;
-                    var inner = bandCenter + dir * (mid - half) + Vector3.down * (TrailDroop * (mid - half - TrailInner) / (TrailOuter - TrailInner));
-                    var outer = bandCenter + dir * (mid + half) + Vector3.down * (TrailDroop * (mid + half - TrailInner) / (TrailOuter - TrailInner));
-                    vertices.Add(inner);
-                    vertices.Add(outer);
-                    var color = Color.Lerp(TrailTail, TrailHead, u);
-                    colors.Add(color);
-                    colors.Add(color);
-                    if (i > 0)
-                    {
-                        int a = (i - 1) * 2, b = a + 1, c = a + 2, d = a + 3;
-                        // Both faces: seen from above in first person, from the side by others.
-                        triangles.AddRange(new[] { a, c, b, b, c, d, a, b, c, b, d, c });
+                        int x = at + j, y = x + 3;
+                        triangles.AddRange(new[] { x, y, x + 1, x + 1, y, y + 1 });
                     }
                 }
             }
