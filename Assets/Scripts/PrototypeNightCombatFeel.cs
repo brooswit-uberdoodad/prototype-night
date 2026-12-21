@@ -9,7 +9,7 @@ namespace PrototypeNight
     // Display only: no input, no intents, no change to timing or rules.
     //
     // Each confirmed swing (StaticVoidCharacterDriver.SwingConfirmed) draws a
-    // short trail at the blade's tip, around the swinger at chest height, that
+    // short trail at the blade's tip, around the swinger, that
     // grows across the arc in the swing's direction while the character turns
     // through it (linear over the 0.45 s swing clip, as VoxelCharacter turns
     // it). A miss ("end") follows through the whole arc and fades. A swing the
@@ -158,6 +158,9 @@ namespace PrototypeNight
             public GameObject shown;
             public Mesh mesh;
             public bool local;
+            // For the local sword only: measured tip height over the feet at
+            // each visible blade angle. The tail keeps its earlier heights.
+            public List<Vector2> swordHeights;
         }
 
         readonly List<Trail> trails = new List<Trail>();
@@ -387,9 +390,8 @@ namespace PrototypeNight
             Sound(Thud, point, .8f);
         }
 
-        // The sweep owns the blade tip, but the attacking hand is animated
-        // independently. With a radial sword its full length leaves the grip
-        // by the camera and every cut looks like a wrist turn.
+        // The sweep owns the horizontal blade path and its stop. The sword
+        // owns vertical motion; the local ribbon remembers that silhouette.
         const float SwordSettle = .22f, ViewSwordScale = .82f;
         Camera viewOwner;
         VoxelCharacter viewRigCache;
@@ -447,28 +449,30 @@ namespace PrototypeNight
             float deflection = (contact ? Mathf.Min(13, head) : -8f) * settleBeat;
             var radial = Direction(t.forward, t.right, angle + sign * deflection);
             float reach = TrailOuter - settleBeat * (contact ? .23f : .03f);
-            var tip = feet + Vector3.up * (Chest - TrailDroop - (contact ? 0 : .10f * settleBeat)) + radial * reach;
+            var flatTip = feet + radial * reach;
 
-            // Wind-up starts low and wide. The grip punches forward and
-            // crosses the center before the wrist rolls through the finish.
-            // Keep the path in the original swing's frame, not the player's
-            // new aim if they look away while the swing is in flight.
+            // Lead with the cutting edge, not the forearm. The wrist begins
+            // slightly raised, flattens across the middle, and rolls down
+            // through the finish. The grip stays low and reaches out.
             float phase = Mathf.Clamp01(head / arc);
             float cross = Mathf.SmoothStep(1, -1, phase) * sign;
             float drive = Mathf.Sin(Mathf.PI * phase);
-            // Keep the grip in the lower third at level aim. The blade cuts
-            // diagonally down to the unchanged world-space tip, rather than
-            // dragging the whole sword along the bottom of the screen.
-            float handDrop = .32f + (contact ? 0 : .06f * settleBeat);
-            var guide = feet + Vector3.up * (EyeHeight - handDrop)
-                + t.right * (.60f * cross - (contact ? 0 : .14f * sign * settleBeat))
-                + t.forward * (.68f + .24f * drive - (contact ? .19f * settleBeat : 0));
-            var along = (tip - guide).normalized;
-            var normal = Vector3.Cross(Vector3.up, along).normalized;
-            if (normal.sqrMagnitude < .0001f) normal = t.forward;
-            var aimed = Quaternion.AngleAxis(sign * Mathf.Lerp(-26, 52, phase), along)
+            var guide = feet + t.right * (.60f * cross - (contact ? 0 : .14f * sign * settleBeat))
+                + t.forward * (.78f + .17f * drive - (contact ? .19f * settleBeat : 0));
+            var bladeYaw = (flatTip - guide).normalized;
+            if (bladeYaw.sqrMagnitude < .0001f) bladeYaw = radial;
+            float pitch = (Mathf.Lerp(15f, -9f, phase)
+                + (contact ? 8f : -4f) * settleBeat) * Mathf.Deg2Rad;
+            var along = bladeYaw * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch);
+            var normal = Vector3.Cross(Vector3.up, bladeYaw);
+            var aimed = Quaternion.AngleAxis(sign * Mathf.Lerp(-24, 42, phase), along)
                 * Quaternion.LookRotation(normal, along);
             var localTip = new Vector3(mesh.bounds.center.x, mesh.bounds.max.y, mesh.bounds.center.z);
+            var tipOffset = aimed * Vector3.Scale(localTip, weapon.lossyScale);
+            float gripHeight = EyeHeight - .34f + .05f * drive - (contact ? 0 : .05f * settleBeat);
+            // Solve only X/Z against the arc. Height comes from the actual
+            // wrist pitch and grip, not the old chest-height ribbon.
+            var tip = flatTip + Vector3.up * (gripHeight + tipOffset.y);
             float weight = 1f - Mathf.SmoothStep(0, 1, recovery);
             if (t.stopAt > .06f) weight *= Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / .035f));
 
@@ -478,8 +482,7 @@ namespace PrototypeNight
             var originalTip = weapon.TransformPoint(localTip);
             var originalWeapon = weapon.rotation;
             var goal = Quaternion.Slerp(originalWeapon, aimed, weight);
-            var rotatedTipOffset = aimed * Vector3.Scale(localTip, weapon.lossyScale);
-            var grip = tip - rotatedTipOffset;
+            var grip = tip - tipOffset;
             var elbow = feet + Vector3.up * (EyeHeight - .79f)
                 + t.right * .20f + t.forward * .10f;
             var forearmUp = (elbow - grip).normalized;
@@ -489,6 +492,41 @@ namespace PrototypeNight
                     Quaternion.LookRotation(forearmForward, forearmUp), weight);
             hand.rotation = goal * Quaternion.Inverse(weapon.rotation) * hand.rotation;
             forearm.position += Vector3.Lerp(originalTip, tip, weight) - weapon.TransformPoint(localTip);
+            if (age <= t.stopAt)
+                RememberSwordHeight(t, head, weapon.TransformPoint(localTip).y - feet.y);
+            else if (t.swordHeights == null || t.swordHeights[t.swordHeights.Count - 1].x < head)
+            {
+                // The first rendered frame at the stop can already be in
+                // recovery. Finish the trail at the contact pose, then leave
+                // it there rather than letting recoil drag the mark up/down.
+                float contactPitch = Mathf.Lerp(15f, -9f, phase) * Mathf.Deg2Rad;
+                float cuttingTipY = EyeHeight - .34f + .05f * drive
+                    + localTip.y * weapon.lossyScale.y * Mathf.Sin(contactPitch);
+                RememberSwordHeight(t, head, cuttingTipY);
+            }
+        }
+
+        static void RememberSwordHeight(Trail t, float progress, float height)
+        {
+            if (t.swordHeights == null) t.swordHeights = new List<Vector2>(32);
+            var points = t.swordHeights;
+            if (points.Count > 0 && progress <= points[points.Count - 1].x + .001f) return;
+            points.Add(new Vector2(progress, height));
+        }
+
+        static float SwordHeightOffset(Trail t, float progress)
+        {
+            var points = t.swordHeights;
+            if (points == null) return 0;
+            float height = points[0].y;
+            for (int i = 1; i < points.Count; ++i)
+            {
+                var previous = points[i - 1];
+                var next = points[i];
+                height = Mathf.Lerp(previous.y, next.y, Mathf.InverseLerp(previous.x, next.x, progress));
+                if (progress <= next.x) break;
+            }
+            return height - (Chest - TrailDroop);
         }
 
         // ------------------------------------------------------------ trail
@@ -528,8 +566,9 @@ namespace PrototypeNight
                     float width = Mathf.SmoothStep(0, 1, u) * fade;
                     var dir = Direction(t.forward, t.right, AngleAt(t.rightToLeft, arc, p));
                     float mid = (TrailInner + TrailOuter) / 2, half = (TrailOuter - TrailInner) / 2 * width;
-                    var inner = center + dir * (mid - half) + Vector3.down * (TrailDroop * (mid - half - TrailInner) / (TrailOuter - TrailInner));
-                    var outer = center + dir * (mid + half) + Vector3.down * (TrailDroop * (mid + half - TrailInner) / (TrailOuter - TrailInner));
+                    var bandCenter = center + Vector3.up * SwordHeightOffset(t, p);
+                    var inner = bandCenter + dir * (mid - half) + Vector3.down * (TrailDroop * (mid - half - TrailInner) / (TrailOuter - TrailInner));
+                    var outer = bandCenter + dir * (mid + half) + Vector3.down * (TrailDroop * (mid + half - TrailInner) / (TrailOuter - TrailInner));
                     vertices.Add(inner);
                     vertices.Add(outer);
                     var color = Color.Lerp(TrailTail, TrailHead, u);
