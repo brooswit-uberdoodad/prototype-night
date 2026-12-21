@@ -119,14 +119,14 @@ const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
-  sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 90, 330)},
-  knife:      {hand:'one', dual:true, equipment:'knife', swing:swing(120, 70, 220)},
+  sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
+  knife:      {hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
   shield:     {hand:'off', block:true},
-  mace:       {hand:'one', equipment:'mace', impact:1, swing:swing(240, 100, 400)},
-  handaxe:    {hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 90, 360)},
-  battleaxe:  {hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 130, 620)},
-  greatsword: {hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 120, 560)},
-  katana:     {hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 85, 320)},
+  mace:       {hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
+  handaxe:    {hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
+  battleaxe:  {hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
+  greatsword: {hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
+  katana:     {hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
   bow:        {hand:'two', equipment:'bow'},
   longbow:    {hand:'two', equipment:'longbow', pierce:1},
   // The quiver is a worn slot and a look, never an ammunition count: bows
@@ -155,7 +155,7 @@ export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _gr
 // can answer it, then a short cut and its recovery on the rig. PLACEHOLDER
 // timings for John to tune.
 export const counterWindupMicros = 600_000n;
-export const counterActiveMicros = 110_000n;
+export const counterActiveMicros = 20_000n;
 export const counterRecoveryMicros = 450_000n;
 
 // Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a

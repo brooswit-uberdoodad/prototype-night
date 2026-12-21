@@ -239,7 +239,7 @@ function wield(def) {
 }
 
 // One press, then holding, with the engine's own clock and this game's sword
-// timing (wind-up 200 ms, cut 90 ms, recovery 330 ms). Facing away from the
+// timing (wind-up 200 ms, cut 20 ms, recovery 330 ms). Facing away from the
 // creature, so no counter or reaction interrupts the timeline.
 const mine = () => db.attack.key.find('player:' + A.toHexString())
 const press = (strafe = 0) => api.windUp(a, {sequence:me().actionSeq + 1, ...west, strafe})
@@ -278,11 +278,11 @@ near(clock - pressedAt, 250_000n, 'tap once: landed by the next 50 ms tick after
 land(2_000_000n)
 assert.equal(swingRow().seq, tapSeq + 1, 'tap once: exactly one attack')
 
-// Held: back-to-back attacks one wind-up + cut + recovery apart (620 ms),
+// Held: back-to-back attacks one wind-up + cut + recovery apart (550 ms),
 // with no extra click and never more than one press waiting.
 tick()
-const held = hold(2_300_000n)
-assert.equal(held.strikes.length, 4, `held repeat: four strikes in 2.3 s (got ${held.strikes.length})`)
+const held = hold(2_060_000n)
+assert.equal(held.strikes.length, 4, `held repeat: four strikes in 2.06 s (got ${held.strikes.length})`)
 for (let i = 1; i < held.strikes.length; i++) near(held.strikes[i] - held.strikes[i - 1], cycle(sword), 'held repeat spacing')
 for (let i = 1; i < held.sides.length; i++) assert.notEqual(held.sides[i], held.sides[i - 1], 'held repeats alternate sides')
 assert(mine().phase === 'release' && mine().startsAt > clock, 'the next repeat waits out the recovery, nothing piled up behind it')
@@ -307,7 +307,7 @@ letGo(); land(1_500_000n)
 assert(strafing.sides.length >= 4, 'held while strafing: still repeats')
 for (let i = 1; i < strafing.sides.length; i++) assert.notEqual(strafing.sides[i], strafing.sides[i - 1], `held while strafing: cuts alternate (${strafing.sides})`)
 
-// The battle axe winds up and recovers longer: 1.13 s between held cuts.
+// The battle axe winds up and recovers longer: 1.02 s between held cuts.
 const shield = [...db.item.iter()].find(i => i.slot === 'kit0.offHand' && i.owner !== '')
 if (shield) api.moveItem(a, {itemId:shield.id, to:'pack:' + stowed++}) // two hands for the axe
 wield('battleaxe'); face(); tick()
@@ -342,5 +342,5 @@ assert.equal(creature().health, 3, 'a holstered kit swings nothing')
 console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once and alternates sides, ' +
   'also while strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
   'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
-  'holding repeats 620 ms apart with no backlog and alternating cuts while strafing; letting go stops the next attack and completes a committed one; ' +
-  'the battle axe repeats 1.13 s apart; a cancel drops a buffered press; holstering lowers the shield')
+  'holding repeats 550 ms apart with no backlog and alternating cuts while strafing; letting go stops the next attack and completes a committed one; ' +
+  'the battle axe repeats 1.02 s apart; a cancel drops a buffered press; holstering lowers the shield')
