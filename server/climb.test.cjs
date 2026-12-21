@@ -5,7 +5,9 @@
 // locks, with network/world/node_modules (ci/engine.sh). Every outer wall of the tower carries the same run of faces, so a
 // ladder, vines or a brick face goes from the ground to the top of the tower:
 // a climbable wall taller than three cubes, with a plain wall right beside it
-// that only jumps and mantles. The stairs inside stay the way up.
+// that only jumps and mantles. The stairs inside stay the way up. A climbable
+// face's top is a ledge hang: letting go of Space there keeps hanging from the
+// top edge, and holding it again climbs over.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -28,7 +30,7 @@ assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileNam
 program.emit()
 const survey = require(out + '/check/survey.js')
 const walk = require(out + '/check/walk.js')
-const {move, climbing, JUMP, HOLD} = walk
+const {move, climbing, hanging, JUMP, HOLD} = walk
 
 const catalog = JSON.parse(fs.readFileSync(path.join(game, lock.tiles), 'utf8'))
 const kinds = {610: 'ladder', 611: 'vines', 612: 'brick'}
@@ -83,17 +85,21 @@ for (let index = 0; index < 4; index++) {
     return h
   }
   // Walk up to a wall from the open ground and push into it with Space held.
-  const climbUp = (x, z, dx, dz) => {
+  // With pause, Space is let go for that many ticks once the hands reach the top.
+  const climbUp = (x, z, dx, dz, pause = 0) => {
     // Start in the middle of the ground cell just outside and walk in.
     let w = {x: x - dx, z: z - dz, y: 0, vy: 0, crouch: false, grip: 0}
-    let climbed = 0, best = 0
+    let climbed = 0, best = 0, hung = 0, paused = 0, rest
     for (let i = 0; i < 400; i++) {
-      w = move(w, dx * 1000, dz * 1000, i === 0 ? JUMP | HOLD : HOLD, solid, columns)
+      const letGo = hanging(w.grip) && paused < pause
+      w = move(w, dx * 1000, dz * 1000, i === 0 ? JUMP | HOLD : letGo ? 0 : HOLD, solid, columns)
+      if (letGo) { paused++; rest = w }
       if (climbing(w.grip)) climbed++
+      if (hanging(w.grip)) hung++
       best = Math.max(best, inTower(walk.cellOf(w.x), walk.cellOf(w.z)) ? w.y - r.base : w.y)
       if (w.grip === 0 && inTower(walk.cellOf(w.x), walk.cellOf(w.z)) && w.vy === 0) break
     }
-    return {w, climbed, best}
+    return {w, climbed, best, hung, rest}
   }
   const seen = {}
   for (const f of outside) {
@@ -105,6 +111,11 @@ for (let index = 0; index < 4; index++) {
     assert(climbed > 0, 'seed ' + index + ': climbs the ' + kind)
     assert(Math.abs(w.y - top) < 1e-9 && w.grip === 0 && inTower(walk.cellOf(w.x), walk.cellOf(w.z)),
       'seed ' + index + ': tops out on the wall above the ' + kind + ': ' + JSON.stringify(w))
+    // The top is a hang: let go there and keep hanging, hold again and climb over.
+    const held = climbUp(f.x, f.z, -f.dx, -f.dz, 20)
+    assert(held.hung > 0 && hanging(held.rest.grip) && Math.abs(held.rest.y - (top - 2)) < 1e-9 && held.rest.vy === 0,
+      'seed ' + index + ': letting go at the top of the ' + kind + ' hangs from the edge: ' + JSON.stringify(held.rest))
+    assert(Math.abs(held.w.y - top) < 1e-9 && held.w.grip === 0, 'seed ' + index + ': holding again climbs over the ' + kind)
     // A plain wall beside it: the same push only jumps and falls back.
     for (const side of [1, -1]) {
       const px = f.x + (f.dz ? side : 0), pz = f.z + (f.dx ? side : 0)
@@ -120,4 +131,4 @@ for (let index = 0; index < 4; index++) {
   for (const kind of Object.values(kinds)) assert(seen[kind], 'seed ' + index + ': a ' + kind + ' climbed to the top beside a plain wall')
   notes.push('seed ' + index + ' (' + outside.length + ' outer faces, top ' + (top - r.base) + ' cubes)')
 }
-console.log('PASS climbing: ladders, vines and brick faces on the tower\'s outer walls only, each climbed from the ground to the top beside a plain wall that only jumps; ' + notes.join(', '))
+console.log('PASS climbing: ladders, vines and brick faces on the tower\'s outer walls only, each climbed from the ground to the top beside a plain wall that only jumps, the top a hang that needs Space held to climb over; ' + notes.join(', '))
