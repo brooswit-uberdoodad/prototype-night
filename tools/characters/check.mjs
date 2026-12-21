@@ -69,6 +69,13 @@ for (const rig of rigs.values()) {
   }
 }
 
+// Swings mark where their cut ends, so a timed swing plays only the cut over
+// the weapon's short active time and the rest over the recovery.
+for (const name of ['attack', 'swing_rl', 'swing_lr', 'view.swing_rl', 'view.swing_lr', 'mossback.counter']) {
+  const c = clips.get(name)
+  assert(c && c.active > 0 && c.active < c.length, `${name} marks where its cut ends`)
+}
+
 const partNames = new Set([...rigs.values()].flatMap(r => r.parts.map(p => p.name)))
 const socketNames = new Set([...rigs.values()].flatMap(r => r.sockets.map(s => s.name)))
 for (const item of items.values()) {

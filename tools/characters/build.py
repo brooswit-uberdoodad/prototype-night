@@ -365,8 +365,14 @@ def track(bone_name, times, rotations=None, positions=None):
     return t
 
 
-def clip(name, length, loop, *tracks):
-    return {'name': name, 'length': length, 'loop': loop, 'tracks': list(tracks)}
+def clip(name, length, loop, *tracks, active=None):
+    """active: where a swing's cut ends. A timed swing plays the clip up to it
+    over the weapon's short cut time and the rest over the recovery."""
+    c = {'name': name, 'length': length, 'loop': loop}
+    if active is not None:
+        c['active'] = active
+    c['tracks'] = list(tracks)
+    return c
 
 
 def swing(bone_name, length, amount, phase=0):
@@ -423,7 +429,7 @@ clips = [
            for b, ready, _ in MOSSBACK_READY)),
     clip('mossback.counter', 0.38, False,
          *(track(b, [0, .055, .13, .38], [ready, contact, contact, (0, 0, 0)])
-           for b, ready, contact in MOSSBACK_READY)),
+           for b, ready, contact in MOSSBACK_READY), active=.13),
     clip('idle', 2.4, True,
          track('spine', [0, 1.2, 2.4], [(0, 0, 0), (2, 0, 0), (0, 0, 0)]),
          track('arm.l', [0, 1.2, 2.4], [(0, 0, -3), (2, 0, -5), (0, 0, -3)]),
@@ -443,7 +449,7 @@ clips = [
     clip('attack', 0.45, False,
          track('arm.r', [0, .15, .28, .45], [(0, 0, 0), (-160, 0, 10), (-40, 0, -10), (0, 0, 0)]),
          track('forearm.r', [0, .15, .28, .45], [(0, 0, 0), (-20, 0, 0), (-10, 0, 0), (0, 0, 0)]),
-         track('spine', [0, .15, .28, .45], [(0, 0, 0), (-4, -18, 0), (8, 22, 0), (0, 0, 0)])),
+         track('spine', [0, .15, .28, .45], [(0, 0, 0), (-4, -18, 0), (8, 22, 0), (0, 0, 0)]), active=.28),
     clip('hurt', 0.35, False,
          track('spine', [0, .08, .35], [(0, 0, 0), (-14, 6, 0), (0, 0, 0)]),
          track('head', [0, .08, .35], [(0, 0, 0), (-12, 0, 0), (0, 0, 0)]),
@@ -532,10 +538,10 @@ clips = [
     # torso across the confirmed arc (right to left, or left to right).
     clip('swing_rl', 0.45, False,
          track('arm.r', [0, .1, .35, .45], [(0, 0, 0), (-88, 0, 20), (-88, 0, 20), (0, 0, 0)]),
-         track('forearm.r', [0, .1, .35, .45], [(0, 0, 0), (-10, 0, 0), (-10, 0, 0), (0, 0, 0)])),
+         track('forearm.r', [0, .1, .35, .45], [(0, 0, 0), (-10, 0, 0), (-10, 0, 0), (0, 0, 0)]), active=.35),
     clip('swing_lr', 0.45, False,
          track('arm.r', [0, .1, .35, .45], [(0, 0, 0), (-88, 0, -10), (-88, 0, -10), (0, 0, 0)]),
-         track('forearm.r', [0, .1, .35, .45], [(0, 0, 0), (-10, 0, 0), (-10, 0, 0), (0, 0, 0)])),
+         track('forearm.r', [0, .1, .35, .45], [(0, 0, 0), (-10, 0, 0), (-10, 0, 0), (0, 0, 0)]), active=.35),
     # The engine aims the sweep and handles stop/recoil. Key the arm and
     # wrist, not a second yaw on the camera or root. Start in the attack pose
     # so a contact at the beginning of the arc still feels like a real strike.
@@ -545,14 +551,14 @@ clips = [
                [(.055, .048, -.045), (.068, .068, -.025), (.032, .036, .105), (-.02, -.012, .12),
                 (-.022, -.043, .045), (0, 0, 0)]),
          track('hand.r', [0, .055, .135, .25, .36, .45],
-               [(-18, 3, -10), (-23, 5, -13), (-13, 0, -4), (6, -4, 8), (7, -2, 4), (0, 0, 0)])),
+               [(-18, 3, -10), (-23, 5, -13), (-13, 0, -4), (6, -4, 8), (7, -2, 4), (0, 0, 0)]), active=.25),
     clip('view.swing_lr', .45, False,
          track('forearm.r', [0, .055, .135, .25, .36, .45],
                [(42, 0, 45), (40, 4, 53), (26, 2, 36), (14, -6, 21), (6, -3, 10), (0, 0, 0)],
                [(-.08, .039, -.028), (-.10, .06, -.013), (-.041, .031, .102), (.031, -.013, .116),
                 (.027, -.039, .043), (0, 0, 0)]),
          track('hand.r', [0, .055, .135, .25, .36, .45],
-               [(-17, -3, 10), (-22, -5, 13), (-12, 0, 4), (6, 4, -8), (7, 2, -4), (0, 0, 0)])),
+               [(-17, -3, 10), (-22, -5, 13), (-12, 0, 4), (6, 4, -8), (7, 2, -4), (0, 0, 0)]), active=.25),
     # The shield carried low at the side while block is up to the player.
     clip('shieldRest', 1.0, True,
          track('arm.l', [0, 1.0], [(6, 0, -12), (6, 0, -12)]),

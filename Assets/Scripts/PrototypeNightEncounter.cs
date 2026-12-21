@@ -66,7 +66,7 @@ namespace PrototypeNight
                 // A note or key binding in a panel must not draw a kit,
                 // recover, advance the encounter or change the whole room's seed.
                 session.HoldGuard(false, View.forward);
-                CancelAttack();
+                LoseAttack();
                 return;
             }
             if (Input.GetKeyDown(KeyCode.H)) showControls = !showControls;
@@ -75,16 +75,15 @@ namespace PrototypeNight
             // Attack is the left mouse button, and only once the game has the
             // pointer; Space is the engine's jump and never attacks.
             bool captured = PrototypeNightPointerLock.Captured;
-            // A readied swing is dropped, never fired later, when the pointer or
-            // focus goes or the weapon in hand changes; going down drops it on
-            // the server too.
-            if (me.health == 0) { attackHeld = false; releasedUntil = -10; }
-            if (PrototypeNightControls.CancelsAttack(Armed, captured, focused, Wielded == heldWeapon)) CancelAttack();
             if (PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))
             {
                 if (Ranged) Shoot(); else Swing();
             }
-            if (PrototypeNightControls.Releases(Input.GetKeyUp(PrototypeNightControls.Attack), attackHeld)) Release();
+            // A melee press commits one attack; holding keeps attacking and
+            // letting go stops the next. The loop ends, dropping anything
+            // buffered, when the pointer or focus goes, the player goes down
+            // or the weapon in hand changes.
+            HoldMelee(captured);
             // The shield is up while the right button is held (and a shield is
             // drawn), facing where the camera looks: it takes a melee strike from
             // within 60 degrees of that (meleeBlockArc in server/rules.ts). The
@@ -124,71 +123,75 @@ namespace PrototypeNight
         // unlimited: the quiver is a worn look, never a count.
         private void Shoot() => session.SendShoot(NextSeq(), View.forward);
 
-        // A melee weapon readies its swing on the press: everyone sees the
-        // wind-up, and it stays readied while the button is held. Pressed
-        // during a swing or its recovery, it waits and winds up as the
-        // recovery ends. Holding never repeats. Nothing drawn, nothing swings.
-        bool attackHeld, focused = true;
-        string heldWeapon;
-        uint pressSeq;
-        // A release can wait on the server: a tap during a swing's recovery
-        // winds up only once it ends. Until that could have happened, losing
-        // the pointer still drops it (one that already began still lands).
-        float releasedUntil = -10;
-        const float ReleaseWait = 1.5f;
-        bool Armed => attackHeld || Time.unscaledTime < releasedUntil;
+        // A melee press: everyone sees the drawn weapon's wind-up, then the
+        // fast cut lands by itself; letting go early neither cancels nor sets
+        // it off. Pressed during a swing's wind-up or recovery, it waits and
+        // winds up as the recovery ends (one at most). Nothing drawn, nothing
+        // swings. Cuts alternate right to left and left to right whatever the
+        // movement, centered on where the camera looks.
+        readonly PrototypeNightMeleeInput melee = new PrototypeNightMeleeInput();
+        bool swingPressed, focused = true;
         private void Swing()
         {
             if (Wielded == null) return;
-            pressSeq = NextSeq();
-            attackHeld = true;
-            heldWeapon = Wielded;
-            session.SendWindUp(pressSeq, View.forward, Strafe);
+            swingPressed = true;
         }
 
-        // Letting go swings exactly once, around where the camera looks now.
-        // Strafing left makes it right to left, strafing right left to right;
-        // otherwise the server alternates them. A quick tap still shows a
-        // short wind-up, because the server lands it only once that has run.
-        private void Release()
+        // Every frame: the press above, the held button and this player's own
+        // attack row (PrototypeNightMeleeInput decides what to send).
+        private void HoldMelee(bool captured)
         {
-            attackHeld = false;
-            releasedUntil = Time.unscaledTime + ReleaseWait;
-            session.SendReleaseAttack(pressSeq, View.forward, Strafe);
+            OwnAttack(out var seq, out var phase);
+            var act = melee.Frame(Time.unscaledTime, swingPressed, Input.GetKey(PrototypeNightControls.Attack), captured, focused,
+                me.health > 0, Ranged ? null : Wielded, seq, phase);
+            swingPressed = false;
+            SendMelee(act);
         }
 
-        // Drops a readied swing (and a buffered one) without swinging.
-        private void CancelAttack()
+        // Ends the held loop and drops anything buffered (a panel, lost focus).
+        private void LoseAttack()
         {
-            if (!Armed) return;
-            attackHeld = false;
-            releasedUntil = -10;
-            session.SendCancelAttack();
+            OwnAttack(out var seq, out var phase);
+            swingPressed = false;
+            SendMelee(melee.Lose(Time.unscaledTime, seq, phase));
         }
 
-        static int Strafe => System.Math.Sign(Input.GetAxisRaw("Horizontal"));
+        private void SendMelee(StaticVoidMeleeHold.Act act)
+        {
+            // Strafe is sent as 0: movement never picks the cut's side.
+            if (act == StaticVoidMeleeHold.Act.Press) session.SendWindUp(NextSeq(), View.forward, 0);
+            else if (act == StaticVoidMeleeHold.Act.Cancel) session.SendCancelAttack();
+        }
+
+        void OwnAttack(out uint seq, out string phase)
+        {
+            seq = 0; phase = "";
+            var rows = session.Attacks;
+            if (rows == null) return;
+            foreach (var a in rows)
+                if (a.target == "player" && a.who == session.Identity) { seq = a.seq; phase = a.phase ?? ""; return; }
+        }
 
         private void OnApplicationFocus(bool hasFocus)
         {
             focused = hasFocus;
-            if (!hasFocus && session != null && session.IsConnected) CancelAttack();
+            if (!hasFocus && session != null && session.IsConnected) LoseAttack();
         }
 
         private void OnApplicationPause(bool paused)
         {
             focused = !paused;
-            if (paused && session != null && session.IsConnected) CancelAttack();
+            if (paused && session != null && session.IsConnected) LoseAttack();
         }
 
         // The Bash control: the server makes it a shield bash while the shield
-        // is up, else a kick, and decides whether it lands. It drops a readied
-        // swing on the server; here too.
+        // is up, else a kick, and decides whether it lands. It ends a held
+        // melee loop and drops a waiting attack.
         private void Bash()
         {
             bashKind = Blocking ? "Shield bash" : "Kick";
             bashAt = Time.time;
-            attackHeld = false;
-            releasedUntil = -10;
+            LoseAttack();
             session.SendBash(NextSeq(), View.forward);
         }
 
@@ -390,7 +393,7 @@ namespace PrototypeNight
             bool captured = PrototypeNightPointerLock.Captured;
             var text = me.health == 0 ? "R to stand up." :
                 !captured ? "Click the world to look around. Esc frees the mouse." :
-                weapon != null ? (Ranged ? $"Left click to shoot  •  {holster} to holster" : $"Hold left click to ready, let go to swing  •  {holster} to holster") :
+                weapon != null ? (Ranged ? $"Left click to shoot  •  {holster} to holster" : $"Click to swing, hold to keep swinging  •  {holster} to holster") :
                 readyKit > 0 ? $"Press {readyKit} to draw your weapon. Holster it to climb." :
                 packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
                 $"Walk up to gear and press {pick} to pick it up.";

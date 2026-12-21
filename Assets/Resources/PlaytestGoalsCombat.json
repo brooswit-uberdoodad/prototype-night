@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "melee-combat",
-  "version": 1,
+  "version": 2,
   "title": "Prototype Night: melee combat",
   "goals": [
     {
@@ -69,10 +69,10 @@
       ]
     },
     {
-      "id": "alternate",
-      "title": "Swings alternate, and strafing picks the side",
+      "id": "tap-hold-alternate",
+      "title": "Tap swings once; holding keeps swinging, alternating",
       "kind": "observation",
-      "prompt": "Swing a few times standing still: the blade sweeps right to left, then left to right. Hold A (strafe left) and swing: every swing goes right to left. Hold D: every swing goes left to right. Does the other player see the same sides?"
+      "prompt": "With the sword drawn, tap left click once: one wind-up, one quick cut, then nothing more. Now hold left click while switching between A and D: it keeps swinging as soon as each recovery ends, and the cuts keep alternating right to left and left to right whichever way you strafe. Let go: only the attack already started finishes, and no new one begins. Does the other player see the same sides?"
     },
     {
       "id": "shield-raised",

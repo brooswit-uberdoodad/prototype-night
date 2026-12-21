@@ -70,12 +70,11 @@ function arm(p, def, slot = 'kit0.mainHand') {
 }
 const north = {ax:0, az:1_000_000}, south = {ax:0, az:-1_000_000}, east = {ax:1_000_000, az:0}, west = {ax:-1_000_000, az:0}
 const guard = (p, face, up = true) => api.setGuard(p, {blocking:up, ...face})
-// A click: mouse down winds up, mouse up commits it, and it lands once the
+// A click: the press commits one attack, which lands once the drawn weapon's
 // wind-up has run on the room's attack clock (50 ms ticks).
 const swing = (p, face) => {
   later()
   api.windUp(p, {sequence:me(p).actionSeq + 1, ...face, strafe:0})
-  api.releaseAttack(p, {...face, strafe:0})
   for (let t = 0n; t < 400_000n; t += 50_000n) {
     later(50_000n)
     const row = db.attackClock.roomId.find('alpha')

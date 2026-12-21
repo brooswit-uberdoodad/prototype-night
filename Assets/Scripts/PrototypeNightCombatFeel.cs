@@ -11,8 +11,9 @@ namespace PrototypeNight
     // Each confirmed swing (StaticVoidCharacterDriver.SwingConfirmed) draws a
     // short trail at the blade's tip, around the swinger, that
     // grows across the arc in the swing's direction while the character turns
-    // through it (linear over the 0.45 s swing clip, as VoxelCharacter turns
-    // it). A miss ("end") follows through the whole arc and fades. A swing the
+    // through it (linear over the weapon's short active cut from the world's
+    // melee timings, as VoxelCharacter turns it; 0.45 s from an older server
+    // without them). Contacts and wall effects fire on the same clock. A miss ("end") follows through the whole arc and fades. A swing the
     // server stopped ("wall", or "pierce" on its last target) cuts off where it
     // stopped and fades at once; the character's own recoil plays there.
     //
@@ -33,8 +34,8 @@ namespace PrototypeNight
 
         // The engine's sweep (Static Void sweep.ts defaults; Prototype Night
         // keeps them): blade reach and target radius, in world cells, and the
-        // swing clip's length the turn plays over.
-        const float Reach = 1.5f, TargetRadius = .4f, SwingSeconds = .45f;
+        // old whole-clip cut, for a server that sends no melee timings.
+        const float Reach = 1.5f, TargetRadius = .4f, LegacySwingSeconds = .45f;
         // Chest height over the feet (the server's BODY * CHEST).
         const float Chest = 1.8f * .55f;
         const float EyeHeight = 1.6f;
@@ -149,6 +150,7 @@ namespace PrototypeNight
             public Func<Vector3> feet;     // the swinger's feet, followed
             public Vector3 forward, right;
             public float started, stopAt, fadeFor;
+            public float seconds;          // the active cut: the blade crosses the whole arc in this
             public bool stopped, rightToLeft;
             public List<Contact> contacts = new List<Contact>();
             public Vector3 origin;         // the swinger's feet as it swung
@@ -176,11 +178,14 @@ namespace PrototypeNight
             f.Normalize();
             var arc = (float)w.arc;
             var stop = w.reason == "end" ? arc : Mathf.Clamp((float)w.stop, 0, arc);
+            // The weapon's own active cut (server/rules.ts items[].swing), the
+            // same time the engine plays the swing clip's cut over.
+            float seconds = session.TryMeleeTiming(w.weapon, out var timing) && timing.ActiveSeconds > 0 ? timing.ActiveSeconds : LegacySwingSeconds;
             var t = new Trail
             {
                 swing = w, local = Id(w.identity) == Id(session.Identity), feet = feet, forward = f, right = new Vector3(f.z, 0, -f.x),
                 started = Time.time, rightToLeft = w.side != "lr",
-                stopAt = SwingSeconds * stop / arc,
+                seconds = seconds, stopAt = seconds * stop / arc,
                 fadeFor = w.reason == "end" ? FadeMiss : FadeStop,
             };
             t.origin = feet();
@@ -207,7 +212,7 @@ namespace PrototypeNight
             if (t.resolved) return;
             seenStrikes.TryGetValue(StrikeKey(t.swing.identity, t.swing.seq), out var seen);
             var rows = seen != null ? new List<StaticVoidStrike>(seen.rows) : new List<StaticVoidStrike>();
-            if (rows.Count < t.swing.hits && age < SwingSeconds + 1f) return;
+            if (rows.Count < t.swing.hits && age < t.seconds + 1f) return;
             t.resolved = true;
             rows.Sort((x, y) => x.place.CompareTo(y.place));
             float arc = (float)t.swing.arc, last = 0;
@@ -302,8 +307,8 @@ namespace PrototypeNight
                     continue;
                 }
                 var arc = (float)t.swing.arc;
-                var stopProgress = arc * Mathf.Clamp01(t.stopAt / SwingSeconds);
-                var head = Mathf.Min(arc * age / SwingSeconds, stopProgress);
+                var stopProgress = arc * Mathf.Clamp01(t.stopAt / t.seconds);
+                var head = Mathf.Min(arc * age / t.seconds, stopProgress);
                 var origin = t.feet();
                 if (t.local && !posedLocal)
                 {

@@ -104,19 +104,29 @@ export function encounterRequest(choice:number) {
 // what can be raised to block (the shield), which turns Bash into a shield
 // bash.
 type Hand = 'one' | 'versatile' | 'two' | 'off';
+type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number, impact?:number, block?:boolean};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing};
+// Melee swing timing (Static Void's network/world/README.md, "Telegraphed
+// melee"): one press winds up for windupMicros where everyone can read it,
+// the blade crosses the arc in activeMicros (a quick woosh, the same short
+// cut for every weapon class) and recoveryMicros passes before the next
+// wind-up may begin. Weight lives in the wind-up and recovery: light blades
+// are quickest, one-handed weapons in the middle, two-handed weapons slowest.
+// PLACEHOLDER numbers for John to tune; server/rules.test.mjs keeps the order.
+const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
+  ({windupMicros:BigInt(windupMs * 1000), activeMicros:BigInt(activeMs * 1000), recoveryMicros:BigInt(recoveryMs * 1000)});
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
-  sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword'},
-  knife:      {hand:'one', dual:true, equipment:'knife'},
+  sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 90, 330)},
+  knife:      {hand:'one', dual:true, equipment:'knife', swing:swing(120, 70, 220)},
   shield:     {hand:'off', block:true},
-  mace:       {hand:'one', equipment:'mace', impact:1},
-  handaxe:    {hand:'one', equipment:'handaxe', pierce:1},
-  battleaxe:  {hand:'two', equipment:'battleaxe', pierce:3, cleave:2},
-  greatsword: {hand:'two', equipment:'greatsword', pierce:1, cleave:1},
-  katana:     {hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1},
+  mace:       {hand:'one', equipment:'mace', impact:1, swing:swing(240, 100, 400)},
+  handaxe:    {hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 90, 360)},
+  battleaxe:  {hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 130, 620)},
+  greatsword: {hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 120, 560)},
+  katana:     {hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 85, 320)},
   bow:        {hand:'two', equipment:'bow'},
   longbow:    {hand:'two', equipment:'longbow', pierce:1},
   // The quiver is a worn slot and a look, never an ammunition count: bows
@@ -131,20 +141,22 @@ export const items: Record<string, ItemDef> = {
 // contacts; this says who counts and what a hit does. Everything that fights
 // takes one point: the creature, hostile or neutral NPCs and other players.
 // Friendly NPCs let the blade pass. The engine's defaults stand for reach
-// (1.5 cells), the arc (60 degrees) and its recovery (0.6 s).
+// (1.5 cells) and the arc (60 degrees); each weapon's swing sets its timing.
 type Victim = {kind:'creature' | 'npc' | 'player', name:string, stance:string, health:number, x:number, z:number};
 export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _ground:Ground) {
   return target.kind === 'npc' && target.stance === 'friendly' ? undefined : 1;
 }
 
-// Telegraphed melee (Static Void's network/world/README.md, "Telegraphed melee"): mouse
-// down starts a visible wind-up, holding keeps it readied, letting go swings
-// once. A quick tap still shows at least this much wind-up (0.22 s) before
-// the blade moves. The creature's counter gets its own tell (0.6 s) on the
-// shared rig before it lands, so a raised shield or a step back can answer
-// it. PLACEHOLDER timings for John to tune.
-export const sweep = {windupMicros:220_000n};
+// Telegraphed melee (Static Void's network/world/README.md, "Telegraphed
+// melee"): a press winds up the drawn weapon (its swing above), then the cut
+// lands by itself; letting go early changes nothing, and holding keeps
+// attacking as each recovery ends. The creature's counter gets its own tell
+// (0.6 s) on the shared rig before it lands, so a raised shield or a step back
+// can answer it, then a short cut and its recovery on the rig. PLACEHOLDER
+// timings for John to tune.
 export const counterWindupMicros = 600_000n;
+export const counterActiveMicros = 110_000n;
+export const counterRecoveryMicros = 450_000n;
 
 // Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
 // raised shield takes a melee strike (another player's swing, the creature's

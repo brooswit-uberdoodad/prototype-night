@@ -1,10 +1,11 @@
 // node server/combat.test.cjs ENGINE_CHECKOUT
 // The pinned engine's real reducers over in-memory tables (its
 // network/world/test-module.cjs), with this game's rules, world pack and tile
-// catalog, for the melee wiring the client uses: a press (windUp) and a
-// release (releaseAttack) that land the front-arc sweep through sweepHit once
-// the wind-up has run on the room's attack clock, the Bash control (shield bash while blocking, a kick
-// otherwise) and this game's reaction odds. The checkout needs
+// catalog, for the melee wiring the client uses: one press (windUp) that lands
+// the front-arc sweep through sweepHit once the drawn weapon's own wind-up has
+// run on the room's attack clock, held repeats and letting go (cancelAttack),
+// the Bash control (shield bash while blocking, a kick otherwise) and this
+// game's reaction odds. The checkout needs
 // network/world/node_modules (ci/engine.sh).
 'use strict'
 const assert = require('node:assert/strict')
@@ -85,10 +86,11 @@ function land(micros = 400_000n) {
     if (row) api.attackTurn(timer(clock), {clock:row})
   }
 }
-// Facing east, at the creature. strafe: -1 left (A), 1 right (D). A click:
-// mouse down winds up, mouse up commits the swing, which lands after the
-// wind-up (server/rules.ts sweep.windupMicros).
-const east = {ax:1_000_000, az:0}
+// Facing east, at the creature. strafe: -1 left (A), 1 right (D), which no
+// longer picks a side. A click: the press commits one attack, which lands by
+// itself after the drawn weapon's wind-up (server/rules.ts items[].swing);
+// the release that follows changes nothing.
+const east = {ax:1_000_000, az:0}, west = {ax:-1_000_000, az:0}
 function swing(strafe = 0, facing = east) {
   tick()
   const before = me().actionSeq
@@ -157,11 +159,13 @@ face()
 const second = swing()
 assert.notEqual(second.side, first.side, 'swings alternate sides')
 assert.deepEqual([first.side, second.side].sort(), ['lr', 'rl'])
-// Strafing picks the side: left forces right to left, right forces left to right.
+// Movement never picks the side: cuts keep alternating while strafing left,
+// right or switching between them.
 face()
-assert.equal(swing(-1).side, 'rl', 'strafing left swings right to left')
-assert.equal(swing(-1).side, 'rl', 'every time')
-assert.equal(swing(1).side, 'lr', 'strafing right swings left to right')
+const strafed = [-1, -1, 1, 1, -1, 0, 1].map(strafe => swing(strafe, west).side)
+for (let i = 1; i < strafed.length; i++) assert.notEqual(strafed[i], strafed[i - 1], `cuts alternate while strafing (${strafed})`)
+face()
+swing()
 assert.equal(seen.at(-1).impact, 0, 'a sword carries no Impact')
 const swordArc = first.arc
 // Turned away from the creature, the swing misses.
@@ -225,51 +229,118 @@ assert.equal(seen.at(-1).impact, 2, 'a kick carries Impact 2')
 assert.equal(hit().cause, 'kick')
 assert.deepEqual([creature().x, creature().z], [kickFrom.x + 1, kickFrom.z], 'the kick shoved the creature one cell east')
 
-// Holding readies the swing without striking, however long; letting go swings
-// once. A press during the recovery waits: it winds up as the recovery ends
-// and still swings only when let go. Cancelling (the window lost focus or
-// pointer lock) drops a readied swing unswung.
+// Back into kit 1's main hand: a weapon already carried, else one off the ground.
+function wield(def) {
+  const owned = [...db.item.iter()].find(i => i.def === def && i.owner !== '' && i.slot !== 'kit0.mainHand')
+  if (!owned) { if (![...db.item.iter()].some(i => i.def === def && i.slot === 'kit0.mainHand')) arm(def); return }
+  const holding = [...db.item.iter()].find(i => i.slot === 'kit0.mainHand' && i.owner !== '')
+  if (holding) api.moveItem(a, {itemId:holding.id, to:'pack:' + stowed++})
+  api.moveItem(a, {itemId:owned.id, to:'kit0.mainHand'})
+}
+
+// One press, then holding, with the engine's own clock and this game's sword
+// timing (wind-up 200 ms, cut 90 ms, recovery 330 ms). Facing away from the
+// creature, so no counter or reaction interrupts the timeline.
 const mine = () => db.attack.key.find('player:' + A.toHexString())
-const press = () => api.windUp(a, {sequence:me().actionSeq + 1, ...east, strafe:0})
-const letGo = () => api.releaseAttack(a, {...east, strafe:0})
-face(); tick()
-const held = swingRow().seq
-press()
-land(1_500_000n)
-assert.equal(swingRow().seq, held, 'holding never strikes')
-assert.equal(mine().phase, 'windup', 'the wind-up stays readied')
-letGo()
+const press = (strafe = 0) => api.windUp(a, {sequence:me().actionSeq + 1, ...west, strafe})
+const letGo = () => { api.cancelAttack(a, {}); api.releaseAttack(a, {...west, strafe:0}) }
+const sword = rules.items.sword.swing, axeTiming = rules.items.battleaxe.swing
+const cycle = t => t.windupMicros + t.activeMicros + t.recoveryMicros
+// The client's held loop (Static Void's StaticVoidMeleeHold): a new press as
+// each strike lands, which the server holds to begin the moment the recovery
+// allows. Returns when each strike landed (clock micros) and its side.
+function hold(micros, strafes = [0]) {
+  const strikes = [], sides = []
+  let seq = swingRow().seq, n = 0
+  press(strafes[n++ % strafes.length])
+  for (let t = 0n; t < micros; t += 10_000n) {
+    tick(10_000n)
+    const row = db.attackClock.roomId.find('alpha')
+    if (row) api.attackTurn(timer(clock), {clock:row})
+    if (swingRow().seq !== seq) {
+      seq = swingRow().seq; strikes.push(clock); sides.push(swingRow().side)
+      press(strafes[n++ % strafes.length])
+    }
+  }
+  return {strikes, sides}
+}
+const near = (got, want, what) => assert(got >= want - 10_000n && got <= want + 10_000n, `${what}: ${got} micros, not ${want}`)
+
+// A tap: released at once, it still winds up and lands once, one wind-up later.
+wield('sword'); face(); tick()
+const tapSeq = swingRow().seq, pressedAt = clock
+press(); api.releaseAttack(a, {...west, strafe:0})
+land(150_000n)
+assert.equal(swingRow().seq, tapSeq, 'no strike before the wind-up has run')
 land(100_000n)
-assert.equal(swingRow().seq, held + 1, 'letting go swings once')
-press()
-assert(mine().delay > 0n, 'a press in the recovery waits for it to end')
-land(800_000n)
-assert.equal(mine().phase, 'windup', 'then winds up')
-assert.equal(swingRow().seq, held + 1, 'without swinging while still held')
-face()
+assert.equal(swingRow().seq, tapSeq + 1, 'tap once: the strike lands by itself after the wind-up')
+near(clock - pressedAt, 250_000n, 'tap once: landed by the next 50 ms tick after 200 ms')
+land(2_000_000n)
+assert.equal(swingRow().seq, tapSeq + 1, 'tap once: exactly one attack')
+
+// Held: back-to-back attacks one wind-up + cut + recovery apart (620 ms),
+// with no extra click and never more than one press waiting.
+tick()
+const held = hold(2_300_000n)
+assert.equal(held.strikes.length, 4, `held repeat: four strikes in 2.3 s (got ${held.strikes.length})`)
+for (let i = 1; i < held.strikes.length; i++) near(held.strikes[i] - held.strikes[i - 1], cycle(sword), 'held repeat spacing')
+for (let i = 1; i < held.sides.length; i++) assert.notEqual(held.sides[i], held.sides[i - 1], 'held repeats alternate sides')
+assert(mine().phase === 'release' && mine().startsAt > clock, 'the next repeat waits out the recovery, nothing piled up behind it')
+// Letting go in the recovery drops the waiting repeat: nothing more swings.
+const stoppedAt = swingRow().seq
 letGo()
-land(400_000n)
-assert.equal(swingRow().seq, held + 2, 'then swings once on release')
 land(1_500_000n)
-assert.equal(swingRow().seq, held + 2, 'with no repeat')
-face(); tick()
-press()
+assert.equal(swingRow().seq, stoppedAt, 'release stops: the repeat that had not begun never swings')
+
+// Letting go during a wind-up: that committed attack completes, nothing after.
+tick()
+const committed = swingRow().seq
+press(); land(100_000n)
+letGo()
+land(1_500_000n)
+assert.equal(swingRow().seq, committed + 1, 'release mid wind-up: the committed attack lands, and only it')
+
+// Holding while strafing left, right and back again: the cuts stay alternating.
+tick()
+const strafing = hold(2_500_000n, [-1, 1, 1, -1, -1, 1])
+letGo(); land(1_500_000n)
+assert(strafing.sides.length >= 4, 'held while strafing: still repeats')
+for (let i = 1; i < strafing.sides.length; i++) assert.notEqual(strafing.sides[i], strafing.sides[i - 1], `held while strafing: cuts alternate (${strafing.sides})`)
+
+// The battle axe winds up and recovers longer: 1.13 s between held cuts.
+const shield = [...db.item.iter()].find(i => i.slot === 'kit0.offHand' && i.owner !== '')
+if (shield) api.moveItem(a, {itemId:shield.id, to:'pack:' + stowed++}) // two hands for the axe
+wield('battleaxe'); face(); tick()
+const axeHeld = hold(2_500_000n)
+letGo(); land(2_000_000n)
+assert(axeHeld.strikes.length >= 2, 'the battle axe repeats too')
+near(axeHeld.strikes[1] - axeHeld.strikes[0], cycle(axeTiming), 'battle axe spacing')
+assert(cycle(axeTiming) > cycle(sword), 'two-handed attacks come slower than the sword')
+
+// A cancel (lost focus or pointer lock) before a buffered press begins drops
+// it, so recapturing the pointer never swings.
+wield('sword'); face(); tick()
+const before = swingRow().seq
+press(); land(100_000n); press()
+assert.equal(mine().phase, 'release')
+land(250_000n)
+assert.equal(swingRow().seq, before + 1, 'the first lands')
 api.cancelAttack(a, {})
 land(1_500_000n)
-letGo()
-land(400_000n)
-assert.equal(swingRow().seq, held + 2, 'a cancelled wind-up never swings, even let go afterwards')
+assert.equal(swingRow().seq, before + 1, 'recapture: the buffered press was dropped on the loss')
 
 // Holstering lowers the shield and ends the swing.
+if (shield) api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
 api.setBlocking(a, {blocking:true})
+assert.equal(stance().blocking, true, 'the shield is back up')
 api.setDrawn(a, {drawn:false})
 assert.equal(stance().blocking, false, 'holstering lowers the shield')
 face()
 swing()
 assert.equal(creature().health, 3, 'a holstered kit swings nothing')
 
-console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once, alternates sides and ' +
-  'follows strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
-  'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; holding readies ' +
-  'without striking, release swings once, a press in the recovery winds up after it and waits for release, a cancel ' +
-  'drops it; holstering lowers the shield')
+console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once and alternates sides, ' +
+  'also while strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
+  'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
+  'holding repeats 620 ms apart with no backlog and alternating cuts while strafing; letting go stops the next attack and completes a committed one; ' +
+  'the battle axe repeats 1.13 s apart; a cancel drops a buffered press; holstering lowers the shield')
