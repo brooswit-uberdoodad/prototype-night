@@ -93,13 +93,13 @@ for (const [list, spawns] of Object.entries(worldPack.spawnLists ?? {}))
 for (const k of kinds.values()) if (k.kind.startsWith('npc')) assert(k.rig !== 'viewmodel', `${k.kind} uses the first-person rig`)
 
 // One base rig: every character in the world (not the first-person arms)
-// shares the same skeleton, part slots, sockets and animation states. Only
-// joint positions, rest poses, part models and socket offsets may differ.
+// shares the same skeleton, part slots, sockets and core state names.
+// Clips and optional states may be authored per rig.
 const shape = rig => JSON.stringify({
   bones: rig.bones.map(b => [b.name, b.parent]),
   parts: rig.parts.map(p => [p.name, p.bone]),
   sockets: rig.sockets.map(s => [s.name, s.bone, s.rotation]),
-  states: rig.states.map(s => [s.state, s.clip]),
+  states: rig.states.map(s => s.state).filter(s => s !== 'windup'),
 })
 const world = [...kinds.values()].filter(k => k.kind !== 'viewmodel').map(k => rigs.get(k.rig))
 for (const rig of world) assert.equal(shape(rig), shape(world[0]), `${rig.id} drifts from the base rig`)
@@ -138,6 +138,20 @@ for (const kind of ['player', 'creature']) {
 // raised shield, Bash moves and both swing directions, and the first-person
 // arms sweep the view itself across a confirmed swing.
 const stateOf = (kind, state) => rigs.get(kinds.get(kind).rig).states.find(s => s.state === state)
+const creatureTell = clips.get(stateOf('creature', 'windup')?.clip)
+const creatureStrike = clips.get(stateOf('creature', 'attack')?.clip)
+assert.equal(creatureTell?.name, 'mossback.windup')
+assert.equal(creatureStrike?.name, 'mossback.counter')
+assert.equal(stateOf('player', 'attack')?.clip, 'attack')
+assert.equal(stateOf('viewmodel', 'attack')?.clip, 'view.attack')
+assert(!stateOf('player', 'windup') && !stateOf('viewmodel', 'windup'))
+for (const t of creatureTell.tracks) {
+  const strike = creatureStrike.tracks.find(s => s.bone === t.bone)
+  assert.deepEqual(t.rotations.slice(-3), strike?.rotations.slice(0, 3), `counter continuity at ${t.bone}`)
+}
+const pose = (clip, bone) => clip.tracks.find(t => t.bone === bone).rotations.slice(-3)
+assert(pose(creatureTell, 'spine')[0] > 15 && pose(creatureTell, 'arm.r')[2] > 45
+  && pose(creatureTell, 'forearm.r')[0] < -75, 'wind-up leans in and cocks one fist')
 for (const state of ['flinch', 'stagger', 'knockdown']) for (const kind of ['player', 'creature'])
   assert(stateOf(kind, state), `${kind} has no ${state} clip`)
 for (const state of ['block', 'bash', 'kick', 'swing_rl', 'swing_lr']) assert(stateOf('player', state), `player has no ${state} clip`)
