@@ -53,6 +53,7 @@ namespace PrototypeNight
             var feel = session.GetComponent<PrototypeNightCombatFeel>();
             if (feel == null) feel = session.gameObject.AddComponent<PrototypeNightCombatFeel>();
             feel.session = session;
+            feel.Watch();
             if (session.GetComponent<PrototypeNightBowString>() == null)
                 session.gameObject.AddComponent<PrototypeNightBowString>().session = session;
             // The scene's camera has no listener; the thud and clank need one.
@@ -60,8 +61,62 @@ namespace PrototypeNight
                 Camera.main.gameObject.AddComponent<AudioListener>();
         }
 
-        void OnEnable() => StaticVoidCharacterDriver.SwingConfirmed += Swung;
-        void OnDisable() => StaticVoidCharacterDriver.SwingConfirmed -= Swung;
+        StaticVoidRoomSession watched;
+
+        void OnEnable() { StaticVoidCharacterDriver.SwingConfirmed += Swung; Watch(); }
+        void Start() => Watch();
+        void OnDisable()
+        {
+            StaticVoidCharacterDriver.SwingConfirmed -= Swung;
+            if (watched != null) watched.StrikesChanged -= Strikes;
+            watched = null;
+        }
+
+        void Watch()
+        {
+            if (session == null || watched == session) return;
+            if (watched != null) watched.StrikesChanged -= Strikes;
+            watched = session;
+            session.StrikesChanged += Strikes;
+        }
+
+        // ------------------------------------------------------------ strikes
+        // Strike rows from live frames, kept a few seconds by swinger and swing
+        // seq: a swing finds its rows whichever stream arrives first, and even
+        // after a newer swing replaced them. Rows in a room's first snapshot
+        // are strikes that already happened and never show.
+        sealed class SeenStrikes { public readonly List<StaticVoidStrike> rows = new List<StaticVoidStrike>(); public float at; }
+        readonly Dictionary<string, SeenStrikes> seenStrikes = new Dictionary<string, SeenStrikes>();
+        readonly HashSet<string> oldStrikes = new HashSet<string>();
+        static string StrikeKey(string by, uint swing) => Id(by) + ":" + swing;
+
+        void Strikes(StaticVoidStrikeFrame frame)
+        {
+            if (frame?.rows == null) return;
+            if (frame.initial)
+            {
+                foreach (var r in frame.rows) oldStrikes.Add(StrikeKey(r.by, r.swing));
+                return;
+            }
+            float now = Time.time;
+            foreach (var r in frame.rows)
+            {
+                var key = StrikeKey(r.by, r.swing);
+                if (oldStrikes.Contains(key)) continue;
+                if (!seenStrikes.TryGetValue(key, out var seen)) seenStrikes[key] = seen = new SeenStrikes { at = now };
+                bool have = false;
+                foreach (var s in seen.rows) if (s.place == r.place) { have = true; break; }
+                if (!have) seen.rows.Add(r);
+            }
+        }
+
+        readonly List<string> staleStrikes = new List<string>();
+        void ForgetOldStrikes()
+        {
+            staleStrikes.Clear();
+            foreach (var pair in seenStrikes) if (Time.time - pair.Value.at > 5) staleStrikes.Add(pair.Key);
+            foreach (var key in staleStrikes) seenStrikes.Remove(key);
+        }
 
         static string Id(string identity)
         {
@@ -133,16 +188,14 @@ namespace PrototypeNight
         }
 
         // The swing's strike rows: who the server says the blade met, in
-        // order. They can land a frame before or after the swing row, so a
-        // trail looks until it has them all (or its swing is long over).
+        // order. They can land before or after the swing row, so a trail
+        // looks until it has them all (or its swing is long over).
         void Resolve(Trail t, float age)
         {
             if (t.resolved) return;
-            var by = Id(t.swing.identity);
-            var rows = new List<StaticVoidStrike>();
-            foreach (var r in session.Strikes ?? Array.Empty<StaticVoidStrike>())
-                if (r.swing == t.swing.seq && Id(r.by) == by) rows.Add(r);
-            if (rows.Count < t.swing.hits && age < SwingSeconds + .5f) return;
+            seenStrikes.TryGetValue(StrikeKey(t.swing.identity, t.swing.seq), out var seen);
+            var rows = seen != null ? new List<StaticVoidStrike>(seen.rows) : new List<StaticVoidStrike>();
+            if (rows.Count < t.swing.hits && age < SwingSeconds + 1f) return;
             t.resolved = true;
             rows.Sort((x, y) => x.place.CompareTo(y.place));
             float arc = (float)t.swing.arc, last = 0;
@@ -164,7 +217,9 @@ namespace PrototypeNight
         {
             if (r.outcome != "hit" && r.outcome != "kill" && r.outcome != "blocked") return null;
             var target = r.target ?? "";
-            var at = new Vector3((float)r.x, GroundY(), (float)r.z);
+            // Where the server says it stood, feet height included: the
+            // fallback when its model is gone (a finishing blow), on its floor.
+            var at = new Vector3((float)r.x, (float)r.y, (float)r.z);
             var c = new Contact { identity = "", blocked = r.outcome == "blocked" };
             if (target == "creature")
             {
@@ -194,12 +249,6 @@ namespace PrototypeNight
         {
             var c = StaticVoidCharacters.Find(kind, key);
             return c != null ? c.transform.position : fallback;
-        }
-
-        float GroundY()
-        {
-            var cam = Camera.main;
-            return cam != null ? cam.transform.position.y - EyeHeight : 0;
         }
 
         // A player's feet: the local player stands under the camera; everyone
@@ -256,6 +305,7 @@ namespace PrototypeNight
                 DrawTrail(t, origin, head, fade);
             }
             StepParticles(Time.deltaTime);
+            ForgetOldStrikes();
         }
 
         static bool AllFired(Trail t)
