@@ -107,15 +107,24 @@ const rules = read('server/rules.ts')
 assert.match(rules, /export function validLoadout\(_choice:number\) \{ return false; \}/, 'the server still takes loadout picks')
 assert.match(rules, /export function equipmentFor\([^)]*\) \{ return ''; \}/, 'loadouts still carry a weapon')
 
-// First-person timing is independent of the server's unchanged 20 ms cut.
+// First-person timing is independent of the server's 20 ms cut.
 const feel = read('Assets/Scripts/PrototypeNightCombatFeel.cs')
 assert.match(feel, /PoseViewRelease\(viewRig, t, t.feet\(\), t.stopProgress, visualAge\)/)
 assert.match(feel, /float visualAge = t.launched \? now - t.smearShownAt : 0;/)
-assert.match(feel, /DrawTrail\(t, t.origin, t.stopProgress, 1\);[\s\S]*DrawTrail\(t, t.origin, t.stopProgress, 1 - visualAge \/ SwipeFlashSeconds\)/,
-  'the first frame gets the whole arc; it never sweeps past the server stop')
+// The swipe is the swing's crescent projectile (Static Void sweep.ts), drawn
+// from its own row where the server has it, and the only swipe: nothing is
+// drawn from the swing row.
+assert.match(feel, /StaticVoidShots\.CreateShotFor = feel\.CreateCrescent;/, 'the crescent projectile draws as the swipe')
+assert.match(feel, /row\.kind != StaticVoidCrescentView\.Kind/, 'only melee crescents draw as the swipe')
+assert(!/DrawTrail/.test(feel), 'a second swipe is still drawn from the swing row')
+assert.match(feel, /float radius = new Vector2\(offset\.x, offset\.z\)\.magnitude;/, 'the swipe sits where the crescent has flown')
+// A genuine short contact (under 0.3 cells) still draws, as a close smear at
+// the contact (tools/controls/crescent-check.sh checks the shape).
+assert.match(feel, /PrototypeNightCrescentShape\.At\(radius, arc\)/, 'short contacts draw as a close smear')
+assert(!/NearestRadius/.test(feel), 'close crescents are still hidden')
+assert.match(read('Assets/Scripts/PrototypeNightCrescentShot.cs'), /IStaticVoidShotView[\s\S]*feel\.DrawCrescent\(this, row, from, at, along, flying, seconds\)/)
 assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/)
 assert.match(feel, /SwipeFlashSeconds = \.18f;/)
-assert.match(feel, /float radius = Mathf.Lerp\(TrailOuter - \.23f, TrailOuter, flight\);/)
 const swipeShader = read('Assets/Shaders/PrototypeNightSwipe.shader')
 assert.match(swipeShader, /Cull Off[\s\S]*ZWrite Off[\s\S]*Blend SrcAlpha OneMinusSrcAlpha/)
 const swipeGuid = read('Assets/Shaders/PrototypeNightSwipe.shader.meta').match(/guid: ([a-f0-9]+)/)?.[1]
