@@ -32,7 +32,7 @@ const ms = v => Number(v) / 1000
 for (const id of swinging) {
   const t = r.items[id].swing
   assert(t && typeof t.windupMicros === 'bigint' && typeof t.activeMicros === 'bigint' && typeof t.recoveryMicros === 'bigint', `the ${id} has swing timing`)
-  assert(ms(t.activeMicros) >= 40 && ms(t.activeMicros) <= 150, `the ${id}'s cut is quick (${ms(t.activeMicros)} ms)`)
+  assert(ms(t.activeMicros) === 20, `the ${id}'s cut is quick (${ms(t.activeMicros)} ms)`)
   assert(t.activeMicros < t.windupMicros && t.activeMicros < t.recoveryMicros, `the ${id}'s weight is in its wind-up and recovery`)
 }
 for (const id of ['bow', 'longbow', 'shield']) assert.equal(r.items[id].swing, undefined, `the ${id} doesn't swing`)

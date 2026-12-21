@@ -4,7 +4,7 @@
 // one buffered at most), the cut lands by itself, cuts alternate sides
 // whatever the movement, and a cancel drops only an attack not yet begun.
 // 50 ms each way, 60 frames a second, the sword's timing from server/rules.ts
-// (wind-up 200 ms, cut 90 ms, recovery 330 ms). Run with
+// (wind-up 200 ms, cut 20 ms, recovery 330 ms). Run with
 // tools/controls/melee-check.sh ENGINE_CHECKOUT.
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using StaticVoid;
 
 static class MeleeCheck
 {
-    const double Windup = .2, Active = .09, Recovery = .33, Cycle = Windup + Active + Recovery;
+    const double Windup = .2, Active = .02, Recovery = .33, Cycle = Windup + Active + Recovery;
     static int failures;
     static void Expect(bool ok, string what) { if (!ok) { Console.Error.WriteLine("FAIL " + what); failures++; } }
 
@@ -111,10 +111,10 @@ static class MeleeCheck
         Expect(tap.S.Strikes.Count == 1, "tap once: one strike (got " + tap.S.Strikes.Count + ")");
         Expect(tap.Presses == 1 && tap.Cancels == 0, "tap once: one press, no cancel");
 
-        // Held: a strike every 620 ms with no extra click and no backlog.
+        // Held: a strike every 550 ms with no extra click and no backlog.
         var held = new Game();
-        held.Press(); held.Run(3.2);
-        Expect(held.S.Strikes.Count == 5, "held repeat: five strikes in 3.2 s (got " + held.S.Strikes.Count + ")");
+        held.Press(); held.Run(2.85);
+        Expect(held.S.Strikes.Count == 5, "held repeat: five strikes in 2.85 s (got " + held.S.Strikes.Count + ")");
         Expect(Spaced(held.S.Strikes, Cycle), "held repeat: back to back, one wind-up + cut + recovery apart");
         Expect(held.Presses <= held.S.Strikes.Count + 1, "held repeat: one press per attack, nothing piled up");
 
@@ -126,13 +126,13 @@ static class MeleeCheck
 
         // Release stops: let go in a recovery, the waiting repeat never swings.
         var letGo = new Game();
-        letGo.Press(); letGo.Run(.4); // the first lands at .3, the repeat waits for .72
+        letGo.Press(); letGo.Run(.4); // the first lands at .3, the repeat waits until about .62
         letGo.Release(); letGo.Run(3);
         Expect(letGo.S.Strikes.Count == 1, "release stops: nothing after letting go in the recovery (got " + letGo.S.Strikes.Count + ")");
 
         // Let go during a repeat's wind-up: that committed attack completes.
         var late = new Game();
-        late.Press(); late.Run(.85); // the second wind-up began at .72
+        late.Press(); late.Run(.70); // the second wind-up is under way, before the cut
         late.Release(); late.Run(3);
         Expect(late.S.Strikes.Count == 2, "release mid wind-up: the committed attack lands, nothing after (got " + late.S.Strikes.Count + ")");
 
@@ -198,7 +198,7 @@ static class MeleeCheck
         Expect(committed != P, "held: letting go as the repeat's wind-up shows sends no further press");
 
         if (failures > 0) return 1;
-        Console.WriteLine("PASS melee input: tap once, held repeat 0.62 s apart with no backlog, alternating cuts while strafing, release stops in a recovery, " +
+        Console.WriteLine("PASS melee input: tap once, held repeat 0.55 s apart with no backlog, alternating cuts while strafing, release stops in a recovery, " +
             "completes mid wind-up, recapture never attacks, letting go on the strike frame starts nothing, focus loss drops a waiting tap (shown or still in flight), weapon change, bows and going down end the loop");
         return 0;
     }
