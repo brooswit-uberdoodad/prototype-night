@@ -56,6 +56,9 @@ namespace PrototypeNight
             // Resources/PrototypeNightItems.json; the server's rules.ts says
             // which items exist and how they're held.
             StaticVoidInventory.Install(Resources.Load<TextAsset>("PrototypeNightItems"));
+            // Display only: swing trails, hit and wall effects, and a drawn
+            // bow's string and nocked arrow (PrototypeNightCombatFeel).
+            PrototypeNightCombatFeel.Install();
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()

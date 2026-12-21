@@ -129,6 +129,12 @@ for y in range(28):
                  z1=3 if end < 2 else 2 if end < 5 else 1 if end < 9 else 0)
 longbow.fill('L', y0=13, y1=15, z0=0, z1=0)      # grip wrap
 longbow.fill('u', y0=1, y1=26, z0=4, z1=4)       # string
+# The bows as the hand holds them drawn: no string voxels, because the game
+# draws the string from the tips to the drawing hand.
+for b in (bow, longbow):
+    drawn = Model(b.id + '_drawn', b.w, b.h, b.d, b.pivot)
+    drawn.grid = [[['.' if ch == 'u' else ch for ch in row] for row in layer] for layer in b.grid]
+    add(drawn)
 
 # The rest of the melee kit, so a sword, an axe, a mace and a shield read apart
 # at a glance in the hand and on the back.
@@ -208,6 +214,9 @@ REACTIONS = ['flinch', 'stagger', 'knockdown']
 # The player's combat moves: a raised shield (block, its arms only), the Bash
 # control's shield bash and kick, and the melee sweep's two directions.
 MOVES = ['block', 'bash', 'kick', 'swing_rl', 'swing_lr']
+# Held poses (items' pose/offPose), the blocked-strike recoil (an additive
+# jolt) and a bow's release, recovery, nock and draw.
+HELD = ['shieldRest', 'blockHit', 'bowReady', 'shoot']
 
 
 def states(*extra):
@@ -240,8 +249,10 @@ humanoid = {
         socket('shield.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
         socket('back', 'spine', v(0, 4.5, -3.5), (0, 0, 35)),
         socket('back.l', 'spine', v(-1, 4.5, -3.5), (0, 0, -35)),
+        # A bow in the bow hand: limbs up and down, string toward the archer.
+        socket('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
     ],
-    'states': states(REACTIONS, MOVES),
+    'states': states(REACTIONS, MOVES, HELD),
 }
 
 creature = {
@@ -287,10 +298,14 @@ viewmodel = {
         # face points almost along camera +Z, not up like a flat serving tray.
         socket('shield.r', 'hand.r', v(0, -1.5, 0.5), (160, 0, 0)),
         socket('shield.l', 'hand.l', v(0, -1.5, 0.5), (160, 0, 0)),
+        socket('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
     ],
     'states': [{'state': 'idle', 'clip': 'view.idle'}, {'state': 'walk', 'clip': 'view.walk'},
                {'state': 'attack', 'clip': 'view.attack'},
-               {'state': 'swing_rl', 'clip': 'view.swing_rl'}, {'state': 'swing_lr', 'clip': 'view.swing_lr'}],
+               {'state': 'swing_rl', 'clip': 'view.swing_rl'}, {'state': 'swing_lr', 'clip': 'view.swing_lr'},
+               {'state': 'block', 'clip': 'view.block'}, {'state': 'blockHit', 'clip': 'view.blockHit'},
+               {'state': 'shieldRest', 'clip': 'view.shieldRest'},
+               {'state': 'bowReady', 'clip': 'view.bowReady'}, {'state': 'shoot', 'clip': 'view.shoot'}],
     # A confirmed swing turns the whole view across its arc, so the held blade
     # sweeps the screen from one side to the other and stops where the server
     # says it met something.
@@ -323,6 +338,30 @@ def knee(bone_name, length, amount, phase=0):
     keys = [straight, bend, straight] if phase == 0 else [bend, straight, bend]
     return track(bone_name, [0, length / 2, length], keys)
 
+
+# Bow poses, solved with forward kinematics in the engine's conventions so the
+# bow stands upright in front of the face with its string toward the archer
+# and the drawing hand on the string (arm, forearm, hand Euler angles).
+BOW_L_POSE = [(-91.6, 22.6, 7.6), (-4, 0, 0), (4.9, -0.5, -30.2)]
+BOW_L = [track(b, [0, 1.0], [r, r]) for b, r in zip(['arm.l', 'forearm.l', 'hand.l'], BOW_L_POSE)]
+BOW_R = {
+    'draw':    [(2.7, -39.4, -104.9), (-88.3, 0, 0), (13.2, 0, 0)],
+    'release': [(-5.5, -63.3, -115.4), (-113.3, 0, 0), (3.3, 0, 0)],
+    'reach':   [(-168.3, 40.4, 9), (-110.9, 0, 0), (-3, 0, 0)],
+    'nock':    [(-11.9, 16.5, -90.6), (-45.2, 0, 0), (17.1, -0.5, -3.2)],
+}
+BOW_R_DRAWN = [track(b, [0, 1.0], [r, r]) for b, r in zip(['arm.r', 'forearm.r', 'hand.r'], BOW_R['draw'])]
+# Release at once, back to the quiver, nocked by .55, drawn again by .9.
+SHOOT_T = [0, .07, .3, .55, .9, 1.0]
+SHOOT_KEYS = ['draw', 'release', 'reach', 'nock', 'draw', 'draw']
+# First person: forearm rotation and offset from its rest, in camera space.
+VIEW_BOW_L = [(-10.3, 29.5, -5.8), (.035, .154, .236)]
+VIEW_BOW_R = {
+    'draw':    [(-31, -2.7, -35.6), (-.141, .069, -.159)],
+    'release': [(-32.9, -3, -29.8), (-.08, .034, -.232)],
+    'reach':   [(7.3, 5.4, 39), (-.164, .058, -.326)],
+    'nock':    [(-20.9, -1.9, -21.2), (-.2, .103, .069)],
+}
 
 W, R = 0.6, 0.4
 clips = [
@@ -455,6 +494,46 @@ clips = [
                 (.027, -.039, .043), (0, 0, 0)]),
          track('hand.r', [0, .055, .135, .25, .36, .45],
                [(-17, -3, 10), (-22, -5, 13), (-12, 0, 4), (6, 4, -8), (7, 2, -4), (0, 0, 0)])),
+    # The shield carried low at the side while block is up to the player.
+    clip('shieldRest', 1.0, True,
+         track('arm.l', [0, 1.0], [(6, 0, -12), (6, 0, -12)]),
+         track('forearm.l', [0, 1.0], [(-12, 0, 0), (-12, 0, 0)])),
+    # A raised shield taking a blocked strike: a quick kick back, added on top
+    # of whatever the arm is doing (keys start and end at zero).
+    clip('blockHit', 0.18, False,
+         track('arm.l', [0, .04, .18], [(0, 0, 0), (9, 0, -5), (0, 0, 0)]),
+         track('forearm.l', [0, .04, .18], [(0, 0, 0), (-10, 0, 0), (0, 0, 0)])),
+    # A bow held up and drawn: bow arm out in front of the face, string drawn
+    # back to the chin (tools/characters: bow.l faces the string to the archer).
+    clip('bowReady', 1.0, True, *BOW_L, *BOW_R_DRAWN),
+    # A shot the server released: the string hand snaps back, reaches over the
+    # shoulder for the next arrow, nocks it at the string and draws again, all
+    # inside the bow's one-second recovery.
+    clip('shoot', 1.0, False,
+         track('arm.r', SHOOT_T, [BOW_R['draw'][0], BOW_R['release'][0], BOW_R['reach'][0], BOW_R['nock'][0], BOW_R['draw'][0], BOW_R['draw'][0]]),
+         track('forearm.r', SHOOT_T, [BOW_R['draw'][1], BOW_R['release'][1], BOW_R['reach'][1], BOW_R['nock'][1], BOW_R['draw'][1], BOW_R['draw'][1]]),
+         track('hand.r', SHOOT_T, [BOW_R['draw'][2], BOW_R['release'][2], BOW_R['reach'][2], BOW_R['nock'][2], BOW_R['draw'][2], BOW_R['draw'][2]]),
+         track('arm.l', [0, .07, .3, 1.0], [BOW_L_POSE[0], (-86, 22.6, 7.6), BOW_L_POSE[0], BOW_L_POSE[0]]),
+         track('forearm.l', [0, 1.0], [BOW_L_POSE[1], BOW_L_POSE[1]]),
+         track('hand.l', [0, 1.0], [BOW_L_POSE[2], BOW_L_POSE[2]]),
+         track('spine', [0, .07, .3, 1.0], [(0, 0, 0), (-3, 0, 0), (0, 0, 0), (0, 0, 0)])),
+    # First person: the shield low at the bottom left, mostly out of the way.
+    clip('view.shieldRest', 2.4, True,
+         track('forearm.l', [0, 1.2, 2.4], [(6, 0, -10), (7.5, 0, -10), (6, 0, -10)],
+               [(-.1, -.14, 0), (-.1, -.14, 0), (-.1, -.14, 0)])),
+    # Block held: the shield lifted into the middle of the view.
+    clip('view.block', 1.0, True,
+         track('forearm.l', [0, 1.0], [(-5, 0, 0), (-5, 0, 0)], [(.15, .13, 0), (.15, .13, 0)])),
+    clip('view.blockHit', 0.16, False,
+         track('forearm.l', [0, .04, .16], [(0, 0, 0), (7, 0, 0), (0, 0, 0)], [(0, 0, 0), (0, -.015, -.05), (0, 0, 0)])),
+    # First person bow: canted, the string hand drawn near the cheek.
+    clip('view.bowReady', 1.0, True,
+         track('forearm.l', [0, 1.0], [VIEW_BOW_L[0]] * 2, [VIEW_BOW_L[1]] * 2),
+         track('forearm.r', [0, 1.0], [VIEW_BOW_R['draw'][0]] * 2, [VIEW_BOW_R['draw'][1]] * 2)),
+    clip('view.shoot', 1.0, False,
+         track('forearm.r', SHOOT_T, [VIEW_BOW_R[k][0] for k in SHOOT_KEYS], [VIEW_BOW_R[k][1] for k in SHOOT_KEYS]),
+         track('forearm.l', [0, .07, .3, 1.0], [VIEW_BOW_L[0], (VIEW_BOW_L[0][0] + 4, VIEW_BOW_L[0][1], VIEW_BOW_L[0][2]), VIEW_BOW_L[0], VIEW_BOW_L[0]],
+               [VIEW_BOW_L[1], (VIEW_BOW_L[1][0], VIEW_BOW_L[1][1], VIEW_BOW_L[1][2] + .02), VIEW_BOW_L[1], VIEW_BOW_L[1]])),
 ]
 
 # ---------------------------------------------------------------- items and kinds
@@ -470,9 +549,12 @@ items = [
     {'id': 'handaxe', 'held': 'handaxe', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     {'id': 'battleaxe', 'held': 'battleaxe', 'grip': 2, 'holster': 'back'},
     {'id': 'mace', 'held': 'mace', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
-    {'id': 'shield', 'held': 'shield', 'grip': 1, 'socket': 'shield.r', 'offSocket': 'shield.l', 'holster': 'back', 'holsterOff': 'back'},
-    {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
-    {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
+    # Carried low in the off hand until block raises it.
+    {'id': 'shield', 'held': 'shield', 'grip': 1, 'socket': 'shield.r', 'offSocket': 'shield.l', 'holster': 'back', 'holsterOff': 'back',
+     'offPose': 'shieldRest'},
+    # Held up and drawn, ready to release.
+    {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
 ]
 
 kinds = [
