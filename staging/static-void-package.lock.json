@@ -1,7 +1,7 @@
 {
   "package": "com.brooswit.staticvoid",
   "upstreamRepository": "https://github.com/brooswit-uberdoodad/static-void.git",
-  "commit": "9da3682a8dc36deb4b8f70305b199e84e92f9a2a",
+  "commit": "fbab4ea5415b1199e00ee83236b82478a082a5e7",
   "tiles": "Assets/Resources/PrototypeNightTiles.json",
   "rules": "server/rules.ts",
   "world": "server/world.json"

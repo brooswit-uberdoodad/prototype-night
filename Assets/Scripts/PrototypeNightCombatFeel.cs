@@ -16,16 +16,16 @@ namespace PrototypeNight
     // server stopped ("wall", or "pierce" on its last target) cuts off where it
     // stopped and fades at once; the character's own recoil plays there.
     //
-    // Contacts: the swing row says how many targets it met (hits) and where it
-    // stopped, but not who. The trail rebuilds them the way the server's sweep
-    // does (Static Void sweep.ts): everyone it could count around the swinger,
-    // in the order the blade reaches them, the first `hits` of them. A target
-    // whose raised shield took the strike (a block row naming this swing) gets
-    // sparks and a clank on the shield, and the engine's recoil; every other
-    // contact gets a brief burst of voxel blood when the blade gets there,
-    // whether the hit rolled a reaction or not, and on a finishing blow too.
-    // A wall stop gets sparks, dust and a thud where the blade stopped. A miss
-    // gets nothing but its trail.
+    // Contacts come from the server's strike rows for that swing (Static Void
+    // strikes_in_my_room): who the blade actually met, in blade order, and
+    // whether each was hit, killed or blocked. Nothing is guessed from where
+    // characters appear to stand. A hit or a kill gets a brief burst of voxel
+    // blood on that character when the blade reaches it, whether or not it
+    // rolled a reaction; a blocked strike gets sparks and a clank on the
+    // shield (the engine plays its recoil) and no blood. A wall stop gets
+    // sparks, dust and a thud where the blade stopped. A miss gets nothing but
+    // its trail. A world server from before strike rows shows no character
+    // effects, only trails and walls.
     public sealed class PrototypeNightCombatFeel : MonoBehaviour
     {
         public StaticVoidRoomSession session;
@@ -60,50 +60,8 @@ namespace PrototypeNight
                 Camera.main.gameObject.AddComponent<AudioListener>();
         }
 
-        void OnEnable()
-        {
-            StaticVoidCharacterDriver.SwingConfirmed += Swung;
-            if (session != null) session.BlocksChanged += Blocks;
-        }
-
-        void Start()
-        {
-            if (session != null) { session.BlocksChanged -= Blocks; session.BlocksChanged += Blocks; }
-        }
-
-        void OnDisable()
-        {
-            StaticVoidCharacterDriver.SwingConfirmed -= Swung;
-            if (session != null) session.BlocksChanged -= Blocks;
-        }
-
-        // ------------------------------------------------------------ blocks
-        // Block rows keep only each defender's latest, so remember the recent
-        // ones: a contact checks them when the blade reaches it.
-        struct SeenBlock { public string defender, by; public uint swing; public float at; }
-        readonly List<SeenBlock> recentBlocks = new List<SeenBlock>();
-
-        void Blocks(StaticVoidBlockFrame frame)
-        {
-            if (frame?.rows == null) return;
-            foreach (var b in frame.rows) Remember(b);
-        }
-
-        void Remember(StaticVoidBlock b)
-        {
-            if (b.cause != "swing" || string.IsNullOrEmpty(b.identity)) return;
-            var seen = new SeenBlock { defender = Id(b.identity), by = Id(b.by), swing = b.swing, at = Time.time };
-            foreach (var s in recentBlocks) if (s.defender == seen.defender && s.by == seen.by && s.swing == seen.swing) return;
-            recentBlocks.Add(seen);
-        }
-
-        bool WasBlocked(string defender, string by, uint swing)
-        {
-            foreach (var b in session?.Blocks ?? Array.Empty<StaticVoidBlock>()) Remember(b);
-            recentBlocks.RemoveAll(s => Time.time - s.at > 3);
-            foreach (var s in recentBlocks) if (s.defender == defender && s.by == by && s.swing == swing) return true;
-            return false;
-        }
+        void OnEnable() => StaticVoidCharacterDriver.SwingConfirmed += Swung;
+        void OnDisable() => StaticVoidCharacterDriver.SwingConfirmed -= Swung;
 
         static string Id(string identity)
         {
@@ -115,8 +73,9 @@ namespace PrototypeNight
         // ------------------------------------------------------------ swings
         sealed class Contact
         {
-            public string key, identity;   // identity: a player's, else ""
-            public float progress, distance;
+            public string identity;        // a player's, else ""
+            public bool blocked;
+            public float progress;         // degrees along the arc the blade meets it
             public Func<Vector3> feet;     // where the target stands now
             public bool fired;
         }
@@ -128,7 +87,10 @@ namespace PrototypeNight
             public Vector3 forward, right;
             public float started, stopAt, fadeFor;
             public bool stopped, rightToLeft;
-            public List<Contact> contacts;
+            public List<Contact> contacts = new List<Contact>();
+            public Vector3 origin;         // the swinger's feet as it swung
+            public float stopProgress;
+            public bool resolved;          // its strike rows are read
             public bool wallFired;
             public GameObject shown;
             public Mesh mesh;
@@ -154,7 +116,9 @@ namespace PrototypeNight
                 stopAt = SwingSeconds * stop / arc,
                 fadeFor = w.reason == "end" ? FadeMiss : FadeStop,
             };
-            t.contacts = Contacts(w, feet(), t.forward, t.right, arc, stop);
+            t.origin = feet();
+            t.stopProgress = stop;
+            t.resolved = w.hits == 0;
             trails.Add(t);
         }
 
@@ -168,67 +132,62 @@ namespace PrototypeNight
             return forward * Mathf.Cos(r) + right * Mathf.Sin(r);
         }
 
-        // Who the blade met, rebuilt as sweep.ts orders them: every target in
-        // reach whose circle the blade touches before it stopped, by where it
-        // first touches, then nearest; the first `hits` of them.
-        List<Contact> Contacts(StaticVoidSwing w, Vector3 at, Vector3 forward, Vector3 right, float arc, float stop)
+        // The swing's strike rows: who the server says the blade met, in
+        // order. They can land a frame before or after the swing row, so a
+        // trail looks until it has them all (or its swing is long over).
+        void Resolve(Trail t, float age)
         {
-            var found = new List<Contact>();
-            if (w.hits == 0) return found;
-            bool rightToLeft = w.side != "lr";
-            var swinger = Id(w.identity);
-            foreach (var player in session.Players ?? Array.Empty<StaticVoidPlayerState>())
+            if (t.resolved) return;
+            var by = Id(t.swing.identity);
+            var rows = new List<StaticVoidStrike>();
+            foreach (var r in session.Strikes ?? Array.Empty<StaticVoidStrike>())
+                if (r.swing == t.swing.seq && Id(r.by) == by) rows.Add(r);
+            if (rows.Count < t.swing.hits && age < SwingSeconds + .5f) return;
+            t.resolved = true;
+            rows.Sort((x, y) => x.place.CompareTo(y.place));
+            float arc = (float)t.swing.arc, last = 0;
+            foreach (var r in rows)
             {
-                if (player.health == 0 || Id(player.identity) == swinger) continue;
-                var id = player.identity;
-                var feet = FeetOf(id);
-                if (feet != null) Consider(found, at, forward, right, arc, stop, rightToLeft, "player:" + Id(id), Id(id), feet);
+                var c = ContactFor(r);
+                if (c == null) continue;
+                // Where along the arc the blade gets there, from where it stood.
+                var d = new Vector3((float)r.x - t.origin.x, 0, (float)r.z - t.origin.z);
+                float p = d.sqrMagnitude < 1e-6f ? 0
+                    : ProgressOf(t.rightToLeft, arc, Mathf.Atan2(Vector3.Dot(d, t.right), Vector3.Dot(d, t.forward)) * Mathf.Rad2Deg);
+                c.progress = Mathf.Clamp(Mathf.Max(p, last), 0, t.stopProgress);
+                last = c.progress;
+                t.contacts.Add(c);
             }
-            foreach (var e in session.Entities ?? Array.Empty<StaticVoidEntityState>())
-            {
-                if (e == null || e.health == 0) continue;
-                var room = e.roomId;
-                int ex = e.x, ez = e.z;
-                Consider(found, at, forward, right, arc, stop, rightToLeft, "creature", "", () => Character(StaticVoidCharacters.Creature, room, new Vector3(ex, GroundY(), ez)));
-            }
-            foreach (var n in session.Npcs)
-            {
-                // Friendly NPCs let the blade pass (rules.ts sweepHit).
-                if (n.health == 0 || n.stance == "friendly") continue;
-                string kind = "npc:" + n.creature, key = n.key;
-                int nx = n.x, nz = n.z;
-                Consider(found, at, forward, right, arc, stop, rightToLeft, "npc:" + key, "", () => Character(kind, key, new Vector3(nx, GroundY(), nz)));
-            }
-            found.Sort((a, b) => a.progress != b.progress ? a.progress.CompareTo(b.progress)
-                : a.distance != b.distance ? a.distance.CompareTo(b.distance) : string.CompareOrdinal(a.key, b.key));
-            if (found.Count > w.hits) found.RemoveRange((int)w.hits, found.Count - (int)w.hits);
-            return found;
         }
 
-        static void Consider(List<Contact> found, Vector3 at, Vector3 forward, Vector3 right, float arc, float stop, bool rightToLeft,
-            string key, string identity, Func<Vector3> feet)
+        Contact ContactFor(StaticVoidStrike r)
         {
-            var p = feet();
-            var d = new Vector3(p.x - at.x, 0, p.z - at.z);
-            var distance = d.magnitude;
-            if (distance - TargetRadius > Reach) return;
-            float progress, width;
-            if (distance <= TargetRadius || distance < 1e-5f) { progress = 0; width = 0; }
-            else
+            if (r.outcome != "hit" && r.outcome != "kill" && r.outcome != "blocked") return null;
+            var target = r.target ?? "";
+            var at = new Vector3((float)r.x, GroundY(), (float)r.z);
+            var c = new Contact { identity = "", blocked = r.outcome == "blocked" };
+            if (target == "creature")
             {
-                var a = Mathf.Atan2(Vector3.Dot(d, right), Vector3.Dot(d, forward)) * Mathf.Rad2Deg;
-                progress = ProgressOf(rightToLeft, arc, a);
-                var tangent = Mathf.Sqrt(distance * distance - TargetRadius * TargetRadius);
-                width = tangent <= Reach
-                    ? Mathf.Asin(Mathf.Min(1, TargetRadius / distance)) * Mathf.Rad2Deg
-                    : Mathf.Acos(Mathf.Clamp((distance * distance + Reach * Reach - TargetRadius * TargetRadius) / (2 * distance * Reach), -1, 1)) * Mathf.Rad2Deg;
+                var room = session.RoomId;
+                c.feet = () => Character(StaticVoidCharacters.Creature, room, at);
             }
-            if (progress + width < 0 || progress - width > arc) return;
-            var first = Mathf.Max(0, progress - width);
-            // A little slack: positions here are interpolated, the server's
-            // are where it stood.
-            if (first > stop + 6) return;
-            found.Add(new Contact { key = key, identity = identity, progress = Mathf.Min(first, stop), distance = distance, feet = feet });
+            else if (target.StartsWith("npc:"))
+            {
+                var key = target.Substring(4);
+                string kind = null;
+                foreach (var n in session.Npcs) if (n.key == key) { kind = "npc:" + n.creature; break; }
+                c.feet = kind == null ? (Func<Vector3>)(() => at) : () => Character(kind, key, at);
+            }
+            else if (target.StartsWith("player:"))
+            {
+                c.identity = Id(target.Substring(7));
+                Func<Vector3> feet = null;
+                foreach (var p in session.Players ?? Array.Empty<StaticVoidPlayerState>())
+                    if (Id(p.identity) == c.identity) { feet = FeetOf(p.identity); break; }
+                c.feet = feet ?? (() => at);
+            }
+            else return null;
+            return c;
         }
 
         static Vector3 Character(string kind, string key, Vector3 fallback)
@@ -281,6 +240,7 @@ namespace PrototypeNight
                 var stopProgress = arc * Mathf.Clamp01(t.stopAt / SwingSeconds);
                 var head = Mathf.Min(arc * age / SwingSeconds, stopProgress);
                 var origin = t.feet();
+                Resolve(t, age);
                 foreach (var c in t.contacts)
                 {
                     if (c.fired || head + 1e-3f < c.progress || age < .05f) continue;
@@ -300,6 +260,7 @@ namespace PrototypeNight
 
         static bool AllFired(Trail t)
         {
+            if (!t.resolved) return false;
             foreach (var c in t.contacts) if (!c.fired) return false;
             return t.swing.reason != "wall" || t.wallFired;
         }
@@ -319,7 +280,7 @@ namespace PrototypeNight
                 var cam = Camera.main;
                 if (cam != null) point = cam.transform.position + Vector3.down * .45f + toward * .45f;
             }
-            if (c.identity != "" && WasBlocked(c.identity, Id(t.swing.identity), t.swing.seq))
+            if (c.blocked)
             {
                 // The engine plays the shield's recoil; here only the clank.
                 var shield = ShieldPoint(c.identity) ?? point;
