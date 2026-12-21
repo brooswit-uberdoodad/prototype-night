@@ -255,7 +255,7 @@ namespace PrototypeNight
             else if (Wielded == null && creature != null && creature.health > 0)
                 line = $"Health {me.health} · hands free · creature {creature.health} · pick up a weapon (E), put it in kit 1 or 2 (I), then 1 or 2 draws it and F holsters";
             else if (creature == null || creature.health == 0) line = $"Health {me.health} · {Hands} · N for the next creature, I for items";
-            else line = $"Health {me.health} · {Hands} · creature {creature.health} · click to {(Ranged ? "shoot" : "swing")}, right-click raises a shield, B bashes, Space jumps (hold it into a ledge to climb, holstered), {PrototypeNightControls.CrouchKeys} crouches, 1 or 2 draws a kit, F holsters, I for items";
+            else line = $"Health {me.health} · {Hands} · creature {creature.health} · click to {(Ranged ? "shoot" : "swing")}, right-click raises a shield, B bashes, Space jumps (hold it into a ledge, ladder or vines to climb, holstered), {PrototypeNightControls.CrouchKeys} crouches, 1 or 2 draws a kit, F holsters, I for items";
             GUI.Box(new Rect(12, Screen.height - 56, 1100, 44), line + " · L for a new world");
             // A bash that brought no reaction within a moment: it missed, or the
             // target shrugged it off (the server sends nothing either way).
