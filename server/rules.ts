@@ -60,10 +60,14 @@ export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { ret
 
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
+// A melee weapon: an item that swings under its own name (every one but the bows).
+const melee = (held:string) => items[held]?.equipment === held && !(held in bows);
 
+// The old one-cell attack (actionIntent). The client swings with the melee
+// sweep (sweepHit below) instead; this stays for the engine's legacy path.
 export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {health:number}, _ground:Ground):Hit {
   const held = weapon(player.equipment);
-  if (held === 'sword' && adjacent(player, entity))
+  if (melee(held) && adjacent(player, entity))
     return {health:entity.health-1, cooldownMicros:500_000n};
   return entity.health;
 }
@@ -91,35 +95,66 @@ export function encounterRequest(choice:number) {
 
 // Items (Static Void's network/world/README.md, "Items and weapon kits"). The
 // engine owns pick up, drop, slots and grip rules; this is only what exists.
-// equipment is the name primaryAction sees while the item is drawn in the main
-// hand: every blade and axe fights as 'sword' for now. pierce and cleave are
-// kept for the coming melee sweep and arrows: pierce N passes through N targets
-// and stops at the next; cleave widens the swing past the narrow front arc.
+// equipment is the name the rules see while the item is drawn in the main
+// hand: each weapon's own id, so a confirmed swing names the item that swung. pierce N
+// passes through N targets and stops at the next (Pierce 0 hits one); cleave
+// widens the melee swing past the narrow front arc, 20 degrees each, without
+// more reach or more hits. impact is the Impact a drawn weapon adds to every
+// hit (raising the reaction odds, not the damage): the mace's +1. block marks
+// what can be raised to block (the shield), which turns Bash into a shield
+// bash.
 type Hand = 'one' | 'versatile' | 'two' | 'off';
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean};
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
   sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword'},
-  knife:      {hand:'one', dual:true, equipment:'sword'},
-  shield:     {hand:'off'},
-  handaxe:    {hand:'one', equipment:'sword', pierce:1},
-  battleaxe:  {hand:'two', equipment:'sword', pierce:3, cleave:2},
-  greatsword: {hand:'two', equipment:'sword', pierce:1, cleave:1},
+  knife:      {hand:'one', dual:true, equipment:'knife'},
+  shield:     {hand:'off', block:true},
+  mace:       {hand:'one', equipment:'mace', impact:1},
+  handaxe:    {hand:'one', equipment:'handaxe', pierce:1},
+  battleaxe:  {hand:'two', equipment:'battleaxe', pierce:3, cleave:2},
+  greatsword: {hand:'two', equipment:'greatsword', pierce:1, cleave:1},
+  katana:     {hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1},
   bow:        {hand:'two', equipment:'bow'},
   longbow:    {hand:'two', equipment:'longbow', pierce:1},
+  // The quiver is a worn slot and a look, never an ammunition count: bows
+  // shoot without limit.
   quiver_basic: {slots:['ammo']},
   boots_leather: {slots:['feet']},
   helmet:     {slots:['head']},
 };
 
+// The melee swing (Static Void's network/world/README.md, "The front-arc
+// melee sweep"). The engine sweeps the drawn weapon's arc and finds the
+// contacts; this says who counts and what a hit does. Everything that fights
+// takes one point: the creature, hostile or neutral NPCs and other players.
+// Friendly NPCs let the blade pass. The engine's defaults stand for reach
+// (1.5 cells), the arc (60 degrees) and its recovery (0.6 s).
+type Victim = {kind:'creature' | 'npc' | 'player', name:string, stance:string, health:number, x:number, z:number};
+export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _ground:Ground) {
+  return target.kind === 'npc' && target.stance === 'friendly' ? undefined : 1;
+}
+
+// Hit reactions. PLACEHOLDER odds for John to tune: the share of current
+// health a hit took, plus 0.2 per point of Impact, capped at 0.9, split into
+// half flinch, a third stagger and the rest knockdown. A kick (Impact 2) or a
+// shield bash (Impact 1) deals no damage, so only its Impact counts. The
+// engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the Bash
+// control's moves.
+type HitFacts = {ratio:number, impact:number, damage:number, health:number, cause:string, weapon:string};
+export function reactionOdds(hit:HitFacts) {
+  const p = Math.min(0.9, hit.ratio + 0.2 * hit.impact);
+  return {flinch:p / 2, stagger:p / 3, knockdown:p / 6};
+}
+
 // What lies on the ground near the start, two of the things a duel needs so a
-// second player can arm too. Placed on the first open cells north and east of
+// second player can arm too (a sword and a shield each). Placed on the first open cells north and east of
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
 const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow'];
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)

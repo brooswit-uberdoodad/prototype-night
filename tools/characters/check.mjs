@@ -90,4 +90,20 @@ for (const kind of ['player', 'creature']) {
   const parts = rigs.get(kinds.get(kind).rig).parts.map(p => p.name)
   assert(parts.includes('foot.l') && parts.includes('foot.r'), `${kind} rig has both feet`)
 }
+// Combat: the player and the creature play each hit reaction, the player its
+// raised shield, Bash moves and both swing directions, and the first-person
+// arms sweep the view itself across a confirmed swing.
+const stateOf = (kind, state) => rigs.get(kinds.get(kind).rig).states.find(s => s.state === state)
+for (const state of ['flinch', 'stagger', 'knockdown']) for (const kind of ['player', 'creature'])
+  assert(stateOf(kind, state), `${kind} has no ${state} clip`)
+for (const state of ['block', 'bash', 'kick', 'swing_rl', 'swing_lr']) assert(stateOf('player', state), `player has no ${state} clip`)
+for (const state of ['swing_rl', 'swing_lr']) assert(stateOf('viewmodel', state), `viewmodel has no ${state} clip`)
+const view = rigs.get(kinds.get('viewmodel').rig)
+assert(view.bones.some(b => b.name === view.swingBone), 'the viewmodel sweeps one of its own bones')
+// The block clip poses only the arms, so a raised shield never stops the legs.
+for (const t of clips.get(stateOf('player', 'block').clip).tracks) assert(/^(arm|forearm|hand)\./.test(t.bone), `block poses ${t.bone}`)
+// Every item a hand can hold shows in the hand: a sword, axe, mace and shield look different.
+const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'shield', 'bow', 'longbow']
+for (const id of held) assert(items.get(id)?.held, `${id} has no held model`)
+assert.equal(new Set(held.map(id => items.get(id).held)).size, held.length, 'two held items share a model')
 console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)

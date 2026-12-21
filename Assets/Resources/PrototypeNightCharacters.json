@@ -482,6 +482,219 @@
    ]
   },
   {
+   "id": "knife",
+   "pivot": [
+    0.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "M=#9aa6b1",
+    "W=#5e3f22",
+    "g=#c9a23a",
+    "m=#c9d3dc"
+   ],
+   "layers": [
+    "./W/.",
+    "./W/.",
+    "./W/.",
+    "g/g/g",
+    "M/m/.",
+    "M/m/.",
+    "M/m/.",
+    "M/m/.",
+    "./m/."
+   ]
+  },
+  {
+   "id": "greatsword",
+   "pivot": [
+    0.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "M=#9aa6b1",
+    "W=#5e3f22",
+    "g=#c9a23a",
+    "m=#c9d3dc"
+   ],
+   "layers": [
+    "./W/.",
+    "./W/.",
+    "./W/.",
+    "./W/.",
+    "./W/.",
+    "./W/.",
+    "g/g/g",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "M/m/M",
+    "./m/."
+   ]
+  },
+  {
+   "id": "katana",
+   "pivot": [
+    0.5,
+    2,
+    1
+   ],
+   "palette": [
+    "L=#4b321e",
+    "M=#9aa6b1",
+    "g=#c9a23a",
+    "m=#c9d3dc"
+   ],
+   "layers": [
+    "./L",
+    "./L",
+    "./L",
+    "./L",
+    "./L",
+    "g/g",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/m",
+    "M/."
+   ]
+  },
+  {
+   "id": "handaxe",
+   "pivot": [
+    1,
+    1,
+    4
+   ],
+   "palette": [
+    "M=#9aa6b1",
+    "i=#8f979f",
+    "w=#8a6038"
+   ],
+   "layers": [
+    "../../../../ww",
+    "../../../../ww",
+    "../../../../ww",
+    "../../../../ww",
+    "../../../../ww",
+    "../../../../ww",
+    "MM/../../../ww",
+    "MM/ii/ii/ii/ww",
+    "MM/ii/ii/ii/ww",
+    "MM/ii/ii/ii/ww",
+    "MM/ii/ii/ii/ww"
+   ]
+  },
+  {
+   "id": "battleaxe",
+   "pivot": [
+    1,
+    2,
+    4.5
+   ],
+   "palette": [
+    "I=#5d646b",
+    "M=#9aa6b1",
+    "W=#5e3f22",
+    "i=#8f979f"
+   ],
+   "layers": [
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "../../../../WW/../../../..",
+    "MM/../../../WW/../../../MM",
+    "MM/ii/../../WW/../../ii/MM",
+    "MM/ii/ii/../WW/../ii/ii/MM",
+    "MM/ii/ii/ii/II/ii/ii/ii/MM",
+    "MM/ii/ii/ii/II/ii/ii/ii/MM",
+    "MM/ii/ii/ii/II/ii/ii/ii/MM",
+    "MM/ii/ii/../WW/../ii/ii/MM",
+    "MM/ii/../../WW/../../ii/MM",
+    "MM/../../../WW/../../../MM",
+    "../../../../WW/../../../.."
+   ]
+  },
+  {
+   "id": "mace",
+   "pivot": [
+    1.5,
+    1,
+    1.5
+   ],
+   "palette": [
+    "I=#5d646b",
+    "i=#8f979f",
+    "w=#8a6038"
+   ],
+   "layers": [
+    ".../.w./...",
+    ".../.w./...",
+    ".../.w./...",
+    ".../.w./...",
+    ".../.w./...",
+    ".../.w./...",
+    ".../.w./...",
+    ".../.w./...",
+    "IiI/IiI/IiI",
+    "IiI/IiI/IiI",
+    "IiI/IiI/IiI",
+    ".iI/IiI/Ii."
+   ]
+  },
+  {
+   "id": "shield",
+   "pivot": [
+    5,
+    0,
+    6
+   ],
+   "palette": [
+    "I=#5d646b",
+    "W=#5e3f22",
+    "g=#c9a23a",
+    "w=#8a6038"
+   ],
+   "layers": [
+    "WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW",
+    "IIIIIIIIII/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwggwwwI/IwwwggwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IIIIIIIIII"
+   ]
+  },
+  {
    "id": "shot_arrow",
    "pivot": [
     1.5,
@@ -1159,6 +1372,38 @@
     {
      "state": "crouchWalk",
      "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
+    },
+    {
+     "state": "block",
+     "clip": "block"
+    },
+    {
+     "state": "bash",
+     "clip": "bash"
+    },
+    {
+     "state": "kick",
+     "clip": "kick"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "swing_lr"
     }
    ]
   },
@@ -1487,6 +1732,18 @@
     {
      "state": "crouchWalk",
      "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
     }
    ]
   },
@@ -1628,8 +1885,17 @@
     {
      "state": "attack",
      "clip": "view.attack"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "view.swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "view.swing_lr"
     }
    ],
+   "swingBone": "view",
    "walkSpeed": 0.3,
    "runSpeed": 99
   }
@@ -2876,6 +3142,708 @@
      ]
     }
    ]
+  },
+  {
+   "name": "flinch",
+   "length": 0.3,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.07,
+      0.3
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -10,
+      8,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "head",
+     "times": [
+      0,
+      0.07,
+      0.3
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -16,
+      -6,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stagger",
+   "length": 0.6,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "hips",
+     "times": [
+      0,
+      0.15,
+      0.6
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "positions": [
+      0,
+      0,
+      0,
+      0,
+      -0.05,
+      -0.18,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.15,
+      0.6
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -24,
+      10,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "head",
+     "times": [
+      0,
+      0.15,
+      0.6
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.15,
+      0.6
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -50,
+      0,
+      -45,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "arm.r",
+     "times": [
+      0,
+      0.15,
+      0.6
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -50,
+      0,
+      45,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "leg.l",
+     "times": [
+      0,
+      0.15,
+      0.6
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      25,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "knockdown",
+   "length": 1.5,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "hips",
+     "times": [
+      0,
+      0.3,
+      1.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -84,
+      0,
+      4,
+      -84,
+      0,
+      4
+     ],
+     "positions": [
+      0,
+      0,
+      0,
+      0,
+      -0.68,
+      -0.25,
+      0,
+      -0.68,
+      -0.25
+     ]
+    },
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.3,
+      1.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -40,
+      0,
+      -50,
+      -40,
+      0,
+      -50
+     ]
+    },
+    {
+     "bone": "arm.r",
+     "times": [
+      0,
+      0.3,
+      1.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -40,
+      0,
+      50,
+      -40,
+      0,
+      50
+     ]
+    },
+    {
+     "bone": "leg.r",
+     "times": [
+      0,
+      0.3,
+      1.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -25,
+      0,
+      0,
+      -25,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "shin.r",
+     "times": [
+      0,
+      0.3,
+      1.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      40,
+      0,
+      0,
+      40,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "block",
+   "length": 1.0,
+   "loop": true,
+   "tracks": [
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      1.0
+     ],
+     "rotations": [
+      -80,
+      0,
+      18,
+      -80,
+      0,
+      18
+     ]
+    },
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      1.0
+     ],
+     "rotations": [
+      -35,
+      0,
+      0,
+      -35,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bash",
+   "length": 0.45,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.12,
+      0.45
+     ],
+     "rotations": [
+      -80,
+      0,
+      18,
+      -90,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.12,
+      0.45
+     ],
+     "rotations": [
+      -35,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.12,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      10,
+      18,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "hips",
+     "times": [
+      0,
+      0.12,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "positions": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.12,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kick",
+   "length": 0.5,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "leg.r",
+     "times": [
+      0,
+      0.18,
+      0.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -85,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "shin.r",
+     "times": [
+      0,
+      0.08,
+      0.18,
+      0.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      70,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.18,
+      0.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -14,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.18,
+      0.5
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -30,
+      0,
+      -30,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swing_rl",
+   "length": 0.45,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "arm.r",
+     "times": [
+      0,
+      0.1,
+      0.35,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -88,
+      0,
+      20,
+      -88,
+      0,
+      20,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "forearm.r",
+     "times": [
+      0,
+      0.1,
+      0.35,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -10,
+      0,
+      0,
+      -10,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swing_lr",
+   "length": 0.45,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "arm.r",
+     "times": [
+      0,
+      0.1,
+      0.35,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -88,
+      0,
+      -10,
+      -88,
+      0,
+      -10,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "forearm.r",
+     "times": [
+      0,
+      0.1,
+      0.35,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -10,
+      0,
+      0,
+      -10,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "view.swing_rl",
+   "length": 0.45,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "forearm.r",
+     "times": [
+      0,
+      0.08,
+      0.35,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      48,
+      0,
+      -55,
+      48,
+      0,
+      -55,
+      0,
+      0,
+      0
+     ],
+     "positions": [
+      0,
+      0,
+      0,
+      0,
+      0.04,
+      0.06,
+      0,
+      0.04,
+      0.06,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "view.swing_lr",
+   "length": 0.45,
+   "loop": false,
+   "tracks": [
+    {
+     "bone": "forearm.r",
+     "times": [
+      0,
+      0.08,
+      0.35,
+      0.45
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      48,
+      0,
+      55,
+      48,
+      0,
+      55,
+      0,
+      0,
+      0
+     ],
+     "positions": [
+      0,
+      0,
+      0,
+      0,
+      0.04,
+      0.06,
+      0,
+      0.04,
+      0.06,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
   }
  ],
  "items": [
@@ -2920,6 +3888,53 @@
    "grip": 1,
    "holster": "back",
    "holsterOff": "back.l"
+  },
+  {
+   "id": "knife",
+   "held": "knife",
+   "grip": 1,
+   "holster": "back",
+   "holsterOff": "back.l"
+  },
+  {
+   "id": "katana",
+   "held": "katana",
+   "grip": 1,
+   "holster": "back",
+   "holsterOff": "back.l"
+  },
+  {
+   "id": "greatsword",
+   "held": "greatsword",
+   "grip": 2,
+   "holster": "back"
+  },
+  {
+   "id": "handaxe",
+   "held": "handaxe",
+   "grip": 1,
+   "holster": "back",
+   "holsterOff": "back.l"
+  },
+  {
+   "id": "battleaxe",
+   "held": "battleaxe",
+   "grip": 2,
+   "holster": "back"
+  },
+  {
+   "id": "mace",
+   "held": "mace",
+   "grip": 1,
+   "holster": "back",
+   "holsterOff": "back.l"
+  },
+  {
+   "id": "shield",
+   "held": "shield",
+   "grip": 1,
+   "holster": "back",
+   "holsterOff": "back"
   },
   {
    "id": "bow",

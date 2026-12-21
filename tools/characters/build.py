@@ -128,6 +128,36 @@ for y in range(28):
 longbow.fill('L', y0=13, y1=15, z0=0, z1=0)      # grip wrap
 longbow.fill('u', y0=1, y1=26, z0=4, z1=4)       # string
 
+# The rest of the melee kit, so a sword, an axe, a mace and a shield read apart
+# at a glance in the hand and on the back.
+knife = add(Model('knife', 1, 9, 3, [0.5, 2, 1.5]))
+knife.fill('W', y1=2, z0=1, z1=1).fill('g', y0=3, y1=3).fill('m', y0=4, z0=1, z1=1).fill('M', y0=4, y1=7, z0=0, z1=0)
+knife.fill('.', y0=8, z0=0, z1=0).fill('.', y0=8, z0=2, z1=2)
+greatsword = add(Model('greatsword', 1, 27, 3, [0.5, 3, 1.5]))
+greatsword.fill('W', y1=5, z0=1, z1=1).fill('g', y0=6, y1=6).fill('m', y0=7, z0=1, z1=1).fill('M', y0=7, y1=25, z0=0, z1=0)
+greatsword.fill('M', y0=7, y1=25, z0=2, z1=2).fill('.', y0=26, z0=0, z1=0).fill('.', y0=26, z0=2, z1=2)
+# A slim single-edged blade on a wrapped handle with a small round guard.
+katana = add(Model('katana', 1, 19, 2, [0.5, 2, 1]))
+katana.fill('L', y1=4, z0=1, z1=1).fill('g', y0=5, y1=5).fill('m', y0=6, z0=1, z1=1).fill('M', y0=6, y1=18, z0=0, z1=0)
+katana.fill('.', y0=18, z0=1, z1=1)
+# Axes: a wooden haft with an iron head reaching back from the cutting edge.
+handaxe = add(Model('handaxe', 2, 11, 5, [1, 1, 4]))
+handaxe.fill('w', y1=10, z0=4, z1=4).fill('i', y0=7, y1=10, z0=1, z1=3).fill('M', y0=6, y1=10, z0=0, z1=0)
+battleaxe = add(Model('battleaxe', 2, 23, 9, [1, 2, 4.5]))
+battleaxe.fill('W', y1=22, z0=4, z1=4)
+for z, (y0, y1) in [(0, (13, 21)), (1, (14, 20)), (2, (15, 19)), (3, (16, 18)), (5, (16, 18)), (6, (15, 19)), (7, (14, 20)), (8, (13, 21))]:
+    battleaxe.fill('M' if z in (0, 8) else 'i', y0=y0, y1=y1, z0=z, z1=z)
+battleaxe.fill('I', y0=16, y1=18, z0=4, z1=4)
+# The mace: a short haft and a heavy flanged iron head.
+mace = add(Model('mace', 3, 12, 3, [1.5, 1, 1.5]))
+mace.fill('w', x0=1, x1=1, y1=7, z0=1, z1=1).fill('I', y0=8, y1=11).fill('i', x0=1, x1=1, y0=8, y1=11)
+mace.fill('i', y0=9, y1=10, x0=1, x1=1).fill('.', x0=0, x1=0, y0=11, y1=11, z0=0, z1=0).fill('.', x0=2, x1=2, y0=11, y1=11, z0=2, z1=2)
+# The shield faces forward from the off hand: the grip socket turns +y to
+# point ahead, so the board spans x and z and its face is the high y.
+shield = add(Model('shield', 10, 2, 12, [5, 0, 6]))
+shield.fill('W', y0=0, y1=0).fill('w', y0=1, y1=1).fill('I', y0=1, y1=1, x0=0, x1=0).fill('I', y0=1, y1=1, x0=9, x1=9)
+shield.fill('I', y0=1, y1=1, z0=0, z1=0).fill('I', y0=1, y1=1, z0=11, z1=11).fill('g', y0=1, y1=1, x0=4, x1=5, z0=5, z1=6)
+
 # Shots in flight (the engine's StaticVoidShots draws "shot_" + kind) point
 # along +z with the pivot at the head, where the server puts the arrow.
 arrow = add(Model('shot_arrow', 3, 3, 12, [1.5, 1.5, 11]))
@@ -169,10 +199,15 @@ def socket(name, bone_name, offset, rotation=(0, 0, 0)):
 
 
 STATES = ['idle', 'walk', 'run', 'attack', 'hurt', 'death', 'jump', 'crouch', 'crouchWalk']
+# Hit reactions the server rolls, on players and the creature.
+REACTIONS = ['flinch', 'stagger', 'knockdown']
+# The player's combat moves: a raised shield (block, its arms only), the Bash
+# control's shield bash and kick, and the melee sweep's two directions.
+MOVES = ['block', 'bash', 'kick', 'swing_rl', 'swing_lr']
 
 
-def states(prefix=''):
-    return [{'state': s, 'clip': prefix + s} for s in STATES]
+def states(*extra):
+    return [{'state': s, 'clip': s} for group in (STATES, *extra) for s in group]
 
 
 humanoid = {
@@ -200,7 +235,7 @@ humanoid = {
         socket('back', 'spine', v(0, 4.5, -3.5), (0, 0, 35)),
         socket('back.l', 'spine', v(-1, 4.5, -3.5), (0, 0, -35)),
     ],
-    'states': states(),
+    'states': states(REACTIONS, MOVES),
 }
 
 creature = {
@@ -223,7 +258,7 @@ creature = {
         part('leg.upper.r', 'leg.r', 'creature_thigh_r'), part('leg.lower.r', 'shin.r', 'creature_shin_r'), part('foot.r', 'foot.r', 'creature_foot_r'),
     ],
     'sockets': [],
-    'states': states(),
+    'states': states(REACTIONS),
 }
 
 # First-person arms, in camera space: forearms reach forward from below the view.
@@ -241,7 +276,12 @@ viewmodel = {
     # Held items point up and a little forward in view.
     'sockets': [socket('grip.r', 'hand.r', v(0, -1.5, 0.5), (105, 0, 0)), socket('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0))],
     'states': [{'state': 'idle', 'clip': 'view.idle'}, {'state': 'walk', 'clip': 'view.walk'},
-               {'state': 'attack', 'clip': 'view.attack'}],
+               {'state': 'attack', 'clip': 'view.attack'},
+               {'state': 'swing_rl', 'clip': 'view.swing_rl'}, {'state': 'swing_lr', 'clip': 'view.swing_lr'}],
+    # A confirmed swing turns the whole view across its arc, so the held blade
+    # sweeps the screen from one side to the other and stops where the server
+    # says it met something.
+    'swingBone': 'view',
     'walkSpeed': 0.3, 'runSpeed': 99,
 }
 
@@ -330,6 +370,54 @@ clips = [
                [(0, 0, 0), (0, .05, -.04), (-.08, -.04, .08), (0, 0, 0)]),
          track('forearm.l', [0, .12, .24, .4], [(0, 0, 0), (10, 0, 0), (-12, 0, 0), (0, 0, 0)],
                [(0, 0, 0), (0, 0, -.06), (0, 0, .05), (0, 0, 0)])),
+    # Hit reactions: a flinch jolts, a stagger rocks back a step, a knockdown
+    # drops to the ground (the engine holds it down for as long as it lasts).
+    clip('flinch', 0.3, False,
+         track('spine', [0, .07, .3], [(0, 0, 0), (-10, 8, 0), (0, 0, 0)]),
+         track('head', [0, .07, .3], [(0, 0, 0), (-16, -6, 0), (0, 0, 0)])),
+    clip('stagger', 0.6, False,
+         track('hips', [0, .15, .6], [(0, 0, 0), (-8, 0, 0), (0, 0, 0)], [(0, 0, 0), (0, -.05, -.18), (0, 0, 0)]),
+         track('spine', [0, .15, .6], [(0, 0, 0), (-24, 10, 0), (0, 0, 0)]),
+         track('head', [0, .15, .6], [(0, 0, 0), (-18, 0, 0), (0, 0, 0)]),
+         track('arm.l', [0, .15, .6], [(0, 0, 0), (-50, 0, -45), (0, 0, 0)]),
+         track('arm.r', [0, .15, .6], [(0, 0, 0), (-50, 0, 45), (0, 0, 0)]),
+         track('leg.l', [0, .15, .6], [(0, 0, 0), (25, 0, 0), (0, 0, 0)])),
+    clip('knockdown', 1.5, False,
+         track('hips', [0, .3, 1.5], [(0, 0, 0), (-84, 0, 4), (-84, 0, 4)],
+               [(0, 0, 0), (0, -.68, -.25), (0, -.68, -.25)]),
+         track('arm.l', [0, .3, 1.5], [(0, 0, 0), (-40, 0, -50), (-40, 0, -50)]),
+         track('arm.r', [0, .3, 1.5], [(0, 0, 0), (-40, 0, 50), (-40, 0, 50)]),
+         track('leg.r', [0, .3, 1.5], [(0, 0, 0), (-25, 0, 0), (-25, 0, 0)]),
+         track('shin.r', [0, .3, 1.5], [(0, 0, 0), (40, 0, 0), (40, 0, 0)])),
+    # A raised shield: only the left arm, so the legs keep walking.
+    clip('block', 1.0, True,
+         track('arm.l', [0, 1.0], [(-80, 0, 18), (-80, 0, 18)]),
+         track('forearm.l', [0, 1.0], [(-35, 0, 0), (-35, 0, 0)])),
+    # The Bash control: the shield punched forward, or a front kick.
+    clip('bash', 0.45, False,
+         track('arm.l', [0, .12, .45], [(-80, 0, 18), (-90, 0, 0), (0, 0, 0)]),
+         track('forearm.l', [0, .12, .45], [(-35, 0, 0), (0, 0, 0), (0, 0, 0)]),
+         track('spine', [0, .12, .45], [(0, 0, 0), (10, 18, 0), (0, 0, 0)]),
+         track('hips', [0, .12, .45], [(0, 0, 0), (0, 0, 0), (0, 0, 0)], [(0, 0, 0), (0, 0, .12), (0, 0, 0)])),
+    clip('kick', 0.5, False,
+         track('leg.r', [0, .18, .5], [(0, 0, 0), (-85, 0, 0), (0, 0, 0)]),
+         track('shin.r', [0, .08, .18, .5], [(0, 0, 0), (70, 0, 0), (0, 0, 0), (0, 0, 0)]),
+         track('spine', [0, .18, .5], [(0, 0, 0), (-14, 0, 0), (0, 0, 0)]),
+         track('arm.l', [0, .18, .5], [(0, 0, 0), (-30, 0, -30), (0, 0, 0)])),
+    # The melee sweep: the weapon arm held out level while the engine turns the
+    # torso across the confirmed arc (right to left, or left to right).
+    clip('swing_rl', 0.45, False,
+         track('arm.r', [0, .1, .35, .45], [(0, 0, 0), (-88, 0, 20), (-88, 0, 20), (0, 0, 0)]),
+         track('forearm.r', [0, .1, .35, .45], [(0, 0, 0), (-10, 0, 0), (-10, 0, 0), (0, 0, 0)])),
+    clip('swing_lr', 0.45, False,
+         track('arm.r', [0, .1, .35, .45], [(0, 0, 0), (-88, 0, -10), (-88, 0, -10), (0, 0, 0)]),
+         track('forearm.r', [0, .1, .35, .45], [(0, 0, 0), (-10, 0, 0), (-10, 0, 0), (0, 0, 0)])),
+    clip('view.swing_rl', 0.45, False,
+         track('forearm.r', [0, .08, .35, .45], [(0, 0, 0), (48, 0, -55), (48, 0, -55), (0, 0, 0)],
+               [(0, 0, 0), (0, .04, .06), (0, .04, .06), (0, 0, 0)])),
+    clip('view.swing_lr', 0.45, False,
+         track('forearm.r', [0, .08, .35, .45], [(0, 0, 0), (48, 0, 55), (48, 0, 55), (0, 0, 0)],
+               [(0, 0, 0), (0, .04, .06), (0, .04, .06), (0, 0, 0)])),
 ]
 
 # ---------------------------------------------------------------- items and kinds
@@ -338,6 +426,13 @@ items = [
     {'id': 'boots_iron', 'parts': [{'part': 'foot.l', 'model': 'boot_iron_l'}, {'part': 'foot.r', 'model': 'boot_iron_r'}]},
     {'id': 'quiver_basic', 'parts': [{'part': 'quiver', 'model': 'quiver'}]},
     {'id': 'sword', 'held': 'sword', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
+    {'id': 'knife', 'held': 'knife', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
+    {'id': 'katana', 'held': 'katana', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
+    {'id': 'greatsword', 'held': 'greatsword', 'grip': 2, 'holster': 'back'},
+    {'id': 'handaxe', 'held': 'handaxe', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
+    {'id': 'battleaxe', 'held': 'battleaxe', 'grip': 2, 'holster': 'back'},
+    {'id': 'mace', 'held': 'mace', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
+    {'id': 'shield', 'held': 'shield', 'grip': 1, 'holster': 'back', 'holsterOff': 'back'},
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
 ]

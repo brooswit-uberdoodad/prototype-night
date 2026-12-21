@@ -3,11 +3,13 @@ using UnityEngine;
 namespace PrototypeNight
 {
     // Which input does what. Movement and fighting never share an input: Space
-    // jumps and C crouches (the engine's StaticVoidFirstPerson reads them), and
-    // Attack, the left mouse button, swings or shoots. A click only
-    // attacks while the game already has the pointer: the click that captures
-    // it (PrototypeNightPointerLock) does nothing else. Checked by
-    // tools/controls/ControlsCheck.cs.
+    // jumps and C crouches (the engine's StaticVoidFirstPerson reads them),
+    // Attack, the left mouse button, swings or shoots, Block, the right mouse
+    // button, holds a shield up, and B is the Bash control (a shield bash
+    // with the shield up, else a kick). A click only fights while the game
+    // already has the pointer: the click that captures it
+    // (PrototypeNightPointerLock) does nothing else. Checked by
+    // tools/controls/check.mjs.
     public static class PrototypeNightControls
     {
         public const KeyCode Jump = KeyCode.Space;
@@ -25,6 +27,8 @@ namespace PrototypeNight
         public const string CrouchKeys = "Ctrl or C";
 #endif
         public const KeyCode Attack = KeyCode.Mouse0;
+        public const KeyCode Block = KeyCode.Mouse1;
+        public const KeyCode Bash = KeyCode.B;
 
         /// The movement keys: none of them ever attacks.
         public static readonly KeyCode[] Movement = { Jump, Crouch, CrouchAlt };
@@ -32,6 +36,12 @@ namespace PrototypeNight
         /// Whether this frame attacks: the Attack input went down while the
         /// pointer was already captured. Nothing else, Space included, attacks.
         public static bool Attacks(bool attackDown, bool captured) => attackDown && captured;
+
+        /// Whether the shield should be up: Block held while the pointer is captured.
+        public static bool Blocks(bool blockHeld, bool captured) => blockHeld && captured;
+
+        /// Whether this frame bashes: Bash went down while the pointer was captured.
+        public static bool Bashes(bool bashDown, bool captured) => bashDown && captured;
 
         /// Whether a key moves the player (and so must never attack).
         public static bool Moves(KeyCode key) => System.Array.IndexOf(Movement, key) >= 0;

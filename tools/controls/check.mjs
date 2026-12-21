@@ -16,7 +16,7 @@ const key = name => {
   assert(m, `PrototypeNightControls has no ${name} key`)
   return m[1]
 }
-const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), attack:key('Attack')}
+const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), attack:key('Attack'), block:key('Block'), bash:key('Bash')}
 assert.equal(keys.jump, 'Space', 'Space is the jump')
 // In the browser (the first, UNITY_WEBGL branch) crouch is C alone, because
 // Ctrl+W closes the tab; the desktop app wraps the same web build. Only the
@@ -27,12 +27,18 @@ assert(/Crouch = KeyCode\.C;/.test(web[1]) && /CrouchAlt = KeyCode\.C;/.test(web
   'in the browser, C is the only crouch key')
 assert(!/Control|Command|Alt\b|Shift/.test(web[1].replace(/CrouchAlt/g, '')), 'no modifier key crouches in the browser')
 assert(/Crouch = KeyCode\.LeftControl;/.test(web[2]), 'in the editor, Left Ctrl still crouches')
-assert(![keys.jump, keys.crouch, keys.crouchAlt].includes(keys.attack), `attack (${keys.attack}) shares a movement key`)
+for (const fight of ['attack', 'block', 'bash'])
+  assert(![keys.jump, keys.crouch, keys.crouchAlt].includes(keys[fight]), `${fight} (${keys[fight]}) shares a movement key`)
+assert.equal(new Set([keys.attack, keys.block, keys.bash]).size, 3, 'attack, block and bash share an input')
+assert.equal(keys.block, 'Mouse1', 'the right mouse button holds the shield up')
+assert.equal(keys.bash, 'B', 'B is the Bash control')
 assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt \}/, 'every movement key is listed as one')
 assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown && captured;/,
   'an attack needs the attack input and a captured pointer, nothing else')
+assert.match(controls, /Blocks\(bool blockHeld, bool captured\) => blockHeld && captured;/, 'a block needs the block input and the pointer')
+assert.match(controls, /Bashes\(bool bashDown, bool captured\) => bashDown && captured;/, 'a bash needs the bash input and the pointer')
 
-// The fight reads only the attack input, through Attacks, with the pointer state.
+// The fight reads its inputs only through Attacks, Blocks and Bashes, with the pointer state.
 const encounter = read('Assets/Scripts/PrototypeNightEncounter.cs')
 assert(!/KeyCode\.Space/.test(encounter), 'the fight reads Space')
 assert(!/KeyCode\.(LeftControl|C)\b/.test(encounter), 'the fight reads a crouch key')
@@ -42,11 +48,25 @@ assert(encounter.includes('{PrototypeNightControls.CrouchKeys} crouches') && !/C
 const plugin = read('Assets/Plugins/WebGL/PrototypeNightPointerLock.jslib')
 assert(!/keydown|keyup|keypress|preventDefault/.test(plugin), 'the page catches keys')
 assert.equal(encounter.split('PrototypeNightControls.Attacks(').length - 1, 1, 'one place decides an attack')
-assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), PrototypeNightPointerLock.Captured))'),
+assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))'),
   'the attack is the attack input with the pointer state')
-for (const call of ['Shoot()', 'Send(Attack)'])
-  assert.equal(encounter.split(call).length - 1, call === 'Shoot()' ? 2 : 1, `${call} is reached only from the attack input`)
-assert.match(encounter, /if \(Ranged\) Shoot\(\); else Send\(Attack\);/)
+for (const call of ['Shoot()', 'Swing()', 'Bash()'])
+  assert.equal(encounter.split(call).length - 1, 2, `${call} is reached only from its input`)
+assert.match(encounter, /if \(Ranged\) Shoot\(\); else Swing\(\);/)
+// The melee swing is the engine's sweep, never the old one-cell attack choice.
+assert(!/Send\(Attack\)|SendActionIntent\([^)]*, 0\)/.test(encounter), 'the fight still sends the old attack choice')
+assert.equal(encounter.split('PrototypeNightControls.Blocks(').length - 1, 1, 'one place decides the shield')
+assert(encounter.includes('PrototypeNightControls.Blocks(Input.GetKey(PrototypeNightControls.Block), captured)'))
+assert.equal(encounter.split('PrototypeNightControls.Bashes(').length - 1, 1, 'one place decides a bash')
+assert(encounter.includes('PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured)) Bash();'))
+assert(encounter.includes('bool captured = PrototypeNightPointerLock.Captured;'), 'the fight reads the pointer state')
+// Combat lines and playtest events come from server frames only.
+for (const [handler, event] of [['Swung', 'SwingsChanged'], ['Hit', 'HitsChanged'], ['ItemsChanged', 'ItemsChanged']])
+  assert(encounter.includes(`session.${event} += encounter.${handler};`), `${handler} listens to ${event}`)
+for (const raised of encounter.matchAll(/PlaytestEvents\.Raise\("([\w.]+)"/g))
+  assert(['combat.swing', 'combat.reaction', 'combat.bash', 'combat.block'].includes(raised[1]), `raises ${raised[1]}`)
+const update = encounter.slice(encounter.indexOf('private void Update()'), encounter.indexOf('private void DrawKit'))
+assert(!/PlaytestEvents/.test(update), 'a key press raises a playtest event')
 
 // 1 and 2 draw the real kits through the engine's stance reducers; there are
 // no loadout weapons, so a holstered kit always leaves the hands free to mantle.
@@ -96,4 +116,4 @@ if (engine) {
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
   assert.match(player, /\(Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), ${keys.attack} attacks once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), ${keys.attack} swings or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)

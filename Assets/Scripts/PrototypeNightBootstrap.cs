@@ -43,8 +43,9 @@ namespace PrototypeNight
             // The lit ground (Resources/PrototypeNightGround.mat); without it the engine's flat floor.
             StaticVoidSessionMenu.Install(tiles, Vector3.right, PrototypeNightEncounter.Attach, Route(),
                 Resources.Load<Material>("PrototypeNightGround"));
-            // This milestone's opt-in goals panel (G), from Resources/PlaytestGoals.json.
-            PlaytestGoals.Install();
+            // The opt-in goals panel (G): the tower list by default, or another
+            // milestone's list (Combat) picked under the open panel.
+            PrototypeNightGoalLists.Install();
             // Display only: the tile pieces the engine doesn't draw, and the compass strip
             // (with the tower while that goal is tracked).
             PrototypeNightLandmarks.Install();
