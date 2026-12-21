@@ -1,8 +1,9 @@
 // node server/combat.test.cjs ENGINE_CHECKOUT
 // The pinned engine's real reducers over in-memory tables (its
 // network/world/test-module.cjs), with this game's rules, world pack and tile
-// catalog, for the melee wiring the client uses: swingIntent's front-arc
-// sweep through sweepHit, the Bash control (shield bash while blocking, a kick
+// catalog, for the melee wiring the client uses: a press (windUp) and a
+// release (releaseAttack) that land the front-arc sweep through sweepHit once
+// the wind-up has run on the room's attack clock, the Bash control (shield bash while blocking, a kick
 // otherwise) and this game's reaction odds. The checkout needs
 // network/world/node_modules (ci/engine.sh).
 'use strict'
@@ -26,7 +27,7 @@ const errors = ts.getPreEmitDiagnostics(program)
 assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileName:f => f, getCurrentDirectory:() => out, getNewLine:() => '\n'}))
 program.emit()
 
-const {api, client, db, rules, rolls} = require(path.join(world, 'test-module.cjs'))(out)
+const {api, client, timer, db, rules, rolls} = require(path.join(world, 'test-module.cjs'))(out)
 assert.equal(rules.kitsOnly, true, 'server/rules.ts turns kitsOnly on')
 assert.equal(typeof rules.sweepHit, 'function', 'server/rules.ts exports sweepHit, so the client swings')
 // What the engine hands this game's reaction odds, hit by hit.
@@ -41,6 +42,7 @@ const me = () => db.player.identity.find(A)
 const creature = () => db.entity.roomId.find('alpha')
 const stance = () => db.stance.identity.find(A)
 const swingRow = () => db.swing.identity.find(A)
+let fresh
 const hit = () => db.hitState.key.find('creature:alpha')
 let clock = 0n
 const tick = (micros = 2_000_000n) => { clock += micros; a.timestamp.microsSinceUnixEpoch = clock }
@@ -66,15 +68,34 @@ function goTo(x, z) {
 function face() {
   db.entity.roomId.update({...creature(), health:3})
   if (hit()) db.hitState.key.delete('creature:alpha')
+  // Nor a counter armed or winding up from the last exchange, and the player
+  // as unhurt as they joined.
+  if (db.reaction.roomId.find('alpha')) db.reaction.roomId.delete('alpha')
+  if (db.attack.key.find('creature:alpha')) db.attack.key.delete('creature:alpha')
+  if (db.hitState.key.find('player:' + A.toHexString())) db.hitState.key.delete('player:' + A.toHexString())
+  if (fresh !== undefined) db.player.identity.update({...me(), health:fresh})
   goTo(creature().x - 1, creature().z)
 }
-// Facing east, at the creature. strafe: -1 left (A), 1 right (D).
+// The room's attack clock, run in 50 ms ticks for a while (a released swing
+// lands once its wind-up has run).
+function land(micros = 400_000n) {
+  for (let t = 0n; t < micros; t += 50_000n) {
+    tick(50_000n)
+    const row = db.attackClock.roomId.find('alpha')
+    if (row) api.attackTurn(timer(clock), {clock:row})
+  }
+}
+// Facing east, at the creature. strafe: -1 left (A), 1 right (D). A click:
+// mouse down winds up, mouse up commits the swing, which lands after the
+// wind-up (server/rules.ts sweep.windupMicros).
 const east = {ax:1_000_000, az:0}
-function swing(strafe = 0) {
+function swing(strafe = 0, facing = east) {
   tick()
   const before = me().actionSeq
-  api.swingIntent(a, {sequence:before + 1, ...east, strafe})
-  assert.equal(me().actionSeq, before + 1, 'the swing used its sequence')
+  api.windUp(a, {sequence:before + 1, ...facing, strafe})
+  assert.equal(me().actionSeq, before + 1, 'the press used its sequence')
+  api.releaseAttack(a, {...facing, strafe})
+  land()
   return swingRow()
 }
 function bash() {
@@ -97,6 +118,7 @@ function arm(def, slot = 'kit0.mainHand') {
 }
 
 api.joinRoom(a, {roomId:'alpha', intent:'host'})
+fresh = me().health
 
 // Empty hands swing nothing.
 face()
@@ -117,6 +139,21 @@ const first = swing()
 assert.equal(first.hits, 1, 'the drawn sword hits the creature')
 assert.equal(first.weapon, 'sword')
 assert.equal(creature().health, 2, 'for one point')
+// The wound arms the creature's counter, which it telegraphs on the shared
+// rig before it lands (server/rules.ts counterWindupMicros): a wind-up row
+// replicated ahead of the strike, never a damage event first.
+const tell = db.attack.key.find('creature:alpha')
+assert(tell, 'the creature winds up its counter')
+assert.equal(tell.phase, 'windup')
+assert.equal(tell.target, 'creature')
+assert.equal(tell.windup, 600_000n, 'for 0.6 s')
+const unhurt = me().health
+land(100_000n)
+assert.equal(me().health, unhurt, 'no damage while it winds up')
+land(400_000n)
+assert.equal(db.attack.key.find('creature:alpha').phase, 'strike', 'then it strikes')
+assert.equal(me().health, unhurt - 1, 'and the strike lands')
+face()
 const second = swing()
 assert.notEqual(second.side, first.side, 'swings alternate sides')
 assert.deepEqual([first.side, second.side].sort(), ['lr', 'rl'])
@@ -129,8 +166,7 @@ assert.equal(seen.at(-1).impact, 0, 'a sword carries no Impact')
 const swordArc = first.arc
 // Turned away from the creature, the swing misses.
 face()
-tick()
-api.swingIntent(a, {sequence:me().actionSeq + 1, ax:-1_000_000, az:0, strafe:0})
+swing(0, {ax:-1_000_000, az:0})
 assert.equal(swingRow().hits, 0, 'a swing behind misses')
 assert.equal(creature().health, 3)
 
@@ -189,6 +225,41 @@ assert.equal(seen.at(-1).impact, 2, 'a kick carries Impact 2')
 assert.equal(hit().cause, 'kick')
 assert.deepEqual([creature().x, creature().z], [kickFrom.x + 1, kickFrom.z], 'the kick shoved the creature one cell east')
 
+// Holding readies the swing without striking, however long; letting go swings
+// once. A press during the recovery waits: it winds up as the recovery ends
+// and still swings only when let go. Cancelling (the window lost focus or
+// pointer lock) drops a readied swing unswung.
+const mine = () => db.attack.key.find('player:' + A.toHexString())
+const press = () => api.windUp(a, {sequence:me().actionSeq + 1, ...east, strafe:0})
+const letGo = () => api.releaseAttack(a, {...east, strafe:0})
+face(); tick()
+const held = swingRow().seq
+press()
+land(1_500_000n)
+assert.equal(swingRow().seq, held, 'holding never strikes')
+assert.equal(mine().phase, 'windup', 'the wind-up stays readied')
+letGo()
+land(100_000n)
+assert.equal(swingRow().seq, held + 1, 'letting go swings once')
+press()
+assert(mine().delay > 0n, 'a press in the recovery waits for it to end')
+land(800_000n)
+assert.equal(mine().phase, 'windup', 'then winds up')
+assert.equal(swingRow().seq, held + 1, 'without swinging while still held')
+face()
+letGo()
+land(400_000n)
+assert.equal(swingRow().seq, held + 2, 'then swings once on release')
+land(1_500_000n)
+assert.equal(swingRow().seq, held + 2, 'with no repeat')
+face(); tick()
+press()
+api.cancelAttack(a, {})
+land(1_500_000n)
+letGo()
+land(400_000n)
+assert.equal(swingRow().seq, held + 2, 'a cancelled wind-up never swings, even let go afterwards')
+
 // Holstering lowers the shield and ends the swing.
 api.setBlocking(a, {blocking:true})
 api.setDrawn(a, {drawn:false})
@@ -199,4 +270,6 @@ assert.equal(creature().health, 3, 'a holstered kit swings nothing')
 
 console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once, alternates sides and ' +
   'follows strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
-  'while blocking and a shoving kick otherwise; holstering lowers the shield')
+  'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; holding readies ' +
+  'without striking, release swings once, a press in the recovery winds up after it and waits for release, a cancel ' +
+  'drops it; holstering lowers the shield')

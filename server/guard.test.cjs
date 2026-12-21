@@ -70,9 +70,17 @@ function arm(p, def, slot = 'kit0.mainHand') {
 }
 const north = {ax:0, az:1_000_000}, south = {ax:0, az:-1_000_000}, east = {ax:1_000_000, az:0}, west = {ax:-1_000_000, az:0}
 const guard = (p, face, up = true) => api.setGuard(p, {blocking:up, ...face})
+// A click: mouse down winds up, mouse up commits it, and it lands once the
+// wind-up has run on the room's attack clock (50 ms ticks).
 const swing = (p, face) => {
   later()
-  api.swingIntent(p, {sequence:me(p).actionSeq + 1, ...face, strafe:0})
+  api.windUp(p, {sequence:me(p).actionSeq + 1, ...face, strafe:0})
+  api.releaseAttack(p, {...face, strafe:0})
+  for (let t = 0n; t < 400_000n; t += 50_000n) {
+    later(50_000n)
+    const row = db.attackClock.roomId.find('alpha')
+    if (row) api.attackTurn(timer(clock), {clock:row})
+  }
   return db.swing.identity.find(p.sender)
 }
 const heal = p => db.player.identity.update({...me(p), health:rules.initialPlayerHealth})
@@ -155,7 +163,7 @@ for (const [r, state] of [[0.25, 'flinch'], [0.1, 'stagger'], [0.01, 'knockdown'
   guard(b, north)
   assert.equal(stance(b).blocking, true, 'guarding before the ' + state)
   rolls.push(r)
-  later(); api.swingIntent(a, {sequence:me(a).actionSeq + 1, ...north, strafe:0})
+  swing(a, north)
   assert.equal(hitOf(b).state, state, 'a hit from behind rolled a ' + state)
   assert.equal(stance(b).blocking, false, 'the ' + state + ' drops the guard')
   guard(b, south)
