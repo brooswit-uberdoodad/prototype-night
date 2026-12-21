@@ -1493,6 +1493,34 @@
      ]
     },
     {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
      "name": "back",
      "bone": "spine",
      "offset": [
@@ -2053,6 +2081,34 @@
      ],
      "rotation": [
       90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      160,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      160,
       0,
       0
      ]
@@ -4127,6 +4183,8 @@
    "id": "shield",
    "held": "shield",
    "grip": 1,
+   "socket": "shield.r",
+   "offSocket": "shield.l",
    "holster": "back",
    "holsterOff": "back"
   },
