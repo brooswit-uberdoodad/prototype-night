@@ -61,24 +61,65 @@ console.log('PASS no loadout weapons, kits only, encounter choices')
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.
 const placed = r.roomItems({x:0, z:0}, ground)
-assert.equal(placed.length, 13)
+assert.equal(placed.length, 16)
 for (const p of placed) {
   assert(r.items[p.item], `unknown item ${p.item}`)
   assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)
 }
 assert.equal(new Set(placed.map(p => p.x + ',' + p.z)).size, placed.length, 'one item per cell')
 assert.equal(placed.filter(p => p.item === 'sword').length, 2, 'a sword for each of two players')
+assert.equal(placed.filter(p => p.item === 'shield').length, 2, 'and a shield each')
+for (const item of ['mace', 'handaxe', 'battleaxe', 'katana']) assert(placed.some(p => p.item === item), `a ${item} on the ground`)
 const blocked = {walkable: (x, z) => x === 5 && z === 7}
 assert.deepEqual(r.roomItems({x:0, z:0}, blocked), [{item:'sword', x:5, z:7}], 'only open cells are used')
 for (const [id, def] of Object.entries(r.items)) {
   for (const s of def.slots ?? []) assert(r.equipmentSlots.includes(s), `${id} names slot ${s}`)
-  for (const stat of ['pierce', 'cleave'])
+  for (const stat of ['pierce', 'cleave', 'impact'])
     assert(def[stat] === undefined || (Number.isInteger(def[stat]) && def[stat] >= 0 && def[stat] <= 16), `${id} ${stat}`)
   if (def.dual) assert(def.hand === 'one' || def.hand === 'versatile', `${id} dual`)
 }
 assert.equal(r.items.quiver_basic.hand, undefined, 'the quiver is worn, never held')
 assert.equal(r.items.bow.hand, 'two')
-console.log('PASS ground items, slots, Pierce and Cleave data')
+// The melee values JW gave: hand axes Pierce 1, battle axes up to 3 (and a
+// wider arc), large swords 1, katanas 1; the mace adds 1 Impact; only the
+// shield blocks.
+assert.equal(r.items.handaxe.pierce, 1)
+assert.equal(r.items.battleaxe.pierce, 3)
+assert(r.items.battleaxe.cleave > 0, 'the battle axe has Cleave too')
+assert.equal(r.items.greatsword.pierce, 1)
+assert.equal(r.items.katana.pierce, 1)
+assert.equal(r.items.sword.pierce ?? 0, 0, 'a plain sword stops on its first target')
+assert.equal(r.items.sword.cleave ?? 0, 0, 'and sweeps the narrow arc')
+assert.equal(r.items.mace.impact, 1)
+for (const [id, def] of Object.entries(r.items)) {
+  if (id !== 'mace') assert.equal(def.impact ?? 0, 0, `${id} adds no Impact`)
+  assert.equal(!!def.block, id === 'shield', `${id} ${id === 'shield' ? 'blocks' : 'doesn\'t block'}`)
+}
+console.log('PASS ground items, slots, Pierce, Cleave, Impact and block data')
+
+// The sweep counts everything that fights, one point each, and lets the blade
+// pass friendly NPCs.
+const victim = (kind, stance = 'hostile') => ({kind, name:kind, stance, health:3, x:1, z:0})
+assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('creature'), ground), 1)
+assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('npc', 'hostile'), ground), 1)
+assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('npc', 'neutral'), ground), 1)
+assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('npc', 'friendly'), ground), undefined)
+assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('player', 'player'), ground), 1)
+// Placeholder reaction odds: legal (each 0 to 1, together at most 1), more
+// with a bigger share of current health and with Impact, and a no-damage kick
+// or bash still has a chance from its Impact alone.
+const odds = (ratio, impact) => r.reactionOdds({ratio, impact, damage:1, health:3, cause:'swing', weapon:'sword'})
+const total = o => o.flinch + o.stagger + o.knockdown
+for (const ratio of [0, 1 / 3, 1 / 2, 1]) for (const impact of [0, 1, 2, 3, 16]) {
+  const o = odds(ratio, impact)
+  for (const v of Object.values(o)) assert(v >= 0 && v <= 1)
+  assert(total(o) <= 1 + 1e-9, `odds at ${ratio}, ${impact} add past 1`)
+}
+assert.equal(total(odds(0, 0)), 0, 'no damage and no Impact: no reaction')
+assert(total(odds(1 / 2, 0)) > total(odds(1 / 3, 0)), 'a bigger share of current health reacts more')
+assert(total(odds(1 / 3, 1)) > total(odds(1 / 3, 0)), 'the mace\'s Impact raises the odds')
+assert(total(odds(0, 2)) > 0, 'a kick can still make the creature react')
+console.log('PASS sweep targets and placeholder reaction odds')
 
 // Items playtest goals (their own list; the default list stays the tower's):
 // event goals use only events the engine raises from what the server
@@ -94,4 +135,15 @@ assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
 // Every item has a look, and every look is an item.
 const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
 assert.deepEqual(looks.items.map(item => item.id).sort(), Object.keys(r.items).sort())
+// Combat goals, a list of their own: the default list stays the tower's, and
+// event goals tick only on what this game raises from server frames.
+const combat = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsCombat.json', import.meta.url)))
+assert.equal(combat.milestone, 'melee-combat')
+const raised = ['combat.swing', 'combat.reaction', 'combat.bash', 'combat.block']
+for (const goal of combat.goals) {
+  if (goal.kind === 'event') assert(raised.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing raises`)
+  assert(!/Space/.test(goal.prompt) || /never|only jumps|doesn't/.test(goal.prompt), `${goal.id} asks for Space to fight`)
+}
+for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
+  assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
 console.log('PASS playtest goals tick only on confirmed events, item looks match item data')
