@@ -16,9 +16,6 @@ namespace PrototypeNight
     // server stopped ("wall", or "pierce" on its last target) cuts off where it
     // stopped and fades at once; the character's own recoil plays there.
     //
-    // In first person, the held model supplies the ribbon's actual endpoints
-    // after posing. The world-space sweep remains for other observers.
-    //
     // Contacts come from the server's strike rows for that swing (Static Void
     // strikes_in_my_room): who the blade actually met, in blade order, and
     // whether each was hit, killed or blocked. Nothing is guessed from where
@@ -145,12 +142,6 @@ namespace PrototypeNight
             public bool fired;
         }
 
-        struct BladeSample
-        {
-            public Vector3 edge, inner;
-            public float time;
-        }
-
         sealed class Trail
         {
             public StaticVoidSwing swing;
@@ -165,10 +156,7 @@ namespace PrototypeNight
             public bool wallFired;
             public GameObject shown;
             public Mesh mesh;
-            public Transform eye, weapon;
-            public string weaponModel;
-            public bool local, chosenRibbon, bladeRibbon;
-            public readonly List<BladeSample> blade = new List<BladeSample>(16);
+            public bool local;
         }
 
         readonly List<Trail> trails = new List<Trail>();
@@ -294,11 +282,13 @@ namespace PrototypeNight
         void LateUpdate()
         {
             float now = Time.time;
+            bool posedLocal = false;
             for (int i = trails.Count - 1; i >= 0; i--)
             {
                 var t = trails[i];
                 float age = now - t.started;
-                if (age > t.stopAt + t.fadeFor + .02f && AllFired(t))
+                float finish = t.stopAt + Mathf.Max(t.fadeFor + .02f, t.local ? SwordSettle : 0);
+                if (age > finish && AllFired(t))
                 {
                     if (t.shown != null) Destroy(t.shown);
                     if (t.mesh != null) Destroy(t.mesh);
@@ -309,6 +299,11 @@ namespace PrototypeNight
                 var stopProgress = arc * Mathf.Clamp01(t.stopAt / SwingSeconds);
                 var head = Mathf.Min(arc * age / SwingSeconds, stopProgress);
                 var origin = t.feet();
+                if (t.local && !posedLocal)
+                {
+                    posedLocal = true;
+                    PoseViewWeapon(t, origin, head, age);
+                }
                 Resolve(t, age);
                 foreach (var c in t.contacts)
                 {
@@ -322,7 +317,7 @@ namespace PrototypeNight
                     Wall(t, origin, AngleAt(t.rightToLeft, arc, stopProgress));
                 }
                 float fade = age <= t.stopAt ? 1 : 1 - Mathf.Clamp01((age - t.stopAt) / t.fadeFor);
-                DrawTrail(t, origin, head, fade, age, now);
+                DrawTrail(t, origin, head, fade);
             }
             StepParticles(Time.deltaTime);
             ForgetOldStrikes();
@@ -389,111 +384,67 @@ namespace PrototypeNight
             Sound(Thud, point, .8f);
         }
 
-        // ------------------------------------------------------------ trail
-        static readonly Color TrailHead = new Color(.96f, .97f, 1f), TrailTail = new Color(.55f, .62f, .72f);
-        const int TrailSegments = 24;
-
-        // In model voxels, above the grip. Use the cutting edge for an axe,
-        // not the end of its haft, and account for the shorter knife.
-        static bool BladeEdge(string model, out Vector3 edge, out Vector3 inner)
+        // The original arc drives the view-model, not the other way around.
+        // Work after normal animation and move the forearm as a unit so the
+        // hand stays on the grip. Gameplay, camera, and off-hand are untouched.
+        const float SwordSettle = .22f;
+        void PoseViewWeapon(Trail t, Vector3 feet, float head, float age)
         {
-            switch (model)
-            {
-                case "knife": edge = new Vector3(0, 6.8f, 0); break;
-                case "sword": edge = new Vector3(0, 17.8f, 0); break;
-                case "katana": edge = new Vector3(0, 16.8f, -.5f); break;
-                case "greatsword": edge = new Vector3(0, 23.8f, 0); break;
-                case "handaxe": edge = new Vector3(0, 8f, -3.9f); break;
-                case "battleaxe": edge = new Vector3(0, 16f, -4.4f); break;
-                case "mace": edge = new Vector3(0, 10.7f, 0); break;
-                default: edge = inner = Vector3.zero; return false;
-            }
-            inner = edge * .72f;
-            return true;
-        }
-
-        const float BladeRibbonLife = .13f;
-
-        static void PickViewRibbon(Trail t)
-        {
+            float after = Mathf.Max(0, age - t.stopAt);
+            if (after >= SwordSettle) return;
             var camera = Camera.main;
             if (camera == null) return;
             foreach (var rig in camera.GetComponentsInChildren<VoxelCharacter>())
             {
                 if (rig.Rig?.id != StaticVoidCharacters.ViewModel) continue;
-                var model = rig.ShownModel("grip.r");
+                var forearm = rig.Bone("forearm.r");
                 var weapon = rig.HeldIn("grip.r");
-                if (weapon == null || !BladeEdge(model, out _, out _)) continue;
-                t.eye = camera.transform;
-                t.weapon = weapon;
-                t.weaponModel = model;
-                t.bladeRibbon = true;
-                break;
+                if (forearm == null || weapon == null || !weapon.gameObject.activeInHierarchy) return;
+                var model = rig.ShownModel("grip.r");
+                var mesh = weapon.GetComponent<MeshFilter>()?.sharedMesh;
+                // This pass is for the sword. Short weapons and oversized
+                // two-handers need their own grip and extension distances.
+                if (mesh == null || model != "sword") return;
+
+                var arc = (float)t.swing.arc;
+                // Hold the endpoint on contact, then kick the blade back toward
+                // the side it came from. A miss carries all the way through.
+                float recovery = Mathf.Clamp01(after / SwordSettle);
+                float recoil = t.swing.reason == "end" ? 0f :
+                    Mathf.Sin(Mathf.PI * recovery) * Mathf.Min(14f, head);
+                var radial = Direction(t.forward, t.right, AngleAt(t.rightToLeft, arc, head - recoil));
+                float reach = TrailOuter - Mathf.Sin(Mathf.PI * recovery) * (t.swing.reason == "end" ? .08f : .23f);
+                Vector3 tip = feet + Vector3.up * (Chest - TrailDroop) + radial * reach;
+
+                // +Y is the blade's length axis; turn it outward and across
+                // the view, instead of yawing an upright sword around the eye.
+                Vector3 along = (radial + Vector3.down * .12f).normalized;
+                Vector3 normal = Vector3.Cross(Vector3.up, along).normalized;
+                var aimed = Quaternion.LookRotation(normal, along);
+                Vector3 localTip = new Vector3(mesh.bounds.center.x, mesh.bounds.max.y, mesh.bounds.center.z);
+                // Match the advancing bright edge while the strike is active.
+                // Only the recovery blends back to the engine's normal pose.
+                float weight = 1f - Mathf.SmoothStep(0f, 1f, recovery);
+                var goal = Quaternion.Slerp(weapon.rotation, aimed, weight);
+                Vector3 targetTip = Vector3.Lerp(weapon.TransformPoint(localTip), tip, weight);
+                var delta = goal * Quaternion.Inverse(weapon.rotation);
+                forearm.rotation = delta * forearm.rotation;
+                forearm.position += targetTip - weapon.TransformPoint(localTip);
+                return;
             }
         }
 
-        static void SampleBlade(Trail t, float now)
-        {
-            if (t.eye == null || t.weapon == null || !t.weapon.gameObject.activeInHierarchy) return;
-            if (!BladeEdge(t.weaponModel, out var edge, out var inner)) return;
-            var library = StaticVoidCharacters.Library;
-            if (library == null) return;
-            var sample = new BladeSample
-            {
-                edge = t.eye.InverseTransformPoint(t.weapon.TransformPoint(edge * library.Voxel)),
-                inner = t.eye.InverseTransformPoint(t.weapon.TransformPoint(inner * library.Voxel)),
-                time = now,
-            };
-            if (t.blade.Count == 16) t.blade.RemoveAt(0);
-            t.blade.Add(sample);
-        }
+        // ------------------------------------------------------------ trail
+        static readonly Color TrailHead = new Color(.96f, .97f, 1f), TrailTail = new Color(.55f, .62f, .72f);
+        const int TrailSegments = 24;
 
-        static void DrawBlade(Trail t, List<Vector3> vertices, List<Color> colors, List<int> triangles, float now, float fade)
+        void DrawTrail(Trail t, Vector3 feet, float head, float fade)
         {
-            if (t.eye == null) return;
-            while (t.blade.Count > 0 && now - t.blade[0].time > BladeRibbonLife) t.blade.RemoveAt(0);
-            if (t.blade.Count < 2 || fade <= 0) return;
-            for (int i = 0; i < t.blade.Count; i++)
-            {
-                var point = t.blade[i];
-                // The head stays on the edge; only the inside of the ribbon
-                // narrows and fades. No invented arc drifting past the blade.
-                float fresh = 1f - Mathf.Clamp01((now - point.time) / BladeRibbonLife);
-                var color = Color.Lerp(TrailTail, TrailHead, fresh);
-                color.a *= fresh * fade;
-                vertices.Add(t.eye.TransformPoint(point.edge));
-                vertices.Add(t.eye.TransformPoint(Vector3.Lerp(point.edge, point.inner, fresh * fade)));
-                colors.Add(color);
-                colors.Add(color);
-                AddRibbonFaces(triangles, i);
-            }
-        }
-
-        static void AddRibbonFaces(List<int> triangles, int i)
-        {
-            if (i == 0) return;
-            int a = (i - 1) * 2, b = a + 1, c = a + 2, d = a + 3;
-            // Both faces: seen from above in first person, from the side by others.
-            triangles.Add(a); triangles.Add(c); triangles.Add(b);
-            triangles.Add(b); triangles.Add(c); triangles.Add(d);
-            triangles.Add(a); triangles.Add(b); triangles.Add(c);
-            triangles.Add(b); triangles.Add(d); triangles.Add(c);
-        }
-
-        void DrawTrail(Trail t, Vector3 feet, float head, float fade, float age, float now)
-        {
-            if (!t.chosenRibbon)
-            {
-                if (t.local) PickViewRibbon(t);
-                t.chosenRibbon = true;
-            }
-            if (t.bladeRibbon && age <= t.stopAt) SampleBlade(t, now);
             if (t.shown == null)
             {
                 var material = StaticVoidCharacters.Library?.material;
                 if (material == null) return;
                 t.shown = new GameObject("Prototype Night Swing Trail");
-                if (t.bladeRibbon && t.weapon != null) t.shown.layer = t.weapon.gameObject.layer;
                 t.mesh = new Mesh { name = "swing trail" };
                 t.mesh.MarkDynamic();
                 t.shown.AddComponent<MeshFilter>().sharedMesh = t.mesh;
@@ -511,9 +462,7 @@ namespace PrototypeNight
             var colors = new List<Color>();
             var triangles = new List<int>();
             var center = feet + Vector3.up * Chest;
-            if (t.bladeRibbon)
-                DrawBlade(t, vertices, colors, triangles, now, fade);
-            else if (head - tail > .5f && fade > 0)
+            if (head - tail > .5f && fade > 0)
             {
                 for (int i = 0; i <= TrailSegments; i++)
                 {
@@ -529,7 +478,12 @@ namespace PrototypeNight
                     var color = Color.Lerp(TrailTail, TrailHead, u);
                     colors.Add(color);
                     colors.Add(color);
-                    AddRibbonFaces(triangles, i);
+                    if (i > 0)
+                    {
+                        int a = (i - 1) * 2, b = a + 1, c = a + 2, d = a + 3;
+                        // Both faces: seen from above in first person, from the side by others.
+                        triangles.AddRange(new[] { a, c, b, b, c, d, a, b, c, b, d, c });
+                    }
                 }
             }
             t.mesh.Clear();
