@@ -137,6 +137,14 @@ export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _gr
   return target.kind === 'npc' && target.stance === 'friendly' ? undefined : 1;
 }
 
+// Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
+// raised shield takes a melee strike (another player's swing, the creature's
+// counter) that comes from within 60 degrees either side of where it faces,
+// with no damage and no reaction; from behind, from the side past that, or
+// lowered it lands. Arrows are never blocked. Any flinch, stagger or knockdown
+// drops the guard until the reaction ends.
+export const meleeBlockArc = 60;
+
 // Hit reactions. PLACEHOLDER odds for John to tune: the share of current
 // health a hit took, plus 0.2 per point of Impact, capped at 0.9, split into
 // half flinch, a third stagger and the rest knockdown. A kick (Impact 2) or a
