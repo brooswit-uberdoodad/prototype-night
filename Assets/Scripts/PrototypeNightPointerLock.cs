@@ -57,6 +57,9 @@ namespace PrototypeNight
         public static bool Captured =>
             current != null && current.wanted && current.held && !current.GoalsOpen() && !current.InventoryOpen();
 
+        public static bool InPlay => current != null && current.Playing();
+        public static bool PanelOpen => current != null && (current.GoalsOpen() || current.InventoryOpen());
+
         public static PrototypeNightPointerLock Install()
         {
             var existing = FindAnyObjectByType<PrototypeNightPointerLock>();

@@ -59,6 +59,14 @@ namespace PrototypeNight
             // 1 and 2 draw that real weapon kit (kit 1 or kit 2 on the equipment
             // screen); F holsters it. There is no other weapon, so a holstered
             // kit always leaves the hands free to mantle.
+            if (PrototypeNightPointerLock.PanelOpen)
+            {
+                // A note or key binding in a panel must not draw a kit,
+                // recover, advance the encounter or change the whole room's seed.
+                if (guardSent) { session.SetBlocking(false); guardSent = false; }
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.H)) showControls = !showControls;
             if (Input.GetKeyDown(KeyCode.Alpha1)) DrawKit(0);
             if (Input.GetKeyDown(KeyCode.Alpha2)) DrawKit(1);
             // Attack is the left mouse button, and only once the game has the
@@ -132,7 +140,6 @@ namespace PrototypeNight
                 return null;
             }
         }
-        string Hands => Wielded ?? "hands free";
 
         // The drawn kit's off hand holds the shield (only the shield blocks).
         bool ShieldDrawn
@@ -247,24 +254,107 @@ namespace PrototypeNight
             wasBlocking = blocking;
         }
 
+        bool showControls;
+        GUIStyle hudText, hudTitle, hudBox, resultText;
+        StaticVoidInventory inventory;
+        static readonly Color Ink = new Color(.08f, .11f, .15f, .95f);
+        static readonly Color Warm = new Color(1f, .82f, .49f);
+        static readonly Color Muted = new Color(.82f, .88f, .94f);
+
+        void StyleHud()
+        {
+            if (hudText != null) return;
+            hudText = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, richText = false };
+            hudText.normal.textColor = Muted;
+            hudTitle = new GUIStyle(hudText) { fontSize = 15, fontStyle = FontStyle.Bold };
+            hudTitle.normal.textColor = Warm;
+            hudBox = new GUIStyle(GUI.skin.box)
+            {
+                normal = new GUIStyleState { background = Texture2D.whiteTexture },
+                border = new RectOffset(0, 0, 0, 0),
+            };
+            resultText = new GUIStyle(hudTitle) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
+        }
+
+        void Backplate(Rect rect)
+        {
+            var previous = GUI.color;
+            GUI.color = Ink;
+            GUI.Box(rect, GUIContent.none, hudBox);
+            GUI.color = previous;
+        }
+
+        string Key(string action, string fallback)
+        {
+            if (inventory == null) inventory = FindAnyObjectByType<StaticVoidInventory>();
+            var key = inventory != null ? inventory.KeyFor(action) : KeyCode.None;
+            return key == KeyCode.None ? fallback : key.ToString();
+        }
+
+        string ItemName(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return "Hands free";
+            if (inventory == null) inventory = FindAnyObjectByType<StaticVoidInventory>();
+            return inventory != null ? inventory.catalog.Name(id) : id;
+        }
+
+        // These are display-only prompts; the existing pointer handler still
+        // owns the click. Nothing here consumes clicks or changes game state.
         private void OnGUI()
         {
-            if (!joined) return;
-            string line;
-            if (me.health == 0) line = "You are down. R to stand up.";
-            else if (Wielded == null && creature != null && creature.health > 0)
-                line = $"Health {me.health} · hands free · creature {creature.health} · pick up a weapon (E), put it in kit 1 or 2 (I), then 1 or 2 draws it and F holsters";
-            else if (creature == null || creature.health == 0) line = $"Health {me.health} · {Hands} · N for the next creature, I for items";
-            else line = $"Health {me.health} · {Hands} · creature {creature.health} · click to {(Ranged ? "shoot" : "swing")}, right-click raises a shield, B bashes, Space jumps (hold it into a ledge, ladder or vines to climb, holstered), {PrototypeNightControls.CrouchKeys} crouches, 1 or 2 draws a kit, F holsters, I for items";
-            GUI.Box(new Rect(12, Screen.height - 56, 1100, 44), line + " · L for a new world");
-            // A bash that brought no reaction within a moment: it missed, or the
-            // target shrugged it off (the server sends nothing either way).
+            if (!joined || session == null || !session.IsConnected || PrototypeNightPointerLock.PanelOpen ||
+                !PrototypeNightPointerLock.InPlay) return;
+            StyleHud();
+            GUI.depth = 80;
+            string pick = Key("pickUp", "E"), bag = Key("inventory", "I"), holster = Key("drawHolster", "F");
+            string weapon = Wielded;
+            bool packed = false;
+            int readyKit = 0;
+            if (weapon == null && session.Items?.items != null)
+                foreach (var item in session.Items.items)
+                {
+                    if (item.owner != session.Identity) continue;
+                    packed = true;
+                    if (item.slot == "kit0.mainHand") readyKit = 1;
+                    else if (readyKit == 0 && item.slot == "kit1.mainHand") readyKit = 2;
+                }
+            bool captured = PrototypeNightPointerLock.Captured;
+            var text = me.health == 0 ? "R to stand up." :
+                !captured ? "Click the world to look around. Esc frees the mouse." :
+                weapon != null ? $"Left click to {(Ranged ? "shoot" : "swing")}  •  {holster} to holster" :
+                readyKit > 0 ? $"Press {readyKit} to draw your weapon. Holster it to climb." :
+                packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
+                $"Walk up to gear and press {pick} to pick it up.";
+            if (captured && me.health > 0 && !showControls)
+                text += $"\nWASD move  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
+            if (showControls)
+                text += $"\n\nWASD moves  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches" +
+                    $"\nHold Space + forward to climb with hands free." +
+                    $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +
+                    "\nRight mouse guards with a shield  •  B bashes or kicks" +
+                    "\nG playtest goals  •  Esc releases mouse" +
+                    "\nR recover  •  N next creature  •  L new world (everyone in the room)";
+            text += showControls ? "\n\nH  Hide controls" : "\nH  Controls  •  G  Playtest goals";
+            float width = Mathf.Min(336, Screen.width - 24);
+            float left = 12, top = 66;
+            string headline = me.health == 0 ? "You are down" : $"Health {me.health}  /  {ItemName(weapon)}";
+            if (creature != null && creature.health > 0 && showControls) headline += $"  /  Foe {creature.health}";
+            float headingHeight = hudTitle.CalcHeight(new GUIContent(headline), width - 24);
+            float copyHeight = hudText.CalcHeight(new GUIContent(text), width - 24);
+            Backplate(new Rect(left, top, width, headingHeight + copyHeight + 23));
+            GUI.Label(new Rect(left + 12, top + 8, width - 24, headingHeight), headline, hudTitle);
+            GUI.Label(new Rect(left + 12, top + 12 + headingHeight, width - 24, copyHeight), text, hudText);
+
             if (bashAt > 0 && Time.time > bashAt + .6f) { Show(bashKind + ": no reaction", Miss); bashAt = -10; }
-            var flash = Time.time < feedbackUntil ? feedback : Blocking ? "Shield up" : null;
-            if (flash == null) return;
-            var style = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            style.normal.textColor = Time.time < feedbackUntil ? feedbackColor : Shield;
-            GUI.Label(new Rect(0, Screen.height - 100, Screen.width, 36), flash, style);
+            string message = !captured ? "Click to play" : Time.time < feedbackUntil ? feedback : Blocking ? "Shield up" : null;
+            if (message == null) return;
+            resultText.normal.textColor = !captured ? Warm : Time.time < feedbackUntil ? feedbackColor : Shield;
+            float messageWidth = Mathf.Min(380, Screen.width - 24);
+            float y = Mathf.Max(top + headingHeight + copyHeight + 32, Screen.height - 147);
+            if (y + 36 > Screen.height - 96) return; // keep clear of equipment hints at the bottom
+            var area = new Rect((Screen.width - messageWidth) / 2, y, messageWidth, 36);
+            Backplate(area);
+            GUI.Label(area, message, resultText);
         }
     }
 }
