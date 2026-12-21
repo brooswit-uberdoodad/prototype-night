@@ -68,6 +68,10 @@ assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[^}]*Ca
 assert.match(encounter, /OnApplicationFocus\(bool hasFocus\)[\s\S]*?if \(!hasFocus[^)]*\) CancelAttack\(\);/, 'losing focus drops a readied swing')
 assert(/session\.SendWindUp\(/.test(encounter) && /session\.SendReleaseAttack\(/.test(encounter) && /session\.SendCancelAttack\(\)/.test(encounter))
 assert(!/session\.SendSwing\(/.test(encounter), 'a press swings at once')
+// Every action is numbered by PrototypeNightSequence (tools/controls/sequence-check.sh
+// runs it against a model of the server), never straight from the snapshot.
+assert(encounter.includes('uint NextSeq() => sequence.Next(me.actionSeq, Time.unscaledTime);'), 'actions are numbered by PrototypeNightSequence')
+assert(!/me\.actionSeq \+ 1/.test(encounter), 'no action counts on the snapshot alone')
 assert.equal(encounter.split('GetKeyDown(PrototypeNightControls.Attack)').length - 1, 1, 'only a new press readies a swing (no hold-to-repeat)')
 // The melee swing is the engine's sweep, never the old one-cell attack choice.
 assert(!/Send\(Attack\)|SendActionIntent\([^)]*, 0\)/.test(encounter), 'the fight still sends the old attack choice')

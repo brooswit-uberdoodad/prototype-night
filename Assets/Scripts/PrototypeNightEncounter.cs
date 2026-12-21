@@ -110,20 +110,12 @@ namespace PrototypeNight
             if (!session.TryStance(session.Identity, out stance) || !stance.drawn || stance.activeKit != kit) session.SetDrawn(true);
         }
 
-        // The server takes exactly the next number in this player's sequence.
-        // A press soon after another (a chained swing) counts on the one just
-        // sent before the snapshot catches up; one the server never took (the
-        // snapshot doesn't move within half a second) is forgotten.
-        uint lastSent;
-        float lastSentAt = -10;
-        uint NextSeq()
-        {
-            var next = lastSent > me.actionSeq && Time.unscaledTime - lastSentAt < SeqWait ? lastSent + 1 : me.actionSeq + 1;
-            lastSent = next;
-            lastSentAt = Time.unscaledTime;
-            return next;
-        }
-        const float SeqWait = .5f;
+        // The server takes exactly the next number in this player's sequence
+        // (PrototypeNightSequence): a chained press counts on the ones just
+        // sent, and a gap left by a send that never arrived closes half a
+        // second after it, however fast the presses keep coming.
+        readonly PrototypeNightSequence sequence = new PrototypeNightSequence();
+        uint NextSeq() => sequence.Next(me.actionSeq, Time.unscaledTime);
 
         private void Send(uint choice) => session.SendActionIntent(NextSeq(), choice);
 
