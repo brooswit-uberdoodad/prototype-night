@@ -315,6 +315,10 @@ creature = character_rig('creature', joints={
     'leg.r': v(3, 0, 0), 'shin.r': v(0, -5, 0), 'foot.r': v(0, -5, 0),
 }, models=limbs('creature_', BODY_MODELS), rest={'spine': (14, 0, 0), 'head': (-14, 0, 0)},
     sockets={'back': v(0, 4.5, -4), 'back.l': v(-1, 4.5, -4)}, quiver=v(3, 2, -4))
+# Same skeleton and state names as the other world rigs; this creature
+# overrides the attack art and opts into the engine's authored wind-up.
+creature['states'] = [dict(state, clip='mossback.counter') if state['state'] == 'attack' else state
+                      for state in creature['states']] + [{'state': 'windup', 'clip': 'mossback.windup'}]
 
 # First-person arms, in camera space: forearms reach forward from below the view.
 viewmodel = {
@@ -401,8 +405,25 @@ VIEW_BOW_R = {
     'nock':    [(-20.9, -1.9, -21.2), (-.2, .103, .069)],
 }
 
+# The Mossback plants, leans in and cocks one fist out to the side. This
+# reads opposite the two-armed backward hurt silhouette, even head-on.
+# The counter starts at exactly the last authored wind-up pose.
+MOSSBACK_READY = [
+    ('spine', (23, -24, -8), (17, 24, 4)),
+    ('head', (-18, 21, 6), (-11, -18, -3)),
+    ('arm.r', (20, -12, 66), (-98, 4, -7)),
+    ('forearm.r', (-105, -8, 0), (-10, 0, 0)),
+    ('arm.l', (-29, 5, -22), (15, 0, -28)),
+    ('forearm.l', (-46, 0, 0), (-19, 0, 0)),
+]
 W, R = 0.6, 0.4
 clips = [
+    clip('mossback.windup', 0.6, False,
+         *(track(b, [0, .14, .34, .6], [(0, 0, 0), tuple(a * .65 for a in ready), ready, ready])
+           for b, ready, _ in MOSSBACK_READY)),
+    clip('mossback.counter', 0.38, False,
+         *(track(b, [0, .055, .13, .38], [ready, contact, contact, (0, 0, 0)])
+           for b, ready, contact in MOSSBACK_READY)),
     clip('idle', 2.4, True,
          track('spine', [0, 1.2, 2.4], [(0, 0, 0), (2, 0, 0), (0, 0, 0)]),
          track('arm.l', [0, 1.2, 2.4], [(0, 0, -3), (2, 0, -5), (0, 0, -3)]),
