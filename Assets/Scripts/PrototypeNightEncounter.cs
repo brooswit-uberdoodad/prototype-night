@@ -6,10 +6,9 @@ namespace PrototypeNight
 {
     // Keys and a small status line for the one-creature fight. The engine draws
     // the creature; the rules live on the server (server/rules.ts), and the
-    // choice numbers here match it. Melee weapons swing the engine's front-arc
-    // sweep with a wind-up: the left mouse button readies it (held, it stays
-    // readied), and letting go swings exactly once. The right mouse button
-    // holds a shield up, and B is the Bash control. A line over the status
+    // choice numbers here match it. Melee weapons swing the engine's crescent
+    // with a wind-up: one press commits a swing, and holding keeps swinging.
+    // The right mouse button holds a shield up, and B is the Bash control. A line over the status
     // line says what the server confirmed: contact, a miss, a wall, a raised
     // shield, a landed bash or a reaction, each in its own colour, so they
     // read apart without reading the words.
@@ -245,7 +244,7 @@ namespace PrototypeNight
             feedbackUntil = Time.time + seconds;
         }
 
-        // A new swing of mine: contact, a wall or a miss.
+        // A new swing of mine, once its crescent stopped: contact, a wall or a miss.
         readonly Dictionary<string, uint> swingSeq = new Dictionary<string, uint>();
         void Swung(StaticVoidSwingFrame frame)
         {
@@ -256,8 +255,11 @@ namespace PrototypeNight
                 if (string.IsNullOrEmpty(w.identity)) continue;
                 present.Add(w.identity);
                 bool known = swingSeq.TryGetValue(w.identity, out var before);
+                // Reported once its crescent has stopped (reason set): until
+                // then the row says nothing about contact.
+                if (frame.initial || w.identity != session.Identity) { swingSeq[w.identity] = w.seq; continue; }
+                if ((known && w.seq == before) || string.IsNullOrEmpty(w.reason)) continue;
                 swingSeq[w.identity] = w.seq;
-                if (frame.initial || (known && w.seq == before) || w.identity != session.Identity) continue;
                 // The weapon the server swung, not the one drawn now: a kit can
                 // change while the confirmation is on its way.
                 var weapon = w.weapon;

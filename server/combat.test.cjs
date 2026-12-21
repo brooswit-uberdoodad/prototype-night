@@ -2,7 +2,7 @@
 // The pinned engine's real reducers over in-memory tables (its
 // network/world/test-module.cjs), with this game's rules, world pack and tile
 // catalog, for the melee wiring the client uses: one press (windUp) that lands
-// the front-arc sweep through sweepHit once the drawn weapon's own wind-up has
+// the strike's crescent through sweepHit once the drawn weapon's own wind-up has
 // run on the room's attack clock, held repeats and letting go (cancelAttack),
 // the Bash control (shield bash while blocking, a kick otherwise) and this
 // game's reaction odds. The checkout needs
@@ -84,7 +84,23 @@ function land(micros = 400_000n) {
     tick(50_000n)
     const row = db.attackClock.roomId.find('alpha')
     if (row) api.attackTurn(timer(clock), {clock:row})
+    // The strike's crescent flies on the room's shot clock and hits what it
+    // reaches (Static Void sweep.ts).
+    const shots = db.shotClock.roomId.find('alpha')
+    if (shots) api.shotTurn(timer(clock), {clock:shots})
   }
+}
+// A crescent still in flight when the wind-up's ticks run out (the slowest
+// wind-ups strike on the last of them) flies on until it stops, on the shot
+// clock alone.
+const flying = () => [...db.crescent.iter()].some(c => db.projectile.id.find(c.id)?.stopped === 0n)
+function fly() {
+  for (let i = 0; i < 20 && flying(); i++) {
+    tick(50_000n)
+    const shots = db.shotClock.roomId.find('alpha')
+    if (shots) api.shotTurn(timer(clock), {clock:shots})
+  }
+  assert(!flying(), 'the crescent stops')
 }
 // Facing east, at the creature. strafe: -1 left (A), 1 right (D), which no
 // longer picks a side. A click: the press commits one attack, which lands by
@@ -98,6 +114,7 @@ function swing(strafe = 0, facing = east) {
   assert.equal(me().actionSeq, before + 1, 'the press used its sequence')
   api.releaseAttack(a, {...facing, strafe})
   land()
+  fly()
   return swingRow()
 }
 function bash() {

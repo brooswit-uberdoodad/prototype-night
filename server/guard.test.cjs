@@ -79,6 +79,9 @@ const swing = (p, face) => {
     later(50_000n)
     const row = db.attackClock.roomId.find('alpha')
     if (row) api.attackTurn(timer(clock), {clock:row})
+    // Its crescent flies on the room's shot clock (Static Void sweep.ts).
+    const shots = db.shotClock.roomId.find('alpha')
+    if (shots) api.shotTurn(timer(clock), {clock:shots})
   }
   return db.swing.identity.find(p.sender)
 }

@@ -8,29 +8,33 @@ namespace PrototypeNight
     // How a melee swing reads, from what the server confirmed and nothing else.
     // Display only: no input, no intents, no change to timing or rules.
     //
-    // Each confirmed swing (StaticVoidCharacterDriver.SwingConfirmed) draws a
-    // short swipe on the server-confirmed arc. The release shows the whole
-    // clipped swipe at once; it shrinks in place instead of growing with the
-    // hand. The first-person weapon snaps to its finish and lowers to recover.
-    // A missing timing row falls back to a visual recovery, not a slow swing.
+    // Each confirmed swing (StaticVoidCharacterDriver.SwingConfirmed) snaps
+    // the first-person weapon to its finish and lowers it to recover. A
+    // missing timing row falls back to a visual recovery, not a slow swing.
+    //
+    // The swing's crescent is a real projectile (Static Void sweep.ts: one per
+    // committed swing, flown and resolved on the server). It is drawn from its
+    // own projectile row through StaticVoidShots.CreateShotFor: the bright
+    // upright ribbon on the swing's arc, at the distance the crescent has
+    // actually flown, held at its reach or a wall, fading where it stopped.
+    // That is the only swipe drawn; nothing is drawn from the swing row.
     //
     // Contacts come from the server's strike rows for that swing (Static Void
-    // strikes_in_my_room): who the blade actually met, in blade order, and
-    // whether each was hit, killed or blocked. Nothing is guessed from where
-    // characters appear to stand. A hit or a kill gets a brief burst of voxel
-    // blood on that character when the blade reaches it, whether or not it
-    // rolled a reaction; a blocked strike gets sparks and a clank on the
-    // shield (the engine plays its recoil) and no blood. A wall stop gets
-    // sparks, dust and a thud where the blade stopped. A miss gets nothing but
-    // its trail. A world server from before strike rows shows no character
-    // effects, only trails and walls.
+    // strikes_in_my_room), added as the crescent meets each target: who it
+    // actually met, in order, and whether each was hit, killed or blocked.
+    // Nothing is guessed from where characters appear to stand. A hit or a
+    // kill gets a brief burst of voxel blood on that character as its row
+    // arrives, whether or not it rolled a reaction; a blocked strike gets
+    // sparks and a clank on the shield (the engine plays its recoil) and no
+    // blood. A wall stop gets sparks, dust and a thud where the crescent
+    // stopped. A miss gets nothing but its crescent.
     [DefaultExecutionOrder(100)]
     public sealed class PrototypeNightCombatFeel : MonoBehaviour
     {
         public StaticVoidRoomSession session;
 
-        // The engine's sweep (Static Void sweep.ts defaults; Prototype Night
-        // keeps them): blade reach and target radius, in world cells.
+        // The engine's melee (Static Void sweep.ts defaults; Prototype Night
+        // keeps them): the crescent's reach and target radius, in world cells.
         const float Reach = 1.5f, TargetRadius = .4f;
         // Chest height over the feet (the server's BODY * CHEST).
         const float Chest = 1.8f * .55f;
@@ -50,6 +54,8 @@ namespace PrototypeNight
             if (feel == null) feel = session.gameObject.AddComponent<PrototypeNightCombatFeel>();
             feel.session = session;
             feel.Watch();
+            // The swing's crescent projectile draws as this game's swipe.
+            StaticVoidShots.CreateShotFor = feel.CreateCrescent;
             if (session.GetComponent<PrototypeNightBowString>() == null)
                 session.gameObject.AddComponent<PrototypeNightBowString>().session = session;
             // The scene's camera has no listener; the thud and clank need one.
@@ -66,11 +72,6 @@ namespace PrototypeNight
             StaticVoidCharacterDriver.SwingConfirmed -= Swung;
             if (watched != null) watched.StrikesChanged -= Strikes;
             watched = null;
-            foreach (var trail in trails)
-            {
-                if (trail.shown != null) Destroy(trail.shown);
-                if (trail.mesh != null) Destroy(trail.mesh);
-            }
             trails.Clear();
             RestoreSwordScale();
         }
@@ -145,12 +146,11 @@ namespace PrototypeNight
             public float started;
             public bool rightToLeft;
             public List<Contact> contacts = new List<Contact>();
+            public readonly HashSet<uint> places = new HashSet<uint>();
             public Vector3 origin;         // the swinger's feet as it swung
             public float stopProgress;
-            public bool resolved;          // its strike rows are read
+            public bool resolved;          // its crescent stopped and its strike rows are read
             public bool wallFired;
-            public GameObject shown;
-            public Mesh mesh;
             public bool local;
             public bool launched;
             public float smearShownAt, viewRecovery;
@@ -169,8 +169,9 @@ namespace PrototypeNight
             var f = new Vector3((float)w.fx, 0, (float)w.fz);
             if (f.sqrMagnitude < 1e-6f) f = Vector3.forward;
             f.Normalize();
+            // The hand finishes the whole cut; the crescent, not the blade,
+            // stops on a target or a wall.
             var arc = (float)w.arc;
-            var stop = w.reason == "end" ? arc : Mathf.Clamp((float)w.stop, 0, arc);
             // Timing metadata tunes only the recovery, never whether the visual snap runs.
             bool timed = session.TryMeleeTiming(w.weapon, out var timing);
             var t = new Trail
@@ -180,8 +181,7 @@ namespace PrototypeNight
                 viewRecovery = timed ? Mathf.Max(.10f, timing.RecoverySeconds) : .33f,
             };
             t.origin = feet();
-            t.stopProgress = stop;
-            t.resolved = w.hits == 0;
+            t.stopProgress = arc;
             trails.Add(t);
         }
 
@@ -194,22 +194,27 @@ namespace PrototypeNight
             return forward * Mathf.Cos(r) + right * Mathf.Sin(r);
         }
 
-        // The swing's strike rows: who the server says the blade met, in
-        // order. They can land before or after the swing row, so a trail
-        // looks until it has them all (or its swing is long over).
+        // The swing's strike rows: who the server says its crescent met, in
+        // order, added as it meets them. The swing row says when the crescent
+        // stopped (reason set) and how many it hit; until then, or until the
+        // swing is long over, a trail keeps looking.
         void Resolve(Trail t, float age)
         {
             if (t.resolved) return;
-            seenStrikes.TryGetValue(StrikeKey(t.swing.identity, t.swing.seq), out var seen);
-            var rows = seen != null ? new List<StaticVoidStrike>(seen.rows) : new List<StaticVoidStrike>();
-            if (rows.Count < t.swing.hits && age < 1f) return;
-            t.resolved = true;
-            rows.Sort((x, y) => x.place.CompareTo(y.place));
-            foreach (var row in rows)
+            foreach (var w in session.Swings ?? Array.Empty<StaticVoidSwing>())
+                if (Id(w.identity) == Id(t.swing.identity) && w.seq == t.swing.seq) { t.swing = w; break; }
+            if (seenStrikes.TryGetValue(StrikeKey(t.swing.identity, t.swing.seq), out var seen))
             {
-                var c = ContactFor(row);
-                if (c != null) t.contacts.Add(c);
+                var rows = new List<StaticVoidStrike>(seen.rows);
+                rows.Sort((x, y) => x.place.CompareTo(y.place));
+                foreach (var row in rows)
+                {
+                    if (!t.places.Add(row.place)) continue;
+                    var c = ContactFor(row);
+                    if (c != null) t.contacts.Add(c);
+                }
             }
+            t.resolved = (!string.IsNullOrEmpty(t.swing.reason) && t.places.Count >= t.swing.hits) || age > 1.5f;
         }
 
         Contact ContactFor(StaticVoidStrike r)
@@ -281,11 +286,11 @@ namespace PrototypeNight
                 var t = trails[i];
                 float age = now - t.started;
                 float visualAge = t.launched ? now - t.smearShownAt : 0;
-                float finish = Mathf.Max(t.local ? ViewRecovery(t) : 0, SwipeFlashSeconds);
+                // Kept while its crescent may still be drawing (it reads the
+                // weapon's size from here), and for the view's recovery.
+                float finish = Mathf.Max(t.local ? ViewRecovery(t) : 0, SwipeFlashSeconds + StaticVoidShots.MinimumLaunchSeconds);
                 if (t.launched && visualAge > finish && AllFired(t))
                 {
-                    if (t.shown != null) Destroy(t.shown);
-                    if (t.mesh != null) Destroy(t.mesh);
                     trails.RemoveAt(i);
                     continue;
                 }
@@ -304,11 +309,11 @@ namespace PrototypeNight
                 if (!t.wallFired && t.swing.reason == "wall")
                 {
                     t.wallFired = true;
-                    Wall(t, t.origin, AngleAt(t.rightToLeft, (float)t.swing.arc, t.stopProgress));
+                    Wall(t, t.origin);
                 }
 
-                // Confirmation launches the whole clipped arc immediately.
-                // A long render frame still gets the first full-intensity frame.
+                // The weapon's size, once, for the view's snap and the
+                // crescent's thickness.
                 if (!t.launched)
                 {
                     t.launched = true;
@@ -322,12 +327,6 @@ namespace PrototypeNight
                         t.smearLength = Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
                         if (t.local) t.smearSwordTip = mesh.bounds.max.y * Mathf.Abs(held.lossyScale.y);
                     }
-                    DrawTrail(t, t.origin, t.stopProgress, 1);
-                }
-                else if (t.shown != null && t.shown.activeSelf)
-                {
-                    if (visualAge >= SwipeFlashSeconds) t.shown.SetActive(false);
-                    else DrawTrail(t, t.origin, t.stopProgress, 1 - visualAge / SwipeFlashSeconds);
                 }
             }
             StepParticles(Time.deltaTime);
@@ -383,20 +382,31 @@ namespace PrototypeNight
             return null;
         }
 
-        void Wall(Trail t, Vector3 feet, float degreesRight)
+        // Where the crescent met the wall: the nearest solid point across its
+        // arc at chest height, within reach.
+        void Wall(Trail t, Vector3 feet)
         {
-            var dir = Direction(t.forward, t.right, degreesRight);
             var from = feet + Vector3.up * Chest;
+            float arc = (float)t.swing.arc, best = float.MaxValue;
+            var dir = t.forward;
             var point = from + dir * (Reach - .1f);
-            if (Physics.Raycast(from, dir, out var hit, Reach + .2f, ~0, QueryTriggerInteraction.Ignore))
-                point = hit.point - dir * .03f;
+            for (int i = 0; i <= 8; i++)
+            {
+                var d = Direction(t.forward, t.right, -arc / 2 + arc * i / 8);
+                if (Physics.Raycast(from, d, out var hit, Reach + .2f, ~0, QueryTriggerInteraction.Ignore) && hit.distance < best)
+                {
+                    best = hit.distance;
+                    dir = d;
+                    point = hit.point - d * .03f;
+                }
+            }
             Burst(point, -dir, Spark, 10, .04f, 3.6f, .2f, .5f);
             Burst(point, -dir + Vector3.up * .5f, Dust, 7, .09f, .7f, .6f, -.6f);
             Sound(Thud, point, .8f);
         }
 
-        // The sweep owns the horizontal blade path and its stop. The sword
-        // owns vertical motion; the local ribbon remembers that silhouette.
+        // The crescent owns the horizontal path and its stop. The sword owns
+        // vertical motion; the crescent's ribbon remembers that silhouette.
         const float ViewSwordScale = .82f;
         Camera viewOwner;
         VoxelCharacter viewRigCache;
@@ -442,8 +452,8 @@ namespace PrototypeNight
 
         // The engine keeps the same cooldown. This is only the view: a snap
         // at release, a short recoil/downstroke, then a return from below.
-        static float ViewRecovery(Trail t) => t.swing.reason == "end"
-            ? t.viewRecovery : Mathf.Max(t.viewRecovery, .27f);
+        // The hand always finishes the cut, since the crescent leaves it.
+        static float ViewRecovery(Trail t) => t.viewRecovery;
 
         void PoseViewRelease(VoxelCharacter rig, Trail t, Vector3 feet, float stop, float age)
         {
@@ -475,7 +485,7 @@ namespace PrototypeNight
                 * Quaternion.LookRotation(Vector3.Cross(Vector3.up, yaw), along);
             var localTip = new Vector3(mesh.bounds.center.x, mesh.bounds.max.y, mesh.bounds.center.z);
             var offset = aim * Vector3.Scale(localTip, weapon.lossyScale);
-            float pull = t.swing.reason == "end" ? .17f : .30f;
+            const float pull = .17f;
             var tip = flatTip - t.forward * (pull * lower)
                 + Vector3.up * (CutGripHeight(phase) + offset.y - .60f * lower);
             var baseTip = weapon.TransformPoint(localTip);
@@ -492,76 +502,121 @@ namespace PrototypeNight
             forearm.position += Vector3.Lerp(tip, baseTip, returnWeight) - weapon.TransformPoint(localTip);
         }
 
-        // ------------------------------------------------------------ trail
+        // ------------------------------------------------------------ crescent
         static readonly Color TrailHead = new Color(1f, .94f, .70f), TrailTail = new Color(.99f, .54f, .17f);
         static readonly Color TrailCore = new Color(1f, 1f, .94f);
         Material swipeMaterial;
         const int TrailSegments = 24;
+        // Closer than this the crescent would draw inside the swinger's head.
+        const float NearestRadius = .3f;
 
-        void DrawTrail(Trail t, Vector3 feet, float head, float fade)
+        // StaticVoidShots.CreateShotFor: a melee crescent draws as this
+        // game's swipe; anything else keeps the engine's look.
+        public GameObject CreateCrescent(StaticVoidShotState row)
         {
-            if (t.shown == null)
+            if (row.kind != StaticVoidCrescentView.Kind || this == null) return null;
+            var made = new GameObject("Prototype Night Crescent");
+            var shot = made.AddComponent<PrototypeNightCrescentShot>();
+            shot.feel = this;
+            return made;
+        }
+
+        // A player's swing by its seq, while it is still in hand.
+        Trail TrailOf(string identity, uint seq)
+        {
+            var id = Id(identity);
+            for (int i = trails.Count - 1; i >= 0; i--)
+                if (Id(trails[i].swing.identity) == id && trails[i].swing.seq == seq) return trails[i];
+            return null;
+        }
+
+        // One frame of a crescent: where the server's projectile is now
+        // (StaticVoidShots), drawn as the swing's bright upright ribbon.
+        internal void DrawCrescent(PrototypeNightCrescentShot shot, StaticVoidShotState row, Vector3 from, Vector3 at,
+            Vector3 along, bool flying, double seconds)
+        {
+            if (!flying && shot.stoppedAt < 0) shot.stoppedAt = seconds;
+            float fade = flying ? 1 : 1 - (float)((seconds - shot.stoppedAt) / SwipeFlashSeconds);
+            if (shot.mesh == null)
             {
                 if (swipeMaterial == null) swipeMaterial = Resources.Load<Material>("PrototypeNightSwipe");
                 var material = swipeMaterial ?? StaticVoidCharacters.Library?.material;
                 if (material == null) return;
-                t.shown = new GameObject("Prototype Night Swing Trail");
-                t.mesh = new Mesh { name = "swing trail" };
-                t.mesh.MarkDynamic();
-                t.shown.AddComponent<MeshFilter>().sharedMesh = t.mesh;
-                var r = t.shown.AddComponent<MeshRenderer>();
-                r.sharedMaterial = material;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                r.receiveShadows = false;
+                shot.mesh = new Mesh { name = "crescent" };
+                shot.mesh.MarkDynamic();
+                shot.gameObject.AddComponent<MeshFilter>().sharedMesh = shot.mesh;
+                shot.shown = shot.gameObject.AddComponent<MeshRenderer>();
+                shot.shown.sharedMaterial = material;
+                shot.shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                shot.shown.receiveShadows = false;
             }
-            var arc = (float)t.swing.arc;
+            var offset = at - from;
+            float radius = new Vector2(offset.x, offset.z).magnitude;
+            shot.shown.enabled = fade > 0 && radius >= NearestRadius;
+            if (!shot.shown.enabled) return;
+
+            var forward = new Vector3(along.x, 0, along.z);
+            if (forward.sqrMagnitude < 1e-8f) forward = Vector3.forward;
+            forward.Normalize();
+            var right = new Vector3(forward.z, 0, -forward.x);
+            // Its swing is the owner's latest swing row, written as it left;
+            // the swing's trail, once confirmed, has the weapon's size.
+            float arc = 60;
+            bool rightToLeft = true;
+            Trail t = null;
+            foreach (var w in session?.Swings ?? Array.Empty<StaticVoidSwing>())
+                if (Id(w.identity) == Id(row.owner) && w.arc > 0)
+                {
+                    arc = (float)w.arc;
+                    rightToLeft = w.side != "lr";
+                    t = TrailOf(w.identity, w.seq);
+                    break;
+                }
+            // The swinger's feet where it left: the crescent leaves at chest height.
+            var feet = from - Vector3.up * Chest;
+            float opacity = Mathf.SmoothStep(0, 1, Mathf.Clamp01(fade * 1.50f));
+            float thickness = t != null && t.smearLength > 0
+                ? Mathf.Lerp(.25f, .41f, Mathf.Clamp01(t.smearLength)) : .32f;
+            float swordTip = t?.smearSwordTip ?? .32f;
+
             var vertices = new List<Vector3>((TrailSegments + 1) * 3);
             var colors = new List<Color>(vertices.Capacity);
             var triangles = new List<int>(TrailSegments * 12);
-            if (head > .5f && fade > 0)
+            var space = shot.transform;
+            for (int i = 0; i <= TrailSegments; i++)
             {
-                // Face the player with a curved, upright ribbon rather than
-                // a flat ring that reads edge-on. Move the whole crescent
-                // outward a little without revealing angles or extending reach.
-                float flight = Mathf.Clamp01((1 - fade) * 4);
-                float radius = Mathf.Lerp(TrailOuter - .23f, TrailOuter, flight);
-                float opacity = Mathf.SmoothStep(0, 1, Mathf.Clamp01(fade * 1.50f));
-                for (int i = 0; i <= TrailSegments; i++)
+                // Face the player with a curved, upright ribbon rather than a
+                // flat ring that reads edge-on.
+                float u = i / (float)TrailSegments;
+                float p = arc * u, phase = u;
+                var dir = Direction(forward, right, AngleAt(rightToLeft, arc, p));
+                float tipHeight = CutGripHeight(phase) + swordTip * Mathf.Sin(CutPitch(phase) * Mathf.Deg2Rad);
+                float taper = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * u)), .65f);
+                float half = thickness * .5f * taper;
+                var center = feet + dir * radius + Vector3.up * tipHeight;
+                vertices.Add(space.InverseTransformPoint(center - Vector3.up * half - dir * (.04f * taper)));
+                vertices.Add(space.InverseTransformPoint(center));
+                vertices.Add(space.InverseTransformPoint(center + Vector3.up * half + dir * (.04f * taper)));
+                var rim = Color.Lerp(TrailTail, TrailHead, u);
+                rim.a = opacity * .76f;
+                var core = TrailCore;
+                core.a = opacity;
+                colors.Add(rim);
+                colors.Add(core);
+                colors.Add(rim);
+                if (i == 0) continue;
+                int first = (i - 1) * 3;
+                for (int j = 0; j < 2; j++)
                 {
-                    float u = i / (float)TrailSegments;
-                    float p = head * u, phase = p / arc;
-                    var dir = Direction(t.forward, t.right, AngleAt(t.rightToLeft, arc, p));
-                    float tipHeight = CutGripHeight(phase) +
-                        (t.smearSwordTip ?? .32f) * Mathf.Sin(CutPitch(phase) * Mathf.Deg2Rad);
-                    float thickness = t.smearLength > 0
-                        ? Mathf.Lerp(.25f, .41f, Mathf.Clamp01(t.smearLength)) : .32f;
-                    float taper = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * u)), .65f);
-                    float half = thickness * .5f * taper;
-                    var center = feet + dir * radius + Vector3.up * tipHeight;
-                    vertices.Add(center - Vector3.up * half - dir * (.04f * taper));
-                    vertices.Add(center);
-                    vertices.Add(center + Vector3.up * half + dir * (.04f * taper));
-                    var rim = Color.Lerp(TrailTail, TrailHead, u);
-                    rim.a = opacity * .76f;
-                    var core = TrailCore;
-                    core.a = opacity;
-                    colors.Add(rim);
-                    colors.Add(core);
-                    colors.Add(rim);
-                    if (i == 0) continue;
-                    int at = (i - 1) * 3;
-                    for (int j = 0; j < 2; j++)
-                    {
-                        int x = at + j, y = x + 3;
-                        triangles.AddRange(new[] { x, y, x + 1, x + 1, y, y + 1 });
-                    }
+                    int x = first + j, y = x + 3;
+                    triangles.AddRange(new[] { x, y, x + 1, x + 1, y, y + 1 });
                 }
             }
-            t.mesh.Clear();
-            t.mesh.SetVertices(vertices);
-            t.mesh.SetColors(colors);
-            t.mesh.SetTriangles(triangles, 0);
-            t.mesh.RecalculateBounds();
+            shot.mesh.Clear();
+            shot.mesh.SetVertices(vertices);
+            shot.mesh.SetColors(colors);
+            shot.mesh.SetTriangles(triangles, 0);
+            shot.mesh.RecalculateBounds();
         }
 
         // ------------------------------------------------------------ particles
@@ -730,8 +785,8 @@ namespace PrototypeNight
 
         void OnDestroy()
         {
-            foreach (var t in trails) { if (t.shown != null) Destroy(t.shown); if (t.mesh != null) Destroy(t.mesh); }
             trails.Clear();
+            if (StaticVoidShots.CreateShotFor == (Func<StaticVoidShotState, GameObject>)CreateCrescent) StaticVoidShots.CreateShotFor = null;
         }
     }
 }
