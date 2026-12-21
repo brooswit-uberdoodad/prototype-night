@@ -109,6 +109,15 @@ assert(movement.version >= 5, 'the combined movement list (crouch on C, mantle, 
 for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(doc), 'docs still offer Ctrl in the browser')
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.
+// The HUD guides a real pickup/equip/draw loop without covering or controlling panels.
+assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[\s\S]*?return;\s*\}[\s\S]*?DrawKit\(0\)/)
+assert.match(encounter, /\|\| PrototypeNightPointerLock\.PanelOpen \|\|\s*!PrototypeNightPointerLock\.InPlay\) return;/)
+assert.match(encounter, /inventory\.KeyFor\(action\)/, 'equipment prompts follow custom bindings')
+assert.match(encounter, /GetKeyDown\(KeyCode\.H\)\) showControls = !showControls;/)
+assert.match(encounter, /Mathf\.Min\(336, Screen\.width - 24\)/, 'guide is bounded by the game window')
+assert.match(lock, /PanelOpen => current != null && \(current\.GoalsOpen\(\) \|\| current\.InventoryOpen\(\)\);/)
+assert.match(encounter, /Click to play/, 'the game clearly explains how to recapture the pointer')
+assert(!encounter.includes('new Rect(12, Screen.height - 56, 1100'), 'no fixed-width status line overlaps inventory')
 const engine = process.argv[2]
 if (engine) {
   const player = readFileSync(join(engine, 'Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs'), 'utf8')

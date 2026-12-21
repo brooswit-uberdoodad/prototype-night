@@ -22,6 +22,8 @@ A small game that exercises the [Static Void](https://github.com/brooswit-uberdo
 
 ## Playing
 
+The in-game guide shows the next action (capture the mouse, pick up and equip gear, or attack). Press **H** for the control reference or **G** for the current playtest checklist. The guide follows your equipment key bindings and stays out of the equipment and goals panels.
+
 The web page's host and join links start a session; the desktop app's menu does the same for solo and LAN. Move with WASD and the mouse.
 
 - **Click the game:** captures the mouse so you can keep turning. Esc or opening the goals panel releases it; click the game again to recapture.
