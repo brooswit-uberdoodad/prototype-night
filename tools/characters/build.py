@@ -236,6 +236,8 @@ humanoid = {
     'sockets': [
         socket('grip.r', 'hand.r', v(0, -1.5, 0.5), (90, 0, 0)),
         socket('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
+        socket('shield.r', 'hand.r', v(0, -1.5, 0.5), (90, 0, 0)),
+        socket('shield.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
         socket('back', 'spine', v(0, 4.5, -3.5), (0, 0, 35)),
         socket('back.l', 'spine', v(-1, 4.5, -3.5), (0, 0, -35)),
     ],
@@ -278,7 +280,14 @@ viewmodel = {
         part('arm.lower.l', 'forearm.l', 'forearm_l'), part('hand.l', 'hand.l', 'hand_l'),
     ],
     # Held items point up and a little forward in view.
-    'sockets': [socket('grip.r', 'hand.r', v(0, -1.5, 0.5), (105, 0, 0)), socket('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0))],
+    'sockets': [
+        socket('grip.r', 'hand.r', v(0, -1.5, 0.5), (105, 0, 0)),
+        socket('grip.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
+        # Counter the -78 degree camera-space forearm pitch. The shield's +Y
+        # face points almost along camera +Z, not up like a flat serving tray.
+        socket('shield.r', 'hand.r', v(0, -1.5, 0.5), (160, 0, 0)),
+        socket('shield.l', 'hand.l', v(0, -1.5, 0.5), (160, 0, 0)),
+    ],
     'states': [{'state': 'idle', 'clip': 'view.idle'}, {'state': 'walk', 'clip': 'view.walk'},
                {'state': 'attack', 'clip': 'view.attack'},
                {'state': 'swing_rl', 'clip': 'view.swing_rl'}, {'state': 'swing_lr', 'clip': 'view.swing_lr'}],
@@ -437,7 +446,7 @@ items = [
     {'id': 'handaxe', 'held': 'handaxe', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     {'id': 'battleaxe', 'held': 'battleaxe', 'grip': 2, 'holster': 'back'},
     {'id': 'mace', 'held': 'mace', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
-    {'id': 'shield', 'held': 'shield', 'grip': 1, 'holster': 'back', 'holsterOff': 'back'},
+    {'id': 'shield', 'held': 'shield', 'grip': 1, 'socket': 'shield.r', 'offSocket': 'shield.l', 'holster': 'back', 'holsterOff': 'back'},
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'grip.l', 'holster': 'back'},
 ]

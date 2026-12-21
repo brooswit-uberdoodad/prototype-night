@@ -81,6 +81,27 @@ for (const k of kinds.values()) {
 }
 for (const kind of ['player', 'creature', 'viewmodel']) assert(kinds.has(kind), `kind ${kind}`)
 
+// The shield is a plate with a +Y face. In camera space the forearm is pitched
+// forward; its shield-only grip must counter that so the plate faces +Z.
+for (const side of ['r', 'l']) {
+  const shield = items.get('shield')
+  const target = side === 'r' ? shield.socket : shield.offSocket
+  const fps = rigs.get('viewmodel')
+  const hand = fps.sockets.find(s => s.name === target)
+  assert.equal(hand.bone, `hand.${side}`)
+  const forearm = fps.bones.find(b => b.name === `forearm.${side}`)
+  for (const clip of ['view.idle', 'view.walk']) {
+    const pitch = clips.get(clip).tracks.find(t => t.bone === forearm.name).rotations.filter((_, i) => i % 3 === 0)
+    for (const animated of pitch)
+      assert(Math.sin((forearm.rest[0] + hand.rotation[0] + animated) * Math.PI / 180) > .95,
+        `the first-person shield should face forward during ${clip}`)
+  }
+  const third = rigs.get(kinds.get('player').rig).sockets
+  const old = third.find(s => s.name === `grip.${side}`)
+  const equipped = third.find(s => s.name === target)
+  assert.deepEqual({...equipped, name: old.name}, old, 'the third-person pose stays as it was')
+}
+
 // The boots acceptance check: each pair replaces both feet and nothing else.
 for (const id of ['boots_leather', 'boots_iron']) {
   const swaps = items.get(id).parts.map(p => p.part).sort()
