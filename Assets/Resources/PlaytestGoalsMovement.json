@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 3,
-  "title": "Prototype Night: jump, crouch, mantle and the attack input",
+  "version": 4,
+  "title": "Prototype Night: jump, crouch, mantle, climbing and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -51,6 +51,30 @@
       "title": "A drawn weapon stops a mantle",
       "kind": "observation",
       "prompt": "Draw a kit (1 or 2) and try the three-cube mantle: you can't climb it. Press F to holster and try again: now you can. Start a mantle and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
+    },
+    {
+      "id": "climb-tagged",
+      "title": "Climb a ladder, vines or a brick face up the tower's outside",
+      "kind": "observation",
+      "prompt": "Walk around the outside of the tower. Every stretch of outer wall has a ladder, vines and a brick face, each in its own colour. With your weapon holstered, walk into one and hold Space: you climb steadily, past three cubes, as far as the coloured face goes, and step onto the top of the wall. Inside the tower the stairs are still the way up."
+    },
+    {
+      "id": "climb-plain",
+      "title": "The plain wall beside it can't be climbed",
+      "kind": "observation",
+      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only jump and land again. Plain walls keep the three-cube jump and mantle limit."
+    },
+    {
+      "id": "climb-let-go",
+      "title": "Letting go drops you",
+      "kind": "observation",
+      "prompt": "Partway up a ladder, let go of Space: you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press 1 or 2 halfway up: nothing is drawn and you keep climbing. With a kit drawn you can't start a climb at all."
+    },
+    {
+      "id": "climb-others",
+      "title": "The second player sees you climb",
+      "kind": "observation",
+      "prompt": "With two players in the room, one climbs a ladder while the other watches from the ground. Does the climber go up the wall smoothly, without jumping around or sinking into it?"
     }
   ]
 }

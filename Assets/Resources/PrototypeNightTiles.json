@@ -17,6 +17,9 @@
     {"id":600,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"block","height":3,"rgb":7438732},
     {"id":601,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"block","height":3,"rgb":6317440},
     {"id":602,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"floor","rgb":10267037},
-    {"id":603,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"ramp","rgb":11572594}
+    {"id":603,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"ramp","rgb":11572594},
+    {"id":610,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"block","height":3,"rgb":7438732,"climb":["s"],"climbRgb":9133099},
+    {"id":611,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"block","height":3,"rgb":7438732,"climb":["s"],"climbRgb":4425771},
+    {"id":612,"halfX":0,"halfZ":0,"solidHeight":0,"boxes":[],"shape":"block","height":3,"rgb":7438732,"climb":["s"],"climbRgb":10831420}
   ]
 }

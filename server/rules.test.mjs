@@ -153,11 +153,28 @@ for (const goal of combat.goals) {
 }
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
-// Tower stays the default list; Combat is picked under the open panel, never in its place.
+// Tower stays the default list; Combat and Movement are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat']], 'the lists offered, Tower first')
-for (const [, resource] of offered) readFileSync(new URL(`../Assets/Resources/${resource}.json`, import.meta.url))
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement']], 'the lists offered, Tower first')
+// Each offered list loads as the engine's PlaytestRun.Parse would take it, and
+// has its own milestone, so the engine keeps each list's progress apart.
+const milestones = new Set()
+for (const [name, resource] of offered) {
+  const list = JSON.parse(readFileSync(new URL(`../Assets/Resources/${resource}.json`, import.meta.url)))
+  assert(readFileSync(new URL(`../Assets/Resources/${resource}.json.meta`, import.meta.url)), `${resource} is a Unity asset`)
+  assert(list.format === 1 && list.milestone && list.version >= 1, `${name} needs format 1, a milestone and a version`)
+  assert(list.goals.length >= 1 && list.goals.length <= 64, `${name} has 1 to 64 goals`)
+  assert.equal(new Set(list.goals.map(g => g.id)).size, list.goals.length, `${name} goal ids are unique`)
+  for (const g of list.goals) {
+    assert(g.title && (g.kind === 'event' ? g.event : g.kind === 'observation' && !g.event), `${name} goal ${g.id} is a valid event or observation`)
+  }
+  assert(!milestones.has(list.milestone), `${name} shares a milestone with another offered list`)
+  milestones.add(list.milestone)
+}
+const movementList = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsMovement.json', import.meta.url)))
+for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others'])
+  assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
 const bootstrap = readFileSync(new URL('../Assets/Scripts/PrototypeNightBootstrap.cs', import.meta.url), 'utf8')
 assert(bootstrap.includes('PrototypeNightGoalLists.Install();') && !bootstrap.includes('PlaytestGoals.Install('),
   'the game installs the goals panel through the list chooser')
