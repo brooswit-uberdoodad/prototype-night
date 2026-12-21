@@ -63,7 +63,7 @@ namespace PrototypeNight
             {
                 // A note or key binding in a panel must not draw a kit,
                 // recover, advance the encounter or change the whole room's seed.
-                if (guardSent) { session.SetBlocking(false); guardSent = false; }
+                session.HoldGuard(false, View.forward);
                 return;
             }
             if (Input.GetKeyDown(KeyCode.H)) showControls = !showControls;
@@ -77,9 +77,14 @@ namespace PrototypeNight
                 if (Ranged) Shoot(); else Swing();
             }
             // The shield is up while the right button is held (and a shield is
-            // drawn); the server lowers it by itself on a holster or swap.
+            // drawn), facing where the camera looks: it takes a melee strike from
+            // within 60 degrees of that (meleeBlockArc in server/rules.ts). The
+            // server lowers it by itself on a holster, a swap or a flinch,
+            // stagger or knockdown; HoldGuard keeps the facing current and
+            // raises it again once the reaction is over if the button is still
+            // held, and lowers it once on release.
             bool guard = PrototypeNightControls.Blocks(Input.GetKey(PrototypeNightControls.Block), captured) && ShieldDrawn;
-            if (guard != guardSent) { session.SetBlocking(guard); guardSent = guard; }
+            session.HoldGuard(guard, View.forward);
             if (PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured)) Bash();
             if (Input.GetKeyDown(KeyCode.R)) Send(Recover);
             if (Input.GetKeyDown(KeyCode.N)) Send(Next);
@@ -157,7 +162,7 @@ namespace PrototypeNight
 
         // What the server confirmed, shown for a moment over the status line.
         // Every line comes from a server frame, never from a key press.
-        bool guardSent, wasBlocking;
+        bool wasBlocking;
         string bashKind;
         float bashAt = -10;
         string feedback;

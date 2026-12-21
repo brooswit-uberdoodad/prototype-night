@@ -27,6 +27,8 @@ NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/spawns.test.c
 node "$game/server/legacy-resume.test.cjs" "$work/engine"
 # The engine's sweep, Bash and reaction odds with these rules and items.
 node "$game/server/combat.test.cjs" "$work/engine"
+# A raised shield against front, rear and lowered strikes, reactions and arrows.
+node "$game/server/guard.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 node "$game/server/climb.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
