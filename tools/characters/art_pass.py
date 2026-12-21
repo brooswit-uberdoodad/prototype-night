@@ -2,7 +2,7 @@
 
 No rig, pivot, socket, hitbox, animation, or item definition lives here. The
 source model's voxel size stays unchanged, and the larger forms retain their
-original silhouettes. Front is +z, except the held shield whose face is +y.
+attachment points. Front is +z, except the held shield whose face is +y.
 """
 DUSK = {
     's':'#dca580', 'S':'#ad6d57', 'h':'#3d2a32', 'e':'#212431',
@@ -55,6 +55,89 @@ def finish(model):
                 u = model.w - 1 - x if model.id.endswith('_l') else x
                 if ch in alternatives and (u*19 + y*17 + z*13 + u*z*3) % 17 in (2, 5, 12) and is_surface(model,x,y,z):
                     row[x] = alternatives[ch]
+
+
+def sculpt_silhouettes(by_id):
+    # The same voxel grid can describe cheekbones, taper and layered armor
+    # rather than starting from a soft repaint of rectangular blocks.
+    head = by_id['head']
+    for y, width in enumerate((3, 5, 5, 7, 7, 7, 5)):
+        x0 = (head.w - width) // 2
+        for z in range(head.d):
+            for x in range(head.w):
+                shoulder = abs(x - 3)
+                if not x0 <= x < head.w - x0 or (
+                    z in (0, 6) and shoulder >= (2 if y in (0, 6) else 3)
+                ):
+                    head.grid[y][z][x] = '.'
+    # Recess the eyes beneath the brows; the nose and the back-swept hair
+    # project from different depth planes instead of sharing a painted face.
+    for x in (1, 5):
+        head.grid[3][6][x] = '.'
+        head.grid[3][5][x] = 'e'
+        head.grid[2][6][x] = '2'
+        head.grid[4][6][x] = 'h'
+    head.grid[2][6][3] = '1'
+    head.grid[1][6][3] = '3'
+    head.grid[5][6][5] = '.'
+    head.grid[6][1][1] = 'V'
+
+    # Narrow the waist and break the long coat into faceted surfaces; keep
+    # the shoulder centers and belt under the original arm and hip pivots.
+    coat = by_id['torso']
+    for y in range(coat.h):
+        for z in range(coat.d):
+            for x in range(coat.w):
+                if (y < 4 and x in (0, 8)) or (x in (0, 8) and z in (0, 4)) or (
+                    y == 8 and x in (1, 7) and z in (0, 4)
+                ):
+                    coat.grid[y][z][x] = '.'
+    coat.fill('J', x0=1, x1=2, y0=6, y1=7, z0=4)
+    coat.fill('J', x0=6, x1=7, y0=6, y1=7, z0=4)
+    coat.fill('6', x0=2, x1=2, y0=6, y1=6, z0=4)
+    coat.fill('6', x0=6, x1=6, y0=6, y1=6, z0=4)
+
+    # Mossback: a low, forward animal skull, separate jaw and a broken
+    # shale crown. Existing neck pivot stays at [4, 0, 4].
+    skull = by_id['creature_head']
+    skull.d = 10
+    skull.h = 8
+    skull.grid = [[['.'] * skull.w for _ in range(skull.d)] for _ in range(skull.h)]
+    skull.fill('9', x0=2, x1=5, y0=0, y1=1, z0=2, z1=7)
+    skull.fill('8', x0=1, x1=6, y0=2, y1=4, z0=1, z1=6)
+    skull.fill('c', x0=1, x1=6, y0=4, y1=5, z0=2, z1=5)
+    skull.fill('c', x0=2, x1=5, y0=5, y1=6, z0=2, z1=4)
+    skull.fill('C', x0=2, x1=5, y0=2, y1=3, z0=6, z1=8)
+    skull.fill('8', x0=3, x1=4, y0=3, y1=3, z0=9, z1=9)
+    skull.fill('E', x0=2, x1=5, y0=1, y1=1, z0=6, z1=7)
+    skull.fill('9', x0=3, x1=4, y0=0, y1=0, z0=7, z1=8)
+    skull.fill('A', x0=2, x1=2, y0=1, y1=1, z0=7, z1=8)
+    skull.fill('k', x0=5, x1=5, y0=1, y1=1, z0=7, z1=7)
+    for x in (1, 6):
+        skull.grid[3][6][x] = 'r'
+        skull.grid[4][6][x] = 'J'
+        skull.grid[4][7][x] = 'I'
+        skull.grid[3][7][x] = '9'
+        skull.grid[5][5][x] = 'J'
+    skull.grid[6][3][2] = 'J'
+    skull.grid[7][3][2] = 'U'
+    skull.grid[6][3][5] = '7'
+    skull.grid[6][4][4] = '7'
+    skull.grid[3][9][3] = '9'
+
+    # Layer dark stone across the shoulders rather than repeating the
+    # mottled skin over one uninterrupted rectangular torso.
+    stone = by_id['creature_torso']
+    for y in range(stone.h):
+        for z in range(stone.d):
+            for x in range(stone.w):
+                if (y < 4 and x in (0, 10)) or (x in (0, 10) and z in (0, 5)):
+                    stone.grid[y][z][x] = '.'
+    for x0, x1, y, z in ((1, 3, 7, 5), (7, 9, 7, 5), (2, 4, 6, 5), (6, 8, 6, 5)):
+        stone.fill('J', x0=x0, x1=x1, y0=y, y1=y, z0=z, z1=z)
+        stone.grid[y][z][x0] = 'I'
+    stone.fill('7', x0=4, x1=5, y0=8, y1=8, z0=1, z1=2)
+    stone.grid[7][0][5] = 'U'
 
 
 def refine(models, palette, Model):
@@ -180,5 +263,6 @@ def refine(models, palette, Model):
     plate(helm,'z',6,['IiUmUiI','iUmOmUi','I6IOI6I','Ise1esI','Is2s2sI',' S2s2S ',' SSSSS '])
     helm.fill('I',x0=0,x1=0,y0=2,y1=4,z0=3,z1=6).fill('I',x0=6,x1=6,y0=2,y1=4,z0=3,z1=6)
     models.append(helm)
+    sculpt_silhouettes(by_id)
     for m in models:
         finish(m)
