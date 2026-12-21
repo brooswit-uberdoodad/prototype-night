@@ -137,6 +137,15 @@ export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _gr
   return target.kind === 'npc' && target.stance === 'friendly' ? undefined : 1;
 }
 
+// Telegraphed melee (Static Void's network/world/README.md, "Telegraphed melee"): mouse
+// down starts a visible wind-up, holding keeps it readied, letting go swings
+// once. A quick tap still shows at least this much wind-up (0.22 s) before
+// the blade moves. The creature's counter gets its own tell (0.6 s) on the
+// shared rig before it lands, so a raised shield or a step back can answer
+// it. PLACEHOLDER timings for John to tune.
+export const sweep = {windupMicros:220_000n};
+export const counterWindupMicros = 600_000n;
+
 // Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
 // raised shield takes a melee strike (another player's swing, the creature's
 // counter) that comes from within 60 degrees either side of where it faces,

@@ -53,6 +53,22 @@ assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(Proto
 for (const call of ['Shoot()', 'Swing()', 'Bash()'])
   assert.equal(encounter.split(call).length - 1, 2, `${call} is reached only from its input`)
 assert.match(encounter, /if \(Ranged\) Shoot\(\); else Swing\(\);/)
+// Telegraphed melee: the press readies (a wind-up everyone sees), letting go
+// swings exactly once, and holding never repeats. A readied swing is dropped,
+// never fired later, when the pointer or focus goes, a panel opens or the
+// weapon in hand changes.
+assert.match(controls, /Releases\(bool attackUp, bool held\) => attackUp && held;/, 'only a held swing is released')
+assert.match(controls, /CancelsAttack\(bool held, bool captured, bool focused, bool sameWeapon\) =>\s*held && \(!captured \|\| !focused \|\| !sameWeapon\);/,
+  'a lost pointer, lost focus or a new weapon drops a readied swing')
+assert(encounter.includes('PrototypeNightControls.Releases(Input.GetKeyUp(PrototypeNightControls.Attack), attackHeld)) Release();'),
+  'letting go of the attack input releases the readied swing')
+assert.equal(encounter.split('Release()').length - 1, 2, 'Release() is reached only from letting go')
+assert(encounter.includes('PrototypeNightControls.CancelsAttack(Armed, captured, focused, Wielded == heldWeapon)) CancelAttack();'))
+assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[^}]*CancelAttack\(\);\s*return;/, 'opening a panel drops a readied swing')
+assert.match(encounter, /OnApplicationFocus\(bool hasFocus\)[\s\S]*?if \(!hasFocus[^)]*\) CancelAttack\(\);/, 'losing focus drops a readied swing')
+assert(/session\.SendWindUp\(/.test(encounter) && /session\.SendReleaseAttack\(/.test(encounter) && /session\.SendCancelAttack\(\)/.test(encounter))
+assert(!/session\.SendSwing\(/.test(encounter), 'a press swings at once')
+assert.equal(encounter.split('GetKeyDown(PrototypeNightControls.Attack)').length - 1, 1, 'only a new press readies a swing (no hold-to-repeat)')
 // The melee swing is the engine's sweep, never the old one-cell attack choice.
 assert(!/Send\(Attack\)|SendActionIntent\([^)]*, 0\)/.test(encounter), 'the fight still sends the old attack choice')
 assert.equal(encounter.split('PrototypeNightControls.Blocks(').length - 1, 1, 'one place decides the shield')

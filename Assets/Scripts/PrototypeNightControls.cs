@@ -4,7 +4,8 @@ namespace PrototypeNight
 {
     // Which input does what. Movement and fighting never share an input: Space
     // jumps and C crouches (the engine's StaticVoidFirstPerson reads them),
-    // Attack, the left mouse button, swings or shoots, Block, the right mouse
+    // Attack, the left mouse button, shoots or readies a melee swing (held,
+    // it stays readied; let go, it swings once), Block, the right mouse
     // button, holds a shield up, and B is the Bash control (a shield bash
     // with the shield up, else a kick). A click only fights while the game
     // already has the pointer: the click that captures it
@@ -36,6 +37,16 @@ namespace PrototypeNight
         /// Whether this frame attacks: the Attack input went down while the
         /// pointer was already captured. Nothing else, Space included, attacks.
         public static bool Attacks(bool attackDown, bool captured) => attackDown && captured;
+
+        /// Whether this frame lets go of a readied melee attack: the Attack
+        /// input came up. A wind-up whose pointer was lost was already dropped,
+        /// so this needs no pointer state; only a held attack is released.
+        public static bool Releases(bool attackUp, bool held) => attackUp && held;
+
+        /// Whether a readied melee attack must be dropped instead: the pointer
+        /// or focus went, a panel opened, or the drawn weapon changed.
+        public static bool CancelsAttack(bool held, bool captured, bool focused, bool sameWeapon) =>
+            held && (!captured || !focused || !sameWeapon);
 
         /// Whether the shield should be up: Block held while the pointer is captured.
         public static bool Blocks(bool blockHeld, bool captured) => blockHeld && captured;
