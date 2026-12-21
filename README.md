@@ -16,9 +16,9 @@ A small game that exercises the [Static Void](https://github.com/brooswit-uberdo
 
 **Dusk Expedition** gives the adventurer dyed quilted cloth, brass hardware and a field helmet, and the Mossback amber eyes, bone tusks and shale-green hide. First- and third-person arms share the same bracers. Blade edges, grips, fletching and the painted shield are separate voxel details. The character generator still owns the existing rigs, sockets and clips.
 
-- Edit \`tools/characters/art_pass.py\` for the paint and detail plates, then run \`python3 tools/characters/build.py\`.
-- Edit \`tools/art/build-props.py\` for the 13 landmark models, then run it to regenerate \`PrototypeNightPropArt.json\`. These boxes are client visuals; \`PrototypeNightTiles.json\` still owns collision geometry and generation. The tower stone uses the separate masonry material.
-- Both generators support \`--check\`. Run \`node tools/characters/check.mjs\` for rig/item references and \`python3 tools/art/render-sheet.py art.png\` for an offline visual proof (Pillow required).
+- Edit `tools/characters/art_pass.py` for the paint and detail plates, then run `python3 tools/characters/build.py`.
+- Edit `tools/art/build-props.py` for the 13 landmark models, then run it to regenerate `PrototypeNightPropArt.json`. These boxes are client visuals; `PrototypeNightTiles.json` still owns collision geometry and generation. The tower stone uses the separate masonry material.
+- Both generators support `--check`. Run `node tools/characters/check.mjs` for rig/item references and `python3 tools/art/render-sheet.py art.png` for an offline visual proof (Pillow required).
 
 ## Playing
 
