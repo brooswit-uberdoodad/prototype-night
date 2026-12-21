@@ -31,14 +31,20 @@ namespace PrototypeNight
         {
             if (!captured || !focused || !alive || wielded == null || (weapon != null && wielded != weapon))
                 return Lose(now, seq, phase);
+            // A release is taken before the held loop decides to repeat, so a
+            // mouse-up on the very frame the last strike lands never starts
+            // another attack. The new attack row is still taken in.
+            if (!pressed && !down)
+            {
+                var up = hold.Up();
+                hold.Update(now, seq, phase);
+                return up;
+            }
             var repeat = hold.Update(now, seq, phase);
             if (repeat != StaticVoidMeleeHold.Act.None) return repeat;
-            if (pressed)
-            {
-                weapon = wielded;
-                return hold.Down(now);
-            }
-            return down ? StaticVoidMeleeHold.Act.None : hold.Up();
+            if (!pressed) return StaticVoidMeleeHold.Act.None;
+            weapon = wielded;
+            return hold.Down(now);
         }
 
         /// The loop ends and anything buffered is dropped (a panel opened,

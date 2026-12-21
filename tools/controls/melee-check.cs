@@ -177,9 +177,29 @@ static class MeleeCheck
         down.Press(); down.Run(.4); down.Alive = false; down.Run(2);
         Expect(down.S.Strikes.Count == 1, "going down: the held loop ends");
 
+        // Frame by frame: the button comes up on the very frame the server's
+        // row turns from release to strike, which would let a held repeat
+        // fire. It must not press; a tap and a committed wind-up still finish.
+        const StaticVoidMeleeHold.Act P = StaticVoidMeleeHold.Act.Press;
+        var edge = new PrototypeNightMeleeInput();
+        Expect(edge.Frame(0f, true, true, true, true, true, "sword", 0, "") == P, "release on the strike frame: the first click presses");
+        Expect(edge.Frame(.1f, false, true, true, true, true, "sword", 1, "release") == StaticVoidMeleeHold.Act.None, "release on the strike frame: winding up, nothing more");
+        var onStrike = edge.Frame(.3f, false, false, true, true, true, "sword", 1, "strike");
+        Expect(onStrike != P, "release on the strike frame: letting go as the strike lands sends no new attack (got " + onStrike + ")");
+        Expect(!edge.Held, "release on the strike frame: the loop is over");
+        Expect(edge.Frame(.4f, false, false, true, true, true, "sword", 1, "strike") == StaticVoidMeleeHold.Act.None, "release on the strike frame: nothing on the next frame either");
+        // A held repeat's own press, then letting go on the frame its row lands
+        // as release: the committed wind-up is left to finish (no cancel).
+        var held2 = new PrototypeNightMeleeInput();
+        held2.Frame(0f, true, true, true, true, true, "sword", 0, "");
+        held2.Frame(.1f, false, true, true, true, true, "sword", 1, "release");
+        Expect(held2.Frame(.3f, false, true, true, true, true, "sword", 1, "strike") == P, "held: the strike frame presses the next attack");
+        var committed = held2.Frame(.75f, false, false, true, true, true, "sword", 2, "release");
+        Expect(committed != P, "held: letting go as the repeat's wind-up shows sends no further press");
+
         if (failures > 0) return 1;
         Console.WriteLine("PASS melee input: tap once, held repeat 0.62 s apart with no backlog, alternating cuts while strafing, release stops in a recovery, " +
-            "completes mid wind-up, recapture never attacks, focus loss drops a waiting tap (shown or still in flight), weapon change, bows and going down end the loop");
+            "completes mid wind-up, recapture never attacks, letting go on the strike frame starts nothing, focus loss drops a waiting tap (shown or still in flight), weapon change, bows and going down end the loop");
         return 0;
     }
 }
