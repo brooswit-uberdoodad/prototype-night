@@ -5340,6 +5340,66 @@
     0,
     0
    ]
+  },
+  {
+   "kind": "npc",
+   "rig": "humanoid"
+  },
+  {
+   "kind": "npc:trader",
+   "rig": "humanoid",
+   "worn": [
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:wanderer",
+   "rig": "humanoid",
+   "worn": [
+    "boots_leather"
+   ],
+   "mainHand": "knife"
+  },
+  {
+   "kind": "npc:knight",
+   "rig": "humanoid",
+   "worn": [
+    "helmet",
+    "boots_iron"
+   ],
+   "mainHand": "sword",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:archer",
+   "rig": "humanoid",
+   "worn": [
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "bow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:captive",
+   "rig": "humanoid"
+  },
+  {
+   "kind": "npc:scavenger",
+   "rig": "creature",
+   "mainHand": "knife",
+   "drawn": true
+  },
+  {
+   "kind": "npc:bandit",
+   "rig": "humanoid",
+   "worn": [
+    "boots_leather"
+   ],
+   "mainHand": "handaxe",
+   "drawn": true
   }
  ]
 }

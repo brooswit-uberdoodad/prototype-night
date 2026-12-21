@@ -602,6 +602,24 @@ kinds = [
     {'kind': 'viewmodel', 'rig': 'viewmodel', 'offset': [0, 0, 0]},
 ]
 
+# Spawned NPCs (server/world.json spawn lists). The engine draws each NPC with
+# kind 'npc:<creature>', else 'npc'. Every NPC uses a rig derived from the base
+# rig, so it shares the player's skeleton, sockets, slots and states; its look
+# is only these items. What NPCs do stays on the server.
+npc_kinds = [
+    {'kind': 'npc', 'rig': 'humanoid'},
+    {'kind': 'npc:trader', 'rig': 'humanoid', 'worn': ['boots_leather']},
+    {'kind': 'npc:wanderer', 'rig': 'humanoid', 'worn': ['boots_leather'], 'mainHand': 'knife'},
+    {'kind': 'npc:knight', 'rig': 'humanoid', 'worn': ['helmet', 'boots_iron'], 'mainHand': 'sword', 'offHand': 'shield',
+     'drawn': True},
+    {'kind': 'npc:archer', 'rig': 'humanoid', 'worn': ['boots_leather', 'quiver_basic'], 'mainHand': 'bow', 'grip': 2,
+     'drawn': True},
+    {'kind': 'npc:captive', 'rig': 'humanoid'},
+    {'kind': 'npc:scavenger', 'rig': 'creature', 'mainHand': 'knife', 'drawn': True},
+    {'kind': 'npc:bandit', 'rig': 'humanoid', 'worn': ['boots_leather'], 'mainHand': 'handaxe', 'drawn': True},
+]
+kinds += npc_kinds
+
 SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel],
        'clips': clips, 'items': items, 'kinds': kinds}
 
