@@ -456,7 +456,11 @@ namespace PrototypeNight
             float phase = Mathf.Clamp01(head / arc);
             float cross = Mathf.SmoothStep(1, -1, phase) * sign;
             float drive = Mathf.Sin(Mathf.PI * phase);
-            var guide = feet + Vector3.up * (EyeHeight - .49f - (contact ? 0 : .11f * settleBeat))
+            // Keep the grip in the lower third at level aim. The blade cuts
+            // diagonally down to the unchanged world-space tip, rather than
+            // dragging the whole sword along the bottom of the screen.
+            float handDrop = .32f + (contact ? 0 : .06f * settleBeat);
+            var guide = feet + Vector3.up * (EyeHeight - handDrop)
                 + t.right * (.60f * cross - (contact ? 0 : .14f * sign * settleBeat))
                 + t.forward * (.68f + .24f * drive - (contact ? .19f * settleBeat : 0));
             var along = (tip - guide).normalized;
