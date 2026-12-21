@@ -109,13 +109,17 @@ assert.match(rules, /export function equipmentFor\([^)]*\) \{ return ''; \}/, 'l
 
 // First-person timing is independent of the server's unchanged 20 ms cut.
 const feel = read('Assets/Scripts/PrototypeNightCombatFeel.cs')
-assert.match(feel, /var head = t\.smear \? stopProgress :/, 'the swipe starts fully extended to the confirmed stop')
-assert.match(feel, /PoseViewRelease\(viewRig, t, origin, stopProgress,\s*t\.smearFrame < 0 \? 0 : visualAge\)/,
-  'first-person melee renders the finish pose on its first release frame, even after a slow frame')
-assert.match(feel, /DrawTrail\(t, t\.origin, stopProgress, 1\);[\s\S]*DrawTrail\(t, t\.origin, stopProgress, 1 - visualAge \/ SwipeFlashSeconds\)/,
-  'the already-complete swipe stays at the launch point while fading')
-assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/,
-  'recovery first lowers the weapon out of the sweep instead of tracking the arc back')
+assert.match(feel, /PoseViewRelease\(viewRig, t, t.feet\(\), t.stopProgress, visualAge\)/)
+assert.match(feel, /float visualAge = t.launched \? now - t.smearShownAt : 0;/)
+assert.match(feel, /DrawTrail\(t, t.origin, t.stopProgress, 1\);[\s\S]*DrawTrail\(t, t.origin, t.stopProgress, 1 - visualAge \/ SwipeFlashSeconds\)/,
+  'the first frame gets the whole arc; it never sweeps past the server stop')
+assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/)
+assert.match(feel, /SwipeFlashSeconds = \.18f;/)
+assert.match(feel, /float radius = Mathf.Lerp\(TrailOuter - \.23f, TrailOuter, flight\);/)
+const swipeShader = read('Assets/Shaders/PrototypeNightSwipe.shader')
+assert.match(swipeShader, /Cull Off[\s\S]*ZWrite Off[\s\S]*Blend SrcAlpha OneMinusSrcAlpha/)
+const swipeGuid = read('Assets/Shaders/PrototypeNightSwipe.shader.meta').match(/guid: ([a-f0-9]+)/)?.[1]
+assert(swipeGuid && read('Assets/Resources/PrototypeNightSwipe.mat').includes(swipeGuid), 'the game ships the shader in a referenced material')
 
 // The player is given exactly these movement keys.
 const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
