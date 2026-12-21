@@ -10,19 +10,22 @@
     3.5
    ],
    "palette": [
-    "S=#b27b58",
-    "e=#1d1a24",
-    "h=#4a3222",
-    "s=#d9a37e"
+    "1=#f4c291",
+    "2=#cc886e",
+    "S=#ad6d57",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "s=#dca580"
    ],
    "layers": [
-    "hhhhhhh/hhhhhhh/sssssss/sssssss/sssssss/sssssss/sssssss",
-    "hhhhhhh/hhhhhhh/sssssss/sssssss/sssssss/sssssss/sssssss",
-    "hhhhhhh/hhhhhhh/sssssss/sssssss/sssssss/sssssss/sssSsss",
-    "hhhhhhh/hhhhhhh/hhhhhhh/sssssss/sssssss/sssssss/sessses",
-    "hhhhhhh/hhhhhhh/hhhhhhh/sssssss/sssssss/sssssss/sssssss",
-    "hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh",
-    "hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh/hhhhhhh"
+    "VVhhhhV/VhhhhhV/hsssssh/SsssssS/SsssssS/SsssssS/SSsSsSS",
+    "VVhhhhV/hhhhhhh/hsssssh/2sssss2/sssssss/SsssssS/S2s2s2S",
+    "VVhhhhV/hhhhhhh/hsssssh/sssssss/sssssss/2sssss2/Se1s1eS",
+    "VVhhhhV/hhhhhhh/hhhhhhh/ssssssh/sssssss/ssssss2/2s1s1sS",
+    "VVhhhhV/hhhhhhh/hhhhhhh/Vsssssh/hsssssh/ssssssh/shs1ssV",
+    "VVhhhVV/hhhhhhh/hhhhhhh/Vhhhhhh/hhhhhhh/hhhhhhh/hhhVVsh",
+    "VVhhhVV/hhhhhhh/hhhhhhh/Vhhhhhh/hhVhhhh/hhhhhhh/hhhVVVh"
    ]
   },
   {
@@ -33,22 +36,29 @@
     2.5
    ],
    "palette": [
-    "T=#2c4f66",
-    "g=#c9a23a",
-    "l=#6b4a2f",
-    "s=#d9a37e",
-    "t=#3f6f8f"
+    "1=#f4c291",
+    "4=#538c90",
+    "5=#18313e",
+    "6=#aa7354",
+    "L=#47363a",
+    "O=#e7ce87",
+    "S=#ad6d57",
+    "T=#233745",
+    "g=#d8a764",
+    "l=#80583f",
+    "s=#dca580",
+    "t=#35646f"
    ],
    "layers": [
-    "lllllllll/lllllllll/lllllllll/lllllllll/llllgllll",
-    "lllllllll/lllllllll/lllllllll/lllllllll/llllgllll",
-    "ttttttttt/ttttttttt/ttttttttt/ttttttttt/ttttttttt",
-    "ttttttttt/ttttttttt/ttttttttt/ttttttttt/ttttttttt",
-    "ttttttttt/ttttttttt/ttttttttt/ttttttttt/ttttttttt",
-    "ttttttttt/ttttttttt/ttttttttt/ttttttttt/ttttttttt",
-    "ttttttttt/ttttttttt/ttttttttt/ttttttttt/ttttttttt",
-    "ttttttttt/ttttttttt/ttttttttt/ttttttttt/TTTTTTTTT",
-    "ttttttttt/ttttttttt/ttttttttt/ttttttttt/TTTsssTTT"
+    "LLLLLLLLL/lllllllll/lllllllll/lllllllll/LLLL6LLLL",
+    "L6LLLLL6L/lllllllll/lllllllll/lllllllll/L6LlgOL6L",
+    "T444tt4TT/tttttttt4/tttttttt4/4tttttttt/T6lTt44tT",
+    "T4tt4t4TT/tttttttt4/tttttttt4/4tttttttt/T4l6t4ttT",
+    "T44ttt4TT/tttttttt4/tttttttt4/4tttttttt/Tt4L64t4T",
+    "T4tt4t4TT/tttttttt4/tttttttt4/4tttttttt/T444l6ttT",
+    "T4tt4t44T/tttttttt4/tttttttt4/4tttttttt/T4465l4tT",
+    "T4tt4t44T/tttttttt4/tttttttt4/4tttttttt/Tt4Sst4TT",
+    "TT44T44TT/tttttttt4/tttttttt4/4tttttttt/T4s1s4TTT"
    ]
   },
   {
@@ -59,15 +69,17 @@
     1.5
    ],
    "palette": [
-    "T=#2c4f66",
-    "t=#3f6f8f"
+    "4=#538c90",
+    "5=#18313e",
+    "T=#233745",
+    "t=#35646f"
    ],
    "layers": [
-    "TTT/TTT/TTT",
-    "ttt/ttt/ttt",
-    "ttt/ttt/ttt",
-    "ttt/ttt/ttt",
-    "ttt/ttt/ttt"
+    "TTT/TTT/5T5",
+    "t4t/ttt/4tt",
+    "t4t/ttt/tTt",
+    "t4t/ttt/tt4",
+    "t4t/ttt/T4T"
    ]
   },
   {
@@ -78,15 +90,17 @@
     1.5
    ],
    "palette": [
-    "T=#2c4f66",
-    "t=#3f6f8f"
+    "4=#538c90",
+    "5=#18313e",
+    "T=#233745",
+    "t=#35646f"
    ],
    "layers": [
-    "TTT/TTT/TTT",
-    "ttt/ttt/ttt",
-    "ttt/ttt/ttt",
-    "ttt/ttt/ttt",
-    "ttt/ttt/ttt"
+    "TTT/TTT/5T5",
+    "t4t/ttt/tt4",
+    "t4t/ttt/tTt",
+    "t4t/ttt/4tt",
+    "t4t/ttt/T4T"
    ]
   },
   {
@@ -97,14 +111,20 @@
     1.5
    ],
    "palette": [
-    "T=#2c4f66",
-    "s=#d9a37e"
+    "5=#18313e",
+    "6=#aa7354",
+    "L=#47363a",
+    "O=#e7ce87",
+    "T=#233745",
+    "b=#925639",
+    "l=#80583f",
+    "s=#dca580"
    ],
    "layers": [
-    "sss/sss/sss",
-    "sss/sss/sss",
-    "sss/sss/sss",
-    "TTT/TTT/TTT"
+    "sss/sss/LOl",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
    ]
   },
   {
@@ -115,14 +135,20 @@
     1.5
    ],
    "palette": [
-    "T=#2c4f66",
-    "s=#d9a37e"
+    "5=#18313e",
+    "6=#aa7354",
+    "L=#47363a",
+    "O=#e7ce87",
+    "T=#233745",
+    "b=#925639",
+    "l=#80583f",
+    "s=#dca580"
    ],
    "layers": [
-    "sss/sss/sss",
-    "sss/sss/sss",
-    "sss/sss/sss",
-    "TTT/TTT/TTT"
+    "sss/sss/lOL",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
    ]
   },
   {
@@ -133,13 +159,17 @@
     1.5
    ],
    "palette": [
-    "S=#b27b58",
-    "s=#d9a37e"
+    "2=#cc886e",
+    "6=#aa7354",
+    "L=#47363a",
+    "S=#ad6d57",
+    "l=#80583f",
+    "s=#dca580"
    ],
    "layers": [
-    "SSS/SSS/SSS",
-    "sss/sss/sss",
-    "sss/sss/sss"
+    "SSS/SSS/S2S",
+    "sss/sss/ss2",
+    "sss/sss/lL6"
    ]
   },
   {
@@ -150,13 +180,17 @@
     1.5
    ],
    "palette": [
-    "S=#b27b58",
-    "s=#d9a37e"
+    "2=#cc886e",
+    "6=#aa7354",
+    "L=#47363a",
+    "S=#ad6d57",
+    "l=#80583f",
+    "s=#dca580"
    ],
    "layers": [
-    "SSS/SSS/SSS",
-    "sss/sss/sss",
-    "sss/sss/sss"
+    "SSS/SSS/S2S",
+    "sss/sss/2ss",
+    "sss/sss/6Ll"
    ]
   },
   {
@@ -167,16 +201,20 @@
     2
    ],
    "palette": [
-    "P=#433b35",
-    "p=#5a5048"
+    "4=#538c90",
+    "G=#705265",
+    "H=#98785a",
+    "J=#546c82",
+    "P=#373b49",
+    "p=#56616a"
    ],
    "layers": [
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp"
+    "PPPP/pppp/pppp/PPpP",
+    "PPPP/pppp/pppp/PpJP",
+    "PPPP/pppp/pppp/PppP",
+    "PPPP/pppp/pppp/HpPG",
+    "PPPP/pppp/pppp/PppP",
+    "PPPP/pppp/pppp/Pp4P"
    ]
   },
   {
@@ -187,16 +225,20 @@
     2
    ],
    "palette": [
-    "P=#433b35",
-    "p=#5a5048"
+    "4=#538c90",
+    "G=#705265",
+    "H=#98785a",
+    "J=#546c82",
+    "P=#373b49",
+    "p=#56616a"
    ],
    "layers": [
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp",
-    "PPPP/pppp/pppp/pppp"
+    "PPPP/pppp/pppp/PpPP",
+    "PPPP/pppp/pppp/PJpP",
+    "PPPP/pppp/pppp/PppP",
+    "PPPP/pppp/pppp/GPpH",
+    "PPPP/pppp/pppp/PppP",
+    "PPPP/pppp/pppp/P4pP"
    ]
   },
   {
@@ -207,16 +249,20 @@
     2
    ],
    "palette": [
-    "P=#433b35",
-    "p=#5a5048"
+    "6=#aa7354",
+    "J=#546c82",
+    "L=#47363a",
+    "P=#373b49",
+    "Y=#84738a",
+    "p=#56616a"
    ],
    "layers": [
-    "PPPP/PPPP/PPPP/PPPP",
-    "PPPP/PPPP/PPPP/PPPP",
-    "pppp/pppp/pppp/pppp",
-    "pppp/pppp/pppp/pppp",
-    "pppp/pppp/pppp/pppp",
-    "pppp/pppp/pppp/pppp"
+    "PPPP/PPPP/PPPP/PPLP",
+    "PPPP/PPPP/PPPP/L6LL",
+    "pYpp/pppp/pppp/PppP",
+    "pYpp/pppp/pppp/YppP",
+    "pYpp/pppp/pppp/PpJP",
+    "pYpp/pppp/pppp/PPpP"
    ]
   },
   {
@@ -227,16 +273,20 @@
     2
    ],
    "palette": [
-    "P=#433b35",
-    "p=#5a5048"
+    "6=#aa7354",
+    "J=#546c82",
+    "L=#47363a",
+    "P=#373b49",
+    "Y=#84738a",
+    "p=#56616a"
    ],
    "layers": [
-    "PPPP/PPPP/PPPP/PPPP",
-    "PPPP/PPPP/PPPP/PPPP",
-    "pppp/pppp/pppp/pppp",
-    "pppp/pppp/pppp/pppp",
-    "pppp/pppp/pppp/pppp",
-    "pppp/pppp/pppp/pppp"
+    "PPPP/PPPP/PPPP/PLPP",
+    "PPPP/PPPP/PPPP/LL6L",
+    "ppYp/pppp/pppp/PppP",
+    "ppYp/pppp/pppp/PppY",
+    "ppYp/pppp/pppp/PJpP",
+    "ppYp/pppp/pppp/PpPP"
    ]
   },
   {
@@ -247,12 +297,13 @@
     2
    ],
    "palette": [
-    "F=#4e3a2d",
-    "f=#6e5240"
+    "F=#504753",
+    "H=#98785a",
+    "f=#866a56"
    ],
    "layers": [
-    "FFFF/FFFF/FFFF/FFFF/FFFF/FFFF",
-    "ffff/ffff/ffff/ffff/ffff/ffff"
+    "FFFF/FFFF/FFFF/FFFF/FFFF/FFHF",
+    "fHff/ffff/ffff/Hfff/ffHf/fHHf"
    ]
   },
   {
@@ -263,12 +314,13 @@
     2
    ],
    "palette": [
-    "F=#4e3a2d",
-    "f=#6e5240"
+    "F=#504753",
+    "H=#98785a",
+    "f=#866a56"
    ],
    "layers": [
-    "FFFF/FFFF/FFFF/FFFF/FFFF/FFFF",
-    "ffff/ffff/ffff/ffff/ffff/ffff"
+    "FFFF/FFFF/FFFF/FFFF/FFFF/FHFF",
+    "ffHf/ffff/ffff/fffH/fHff/fHHf"
    ]
   },
   {
@@ -279,14 +331,17 @@
     2
    ],
    "palette": [
-    "B=#4a2e18",
-    "L=#4b321e",
-    "b=#7a4f2c"
+    "6=#aa7354",
+    "B=#332b35",
+    "H=#98785a",
+    "L=#47363a",
+    "N=#c78e5d",
+    "b=#925639"
    ],
    "layers": [
-    "BBBB/BBBB/BBBB/BBBB/BBBB/BBBB",
-    "bbbb/bbbb/bbbb/bbbb/bbbb/bbbb",
-    "LLLL/LLLL/LLLL/LLLL/bbbb/bbbb"
+    "BBBB/BBBB/BBBB/BBBB/BBBB/BBLB",
+    "b6bb/bbbb/bbbb/6bbb/bbbb/bNHb",
+    "LLLL/LLLL/L66L/LLLL/bb6b/b6bb"
    ]
   },
   {
@@ -297,14 +352,17 @@
     2
    ],
    "palette": [
-    "B=#4a2e18",
-    "L=#4b321e",
-    "b=#7a4f2c"
+    "6=#aa7354",
+    "B=#332b35",
+    "H=#98785a",
+    "L=#47363a",
+    "N=#c78e5d",
+    "b=#925639"
    ],
    "layers": [
-    "BBBB/BBBB/BBBB/BBBB/BBBB/BBBB",
-    "bbbb/bbbb/bbbb/bbbb/bbbb/bbbb",
-    "LLLL/LLLL/LLLL/LLLL/bbbb/bbbb"
+    "BBBB/BBBB/BBBB/BBBB/BBBB/BLBB",
+    "bb6b/bbbb/bbbb/bbb6/bbbb/bHNb",
+    "LLLL/LLLL/L66L/LLLL/b6bb/bb6b"
    ]
   },
   {
@@ -315,13 +373,16 @@
     2
    ],
    "palette": [
-    "I=#5d646b",
-    "i=#8f979f"
+    "I=#414353",
+    "J=#546c82",
+    "U=#c0d5bd",
+    "i=#758794",
+    "m=#adc2cd"
    ],
    "layers": [
     "IIIII/IIIII/IIIII/IIIII/IIIII/IIIII",
-    "iiiii/iiiii/iiiii/iiiii/iiiii/iiiii",
-    "IIIII/IIIII/IIIII/iiiii/iiiii/iiiii"
+    "iJiii/Jiiii/Jiiii/Jiiii/Jiiii/ImUiI",
+    "IIIII/IIIII/IIIII/Jiiii/iUUUi/IUUUI"
    ]
   },
   {
@@ -332,13 +393,16 @@
     2
    ],
    "palette": [
-    "I=#5d646b",
-    "i=#8f979f"
+    "I=#414353",
+    "J=#546c82",
+    "U=#c0d5bd",
+    "i=#758794",
+    "m=#adc2cd"
    ],
    "layers": [
     "IIIII/IIIII/IIIII/IIIII/IIIII/IIIII",
-    "iiiii/iiiii/iiiii/iiiii/iiiii/iiiii",
-    "IIIII/IIIII/IIIII/iiiii/iiiii/iiiii"
+    "iiiJi/Jiiii/Jiiii/JiiiJ/Jiiii/IiUmI",
+    "IIIII/IIIII/IIIII/iiiiJ/iUUUi/IUUUI"
    ]
   },
   {
@@ -349,20 +413,24 @@
     1.5
    ],
    "palette": [
-    "L=#4b321e",
-    "q=#6a4428",
-    "u=#e8e2d0"
+    "6=#aa7354",
+    "D=#996457",
+    "K=#7b5742",
+    "L=#47363a",
+    "Q=#a05256",
+    "q=#7f5041",
+    "u=#ece0ba"
    ],
    "layers": [
-    "qqq/qqq/qqq",
-    "qqq/qqq/qqq",
-    "qqq/qqq/qqq",
-    "qqq/qqq/qqq",
-    "qqq/qqq/qqq",
-    "qqq/qqq/qqq",
-    "qqq/qqq/qqq",
-    "LLL/LLL/LLL",
-    "uuu/u.u/uuu"
+    "KDq/qqK/Kqq",
+    "qDq/qKq/qqq",
+    "qDK/Kqq/qqK",
+    "qKq/qqq/qKq",
+    "KDq/qqK/Kqq",
+    "qDq/qKq/qqq",
+    "qDK/Kqq/qqK",
+    "LL6/L6L/6LL",
+    "uQu/Q.u/uuQ"
    ]
   },
   {
@@ -373,29 +441,33 @@
     1.5
    ],
    "palette": [
-    "M=#9aa6b1",
-    "W=#5e3f22",
-    "g=#c9a23a",
-    "m=#c9d3dc"
+    "6=#aa7354",
+    "G=#705265",
+    "J=#546c82",
+    "L=#47363a",
+    "M=#dde4dc",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "m=#adc2cd"
    ],
    "layers": [
-    "./W/.",
-    "./W/.",
-    "./W/.",
-    "./W/.",
-    "g/g/g",
+    "./G/.",
+    "./L/.",
+    "./G/.",
+    "./L/.",
+    "6/O/6",
+    "U/m/.",
     "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
-    "M/m/.",
+    "M/J/.",
+    "M/J/.",
+    "M/J/.",
+    "U/J/.",
+    "M/J/.",
+    "M/J/.",
+    "M/J/.",
+    "M/J/.",
+    "U/J/.",
+    "M/J/.",
     "M/m/.",
     "M/m/.",
     "./m/."
@@ -409,33 +481,36 @@
     1.5
    ],
    "palette": [
-    "L=#4b321e",
-    "u=#e8e2d0",
-    "w=#8a6038"
+    "6=#aa7354",
+    "L=#47363a",
+    "N=#c78e5d",
+    "O=#e7ce87",
+    "u=#ece0ba",
+    "w=#a06a45"
    ],
    "layers": [
-    "./././w/.",
-    "./././w/u",
+    "./././O/.",
+    "./././6/u",
     "././w/./u",
     "././w/./u",
     "./w/././u",
     "./w/././u",
+    "./N/././u",
     "./w/././u",
-    "./w/././u",
-    "w/./././u",
+    "N/./././u",
     "w/./././u",
     "L/./././u",
     "L/./././u",
-    "L/./././u",
+    "6/./././u",
     "w/./././u",
-    "./w/././u",
+    "./N/././u",
     "./w/././u",
     "./w/././u",
     "./w/././u",
     "././w/./u",
     "././w/./u",
-    "./././w/u",
-    "./././w/."
+    "./././6/u",
+    "./././O/."
    ]
   },
   {
@@ -446,39 +521,42 @@
     1.5
    ],
    "palette": [
-    "L=#4b321e",
-    "W=#5e3f22",
-    "u=#e8e2d0"
+    "6=#aa7354",
+    "K=#7b5742",
+    "L=#47363a",
+    "O=#e7ce87",
+    "W=#64443c",
+    "u=#ece0ba"
    ],
    "layers": [
-    "./././W/.",
-    "./././W/u",
+    "./././O/.",
+    "./././6/u",
     "././W/./u",
     "././W/./u",
-    "././W/./u",
+    "././K/./u",
     "./W/././u",
-    "./W/././u",
+    "./K/././u",
     "./W/././u",
     "./W/././u",
     "W/./././u",
     "W/./././u",
     "W/./././u",
-    "W/./././u",
+    "K/./././u",
     "L/./././u",
     "L/./././u",
-    "L/./././u",
+    "6/./././u",
+    "K/./././u",
     "W/./././u",
     "W/./././u",
-    "W/./././u",
     "./W/././u",
     "./W/././u",
     "./W/././u",
-    "./W/././u",
+    "./K/././u",
     "././W/./u",
+    "././K/./u",
     "././W/./u",
-    "././W/./u",
-    "./././W/u",
-    "./././W/."
+    "./././6/u",
+    "./././O/."
    ]
   },
   {
@@ -489,18 +567,21 @@
     1.5
    ],
    "palette": [
-    "M=#9aa6b1",
-    "W=#5e3f22",
-    "g=#c9a23a",
-    "m=#c9d3dc"
+    "6=#aa7354",
+    "G=#705265",
+    "L=#47363a",
+    "M=#dde4dc",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "m=#adc2cd"
    ],
    "layers": [
-    "./W/.",
-    "./W/.",
-    "./W/.",
-    "g/g/g",
+    "./G/.",
+    "./L/.",
+    "./G/.",
+    "6/O/6",
     "M/m/.",
-    "M/m/.",
+    "U/m/.",
     "M/m/.",
     "M/m/.",
     "./m/."
@@ -514,38 +595,42 @@
     1.5
    ],
    "palette": [
-    "M=#9aa6b1",
-    "W=#5e3f22",
-    "g=#c9a23a",
-    "m=#c9d3dc"
+    "6=#aa7354",
+    "G=#705265",
+    "J=#546c82",
+    "L=#47363a",
+    "M=#dde4dc",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "m=#adc2cd"
    ],
    "layers": [
-    "./W/.",
-    "./W/.",
-    "./W/.",
-    "./W/.",
-    "./W/.",
-    "./W/.",
-    "g/g/g",
+    "./G/.",
+    "./L/.",
+    "./G/.",
+    "./L/.",
+    "./G/.",
+    "./L/.",
+    "6/O/6",
+    "M/J/M",
+    "M/J/U",
+    "M/J/M",
+    "U/J/M",
+    "M/J/M",
+    "M/J/M",
+    "M/J/U",
+    "M/J/M",
+    "U/J/M",
+    "M/J/M",
+    "M/J/M",
+    "M/J/U",
+    "M/J/M",
+    "U/J/M",
+    "M/J/M",
+    "M/J/M",
+    "M/J/U",
     "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
-    "M/m/M",
+    "U/m/M",
     "./m/."
    ]
   },
@@ -557,28 +642,32 @@
     1
    ],
    "palette": [
-    "L=#4b321e",
-    "M=#9aa6b1",
-    "g=#c9a23a",
-    "m=#c9d3dc"
+    "6=#aa7354",
+    "J=#546c82",
+    "M=#dde4dc",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "V=#332c3c",
+    "m=#adc2cd",
+    "u=#ece0ba"
    ],
    "layers": [
-    "./L",
-    "./L",
-    "./L",
-    "./L",
-    "./L",
-    "g/g",
+    "./u",
+    "./V",
+    "./u",
+    "./V",
+    "./u",
+    "6/O",
     "M/m",
-    "M/m",
-    "M/m",
-    "M/m",
-    "M/m",
-    "M/m",
-    "M/m",
-    "M/m",
-    "M/m",
-    "M/m",
+    "M/J",
+    "M/J",
+    "M/J",
+    "U/J",
+    "M/J",
+    "M/J",
+    "M/J",
+    "M/J",
+    "U/J",
     "M/m",
     "M/m",
     "M/."
@@ -592,22 +681,24 @@
     4
    ],
    "palette": [
-    "M=#9aa6b1",
-    "i=#8f979f",
-    "w=#8a6038"
+    "J=#546c82",
+    "M=#dde4dc",
+    "N=#c78e5d",
+    "i=#758794",
+    "w=#a06a45"
    ],
    "layers": [
+    "../../../../Nw",
     "../../../../ww",
     "../../../../ww",
-    "../../../../ww",
-    "../../../../ww",
-    "../../../../ww",
+    "../../../../wN",
+    "../../../../Nw",
     "../../../../ww",
     "MM/../../../ww",
-    "MM/ii/ii/ii/ww",
-    "MM/ii/ii/ii/ww",
-    "MM/ii/ii/ii/ww",
-    "MM/ii/ii/ii/ww"
+    "MM/ii/ii/Ji/wN",
+    "MM/ii/iJ/Ji/Nw",
+    "MM/ii/Ji/Ji/ww",
+    "MM/ii/ii/Ji/ww"
    ]
   },
   {
@@ -618,33 +709,35 @@
     4.5
    ],
    "palette": [
-    "I=#5d646b",
-    "M=#9aa6b1",
-    "W=#5e3f22",
-    "i=#8f979f"
+    "I=#414353",
+    "J=#546c82",
+    "K=#7b5742",
+    "M=#dde4dc",
+    "W=#64443c",
+    "i=#758794"
    ],
    "layers": [
+    "../../../../KW/../../../..",
     "../../../../WW/../../../..",
     "../../../../WW/../../../..",
+    "../../../../WK/../../../..",
+    "../../../../KW/../../../..",
     "../../../../WW/../../../..",
     "../../../../WW/../../../..",
+    "../../../../WK/../../../..",
+    "../../../../KW/../../../..",
     "../../../../WW/../../../..",
     "../../../../WW/../../../..",
-    "../../../../WW/../../../..",
-    "../../../../WW/../../../..",
-    "../../../../WW/../../../..",
-    "../../../../WW/../../../..",
-    "../../../../WW/../../../..",
-    "../../../../WW/../../../..",
-    "../../../../WW/../../../..",
+    "../../../../WK/../../../..",
+    "../../../../KW/../../../..",
     "MM/../../../WW/../../../MM",
-    "MM/ii/../../WW/../../ii/MM",
-    "MM/ii/ii/../WW/../ii/ii/MM",
-    "MM/ii/ii/ii/II/ii/ii/ii/MM",
-    "MM/ii/ii/ii/II/ii/ii/ii/MM",
-    "MM/ii/ii/ii/II/ii/ii/ii/MM",
-    "MM/ii/ii/../WW/../ii/ii/MM",
-    "MM/ii/../../WW/../../ii/MM",
+    "MM/ii/../../WW/../../iJ/MM",
+    "MM/ii/ii/../WK/../Ji/iJ/MM",
+    "MM/ii/ii/Ji/II/ii/ii/iJ/MM",
+    "MM/ii/iJ/Ji/II/iJ/ii/iJ/MM",
+    "MM/ii/Ji/Ji/II/Ji/ii/iJ/MM",
+    "MM/ii/ii/../WK/../ii/iJ/MM",
+    "MM/iJ/../../KW/../../iJ/MM",
     "MM/../../../WW/../../../MM",
     "../../../../WW/../../../.."
    ]
@@ -657,23 +750,25 @@
     1.5
    ],
    "palette": [
-    "I=#5d646b",
-    "i=#8f979f",
-    "w=#8a6038"
+    "I=#414353",
+    "J=#546c82",
+    "N=#c78e5d",
+    "i=#758794",
+    "w=#a06a45"
    ],
    "layers": [
     ".../.w./...",
+    ".../.N./...",
     ".../.w./...",
     ".../.w./...",
     ".../.w./...",
+    ".../.N./...",
     ".../.w./...",
     ".../.w./...",
-    ".../.w./...",
-    ".../.w./...",
-    "IiI/IiI/IiI",
-    "IiI/IiI/IiI",
-    "IiI/IiI/IiI",
-    ".iI/IiI/Ii."
+    "IJI/IiI/IJI",
+    "IJI/IiI/JiI",
+    "IJI/IiJ/IiI",
+    ".JI/IJI/Ii."
    ]
   },
   {
@@ -684,14 +779,20 @@
     6
    ],
    "palette": [
-    "I=#5d646b",
-    "W=#5e3f22",
-    "g=#c9a23a",
-    "w=#8a6038"
+    "6=#aa7354",
+    "D=#996457",
+    "I=#414353",
+    "K=#7b5742",
+    "N=#c78e5d",
+    "O=#e7ce87",
+    "Q=#a05256",
+    "W=#64443c",
+    "q=#7f5041",
+    "w=#a06a45"
    ],
    "layers": [
-    "WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW/WWWWWWWWWW",
-    "IIIIIIIIII/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwggwwwI/IwwwggwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IwwwwwwwwI/IIIIIIIIII"
+    "WKWWWWKWWW/WWWWWWWWKW/WWWWWWWWKW/IWWWWWWWWI/WWKWWWWWWW/WWWWWWWWWW/WWWKKWWWWW/WKWWWKWWWW/IWWKWWKWWI/WWKWKWKWWW/WWWKWWWWKW/WWWWWKWWWW",
+    ".IIOIIOII./.IOIIIIwO./INQqQqQqNI/IqQq6qQqQI/IQDOqOQqQI/IqQOOOqQqI/IQQ6O6QQQI/IDOO6OOqQI/IQqOOODQqI/IqQqOQDQqI/.NQDQqQqN./.IOIIIIIO."
    ]
   },
   {
@@ -702,14 +803,16 @@
     11
    ],
    "palette": [
-    "I=#5d646b",
-    "u=#e8e2d0",
-    "w=#8a6038"
+    "I=#414353",
+    "N=#c78e5d",
+    "Q=#a05256",
+    "u=#ece0ba",
+    "w=#a06a45"
    ],
    "layers": [
-    ".u./.u./.u./.../.../.../.../.../.../.../.../...",
-    "uuu/uuu/uuu/.w./.w./.w./.w./.w./.w./.w./.I./.I.",
-    ".u./.u./.u./.../.../.../.../.../.../.../.../..."
+    ".u./.u./.Q./.../.../.../.../.../.../.../.../...",
+    "uuQ/uQu/Quu/.N./.w./.N./.w./.N./.w./.N./.I./.I.",
+    ".Q./.u./.u./.../.../.../.../.../.../.../.../..."
    ]
   },
   {
@@ -720,19 +823,27 @@
     4
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c",
-    "k=#d8d0b8",
-    "r=#e0452f"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "A=#e6c581",
+    "C=#3b534d",
+    "D=#996457",
+    "E=#602d35",
+    "X=#572f43",
+    "Z=#f3eabc",
+    "c=#647b52",
+    "k=#d7b48a",
+    "r=#ff9e51"
    ],
    "layers": [
-    "CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCkkkkCC",
-    "CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC",
-    "cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc",
-    "cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc",
-    "cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/crrccrrc",
-    "cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc/cccccccc",
-    "cccccccc/cccccccc/cccccccc/kcccccck/kcccccck/cccccccc/cccccccc/cccccccc"
+    "C9CCCC9C/CCCCCCCC/CCCCCCCC/9CCCCCCC/CC9CCCCC/CCCCCCCC/CCC99CCC/9kEAAEk9",
+    "C9CCCC9C/CCCCCCCC/CCCCCCCC/9CCCCCCC/CCCCCCCC/CCCCCCCC/CCCCCCCC/99kEEkC9",
+    "c8cccc8c/cccccccc/cccccccc/8ccccccc/cccccccc/cccccccc/cccccccc/897cC7C8",
+    "c8cccc8c/cccccccc/cccccccc/8ccccccc/cccccccc/cccccccc/cccccccc/8rZ99Zr8",
+    "c8cccc8c/cccccccc/cccccccc/8ccccccc/cccccccc/cccccccc/cccccccc/9XC999X9",
+    "c8cccc8c/cccccccc/cccccccc/DccccccD/DccccccD/cccccccc/cccccccc/897cc7C8",
+    "c8cccc8c/cccccccc/cccccccc/Acccccck/kc8ccccA/cccccccc/ccc88ccc/988888c9"
    ]
   },
   {
@@ -743,19 +854,24 @@
     3
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "J=#546c82",
+    "X=#572f43",
+    "c=#647b52"
    ],
    "layers": [
-    "CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC",
-    "CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCC",
-    "CCCCCCCCCCC/CCCCCCCCCCC/ccccccccccc/ccccccccccc/ccccccccccc/ccccccccccc",
-    "CCCCCCCCCCC/CCCCCCCCCCC/ccccccccccc/ccccccccccc/ccccccccccc/ccccccccccc",
-    "CCCCCCCCCCC/CCCCCCCCCCC/ccccccccccc/ccccccccccc/ccccccccccc/ccccccccccc",
-    "CCCCCCCCCCC/CCCCCCCCCCC/ccccccccccc/ccccccccccc/ccccccccccc/ccccccccccc",
-    "CCCCCCCCCCC/CCCCCCCCCCC/ccccccccccc/ccccccccccc/ccccccccccc/ccccccccccc",
-    "CCCCCCCCCCC/CCCCCCCCCCC/ccccccccccc/ccccccccccc/ccccccccccc/ccccccccccc",
-    "CCCCCCCCCCC/CCCCCCCCCCC/ccccccccccc/ccccccccccc/ccccccccccc/ccccccccccc"
+    "C9CCCC9CCCC/CCCCCCCC9C9/CCCCCCCC9CC/9CCCCCCCC9C/CC9CCCCCCC9/C999999999C",
+    "C9CCCC9CCCC/CCCCCCCCCC9/CCCCCCCCCCC/9CCCCCCCCCC/CCCCCCCCCC9/99X9C9C9X99",
+    "C9CC9C99CCC/CCCCCCCCCC9/ccccccccccc/8cccccccccc/cccccccccc8/CC8C9X9C8CC",
+    "C9C9CC9CCCC/CCCCCCCCCC9/ccccccccccc/8cccccccccc/cccccccccc8/8cCC7C7CCc8",
+    "C9CCCJ9CCCC/CCCCCCCCCC9/ccccccccccc/8cccccccccc/cccccccccc8/C7C8c8c8C7C",
+    "C9CC9C99CCC/CCCCCCCCCC9/ccccccccccc/8cccccccccc/cccccccccc8/c8C7cCc7C8c",
+    "C9C9CC9CCCC/CCCCCCCCCC9/ccccccccccc/8cccccccccc/cccccccccc8/C7cC8C8Cc7C",
+    "C9CCCJ9CCCC/CCCCCCCCCC9/ccccccccccc/8cccccccccc/cccccccccc8/8c77C9C77c8",
+    "C9CCCC9CCCC/CCCCCCCC9C9/cccccccc8cc/8cccccccc8c/cc8ccccccc8/887c999c788"
    ]
   },
   {
@@ -766,16 +882,19 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "cccC/cccC/cccC/cccC",
-    "cccC/cccC/cccC/cccC",
-    "cccC/cccC/cccC/cccC",
-    "cccC/cccC/cccC/cccC",
-    "cccC/cccC/cccC/cccC",
-    "cccC/cccC/cccC/cccC"
+    "c8cC/cccC/cccC/9C89",
+    "c8cC/cccC/cccC/98C9",
+    "c8cC/cccC/cccC/9c7C",
+    "c8cC/cccC/cccC/8c8C",
+    "c8cC/cccC/cccC/877C",
+    "c8cC/cccC/cccC/8c78"
    ]
   },
   {
@@ -786,16 +905,19 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "Cccc/Cccc/Cccc/Cccc",
-    "Cccc/Cccc/Cccc/Cccc",
-    "Cccc/Cccc/Cccc/Cccc",
-    "Cccc/Cccc/Cccc/Cccc",
-    "Cccc/Cccc/Cccc/Cccc",
-    "Cccc/Cccc/Cccc/Cccc"
+    "Cc8c/Cccc/Cccc/98C9",
+    "Cc8c/Cccc/Cccc/9C89",
+    "Cc8c/Cccc/Cccc/C7c9",
+    "Cc8c/Cccc/Cccc/C8c8",
+    "Cc8c/Cccc/Cccc/C778",
+    "Cc8c/Cccc/Cccc/87c8"
    ]
   },
   {
@@ -806,15 +928,18 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "CCCC/CCCC/CCCC/CCCC",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc"
+    "C9CC/CCCC/CCCC/9C99",
+    "c8cc/cccc/cccc/8C8C",
+    "c8cc/cccc/cccc/97c8",
+    "c8cc/cccc/cccc/7cC8",
+    "c8cc/cccc/cccc/8cc7"
    ]
   },
   {
@@ -825,15 +950,18 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "CCCC/CCCC/CCCC/CCCC",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc"
+    "CC9C/CCCC/CCCC/99C9",
+    "cc8c/cccc/cccc/C8C8",
+    "cc8c/cccc/cccc/8c79",
+    "cc8c/cccc/cccc/8Cc7",
+    "cc8c/cccc/cccc/7cc8"
    ]
   },
   {
@@ -844,13 +972,16 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "k=#d8d0b8"
+    "8=#485f53",
+    "9=#233f3d",
+    "A=#e6c581",
+    "C=#3b534d",
+    "k=#d7b48a"
    ],
    "layers": [
-    "CCCC/CCCC/CCCC/kkkk",
-    "CCCC/CCCC/CCCC/CCCC",
-    "CCCC/CCCC/CCCC/CCCC"
+    "C9CC/CCCC/CCCC/AkAk",
+    "C9CC/CCCC/CCCC/98C9",
+    "C9CC/CCCC/CCCC/9C8C"
    ]
   },
   {
@@ -861,13 +992,16 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "k=#d8d0b8"
+    "8=#485f53",
+    "9=#233f3d",
+    "A=#e6c581",
+    "C=#3b534d",
+    "k=#d7b48a"
    ],
    "layers": [
-    "CCCC/CCCC/CCCC/kkkk",
-    "CCCC/CCCC/CCCC/CCCC",
-    "CCCC/CCCC/CCCC/CCCC"
+    "CC9C/CCCC/CCCC/kAkA",
+    "CC9C/CCCC/CCCC/9C89",
+    "CC9C/CCCC/CCCC/C8C9"
    ]
   },
   {
@@ -878,15 +1012,18 @@
     2.5
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc"
+    "C9CCC/ccccc/ccccc/8cccc/9C9C9",
+    "C9CCC/ccccc/ccccc/8cccc/9C8C9",
+    "C9CCC/ccccc/ccccc/8cccc/8c978",
+    "C9CCC/ccccc/ccccc/8cccc/Cc7cC",
+    "C9CCC/ccccc/ccccc/8cccc/8c7c8"
    ]
   },
   {
@@ -897,15 +1034,18 @@
     2.5
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc",
-    "CCCCC/ccccc/ccccc/ccccc/ccccc"
+    "CCC9C/ccccc/ccccc/cccc8/9C9C9",
+    "CCC9C/ccccc/ccccc/cccc8/9C8C9",
+    "CCC9C/ccccc/ccccc/cccc8/879c8",
+    "CCC9C/ccccc/ccccc/cccc8/Cc7cC",
+    "CCC9C/ccccc/ccccc/cccc8/8c7c8"
    ]
   },
   {
@@ -916,15 +1056,18 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "CCCC/CCCC/CCCC/CCCC",
-    "CCCC/CCCC/CCCC/CCCC",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc"
+    "C9CC/CCCC/CCCC/9999",
+    "C9CC/CCCC/CCCC/9C89",
+    "c8cc/cccc/cccc/8c7C",
+    "c8cc/cccc/cccc/7cC8",
+    "c8cc/cccc/cccc/8cc7"
    ]
   },
   {
@@ -935,15 +1078,18 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "c=#5f7a4c"
+    "7=#abc284",
+    "8=#485f53",
+    "9=#233f3d",
+    "C=#3b534d",
+    "c=#647b52"
    ],
    "layers": [
-    "CCCC/CCCC/CCCC/CCCC",
-    "CCCC/CCCC/CCCC/CCCC",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc",
-    "cccc/cccc/cccc/cccc"
+    "CC9C/CCCC/CCCC/9999",
+    "CC9C/CCCC/CCCC/98C9",
+    "cc8c/cccc/cccc/C7c8",
+    "cc8c/cccc/cccc/8Cc7",
+    "cc8c/cccc/cccc/7cc8"
    ]
   },
   {
@@ -954,12 +1100,15 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "k=#d8d0b8"
+    "8=#485f53",
+    "9=#233f3d",
+    "A=#e6c581",
+    "C=#3b534d",
+    "k=#d7b48a"
    ],
    "layers": [
-    "CCCCC/CCCCC/CCCCC/CCCCC/CCCCC/kkkkk",
-    "CCCCC/CCCCC/CCCCC/CCCCC/CCCCC/CCCCC"
+    "C9CCC/CCCCC/CCCCC/9CCCC/CC9CC/AkAkA",
+    "C9CCC/CCCCC/CCCCC/9CCCC/CC9CC/C898C"
    ]
   },
   {
@@ -970,12 +1119,48 @@
     2
    ],
    "palette": [
-    "C=#435936",
-    "k=#d8d0b8"
+    "8=#485f53",
+    "9=#233f3d",
+    "A=#e6c581",
+    "C=#3b534d",
+    "k=#d7b48a"
    ],
    "layers": [
-    "CCCCC/CCCCC/CCCCC/CCCCC/CCCCC/kkkkk",
-    "CCCCC/CCCCC/CCCCC/CCCCC/CCCCC/CCCCC"
+    "CCC9C/CCCCC/CCCCC/CCCC9/CC9CC/AkAkA",
+    "CCC9C/CCCCC/CCCCC/CCCC9/CC9CC/C898C"
+   ]
+  },
+  {
+   "id": "helm_expedition",
+   "pivot": [
+    3.5,
+    0,
+    3.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "2=#cc886e",
+    "6=#aa7354",
+    "I=#414353",
+    "J=#546c82",
+    "O=#e7ce87",
+    "S=#ad6d57",
+    "U=#c0d5bd",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "i=#758794",
+    "m=#adc2cd",
+    "s=#dca580"
+   ],
+   "layers": [
+    "VVhhhhV/VhhhhhV/hsssssh/SsssssS/SsssssS/SsssssS/SSSSSSS",
+    "VVhhhhV/hhhhhhh/hsssssh/2sssss2/sssssss/SsssssS/SS2s2SS",
+    "VVhhhhV/hhhhhhh/hsssssh/IsssssI/IsssssI/IsssssI/Is2s2sI",
+    "VVhhhhV/hhhhhhh/hhhhhhh/IsssssI/IsssssI/IsssssI/Ise1esI",
+    "JJiJiiJ/ihhhhhi/ihhhhhi/IsssssI/IsssssI/IsssssI/I6IOI6I",
+    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/iUmOmUi",
+    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/IiUmUiI"
    ]
   }
  ],
@@ -3847,6 +4032,15 @@
   }
  ],
  "items": [
+  {
+   "id": "helmet",
+   "parts": [
+    {
+     "part": "head",
+     "model": "helm_expedition"
+    }
+   ]
+  },
   {
    "id": "boots_leather",
    "parts": [
