@@ -118,6 +118,10 @@ assert.match(feel, /StaticVoidShots\.CreateShotFor = feel\.CreateCrescent;/, 'th
 assert.match(feel, /row\.kind != StaticVoidCrescentView\.Kind/, 'only melee crescents draw as the swipe')
 assert(!/DrawTrail/.test(feel), 'a second swipe is still drawn from the swing row')
 assert.match(feel, /float radius = new Vector2\(offset\.x, offset\.z\)\.magnitude;/, 'the swipe sits where the crescent has flown')
+// A genuine short contact (under 0.3 cells) still draws, as a close smear at
+// the contact (tools/controls/crescent-check.sh checks the shape).
+assert.match(feel, /PrototypeNightCrescentShape\.At\(radius, arc\)/, 'short contacts draw as a close smear')
+assert(!/NearestRadius/.test(feel), 'close crescents are still hidden')
 assert.match(read('Assets/Scripts/PrototypeNightCrescentShot.cs'), /IStaticVoidShotView[\s\S]*feel\.DrawCrescent\(this, row, from, at, along, flying, seconds\)/)
 assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/)
 assert.match(feel, /SwipeFlashSeconds = \.18f;/)

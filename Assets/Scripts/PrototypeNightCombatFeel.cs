@@ -507,8 +507,8 @@ namespace PrototypeNight
         static readonly Color TrailCore = new Color(1f, 1f, .94f);
         Material swipeMaterial;
         const int TrailSegments = 24;
-        // Closer than this the crescent would draw inside the swinger's head.
-        const float NearestRadius = .3f;
+        // A close smear sits this far under the eyes, so it shows in view.
+        const float CloseSmearBelowEye = .12f;
 
         // StaticVoidShots.CreateShotFor: a melee crescent draws as this
         // game's swipe; anything else keeps the engine's look.
@@ -552,8 +552,9 @@ namespace PrototypeNight
             }
             var offset = at - from;
             float radius = new Vector2(offset.x, offset.z).magnitude;
-            shot.shown.enabled = fade > 0 && radius >= NearestRadius;
-            if (!shot.shown.enabled) return;
+            // A short real contact (a point-blank hit) still draws, as a
+            // close smear at the contact itself (PrototypeNightCrescentShape).
+            float arc = 60;
 
             var forward = new Vector3(along.x, 0, along.z);
             if (forward.sqrMagnitude < 1e-8f) forward = Vector3.forward;
@@ -561,7 +562,6 @@ namespace PrototypeNight
             var right = new Vector3(forward.z, 0, -forward.x);
             // Its swing is the owner's latest swing row, written as it left;
             // the swing's trail, once confirmed, has the weapon's size.
-            float arc = 60;
             bool rightToLeft = true;
             Trail t = null;
             foreach (var w in session?.Swings ?? Array.Empty<StaticVoidSwing>())
@@ -572,11 +572,14 @@ namespace PrototypeNight
                     t = TrailOf(w.identity, w.seq);
                     break;
                 }
+            var shape = PrototypeNightCrescentShape.At(radius, arc);
+            shot.shown.enabled = fade > 0 && shape.visible;
+            if (!shot.shown.enabled) return;
             // The swinger's feet where it left: the crescent leaves at chest height.
             var feet = from - Vector3.up * Chest;
             float opacity = Mathf.SmoothStep(0, 1, Mathf.Clamp01(fade * 1.50f));
-            float thickness = t != null && t.smearLength > 0
-                ? Mathf.Lerp(.25f, .41f, Mathf.Clamp01(t.smearLength)) : .32f;
+            float thickness = (t != null && t.smearLength > 0
+                ? Mathf.Lerp(.25f, .41f, Mathf.Clamp01(t.smearLength)) : .32f) * shape.thicknessScale;
             float swordTip = t?.smearSwordTip ?? .32f;
 
             var vertices = new List<Vector3>((TrailSegments + 1) * 3);
@@ -588,9 +591,10 @@ namespace PrototypeNight
                 // Face the player with a curved, upright ribbon rather than a
                 // flat ring that reads edge-on.
                 float u = i / (float)TrailSegments;
-                float p = arc * u, phase = u;
+                float p = Mathf.Lerp(shape.firstAngle, shape.lastAngle, u), phase = p / arc;
                 var dir = Direction(forward, right, AngleAt(rightToLeft, arc, p));
                 float tipHeight = CutGripHeight(phase) + swordTip * Mathf.Sin(CutPitch(phase) * Mathf.Deg2Rad);
+                tipHeight = Mathf.Lerp(tipHeight, EyeHeight - CloseSmearBelowEye, shape.lift);
                 float taper = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * u)), .65f);
                 float half = thickness * .5f * taper;
                 var center = feet + dir * radius + Vector3.up * tipHeight;
