@@ -33,7 +33,7 @@ node "$game/server/combat.test.cjs" "$work/engine"
 node "$game/server/guard.test.cjs" "$work/engine"
 # Sprinting with these rules: how fast, and nothing attacks during it or just after.
 node "$game/server/sprint.test.cjs" "$work/engine"
-# Wallrunning with these rules: how long players can, beside the tower's own walls, and that no NPC does.
+# Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that no NPC does.
 node "$game/server/wallrun.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 node "$game/server/climb.test.cjs" "$work/engine"

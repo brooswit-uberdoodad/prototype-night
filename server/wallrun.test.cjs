@@ -4,7 +4,9 @@
 // catalog, for the wallrun John asked for (wallrun in rules.ts): beside a plain
 // outer wall of the tower a held jump goes higher and comes down slower for the
 // seconds the rules give, letting go stops the count, only landing gives the
-// time back, and it is no way up a tall wall. Nobody in the world pack has any.
+// time back, and it is no way up a tall wall. Let go on the way out from it, and
+// a second of the time goes on a leap (walljump there). Nobody in the world pack
+// has any.
 // The engine's own wallrun.test.cjs covers the rest, NPCs that do included.
 // The checkout needs network/world/node_modules (ci/engine.sh).
 'use strict'
@@ -32,6 +34,9 @@ const {api, client, db, rules, survey, walk} = require(path.join(world, 'test-mo
 const {JUMP, HOLD, TICK_MICROS, TICK_SECONDS, cellOf} = walk
 const seconds = rules.wallrun.playerSeconds, all = Math.round(seconds / TICK_SECONDS)
 assert.deepEqual([...api.wallrunRulesView({db})].map(r => r.seconds), [seconds], 'every client is told the seconds')
+const leap = rules.wallrun.walljump, SECOND = Math.round(1 / TICK_SECONDS)
+assert.deepEqual([...api.walljumpRulesView({db})].map(({up, out, push, grace}) => ({up, out, push, grace})),
+  [{...leap, push:Math.round(leap.push / TICK_SECONDS), grace:Math.round(leap.grace / TICK_SECONDS)}], 'and the numbers of a leap, its times in ticks')
 
 // Nobody the pack puts in the world has any: that is theirs to be given there.
 const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
@@ -67,9 +72,9 @@ const plain = x => {
 const wall = Array.from({length:r.maxX - r.minX - 1}, (_, i) => r.minX + 1 + i).find(plain)
 assert(wall !== undefined, 'the tower has a plain outer wall')
 
-const tick = act => {
+const tick = (act, mz = -1000) => {
   p.timestamp.microsSinceUnixEpoch = clock += TICK_MICROS
-  api.stepIntent(p, {sequence:++sequence, mx:0, mz:-1000, act})
+  api.stepIntent(p, {sequence:++sequence, mx:0, mz, act})
   return at()
 }
 // Put them on the ground in front of it, with the land about it streamed in.
@@ -126,4 +131,27 @@ const through = fall(() => true), feathered = fall(n => n % 4 < 2)
 assert.equal(through.last, all, 'all of it is used: ' + JSON.stringify(through))
 assert(feathered.rests > 5 && feathered.last > 0, 'feathered: ' + JSON.stringify(feathered))
 
-console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a held jump beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)}, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back`)
+// A leap: against the wall with so much of the time used, then let go.
+const off = (spent, mz) => {
+  stand()
+  db.motion.identity.update({...at(), y:floor + 5, vy:-1})
+  while (used() < spent) { if (at().y < floor + 4) db.motion.identity.update({...at(), y:floor + 5}); tick(HOLD) }
+  assert.equal(used(), spent)
+  const from = at(), first = tick(0, mz), cost = used() - spent
+  let last = first, high = first.y, out = first.z
+  for (let i = 1; i < Math.round(leap.push / TICK_SECONDS); i++) { last = tick(0, 0); out = last.z }
+  while (at().vy > 0) high = Math.max(high, tick(0, 0).y)
+  const after = used()
+  return {cost, up:high - from.y, out:out - from.z, more:after - spent - cost}
+}
+const away = off(10, 1000)
+assert.equal(away.cost, SECOND, 'a leap costs one second: ' + JSON.stringify(away))
+assert.equal(away.more, 0, 'once')
+assert(Math.abs(away.out - leap.out * leap.push) < .05 && away.up > 1, 'up and out: ' + JSON.stringify(away))
+assert.equal(off(all - SECOND - 1, 1000).cost, SECOND, 'with just over a second left')
+for (const [why, spent, mz] of [['toward the wall', 10, -1000], ['standing still', 10, 0], ['with exactly a second left', all - SECOND, 1000]]) {
+  const none = off(spent, mz)
+  assert(none.cost === 0 && none.up <= 0, `no leap ${why}: ${JSON.stringify(none)}`)
+}
+
+console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a held jump beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)}, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; a leap off it goes ${away.up.toFixed(2)} up and ${away.out.toFixed(2)} out for one second of more than one`)
