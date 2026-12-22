@@ -13,13 +13,17 @@
 //   3. A player walks from the road into a finished hall, up its stairs to a
 //      room on the second floor and out again, with a player's own input.
 //   4. The gate and the wall by it: through on foot, and up to the wall walk.
-//   5. The sawmill, the smithy, the stable, the watchtower and the chapel: once they stand, workers put their wood down
+//   5. The sawmill, the smithy, the stable, the watchtower, the chapel and the sigil spire: once they stand, workers put their wood down
 //      in the mill, archers can be trained, and the smith makes a piece the town
 //      pays for that one of its own soldiers walks in and takes; a player can
-//      walk round inside all five, riders come from the stable, archers keep
+//      walk round inside all six, riders come from the stable, archers keep
 //      watch from the top of the tower, and a healer trained at the chapel waits
 //      in its ward, walks to somebody hurt and mends them with a shot of their
-//      own, the same shot a player sends with a staff.
+//      own, the same shot a player sends with a staff. The spire goes up after
+//      the first stretch of wall with its gate and before the rest of the ring;
+//      a caster trained there waits in the study two floors up, comes down on
+//      foot when the rival raids and hurts them with bolts that burst, the same
+//      as a player's with a wand.
 //   6. A town's own soldiers trade up: a fighter and an archer walk to better
 //      gear, take it, fight with it and leave the piece it replaced, once, for a
 //      player to pick up. A second sword like theirs moves nobody.
@@ -178,6 +182,7 @@ const meet = () => {
     assert(unitOf(f).gear.map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
     if (f.unit.endsWith('-archer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'mill' && w.finished), 'bowyers need the sawmill')
     if (f.unit.endsWith('-healer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'temple' && w.finished), 'healers come from the chapel')
+    if (f.unit.endsWith('-caster')) assert(works(f.town.split('/')[1]).some(w => w.name === 'arcane' && w.finished), 'casters come from the spire')
     if (f.unit.endsWith('-rider')) assert(works(f.town.split('/')[1]).some(w => w.name === 'stable' && w.finished), 'riders come from the stable')
   }
 }
@@ -251,8 +256,8 @@ const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({..
 }
 
 // ---- 4. The gate ----
-// What happens at the mill, the smithy, the stable, the tower and the chapel meanwhile, for part 5.
-const mended = {shots:new Map()}
+// What happens at the mill, the smithy, the stable, the tower, the chapel and the spire meanwhile, for part 5.
+const mended = {shots:new Map()}, spire = {}, begun = w => [...db.townBlocks.iter()].some(b => b.work === w.key && /[^0]/.test(b.state))
 const trade = {loads:0, made:new Map(), taken:new Set(), watch:new Set()}, held = key => carried(key).find(i => i.slot === 'kit0.mainHand')
 const roomOf = (w, name) => JSON.parse(db.townPlan.key.find(w.key).spots).find(s => s.name.includes(name))
 let wooden = new Map(), pieces = new Set([...db.item.iter()].map(i => i.id))
@@ -264,6 +269,7 @@ function trades() {
   }
   wooden = now
   if (ticks % 20) return
+  if (!spire.after && works('ember').some(w => w.name === 'arcane' && begun(w))) { const ring = works('ember').filter(w => w.name === 'ring'); spire.after = {stood:ring.filter(w => w.finished).length, begun:ring.filter(begun).length} }
   meet()
   for (const f of folk('ember')) if (f.job === 'watch' && db.npcBody.key.find(f.key).y > base + 2 * def.tilesets.town.storeyHeight) { assert(f.unit === 'ember-archer', f.unit + ' keeps no watch'); trade.watch.add(f.key) }
   for (const i of db.item.iter()) if (!pieces.has(i.id)) {
@@ -274,13 +280,13 @@ function trades() {
 }
 {
   // Its people finish it, with all it takes in stock and no war on, so fast. On
-  // the way the sawmill, the smithy, the stable, the watchtower and the chapel go up (part 5 goes in); wood is short from
+  // the way the sawmill, the smithy, the stable, the watchtower, the chapel, the first wall and the spire go up (part 5 goes in); wood is short from
   // when the mill stands until the first load is brought to it.
   // A soldier falls every now and then once it does, so there is food for an archer, and for a rider once the stable
-  // stands and a healer once the chapel does.
-  for (let m = 0; m < 60 && !(kitted.has('ember-archer') && kitted.has('ember-rider') && kitted.has('ember-healer') && trade.watch.size && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
+  // stands, a healer once the chapel does and a caster once the spire does.
+  for (let m = 0; m < 80 && !(['archer', 'rider', 'healer', 'caster'].every(u => kitted.has('ember-' + u)) && trade.watch.size && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
     const milled = works('ember').some(w => w.name === 'mill' && w.finished), short = milled && !trade.loads
-    const wanted = milled && !kitted.has('ember-archer') || [['stable', 'rider'], ['temple', 'healer']].some(([at, unit]) => works('ember').some(w => w.name === at && w.finished) && !kitted.has('ember-' + unit))
+    const wanted = milled && !kitted.has('ember-archer') || [['stable', 'rider'], ['temple', 'healer'], ['arcane', 'caster']].some(([at, unit]) => works('ember').some(w => w.name === at && w.finished) && !kitted.has('ember-' + unit))
     const old = wanted && folk('ember').find(f => f.unit === 'ember-fighter')
     if (old) db.npc.key.update({...db.npc.key.find(old.key), health:0})
     for (const n of NAMES) db.town.key.update({...town(n), gold:5000, wood:short ? 0 : 5000, warGold:1000, warWood:1000, raidAt:clock + 3_600_000_000n, raidUntil:0n})
@@ -301,6 +307,23 @@ function trades() {
     })
     assert.equal(db.npc.key.find(hurt).health, whole, 'the hurt fighter is whole again'); assert(mended.shots.size >= whole - 1, 'one health a shot')
     assert(!folk('tide').some(f => db.npc.key.find(f.key).health > unitOf(f).health)) }
+  // A caster waits in the study two floors up until Tidewatch raids, then goes down on foot and hurts a raider with their own bolts: see part 5.
+  { const arcane = works('ember').find(w => w.name === 'arcane'), study = roomOf(arcane, 'study'), body = key => db.npcBody.key.find(key), up = 2 * def.tilesets.town.storeyHeight
+    const waits = () => folk('ember').find(f => f.unit === 'ember-caster' && Math.hypot(body(f.key).x - study.x, body(f.key).z - study.z) < 4 && Math.abs(body(f.key).y - study.y) < 1)
+    assert(study.y >= base + up, 'the study is on the third floor')
+    for (let s = 0; s < 180 && !waits(); s++) run(1, trades)
+    const caster = waits(); assert(caster, 'a caster waits in the study'); let last = {...body(caster.key)}, gone = false
+    db.town.key.update({...town('tide'), raidAt:clock, raidUntil:0n}); spire.shots = new Map(); spire.hurt = 0
+    const hit = p => p.hits > 0
+    for (let s = 0; s < 420 && !(spire.hurt && gone); s++) run(1, () => {
+      trades(); const at = body(caster.key)
+      if (at && db.npc.key.find(caster.key)?.health) { assert(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < 1.2, 'it goes on foot'); last = {...at}; if (at.y < base + 1) gone = true }
+      for (const p of db.projectile.iter()) if (p.kind === 'arcane') {
+        const who = db.shotBy.id.find(p.id)?.who; if (!spire.shots.has(p.id)) assert(who?.startsWith('npc:' + room + '/town:ember') || who?.startsWith('npc:' + room + '/town:tide'), "by a town's own")
+        if (!spire.shots.has(p.id) || hit(p) && !hit(spire.shots.get(p.id))) { spire.shots.set(p.id, {...p, ember:who?.includes('town:ember') ?? spire.shots.get(p.id).ember}); if (hit(p) && spire.shots.get(p.id).ember) spire.hurt++ }
+      }
+    })
+    assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt a raider: ' + spire.shots.size + ' shots') }
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
     .find(g => blocksOf(gate.key).some(q => Math.abs(q.x - (g.in.x + g.out.x) / 2) < 8 && Math.abs(q.z - (g.in.z + g.out.z) / 2) < 8))
@@ -313,18 +336,20 @@ function trades() {
   notes.push(`through the gate, and up to its wall walk (${top.length} cells) by ${[...new Set(way.map(l => l.move))].join(' and ')}`)
 }
 
-// ---- 5. The sawmill, the smithy, the stable, the watchtower and the chapel ----
+// ---- 5. The sawmill, the smithy, the stable, the watchtower, the chapel and the spire ----
 {
-  const forges = def.buildings.smith.forges, mill = works('ember').find(w => w.name === 'mill'), smith = works('ember').find(w => w.name === 'smith'), stable = works('ember').find(w => w.name === 'stable'), tower = works('ember').find(w => w.name === 'tower'), temple = works('ember').find(w => w.name === 'temple')
-  assert(mill?.finished && smith?.finished && stable?.finished && tower?.finished && temple?.finished, 'all five stand')
+  const forges = def.buildings.smith.forges, mill = works('ember').find(w => w.name === 'mill'), smith = works('ember').find(w => w.name === 'smith'), stable = works('ember').find(w => w.name === 'stable'), tower = works('ember').find(w => w.name === 'tower'), temple = works('ember').find(w => w.name === 'temple'), arcane = works('ember').find(w => w.name === 'arcane')
+  assert(arcane?.finished && mill?.finished && smith?.finished && stable?.finished && tower?.finished && temple?.finished, 'all six stand')
   assert(trade.loads > 0, 'wood is put down in the mill')
   assert(kitted.has('ember-archer'), 'archers train once the mill stands')
   assert(kitted.has('ember-rider'), 'and riders once the stable does')
   assert(trade.made.size && [...trade.made.values()].every(d => forges.some(p => p.item === d)), 'the smith makes what the data lists: ' + [...trade.made.values()])
   assert(trade.taken.size, 'and one of its own soldiers comes in and takes it up')
   assert(trade.watch.size, 'an archer keeps watch from the top of the tower')
+  const first = def.order.slice(0, def.order.indexOf('arcane')).filter(n => n === 'ring').length
+  assert(first >= 4, 'a stretch of wall and its gate come before the spire'); assert.deepEqual(spire.after, {stood:first, begun:first}, 'the spire went up right after the first wall, before the rest of it')
   const sizes = []
-  for (const [w, names] of [[mill, ['stores', 'saws']], [smith, ['forge', 'armory']], [stable, ['stalls', 'tack']], [tower, ['armory', 'lookout']], [temple, ['altar', 'ward', 'scriptorium']]]) {
+  for (const [w, names] of [[mill, ['stores', 'saws']], [smith, ['forge', 'armory']], [stable, ['stalls', 'tack']], [tower, ['armory', 'lookout']], [temple, ['altar', 'ward', 'scriptorium']], [arcane, ['stillroom', 'library', 'study']]]) {
     const f = sites[0].plan.works[w.index].front, step = {x:site.x + f.x, z:site.z + f.z, y:base}
     a = visit(a, step.x, step.z, base); run(0.2, () => {}, false)
     const s = scene(), open = flood({columns:s.columns, solid:s.solid}, at(a), {inside:(x, z) => Math.abs(x - step.x) < 30 && Math.abs(z - step.z) < 30}).filter(c => inside(w, c) && c.y < base + 1)
@@ -332,15 +357,20 @@ function trades() {
     for (const n of names) walkTo(a, roomOf(w, n), `the ${w.name}'s ${n}`)
     walkTo(a, step, 'out again')
   }
-  // A staff on the ground, as a fallen healer's lies there: the same shot from a player, who has no side and so nobody to mend.
-  const staff = db.item.insert({id:0n, roomId:room, def:'staff', owner:'', slot:'', scope:room, x:me(a).x, z:me(a).z}); api.pickUp(a, {itemId:staff.id})
-  api.moveItem(a, {itemId:staff.id, to:'kit0.mainHand'}); api.setDrawn(a, {drawn:true}); run(1, () => {}, false)
-  const had = new Set([...db.projectile.iter()].map(p => p.id)); api.shootIntent(a, {sequence:me(a).actionSeq + 1, ax:0, ay:500_000, az:-866_025})
-  const mine = [...db.projectile.iter()].find(p => !had.has(p.id)), theirs = [...mended.shots.values()][0], speed = p => Math.round(Math.hypot(p.vx, p.vy, p.vz))
-  assert(mine, "a player's staff shoots"); assert.deepEqual([mine.kind, speed(mine), mine.gravity], ['mend', speed(theirs), theirs.gravity], 'the same shot as a healer\'s')
-  assert.equal(text(api.projectilesInMyRoom(a)), text(api.projectilesInMyRoom(b)), 'told to both players'); run(5, () => {}, false); api.dropItem(a, {itemId:staff.id})
+  // A staff or a wand on the ground, as a fallen healer's or caster's lies there: the same shot from a player, who has no side and so nobody to mend.
+  const same = (def, theirs) => {
+    const it = db.item.insert({id:0n, roomId:room, def, owner:'', slot:'', scope:room, x:me(a).x, z:me(a).z}); api.pickUp(a, {itemId:it.id})
+    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); api.setDrawn(a, {drawn:true}); run(1, () => {}, false)
+    const had = new Set([...db.projectile.iter()].map(p => p.id)); api.shootIntent(a, {sequence:me(a).actionSeq + 1, ax:0, ay:500_000, az:-866_025})
+    const mine = [...db.projectile.iter()].find(p => !had.has(p.id)), speed = p => Math.round(Math.hypot(p.vx, p.vy, p.vz))
+    assert(mine, `a player's ${def} shoots`); assert.deepEqual([mine.kind, speed(mine), mine.gravity], [theirs.kind, speed(theirs), theirs.gravity], `the ${def}'s shot is the same as a townsman's`)
+    assert.equal(text(api.projectilesInMyRoom(a)), text(api.projectilesInMyRoom(b)), 'told to both players'); run(5, () => {}, false); api.dropItem(a, {itemId:it.id})
+  }
+  const bolt = [...spire.shots.values()].find(p => p.ember); assert.equal(bolt.kind, 'arcane')
+  same('staff', [...mended.shots.values()][0]); same('wand', bolt)
   notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind, and a player's staff sends the same one`)
-  notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower; a player walked all five, up to the lookout and the chapel's scriptorium (${sizes.join(', ')} open cells)`)
+  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot and ${spire.hurt} of the town's bolts hurt raiders (${spire.shots.size} sent), and a player's wand sends the same one`)
+  notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
 }
 
 // ---- 6. Trading up ----

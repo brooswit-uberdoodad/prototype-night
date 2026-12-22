@@ -948,6 +948,49 @@
    ]
   },
   {
+   "id": "wand",
+   "pivot": [
+    3.5,
+    9,
+    1.5
+   ],
+   "palette": [
+    "C=#e6ccff",
+    "L=#6b3a4a",
+    "W=#5a4560",
+    "c=#8a55d6",
+    "g=#8f7bb0",
+    "w=#3b2d3f"
+   ],
+   "layers": [
+    "......./...g.../.......",
+    "......./...w.../.......",
+    "......./...w.../.......",
+    "......./...w.../.......",
+    "......./...w.../.......",
+    "......./..ggg../.......",
+    "......./...L.../.......",
+    "......./...L.../.......",
+    "......./...L.../.......",
+    "......./...L.../.......",
+    "......./...L.../.......",
+    "......./...L.../.......",
+    "......./..ggg../.......",
+    "......./...w.../.......",
+    "......./...w.../.......",
+    "......./..www../.......",
+    "......./.wwwww./.......",
+    "......./.w.c.w./.......",
+    "...c.../.wcccww/...c...",
+    "...c.../wwccc.w/...c...",
+    "...C.../w.cCcWw/...C...",
+    "...C.../w.cCcW./...C...",
+    "......./wW.c.../.......",
+    "......./.W.c.../.......",
+    "......./.W...../......."
+   ]
+  },
+  {
    "id": "creature_head",
    "pivot": [
     4,
@@ -9853,6 +9896,14 @@
    "pose": "bowReady"
   },
   {
+   "id": "wand",
+   "held": "wand",
+   "grip": 2,
+   "socket": "bow.l",
+   "holster": "back",
+   "pose": "bowReady"
+  },
+  {
    "id": "ember_coat",
    "parts": [
     {
@@ -10059,6 +10110,17 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-caster",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "wand",
+   "grip": 2,
+   "drawn": true
+  },
+  {
    "kind": "npc:tide-worker",
    "rig": "tide_worker",
    "worn": [
@@ -10109,6 +10171,17 @@
     "boots_leather"
    ],
    "mainHand": "staff",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-caster",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "wand",
    "grip": 2,
    "drawn": true
   }

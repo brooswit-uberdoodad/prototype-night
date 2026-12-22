@@ -208,6 +208,21 @@ staff.fill('c',x0=3,x1=3,y0=26,y1=27)
 staff.fill('C',x0=3,x1=3,y0=26,y1=26,z0=2,z1=2)
 staff.dye = {'c':'#4fbfa0','C':'#d5ffdf','g':'#d8ab67','I':'#434d57','w':'#a67349','W':'#715037','L':'#503938','l':'#79544b'}
 
+# The weavers' wand: shorter than the staff and dark all over, a crooked
+# blackwood rod whose fork closes round a violet crystal. PLACEHOLDER look.
+wand = add(Model('wand', 7, 25, 3, [3.5, 9, 1.5]))
+wand.fill('w', x0=3,x1=3,y0=1,y1=15,z0=1,z1=1)
+wand.fill('g', x0=3,x1=3,y0=0,y1=0,z0=1,z1=1)
+wand.fill('L', x0=3,x1=3,y0=6,y1=11,z0=1,z1=1)
+for y in (5,12): wand.fill('g', x0=2,x1=4,y0=y,y1=y,z0=1,z1=1)
+wand.fill('w', x0=2,x1=4,y0=15,y1=16,z0=1,z1=1)
+wand.fill('w', x0=1,x1=1,y0=16,y1=19,z0=1,z1=1); wand.fill('w', x0=5,x1=5,y0=16,y1=18,z0=1,z1=1)
+wand.fill('w', x0=0,x1=0,y0=19,y1=22,z0=1,z1=1); wand.fill('w', x0=6,x1=6,y0=18,y1=20,z0=1,z1=1)
+wand.fill('W', x0=1,x1=1,y0=22,y1=24,z0=1,z1=1); wand.fill('W', x0=5,x1=5,y0=20,y1=21,z0=1,z1=1)
+wand.fill('c', x0=3,x1=3,y0=17,y1=23,z0=1,z1=1); wand.fill('c', x0=2,x1=4,y0=18,y1=21,z0=1,z1=1)
+wand.fill('c', x0=3,x1=3,y0=18,y1=21); wand.fill('C', x0=3,x1=3,y0=20,y1=21,z0=0,z1=2)
+wand.dye = {'c':'#8a55d6','C':'#e6ccff','g':'#8f7bb0','w':'#3b2d3f','W':'#5a4560','L':'#6b3a4a'}
+
 # Creature: hunched, broad, horned; clawed feet the boots replace.
 c_head = add(Model('creature_head', 8, 7, 8, [4, 0, 4]).fill('c').fill('C', y0=0, y1=1))
 c_head.fill('r', x0=1, x1=2, y0=4, y1=4, z0=7, z1=7).fill('r', x0=5, x1=6, y0=4, y1=4, z0=7, z1=7)
@@ -685,6 +700,8 @@ items = [
     # The menders' staff, held out like a bow in the same hand; the other draws
     # the light from it.
     {'id': 'staff', 'held': 'staff', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    # The weavers' wand, the same way.
+    {'id': 'wand', 'held': 'wand', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
 ]
 for camp in CAMP_PALETTES:
     items += [
@@ -721,7 +738,7 @@ npc_kinds = [
 # The rival towns' people (server/world.json towns): workers with a hand axe,
 # fighters in faction helmets with a sword, archers bareheaded with a bow,
 # riders with a mace and no boots of their own to lose, menders bareheaded with a
-# staff, all in their town's coat.
+# staff and weavers with a wand, all in their town's coat.
 for camp in CAMP_PALETTES:
     npc_kinds += [
         {'kind': f'npc:{camp}-worker', 'rig': workers[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
@@ -734,6 +751,8 @@ for camp in CAMP_PALETTES:
          'mainHand': 'mace', 'drawn': True},
         {'kind': f'npc:{camp}-healer', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
          'mainHand': 'staff', 'grip': 2, 'drawn': True},
+        {'kind': f'npc:{camp}-caster', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
+         'mainHand': 'wand', 'grip': 2, 'drawn': True},
     ]
 kinds += npc_kinds
 

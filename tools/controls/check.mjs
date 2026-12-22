@@ -115,8 +115,8 @@ assert.match(feel, /float visualAge = t.launched \? now - t.smearShownAt : 0;/)
 // from its own row where the server has it, and the only swipe: nothing is
 // drawn from the swing row.
 assert.match(feel, /StaticVoidShots\.CreateShotFor = feel\.CreateShot;/, 'the game draws its own shots')
-assert.match(feel, /CreateShot\(StaticVoidShotState row\) =>\s*row\.kind == PrototypeNightMendShot\.Kind \? PrototypeNightMendShot\.Create\(\) : CreateCrescent\(row\);/,
-  'a shot that mends draws as its own light, by its kind and not by who sent it, and the crescent as the swipe')
+assert.match(feel, /CreateShot\(StaticVoidShotState row\) =>\s*row\.kind == PrototypeNightMendShot\.Kind \? PrototypeNightMendShot\.Create\(\) :\s*row\.kind == PrototypeNightArcaneShot\.Kind \? PrototypeNightArcaneShot\.Create\(\) : CreateCrescent\(row\);/,
+  "a shot that mends and a wand's bolt draw as their own, by their kind and not by who sent them, and the crescent as the swipe")
 assert.match(feel, /row\.kind != StaticVoidCrescentView\.Kind/, 'only melee crescents draw as the swipe')
 assert(!/DrawTrail/.test(feel), 'a second swipe is still drawn from the swing row')
 assert.match(feel, /float radius = new Vector2\(offset\.x, offset\.z\)\.magnitude;/, 'the swipe sits where the crescent has flown')
@@ -146,7 +146,17 @@ assert.deepEqual(shooters, [...rules.match(/const bows[^=]*= \{([\s\S]*?)\n\};/)
 assert.match(mendShot, /const string Kind = "mend";/)
 assert(!/\bowner\b|\bsession\b/.test(mendShot.replace(/\/\/.*$/gm, '')), 'a mending shot looks different by who sent it')
 assert.match(mendShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the light needs the unlit see-through material')
-assert(!/staff/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff has no string and no nocked arrow')
+assert(!/staff|wand/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff or a wand has no string and no nocked arrow')
+
+// The sigil wand the same (tools/controls/arcane-check.sh checks the shape):
+// its kind and how far its burst shows are the server's.
+const arcaneShot = read('Assets/Scripts/PrototypeNightArcaneShot.cs')
+const wand = rules.match(/^ {2}wand: +\{speed:[\s\S]*?\},?$/m)[0]
+assert.equal(arcaneShot.match(/const string Kind = "(\w+)";/)[1], wand.match(/kind:'(\w+)'/)[1], "the client draws the wand's bolt by another kind")
+assert.equal(Number(read('Assets/Scripts/PrototypeNightArcaneShape.cs').match(/float Burst = ([\d.]+)f;/)[1]), Number(wand.match(/burst:\{radius:([\d.]+)/)[1]),
+  'the burst shows further or nearer than it hurts')
+assert(!/\bowner\b|\bsession\b/.test(arcaneShot.replace(/\/\/.*$/gm, '')), 'an arcane shot looks different by who sent it')
+assert.match(arcaneShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the bolt needs the unlit see-through material')
 
 // The player is given exactly these movement keys.
 const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
