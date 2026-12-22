@@ -108,6 +108,14 @@ for (const camp of worldPack.camps ?? []) for (const unit of camp.wave) {
   assert(coat, `${unit.creature} wears no coat of its camp's`)
   assert((coats.get(coat) ?? camp.name) === camp.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
   coats.set(coat, camp.name)
+  // What it really carries (gear, sets of slot: item) is drawn from these same
+  // items, on it and on the ground after it falls; the kind is the usual set.
+  assert(unit.gear?.length, `${unit.creature} carries real gear`)
+  for (const set of unit.gear) {
+    for (const id of Object.values(set)) assert(items.has(id), `${unit.creature} carries ${id}, which has no art`)
+    assert(Object.values(set).includes(`${camp.name}_coat`), `every ${unit.creature} wears its camp's coat`)
+  }
+  assert.deepEqual(Object.values(unit.gear[0]).sort(), [...kind.worn, kind.mainHand].sort(), `${unit.creature}'s first set is how its kind looks`)
 }
 for (const k of kinds.values()) if (k.kind.startsWith('npc')) assert(k.rig !== 'viewmodel', `${k.kind} uses the first-person rig`)
 

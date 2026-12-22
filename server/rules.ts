@@ -102,11 +102,14 @@ export function encounterRequest(choice:number) {
 // more reach or more hits. impact is the Impact a drawn weapon adds to every
 // hit (raising the reaction odds, not the damage): the mace's +1. block marks
 // what can be raised to block (the shield), which turns Bash into a shield
-// bash.
+// bash. worth is how good an NPC thinks a weapon is when it looks for something
+// better than what it holds (Static Void's network/world/README.md, "Items":
+// it only trades up, and only between weapons that fight its own way), never a
+// stat of the item. PLACEHOLDER order for John to tune.
 type Hand = 'one' | 'versatile' | 'two' | 'off';
 type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number};
 // Melee swing timing (Static Void's network/world/README.md, "Telegraphed
 // melee"): one press winds up for windupMicros where everyone can read it,
 // the blade crosses the arc in activeMicros (a quick woosh, the same short
@@ -119,21 +122,27 @@ const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
-  sword:      {hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
-  knife:      {hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
+  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
+  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
   shield:     {hand:'off', block:true},
-  mace:       {hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
-  handaxe:    {hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
-  battleaxe:  {hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
-  greatsword: {hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
-  katana:     {hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
-  bow:        {hand:'two', equipment:'bow'},
-  longbow:    {hand:'two', equipment:'longbow', pierce:1},
+  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
+  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
+  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
+  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
+  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
+  bow:        {worth:1, hand:'two', equipment:'bow'},
+  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
   // The quiver is a worn slot and a look, never an ammunition count: bows
   // shoot without limit.
   quiver_basic: {slots:['ammo']},
   boots_leather: {slots:['feet']},
   helmet:     {slots:['head']},
+  // What the rival camps' members wear and leave behind (server/world.json
+  // camps, each wave's gear). Looks only, like every other armour so far.
+  ember_coat:   {slots:['chest']},
+  ember_helmet: {slots:['head']},
+  tide_coat:    {slots:['chest']},
+  tide_helmet:  {slots:['head']},
 };
 
 // The melee swing (Static Void's network/world/README.md, "The front-arc
