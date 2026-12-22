@@ -1,7 +1,7 @@
 // node server/wallrun.test.cjs ENGINE_CHECKOUT
 // The pinned engine's real reducers over in-memory tables (its
 // network/world/test-module.cjs), with this game's rules, world pack and tile
-// catalog, for the wallrun John asked for (wallrun in rules.ts): beside a plain
+// catalog, for the wallrun John asked for (wallrun and skills in rules.ts): beside a plain
 // outer wall of the tower a held jump goes higher and comes down slower for the
 // seconds the rules give, letting go stops the count, only landing gives the
 // time back, and it is no way up a tall wall. Let go on the way out from it, and
@@ -33,7 +33,7 @@ program.emit()
 
 const {api, client, db, rules, survey, walk} = require(path.join(world, 'test-module.cjs'))(out)
 const {JUMP, HOLD, TICK_MICROS, TICK_SECONDS, cellOf} = walk
-const seconds = rules.wallrun.playerSeconds, all = Math.round(seconds / TICK_SECONDS)
+const seconds = rules.skills.wallrun, all = Math.round(seconds / TICK_SECONDS)
 assert.deepEqual([...api.wallrunRulesView({db})].map(r => r.seconds), [seconds], 'every client is told the seconds')
 const leap = rules.wallrun.walljump, SECOND = Math.round(1 / TICK_SECONDS)
 assert.deepEqual([...api.walljumpRulesView({db})].map(({up, out, push, grace}) => ({up, out, push, grace})),
@@ -43,7 +43,7 @@ assert.deepEqual([...api.walljumpRulesView({db})].map(({up, out, push, grace}) =
 const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
 const units = pack.towns.towns.flatMap(t => [...t.units, ...t.called ?? []])
 assert(units.length, 'the towns have people')
-assert(units.every(u => !u.wallrun), 'no NPC wallruns')
+assert(units.every(u => !u.wallrun && !u.skills?.wallrun), 'no NPC wallruns')
 
 const p = client({name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }})
 let clock = 5_000_000n, sequence = 0

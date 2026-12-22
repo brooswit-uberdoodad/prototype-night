@@ -43,8 +43,10 @@ assert(longest(oneHanded) < shortest(heavy), 'one-handed weapons wind up quicker
 const slowest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
 const quickest = ids => Math.min(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
 assert(slowest(light) < quickest(oneHanded) && slowest(oneHanded) < quickest(heavy), 'recovery follows the same order')
-// Sprinting is quicker than walking (4) and within the engine's limit (6.5), with a short recovery.
-assert(r.sprint.speed > 4 && r.sprint.speed <= 6.5 && r.sprint.recoveryMicros > 0n && r.sprint.recoveryMicros <= 1_000_000n)
+// A sprint builds up by a player's skills, so it names no speed of its own, and has a short recovery.
+assert.equal(r.sprint.speed, undefined)
+assert(r.sprint.turnRate >= 1 && r.sprint.turnRate <= 100_000 && r.sprint.recoveryMicros > 0n && r.sprint.recoveryMicros <= 1_000_000n)
+assert.deepEqual(r.skills, {sprint:1, wallrun:3}, 'a player\'s skills, the rest 0')
 assert.deepEqual(r.sweep, {fixedSide:'rl'}, 'no shared sweep wind-up: each weapon times its own')
 assert(r.counterActiveMicros > 0n && r.counterActiveMicros < r.counterWindupMicros, 'the creature\'s cut is short beside its tell')
 assert.equal(r.primaryAction({x:0, z:0, equipment:'shield'}, creature(1, 0), ground), 3, 'a shield alone doesn\'t hit')

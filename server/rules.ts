@@ -203,20 +203,31 @@ export const counterWindupMicros = 600_000n;
 export const counterActiveMicros = 20_000n;
 export const counterRecoveryMicros = 450_000n;
 
+// A player's skills (Static Void's network/world/README.md, "A character has
+// skills"). An NPC's are its own: skills on its unit in world.json, which none
+// has, so theirs are all 0. sprint is added to the most times its walking speed
+// a character sprints at (2 without), acceleration gets it there sooner, juke
+// makes a turn cost it less (each 0 here), and wallrun is the seconds it has
+// beside a wall. PLACEHOLDERS for John to tune.
+export const skills = {sprint: 1, wallrun: 3};
+
 // Sprinting (Static Void's network/world/README.md, "Sprinting"): hold Shift
-// while moving to go this fast, in cells a second (walking is 4, the engine
-// takes up to 6.5). While sprinting, and for this long after the last of it,
-// nobody attacks, bashes, kicks or raises a shield, and a press made then is not
-// kept for later. PLACEHOLDER numbers for John to tune: both are read by the
-// server and sent to every client, so they change here and nowhere else.
-export const sprint = {speed: 6, recoveryMicros: 350_000n};
+// while moving. It starts at 1.5 times the walking speed of 4 cells a second and
+// builds up to 3 times, in 4 seconds: 6 cells a second, then 12. A turn takes
+// degrees / (turnRate * a tick's .05 seconds) off those times, down to .5, and
+// it builds up again from there. At 15 that is a strong brake: 1 degree in a
+// tick costs 1.33, and 2 take a player from 3 to .5, slower than walking. Twice
+// the turnRate is half the cost (1 to 100000).
+// While sprinting, and for recoveryMicros after the last of it, nobody attacks,
+// bashes, kicks or raises a shield, and a press made then is not kept for later.
+// PLACEHOLDER numbers for John to tune: the server reads them and sends them to
+// every client, so they change here and nowhere else.
+export const sprint = {recoveryMicros: 350_000n, turnRate: 15};
 
 // Wallrunning (Static Void's network/world/README.md, "Wallrunning"): in the air
 // beside a wall with jump held and nothing drawn, a player rises under half
-// gravity and falls slowly, for this many seconds until it stands on the ground
-// again. NPCs have
-// none unless their unit in world.json says so (wallrun, in seconds).
-// PLACEHOLDER for John to tune; the engine's own damper (.2) stands.
+// gravity and falls slowly, for as many seconds as its wallrun skill (above),
+// until it stands on the ground again. The engine's own damper (.2) stands.
 //
 // walljump: let go of jump during it while moving away from the wall, with more
 // than a second left, and a second of it goes on a leap: at up cells a second
@@ -225,7 +236,7 @@ export const sprint = {speed: 6, recoveryMicros: 350_000n};
 // how many seconds after the last of the wallrun letting go still counts. Also
 // PLACEHOLDERS for John, the engine's own defaults spelled out; the server and
 // every client read them from here.
-export const wallrun = {playerSeconds: 3, walljump: {up: 7.5, out: 6, push: .3, grace: .15}};
+export const wallrun = {walljump: {up: 7.5, out: 6, push: .3, grace: .15}};
 
 // Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
 // raised shield takes a melee strike (another player's swing, the creature's
