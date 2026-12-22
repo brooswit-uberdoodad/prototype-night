@@ -22,8 +22,8 @@
 //      own, the same shot a player sends with a staff. The spire goes up after
 //      the first stretch of wall with its gate and before the rest of the ring;
 //      a caster trained there waits in the study two floors up, comes down on
-//      foot when the rival raids and hurts them with bolts that burst, the same
-//      as a player's with a wand.
+//      foot when the town raids, and its bolts, the same as a player's with a
+//      wand, hurt the rival's people.
 //   6. A town's own soldiers trade up: a fighter and an archer walk to better
 //      gear, take it, fight with it and leave the piece it replaced, once, for a
 //      player to pick up. A second sword like theirs moves nobody.
@@ -307,23 +307,23 @@ function trades() {
     })
     assert.equal(db.npc.key.find(hurt).health, whole, 'the hurt fighter is whole again'); assert(mended.shots.size >= whole - 1, 'one health a shot')
     assert(!folk('tide').some(f => db.npc.key.find(f.key).health > unitOf(f).health)) }
-  // A caster waits in the study two floors up until Tidewatch raids, then goes down on foot and hurts a raider with their own bolts: see part 5.
+  // A caster waits in the study two floors up until Emberhold raids, then goes down and along on foot and hurts one of Tidewatch's with their own bolts: see part 5.
   { const arcane = works('ember').find(w => w.name === 'arcane'), study = roomOf(arcane, 'study'), body = key => db.npcBody.key.find(key), up = 2 * def.tilesets.town.storeyHeight
     const waits = () => folk('ember').find(f => f.unit === 'ember-caster' && Math.hypot(body(f.key).x - study.x, body(f.key).z - study.z) < 4 && Math.abs(body(f.key).y - study.y) < 1)
     assert(study.y >= base + up, 'the study is on the third floor')
     for (let s = 0; s < 180 && !waits(); s++) run(1, trades)
     const caster = waits(); assert(caster, 'a caster waits in the study'); let last = {...body(caster.key)}, gone = false
-    db.town.key.update({...town('tide'), raidAt:clock, raidUntil:0n}); spire.shots = new Map(); spire.hurt = 0
-    const hit = p => p.hits > 0
+    db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); spire.shots = new Map(); spire.hurt = 0
+    const hit = p => p.hits > 0 // with nobody near, folk take a whole second's steps at once (3.2 cells); y is 0 on open country
     for (let s = 0; s < 420 && !(spire.hurt && gone); s++) run(1, () => {
       trades(); const at = body(caster.key)
-      if (at && db.npc.key.find(caster.key)?.health) { assert(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < 1.2, 'it goes on foot'); last = {...at}; if (at.y < base + 1) gone = true }
+      if (at && db.npc.key.find(caster.key)?.health) { const far = Math.hypot(at.x - last.x, at.z - last.z); assert(far < 3.5 && (!at.y || !last.y || Math.abs(at.y - last.y) < 1.2), `it goes on foot: ${far} cells at once`); last = {...at}; if (at.y < base + 1) gone = true }
       for (const p of db.projectile.iter()) if (p.kind === 'arcane') {
         const who = db.shotBy.id.find(p.id)?.who; if (!spire.shots.has(p.id)) assert(who?.startsWith('npc:' + room + '/town:ember') || who?.startsWith('npc:' + room + '/town:tide'), "by a town's own")
         if (!spire.shots.has(p.id) || hit(p) && !hit(spire.shots.get(p.id))) { spire.shots.set(p.id, {...p, ember:who?.includes('town:ember') ?? spire.shots.get(p.id).ember}); if (hit(p) && spire.shots.get(p.id).ember) spire.hurt++ }
       }
     })
-    assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt a raider: ' + spire.shots.size + ' shots') }
+    assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt somebody of Tidewatch: ' + spire.shots.size + ' shots') }
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
     .find(g => blocksOf(gate.key).some(q => Math.abs(q.x - (g.in.x + g.out.x) / 2) < 8 && Math.abs(q.z - (g.in.z + g.out.z) / 2) < 8))
@@ -369,7 +369,7 @@ function trades() {
   const bolt = [...spire.shots.values()].find(p => p.ember); assert.equal(bolt.kind, 'arcane')
   same('staff', [...mended.shots.values()][0]); same('wand', bolt)
   notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind, and a player's staff sends the same one`)
-  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot and ${spire.hurt} of the town's bolts hurt raiders (${spire.shots.size} sent), and a player's wand sends the same one`)
+  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot and ${spire.hurt} of the town's bolts hurt Tidewatch's people on a raid (${spire.shots.size} sent), and a player's wand sends the same one`)
   notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
 }
 

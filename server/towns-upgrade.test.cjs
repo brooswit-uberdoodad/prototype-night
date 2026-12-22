@@ -146,6 +146,8 @@ run(now, 0.5)
 TABLES.forEach((t, i) => assert(plain(t) === was[i], 'the update leaves every row of ' + t + ' as it was'))
 for (const n of names) assert.match(town(n).plan, new RegExp(`:${last}@${start[n].works}$`), n + ' is known to be begun by the former order')
 
+// The player's page has another catalog now, so it loads again and comes back.
+{ const back = now.client(host.sender); back.timestamp.microsSinceUnixEpoch = clock; now.api.leave(back); now.api.joinRoom(back, {roomId:'alpha', intent:'resume'}) }
 // And on they go. What they earn is topped up, to see both buildings within the time there is.
 for (const t of ['folk', 'town']) for (const r of [...db[t].iter()]) db[t].key.update({...r, nextAt:turns.get(r.key)})
 const blueprints = [...db.townPlan.iter()].map(copy), finished = new Set([...db.townWork.iter()].filter(w => w.finished).map(w => w.key)), stood = n => fresh.every(f => works(n).some(w => w.name === f && w.finished))
