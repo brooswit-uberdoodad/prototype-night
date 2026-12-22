@@ -24,6 +24,24 @@ for (const d of ours.definitions) {
 }
 for (const d of theirs.definitions)
   assert.deepEqual(byId.get(d.id), d, `${lock.tiles} changes or drops the engine's object ${d.id}`)
+// A cube drawn as boxes still blocks, and is stood on, as the whole cube, so
+// its boxes stay inside it and come close to its sides, floor and top. Two
+// colours never share a face, which would flicker.
+const cubes = ours.definitions.filter(d => d.shape === 'block' && d.boxes.length)
+for (const d of cubes) {
+  const boxes = d.boxes.map(b => [[(b.x ?? 0) - b.width / 2, (b.x ?? 0) + b.width / 2], [b.base, b.base + b.height], [(b.z ?? 0) - b.depth / 2, (b.z ?? 0) + b.depth / 2]])
+  const [x, y, z] = [0, 1, 2].map(k => [Math.min(...boxes.map(b => b[k][0])), Math.max(...boxes.map(b => b[k][1]))])
+  const at = `object ${d.id}'s boxes `
+  for (const [lo, hi] of [x, z]) assert(lo >= -.5001 && hi <= .5001 && lo <= -.4 && hi >= .4, at + `span ${lo} to ${hi} of a cube's side`)
+  assert(y[0] >= 0 && y[0] <= .05 && y[1] <= 1.0001 && y[1] >= .95, at + `stand from ${y[0]} to ${y[1]}`)
+  boxes.forEach((a, i) => boxes.slice(0, i).forEach((b, j) => {
+    if (d.boxes[i].rgb === d.boxes[j].rgb) return
+    for (const k of [0, 1, 2]) for (const side of [0, 1]) {
+      const shared = Math.abs(a[k][side] - b[k][side]) < .004 && [0, 1, 2].every(n => n === k || Math.min(a[n][1], b[n][1]) - Math.max(a[n][0], b[n][0]) > .004)
+      assert(!shared || (k === 1 && a[k][side] === 0), at + `${j} and ${i} share a face`)
+    }
+  }))
+}
 assert(lock.world, 'the lock names no world pack')
 JSON.parse(readFileSync(join(game, lock.world)))
-console.log('PASS engine lock, package pin, tile catalog and world pack')
+console.log('PASS engine lock, package pin, tile catalog, furnishings and world pack')

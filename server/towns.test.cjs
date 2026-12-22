@@ -24,9 +24,8 @@
 //      on any later look, reconnect or second publish.
 //   8. Part 2 again in the other coast world, Beta, at the same time in a
 //      process of its own (node server/towns.test.cjs ENGINE_CHECKOUT beta).
-//      Both towns gather and build there and Emberhold trains; Tidewatch's
-//      muster house comes up much later than Emberhold's on that seed, which is
-//      an engine matter (workers shut in under a new floor), so no time is held to it.
+//      Both towns must have built and trained there as well, and Tidewatch raided;
+//      Emberhold's first raid there comes later than this looks.
 // The engine's own tests in network/world cover the rules one by one: refused
 // strokes, breaches and their mending, trees and stumps, saves (towns.test.cjs),
 // and gear behind walls and in doorways (towns-gear.test.cjs).
@@ -164,7 +163,7 @@ function books() {
   had = now
   for (const name of NAMES) if (!start[name] && town(name)?.born >= def.start.workers) start[name] = {...town(name)}
 }
-const minutes = beta ? 10 : 11, slow = name => beta && name === 'tide'
+const minutes = 11
 run(minutes * 60, () => {
   books()
   if (ticks % 20) return
@@ -180,9 +179,9 @@ run(minutes * 60, () => {
   assert.equal(told(a), told(b), 'both players are told the same'); agreed++
 })
 for (const name of NAMES) {
-  if (!slow(name)) for (const what of beta ? ['barracks', 'fighter'] : ['barracks', 'fighter', 'archer', 'raid']) assert(first[name + ' ' + what], `${name}: no ${what} in ${minutes} minutes`)
-  assert(kitted.has(name + '-worker')); if (!beta) assert(kitted.has(name + '-fighter') && kitted.has(name + '-archer'))
-  assert(spent[name].blocks > 1000 && (beta || spent[name].people >= 5), text(spent))
+  for (const what of ['barracks', 'fighter', 'archer', ...beta && name === 'ember' ? [] : ['raid']]) assert(first[name + ' ' + what], `${name}: no ${what} in ${minutes} minutes`)
+  for (const role of ['worker', 'fighter', 'archer']) assert(kitted.has(name + '-' + role))
+  assert(spent[name].blocks > 1000 && spent[name].people >= 5, text(spent))
   // Every coin: what came out of the mine less what was paid is what is left.
   assert(first[name + ' wood'] && first[name + ' gold'], name + ' felled and dug'); const t = town(name), s = start[name], hands = folk(name).reduce((n, f) => n + f.gold, 0)
   assert.equal(t.gold + t.warGold + hands, s.gold + s.warGold + (s.ore - t.ore) - spent[name].gold - fellWith[name].gold, name + "'s gold, to the coin")
