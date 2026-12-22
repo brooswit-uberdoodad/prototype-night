@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 9,
+  "version": 10,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -181,6 +181,18 @@
       "title": "See a healer raise the fallen",
       "kind": "observation",
       "prompt": "When somebody has just fallen near a Hearthmender or Tidemender and a foe is close, does a gaunt Charhusk or Saltshade get up right there, fight for the healer's town, and go again within half a minute?"
+    },
+    {
+      "id": "unseen",
+      "title": "Lose sight of somebody mended",
+      "kind": "observation",
+      "prompt": "Land a killing blow on one of a town's people so that the town turns on you, then hurt another without killing them. When a healer's light reaches them, a pale column closes over the spot: are they gone from your sight for about five seconds, or until they strike at you, and then back where they really are? Can your blows still find them? Someone the town has no quarrel with should see them all along."
+    },
+    {
+      "id": "seeing",
+      "title": "See a caster find who is about",
+      "kind": "observation",
+      "prompt": "Where a Cinderweaver's or Brineweaver's bolt lands, does a small amber gem turn over the sigil for about five seconds, and do that town's soldiers come from further off for whoever is near it? A wand you pick up leaves the same one, and shows you people by it that a healer has hidden."
     },
     {
       "id": "tree",

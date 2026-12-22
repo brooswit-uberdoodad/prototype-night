@@ -115,8 +115,8 @@ assert.match(feel, /float visualAge = t.launched \? now - t.smearShownAt : 0;/)
 // from its own row where the server has it, and the only swipe: nothing is
 // drawn from the swing row.
 assert.match(feel, /StaticVoidShots\.CreateShotFor = feel\.CreateShot;/, 'the game draws its own shots')
-assert.match(feel, /CreateShot\(StaticVoidShotState row\) =>\s*row\.kind == PrototypeNightMendShot\.Kind \? PrototypeNightMendShot\.Create\(\) :\s*row\.kind == PrototypeNightHalo\.Kind \? PrototypeNightHalo\.Create\(\) :\s*row\.kind == PrototypeNightArcaneShot\.Kind \? PrototypeNightArcaneShot\.Create\(\) :\s*row\.kind == PrototypeNightSigil\.Kind \? PrototypeNightSigil\.Create\(\) : CreateCrescent\(row\);/,
-  "a shot that mends and the halo it leaves, a wand's bolt and the sigil it leaves draw as their own, by their kind and not by who sent them, and the crescent as the swipe")
+assert.match(feel, /CreateShot\(StaticVoidShotState row\) =>\s*row\.kind == PrototypeNightMendShot\.Kind \? PrototypeNightMendShot\.Create\(\) :\s*row\.kind == PrototypeNightHalo\.Kind \? PrototypeNightHalo\.Create\(\) :\s*row\.kind == PrototypeNightArcaneShot\.Kind \? PrototypeNightArcaneShot\.Create\(\) :\s*row\.kind == PrototypeNightSigil\.Kind \? PrototypeNightSigil\.Create\(\) :\s*row\.kind == PrototypeNightOmens\.VeilKind \|\| row\.kind == PrototypeNightOmens\.EyeKind \? PrototypeNightOmens\.Create\(row\.kind\) : CreateCrescent\(row\);/,
+  "a shot that mends and the halo it leaves, a wand's bolt and the sigil it leaves, and what hides or shows people draw as their own, by their kind and not by who sent them, and the crescent as the swipe")
 assert.match(feel, /row\.kind != StaticVoidCrescentView\.Kind/, 'only melee crescents draw as the swipe')
 assert(!/DrawTrail/.test(feel), 'a second swipe is still drawn from the swing row')
 assert.match(feel, /float radius = new Vector2\(offset\.x, offset\.z\)\.magnitude;/, 'the swipe sits where the crescent has flown')
@@ -188,6 +188,12 @@ assert.equal(sigil.match(/const string Kind = "(\w+)";/)[1], left('kind'), "the 
 assert.deepEqual(['Radius', 'Every'].map(n => Number(sigil.match(new RegExp(n + ' = ([\\d.]+)f'))[1])), [left('radius'), left('every')].map(Number), 'the sigil shows another width or beat than it hurts by')
 assert(!/\bowner\b|\bsession\b/.test(sigil.replace(/\/\/.*$/gm, '')), 'a sigil looks different by who left it')
 assert.match(sigil, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the sigil needs the unlit see-through material')
+
+// What hides whom the staff mends and shows who is about where the wand's bolt lands.
+const omens = read('Assets/Scripts/PrototypeNightOmens.cs'), kindOf = row => rules.match(new RegExp(row + ":\\{kind:'(\\w+)', (?:radius:\\d+, )?seconds"))[1]
+assert.deepEqual(omens.match(/VeilKind = "(\w+)", EyeKind = "(\w+)"/).slice(1), [kindOf('veils'), kindOf('reveals')], 'the client draws what hides or shows people by other kinds')
+assert(!/\bowner\b|\bsession\b/.test(omens.replace(/\/\/.*$/gm, '')), 'it looks different by who left it')
+assert.match(omens, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'it needs the unlit see-through material')
 
 // A siege sling's stone is the character set's model for its kind.
 const stone = rules.match(/^ {2}sling: +\{.*kind:'(\w+)'/m)[1]

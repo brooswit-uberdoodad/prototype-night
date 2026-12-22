@@ -68,6 +68,8 @@ assert(staff.speed < bow.speed, 'its light is slow enough to watch, where an arr
 const {wards} = staff
 assert(wards.kind !== 'mend' && Number.isInteger(wards.takes) && wards.takes >= 1 && wards.radius > 0 && wards.radius <= 6 && wards.seconds >= .25 && wards.seconds <= 30, 'the halo it leaves takes a little, near by, for a while')
 for (const equipment of ['bow', 'longbow', 'wand', 'sling']) assert.equal(r.projectile({x:0, z:0, equipment}).wards, undefined, `the ${equipment} shelters nobody`)
+const {veils} = staff
+assert(![staff.kind, 'mend', wards.kind].includes(veils.kind) && veils.seconds >= .25 && veils.seconds <= 30, 'whom it mends goes unseen for a while')
 // The wand shoots by the same rules too: a slow bolt that hits harder than an
 // arrow and bursts, drawn as a kind of its own.
 const wand = r.projectile({x:0, z:0, equipment:'wand'})
@@ -75,6 +77,9 @@ assert(wand.kind === 'arcane' && wand.mends === undefined && wand.damage > bow.d
 assert(wand.burst.radius > 0 && wand.burst.radius <= 6 && Number.isInteger(wand.burst.damage) && wand.burst.damage >= 1 && wand.burst.damage < wand.damage, 'the burst is less than the bolt')
 const {leaves} = wand
 assert(leaves.kind !== wand.kind && leaves.damage >= 1 && leaves.damage < wand.damage && leaves.every >= 1 && leaves.every <= leaves.seconds && leaves.seconds <= 30 && leaves.radius <= 6, 'the sigil it leaves hurts less than the bolt, with time to step out')
+const {reveals} = wand
+assert(![wand.kind, leaves.kind].includes(reveals.kind) && reveals.radius > leaves.radius && reveals.radius <= 16 && reveals.seconds >= .25 && reveals.seconds <= 30, 'and it shows who is about, further round than it hurts')
+for (const equipment of ['bow', 'longbow', 'sling']) assert.deepEqual([r.projectile({x:0, z:0, equipment}).veils, r.projectile({x:0, z:0, equipment}).reveals], [undefined, undefined], `the ${equipment} hides and shows nobody`)
 for (const equipment of ['bow', 'longbow', 'staff', 'sling']) assert.equal(r.projectile({x:0, z:0, equipment}).leaves, undefined, `the ${equipment} leaves nothing`)
 for (const equipment of ['bow', 'longbow', 'staff']) assert.equal(r.projectile({x:0, z:0, equipment}).burst, undefined, `the ${equipment} doesn't burst`)
 // The siege sling alone breaks blocks, by the kind of its shot.
@@ -82,7 +87,7 @@ const sling = r.projectile({x:0, z:0, equipment:'sling'}), shots = ['bow', 'long
 assert(sling.speed ** 2 / sling.gravity >= sling.range * .9, 'a stone can be thrown nearly as far as its range')
 assert(shots.every(s => s === sling || s.cooldownMicros < sling.cooldownMicros), 'and is the slowest to follow up')
 assert.deepEqual(Object.keys(r.breaks), [sling.kind]); assert.deepEqual(shots.filter(s => s.kind in r.breaks), [sling])
-console.log('PASS sword reach, bows shoot, the longbow pierces one, the staff mends and leaves a halo, the wand bursts and leaves a sigil, the sling breaks walls')
+console.log('PASS sword reach, bows shoot, the longbow pierces one, the staff mends, hides and leaves a halo, the wand bursts, shows who is about and leaves a sigil, the sling breaks walls')
 
 // Placement and movement stay on open ground.
 assert.deepEqual(r.initialEntity({x:0, z:0}, ground), creature(4, 0), 'skips the wall east of the start')
