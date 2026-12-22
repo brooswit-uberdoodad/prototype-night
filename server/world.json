@@ -1661,6 +1661,7 @@
   "bite": 30,
   "workers": 12,
   "raid": {"size": 5, "first": 240, "for": 300},
+  "forgive": {"after": 120, "most": 960},
   "towns": [
    {
     "name": "ember",

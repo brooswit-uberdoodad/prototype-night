@@ -495,7 +495,13 @@ let veteran
   assert.deepEqual(set.filter(i => lying().includes(i)), set, 'all it had lies there, the battle axe too')
   assert.equal(db.item.id.find(v.old.id).owner, a.sender.toHexString(), 'and the sword it gave up is still the player\'s')
   assert.equal(text(api.itemsInMyRoom(a)), text(api.itemsInMyRoom(b)))
-  notes.push(`a killing blow turned only tide on only the killer, and left its ${set.length} things`)
+  // It gets over it in the time this game gives it (forgive), and a grudge is all that goes.
+  assert.deepEqual(def.forgive, {after:120, most:960})
+  const until = db.anger.key.find([...db.grudge.iter()][0].key).until
+  assert(until > clock && until <= clock + 120_000_000n, 'two minutes from the blow')
+  run(Number(until - clock) / 1e6 - .1); assert.equal(db.grudge.count(), 1, 'not a moment sooner')
+  run(.5); assert.equal(db.grudge.count(), 0, 'and then it leaves them be')
+  notes.push(`a killing blow turned only tide on only the killer, and left its ${set.length} things; two minutes on it had let that go`)
 }
 
 // ---- 8. A room from before ----
