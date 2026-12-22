@@ -3383,20 +3383,26 @@
     2.5
    ],
    "palette": [
-    "C=#2a2528",
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "C=#211e23",
+    "M=#372f33",
+    "c=#585052",
+    "e=#83332d",
+    "k=#b9aa95",
+    "l=#845c49",
+    "m=#897365",
+    "p=#46343a",
+    "r=#ffbb62"
    ],
    "layers": [
-    ".CCCCCCC./CCCCCmCCC/CCCCCCCCC/CCCCmCCCC/.ccccccc.",
-    ".CmCCCCC./CCCCCCCmC/CmCCCCCCC/CCCCCCmCC/....c....",
-    ".CCCmCCC./CCCCCCCCC/CCCmCCCCC/CCCCCCCCm/.cmccccc.",
-    ".CCCCCmC./mCCCCCCCC/CCCCCmCCC/CCCCCCCCC/....m....",
-    ".CCCCCCC./CCmCCCCCC/CCCCCCCmC/CmCCCCCCC/.cccccmc.",
-    ".CCCCCCC./CCCCmCCCC/CCCCCCCCC/CCCmCCCCC/....c....",
-    ".mcccccc./ccccccmcc/mcccccccc/cccccmccc/.ccccccc.",
-    ".ccmcccc./ccccccccm/ccmcccccc/cccccccmc/.mcccccc.",
-    ".ccccmcc./ccccccccc/ccccmcccc/ccccccccc/.ccmcccc."
+    "........./..CCCCC../.ppCCCC../.ppCCCC../.........",
+    "........./..CCCCC../.ppCCCC../.ppCCCC../..ll.....",
+    "........./...MMM.../.ppMMMM../.ppkkkk../...mkm...",
+    "........./...MMM.../...MMM.../....e..../....k....",
+    "........./...MMM.../.M.MMM.M./..kkekkk./...mrm...",
+    "........./...MMM.../...MMM.../........./....k....",
+    "........./CCCMMM.../CCCMMM.MM/CCCkkkkk./...mkm...",
+    "........./CCCcccCCC/CCCcccCCC/CCCcccc../....k....",
+    "........./..ccccc../ccccccc../ccccccc../........."
    ]
   },
   {
@@ -3407,18 +3413,23 @@
     3.5
    ],
    "palette": [
-    "C=#2a2528",
-    "c=#8b8078",
-    "r=#ff8a3c"
+    "C=#211e23",
+    "M=#372f33",
+    "c=#585052",
+    "e=#83332d",
+    "k=#b9aa95",
+    "m=#897365",
+    "r=#ffbb62",
+    "u=#dfcbb4"
    ],
    "layers": [
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.CCCCC.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.rcccr.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.CcccC.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc."
+    "......./......./.ccccM./.cccMc./.ccMcc./.kuuuk./.Mkkmk.",
+    "......./......./.cccMc./.ccMcc./.cMccc./.Mkmkk./.kCCCk.",
+    ".MMMMM./MMMMMMM/cccMccc/ccMcccc/cMccccc/Mkmkkkm/.kmCkk.",
+    ".MMMMM./MMMMMMM/ccMcccm/cMccccm/Mcccccc/krCkkrC/.rCCkrC",
+    ".MMMMM./MMMMMMM/cMccccm/Ccccccm/CcccccM/mCCkmCC/.CCkMCC",
+    "..MMM../.MMMMM./Mcccccm/Ccccccm/CccrcMc/.ukmMu./.ukMku.",
+    "..MMM../.MMMMM./ccccccM/cccccMc/..ceMcc/..mMkk./..Mkk.."
    ]
   },
   {
@@ -3429,15 +3440,18 @@
     1.5
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "C=#211e23",
+    "M=#372f33",
+    "c=#585052",
+    "e=#83332d",
+    "k=#b9aa95"
    ],
    "layers": [
-    "mcc/ccc/ccc",
-    ".c./ccc/.m.",
-    ".c./ccc/.c.",
-    ".c./mcc/.c.",
-    "ccc/ccm/ccc"
+    ".M./kkk/.k.",
+    ".M./kkk/.k.",
+    ".M./cek/.k.",
+    ".M./ckk/.k.",
+    ".M./Ckk/.k."
    ]
   },
   {
@@ -3448,14 +3462,16 @@
     1.5
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "C=#211e23",
+    "M=#372f33",
+    "e=#83332d",
+    "k=#b9aa95"
    ],
    "layers": [
-    "mcc/ccc/ccc",
-    ".c./ccc/.m.",
-    ".c./ccc/.c.",
-    "ccc/mcc/ccc"
+    ".M./kkk/.k.",
+    ".../kkk/.k.",
+    ".../Cek/.k.",
+    ".M./Ckk/.k."
    ]
   },
   {
@@ -3466,13 +3482,14 @@
     1.5
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "c=#585052",
+    "k=#b9aa95",
+    "u=#dfcbb4"
    ],
    "layers": [
-    "mcc/ccc/ccc",
-    ".c./ccc/.m.",
-    "ccc/ccc/ccc"
+    ".../uck/kkk",
+    ".../.c./kkk",
+    ".../.c./.c."
    ]
   },
   {
@@ -3483,15 +3500,18 @@
     1.5
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "C=#211e23",
+    "M=#372f33",
+    "c=#585052",
+    "e=#83332d",
+    "k=#b9aa95"
    ],
    "layers": [
-    "mcc/ccc/ccc",
-    ".c./ccc/.m.",
-    ".c./ccc/.c.",
-    ".c./mcc/.c.",
-    "ccc/ccm/ccc"
+    ".M./kkk/.k.",
+    ".M./kkk/.k.",
+    ".M./kkc/.e.",
+    ".e./ekc/.k.",
+    ".M./kkC/.k."
    ]
   },
   {
@@ -3502,14 +3522,16 @@
     1.5
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "C=#211e23",
+    "M=#372f33",
+    "e=#83332d",
+    "k=#b9aa95"
    ],
    "layers": [
-    "mcc/ccc/ccc",
-    ".c./ccc/.m.",
-    ".c./ccc/.c.",
-    "ccc/mcc/ccc"
+    ".M./kkk/.k.",
+    ".../kkk/.k.",
+    ".../kkC/.e.",
+    ".e./ekC/.k."
    ]
   },
   {
@@ -3520,13 +3542,14 @@
     1.5
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "c=#585052",
+    "k=#b9aa95",
+    "u=#dfcbb4"
    ],
    "layers": [
-    "mcc/ccc/ccc",
-    ".c./ccc/.m.",
-    "ccc/ccc/ccc"
+    ".../uck/kkk",
+    ".../.c./kkk",
+    ".../.c./.c."
    ]
   },
   {
@@ -3537,16 +3560,18 @@
     2
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "M=#372f33",
+    "e=#83332d",
+    "k=#b9aa95",
+    "p=#46343a"
    ],
    "layers": [
-    "mccc/cccc/cccc/cccc",
-    ".cm./cccc/cmcc/.cc.",
-    ".cc./cccc/cccm/.cc.",
-    ".cc./mccc/cccc/.cc.",
-    ".cc./ccmc/cccc/.mc.",
-    "cccc/cccc/cccc/cccm"
+    ".MM./MMMM/kkkk/.kk.",
+    "..../.MM./.ke./....",
+    "..../.eM./.kk./....",
+    "..../pMM./pkk./p...",
+    "..../pMM./pkk./p...",
+    ".MM./pMeM/pekk/pkk."
    ]
   },
   {
@@ -3557,16 +3582,18 @@
     2
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "C=#211e23",
+    "M=#372f33",
+    "e=#83332d",
+    "k=#b9aa95"
    ],
    "layers": [
-    "mccc/cccc/cccc/cccc",
-    ".cm./cccc/cmcc/.cc.",
-    ".cc./cccc/cccm/.cc.",
-    ".cc./mccc/cccc/.cc.",
-    ".cc./ccmc/cccc/.mc.",
-    "cccc/cccc/cccc/cccm"
+    ".MM./MMMM/kkkk/.kk.",
+    "..../.MM./.ke./....",
+    "..../.eM./.kk./....",
+    "..../.MM./.kk./....",
+    "..../CMM./Ckk./....",
+    ".MM./CMeM/Cekk/.kk."
    ]
   },
   {
@@ -3577,12 +3604,14 @@
     2
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "M=#372f33",
+    "c=#585052",
+    "k=#b9aa95",
+    "p=#46343a"
    ],
    "layers": [
-    "mccc/cccc/cccc/cccc/cccc/cccm",
-    "ccmc/cccc/cmcc/cccc/mccc/cccc"
+    ".MM./cccc/cccc/kkkk/kkkk/.kkk",
+    ".MM./.MM./pppp/..../..../...."
    ]
   },
   {
@@ -3593,16 +3622,18 @@
     2
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "M=#372f33",
+    "e=#83332d",
+    "k=#b9aa95",
+    "p=#46343a"
    ],
    "layers": [
-    "mccc/cccc/cccc/cccc",
-    ".cm./cccc/cmcc/.cc.",
-    ".cc./cccc/cccm/.cc.",
-    ".cc./mccc/cccc/.cc.",
-    ".cc./ccmc/cccc/.mc.",
-    "cccc/cccc/cccc/cccm"
+    ".MM./MMMM/kkkk/.kk.",
+    "..../.MM./.kk./....",
+    "..../.Me./.ek./....",
+    "..../.MMp/.kkp/...p",
+    "..../.MMp/.kkp/...p",
+    ".MM./MMMp/kkep/.ekp"
    ]
   },
   {
@@ -3613,16 +3644,18 @@
     2
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "C=#211e23",
+    "M=#372f33",
+    "e=#83332d",
+    "k=#b9aa95"
    ],
    "layers": [
-    "mccc/cccc/cccc/cccc",
-    ".cm./cccc/cmcc/.cc.",
-    ".cc./cccc/cccm/.cc.",
-    ".cc./mccc/cccc/.cc.",
-    ".cc./ccmc/cccc/.mc.",
-    "cccc/cccc/cccc/cccm"
+    ".MM./MMMM/kkkk/.kk.",
+    "..../.MM./.kk./....",
+    "..../.Me./.ek./....",
+    "..../.MM./.kk./....",
+    "..../.MMC/.kkC/....",
+    ".MM./MMMC/kkeC/.ek."
    ]
   },
   {
@@ -3633,12 +3666,14 @@
     2
    ],
    "palette": [
-    "c=#8b8078",
-    "m=#5a4f4d"
+    "M=#372f33",
+    "c=#585052",
+    "k=#b9aa95",
+    "p=#46343a"
    ],
    "layers": [
-    "mccc/cccc/cccc/cccc/cccc/cccm",
-    "ccmc/cccc/cmcc/cccc/mccc/cccc"
+    ".MM./cccc/cccc/kkkk/kkkk/.kkk",
+    ".MM./.MM./pppp/..../..../...."
    ]
   },
   {
@@ -3649,20 +3684,27 @@
     2.5
    ],
    "palette": [
-    "C=#4d6a6b",
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "C=#263f46",
+    "M=#405c62",
+    "P=#213b42",
+    "c=#608b87",
+    "h=#527455",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac",
+    "p=#37585b",
+    "u=#e4e8d2"
    ],
    "layers": [
-    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.ccccccc.",
-    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/....c....",
-    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.ccccccc.",
-    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/....c....",
-    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.ccccccc.",
-    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/....c....",
-    ".ccccccc./ccccccccc/ccccccccc/ccccccccc/.ccccccc.",
-    ".ccmccmc./ccmccmccm/cmccmccmc/mccmccmcc/.cmccmcc.",
-    ".ccmccmc./ccmccmccm/cmccmccmc/mccmccmcc/.cmccmcc."
+    "........./..CCCCC../..CCCCC../..PPPPP../.........",
+    "........./..CCCCC../..CCCCC../..PPPPP../..pp.....",
+    "........./...MMM.../..MMMMM../..kppkk../...lpmk..",
+    "........./...MMM.../...MMM.../...pp..../...pp....",
+    "........./...MMM.../.M.MMM.M./.kkkppkk./...mpp...",
+    "........./...MMM.../mm.MMM.../....pp.../....lp...",
+    "........./...MMM.hh/uuuMMM.hh/uuukkpphh/...mkpp..",
+    "........./..ccccchh/uuucccchh/uuuccpphh/....klp..",
+    "........./..ccccchh/kkccccchh/..ccccchh/........."
    ]
   },
   {
@@ -3673,18 +3715,24 @@
     3.5
    ],
    "palette": [
-    "C=#4d6a6b",
-    "c=#c9d8cd",
-    "r=#e8f36a"
+    "C=#263f46",
+    "M=#405c62",
+    "c=#608b87",
+    "h=#527455",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac",
+    "r=#d7ffd8",
+    "u=#e4e8d2"
    ],
    "layers": [
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.CCCCC.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.rcccr.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.CcccC.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
-    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc."
+    "......./......./.ccccc./.ccccc./.ccccc./.kuuuk./.kkkmk.",
+    "......./......./.ccccc./.ccccc./.ccccc./.kkmkk./.kCCCk.",
+    ".MMMMM./MMMMMMM/ccccccc/ccccccc/lhccccc/kkmkkkm/.kmCkk.",
+    ".hhhhh./lllllll/hhccccc/llccccc/lhccccc/lrCkkrC/.rCCkrC",
+    ".lllll./hhhhhhh/llccccc/mhccccc/llccccc/hCCkmCC/.CCkmCC",
+    ".hhhhh./lllllll/uuccccc/muccccc/mhccccc/lukmkuk/.ukmku.",
+    ".llll../hhuuh../uuuuccc/uuccccc/llccccc/hhmkkkm/.lmkkk."
    ]
   },
   {
@@ -3695,15 +3743,18 @@
     1.5
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "h=#527455",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac"
    ],
    "layers": [
-    "ccc/ccc/ccc",
-    ".c./ccc/.c.",
-    ".c./ccc/.c.",
-    ".c./ccm/.m.",
-    "mcc/ccm/cmc"
+    ".M./kkk/.k.",
+    ".M./kkk/.k.",
+    ".M./hkm/.m.",
+    ".M./hmk/lk.",
+    ".m./lkk/lk."
    ]
   },
   {
@@ -3714,14 +3765,16 @@
     1.5
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac"
    ],
    "layers": [
-    "ccc/ccc/ccc",
-    ".c./ccc/.c.",
-    ".c./ccm/.m.",
-    "mcc/ccm/cmc"
+    ".M./kkk/.k.",
+    ".../kkk/.k.",
+    ".../lkm/lm.",
+    ".M./lmk/lk."
    ]
   },
   {
@@ -3732,13 +3785,14 @@
     1.5
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "c=#608b87",
+    "k=#b2c6b8",
+    "u=#e4e8d2"
    ],
    "layers": [
-    "ccc/ccc/ccc",
-    ".c./ccm/.m.",
-    "mcc/ccm/cmc"
+    ".../uck/kkk",
+    ".../.c./kkk",
+    ".../.c./.c."
    ]
   },
   {
@@ -3749,15 +3803,18 @@
     1.5
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "h=#527455",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac"
    ],
    "layers": [
-    "ccc/ccc/ccc",
-    ".c./ccc/.c.",
-    ".c./ccc/.c.",
-    ".c./ccm/.m.",
-    "mcc/ccm/cmc"
+    ".M./kkk/.k.",
+    ".M./kkk/.k.",
+    ".M./kkh/.m.",
+    ".M./kmh/.kl",
+    ".m./mkl/.kl"
    ]
   },
   {
@@ -3768,14 +3825,16 @@
     1.5
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac"
    ],
    "layers": [
-    "ccc/ccc/ccc",
-    ".c./ccc/.c.",
-    ".c./ccm/.m.",
-    "mcc/ccm/cmc"
+    ".M./kkk/.k.",
+    ".../kkk/.k.",
+    ".../kkl/.ml",
+    ".M./kml/.kl"
    ]
   },
   {
@@ -3786,13 +3845,14 @@
     1.5
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "c=#608b87",
+    "k=#b2c6b8",
+    "u=#e4e8d2"
    ],
    "layers": [
-    "ccc/ccc/ccc",
-    ".c./ccm/.m.",
-    "mcc/ccm/cmc"
+    ".../uck/kkk",
+    ".../.c./kkk",
+    ".../.c./.c."
    ]
   },
   {
@@ -3803,16 +3863,19 @@
     2
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "h=#527455",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac"
    ],
    "layers": [
-    "cccc/cccc/cccc/cccc",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./ccmc/cmcc/.cc.",
-    "mccm/ccmc/cmcc/mccm"
+    ".MM./MMMM/kkkm/.km.",
+    "..../.MM./.km./....",
+    "..../.Mm./.mk./....",
+    "..../hmM./.kk./....",
+    "..../hMM./lkk./l...",
+    ".MM./lMMM/lkkm/lkm."
    ]
   },
   {
@@ -3823,16 +3886,19 @@
     2
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac",
+    "p=#37585b"
    ],
    "layers": [
-    "cccc/cccc/cccc/cccc",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./ccmc/cmcc/.cc.",
-    "mccm/ccmc/cmcc/mccm"
+    ".MM./MMMM/kkkm/.km.",
+    "..../.MM./.km./....",
+    "..../.Mm./.mk./....",
+    "..../pppp/.kk./....",
+    "..../lMM./lkk./l...",
+    ".MM./lMMM/lkkm/lkm."
    ]
   },
   {
@@ -3843,12 +3909,14 @@
     2
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "c=#608b87",
+    "k=#b2c6b8",
+    "l=#81945f"
    ],
    "layers": [
-    "mccm/ccmc/cmcc/mccm/ccmc/cmcc",
-    "mccm/ccmc/cmcc/mccm/ccmc/cmcc"
+    ".MM./cccc/cccc/kkkk/kkkk/kkk.",
+    ".MM./.MM./llll/..../..../...."
    ]
   },
   {
@@ -3859,16 +3927,19 @@
     2
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "h=#527455",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac"
    ],
    "layers": [
-    "cccc/cccc/cccc/cccc",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./ccmc/cmcc/.cc.",
-    "mccm/ccmc/cmcc/mccm"
+    ".MM./MMMM/kkkm/.km.",
+    "..../.MM./.km./....",
+    "..../.Mm./.mk./....",
+    "..../.mMh/.kk./....",
+    "..../.MMh/.kkl/...l",
+    ".MM./MMMl/kkkl/.kml"
    ]
   },
   {
@@ -3879,16 +3950,19 @@
     2
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "k=#b2c6b8",
+    "l=#81945f",
+    "m=#83b2ac",
+    "p=#37585b"
    ],
    "layers": [
-    "cccc/cccc/cccc/cccc",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./cccc/cccc/.cc.",
-    ".cc./ccmc/cmcc/.cc.",
-    "mccm/ccmc/cmcc/mccm"
+    ".MM./MMMM/kkkm/.km.",
+    "..../.MM./.km./....",
+    "..../.Mm./.mk./....",
+    "..../pppp/.kk./....",
+    "..../.MMl/.kkl/...l",
+    ".MM./MMMl/kkkl/.kml"
    ]
   },
   {
@@ -3899,12 +3973,14 @@
     2
    ],
    "palette": [
-    "c=#c9d8cd",
-    "m=#3f7a4f"
+    "M=#405c62",
+    "c=#608b87",
+    "k=#b2c6b8",
+    "l=#81945f"
    ],
    "layers": [
-    "mccm/ccmc/cmcc/mccm/ccmc/cmcc",
-    "mccm/ccmc/cmcc/mccm/ccmc/cmcc"
+    ".MM./cccc/cccc/kkkk/kkkk/kkk.",
+    ".MM./.MM./llll/..../..../...."
    ]
   }
  ],
