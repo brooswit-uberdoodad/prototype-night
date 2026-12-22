@@ -943,6 +943,8 @@
      "D": {"id": 726},
      "E": {"id": 727},
      "J": {"id": 728},
+     "V": {"id": 729},
+     "Q": {"id": 747},
      "a": {"id": 703},
      "b": {"id": 703, "y": 1, "under": 700},
      "c": {"id": 703, "y": 2, "under": 700},
@@ -1208,6 +1210,14 @@
       "sockets": ["solid", "open", "solid", "open"],
       "rows": ["......", ".G..G.", "......", "......", ".C....", "......"],
       "rotate": true
+     },
+     {
+      "name": "watch-post",
+      "group": "watch",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", ".V..Q.", "......", "......", ".C..N.", "......"],
+      "rotate": true,
+      "room": "lookout"
      }
     ],
     "links": [
@@ -1270,6 +1280,19 @@
     "roof": true,
     "links": [],
     "levels": [{"groups": ["room", "stable"], "frame": "house", "rooms": ["stalls", "tack"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "tower": {
+    "tileset": "town",
+    "width": 2,
+    "depth": 2,
+    "border": "solid",
+    "links": ["stairs", "spiral"],
+    "levels": [
+     {"groups": ["room", "stair"], "frame": "house", "rooms": ["armory"]},
+     {"groups": ["room", "stair"], "frame": "house"},
+     {"groups": ["walk", "stair", "watch"], "frame": "walk", "rooms": ["lookout"]}
+    ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "farm": {
@@ -1364,7 +1387,9 @@
    "725": {"wood": 1, "hits": 3},
    "726": {"wood": 1, "hits": 3},
    "727": {"wood": 1, "hits": 3},
-   "728": {"wood": 1, "hits": 3}
+   "728": {"wood": 1, "hits": 3},
+   "729": {"gold": 1, "hits": 5},
+   "747": {"wood": 1, "hits": 3}
   },
   "size": 20,
   "distance": {"min": 145, "max": 185},
@@ -1384,12 +1409,14 @@
      {"item": "longbow", "cost": {"gold": 20, "wood": 40}, "seconds": 20}
     ]
    },
-   "stable": {"structure": "stable", "label": "Stable", "needs": ["mill"]}
+   "stable": {"structure": "stable", "label": "Stable", "needs": ["mill"]},
+   "tower": {"structure": "tower", "label": "Watchtower", "needs": ["smith"], "watch": 2}
   },
-  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
   "former": [
    ["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
-   ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]
   ],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
   "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},

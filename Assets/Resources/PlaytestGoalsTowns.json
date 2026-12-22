@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 3,
+  "version": 4,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -129,6 +129,12 @@
       "prompt": "Riders come out of the Stable soon after it stands: a Cinderstrider in Emberhold, a Heronrider in Tidewatch. Do they outrun the soldiers on foot, and do your blows and arrows land on the whole of rider and mount?"
     },
     {
+      "id": "watchtower",
+      "title": "Climb the Watchtower",
+      "kind": "observation",
+      "prompt": "It follows the Stable, 21 to 26 minutes into a new town, just inside the front gate. Can you climb the stairs to the open top, and do up to two archers stand there and shoot at raiders and beasts below?"
+    },
+    {
       "id": "tree",
       "title": "Chop down a tree",
       "kind": "event",
@@ -149,7 +155,7 @@
       "id": "gate",
       "title": "Go through the town gate and up on the wall",
       "kind": "observation",
-      "prompt": "A new town starts its wall after the Stable, 20 to 25 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
+      "prompt": "A new town starts its wall after the Watchtower, 25 to 30 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
     },
     {
       "id": "raid",
