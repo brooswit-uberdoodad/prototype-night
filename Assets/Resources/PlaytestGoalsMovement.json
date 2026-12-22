@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 5,
-  "title": "Prototype Night: jump, crouch, mantle, climbing, ledges and the attack input",
+  "version": 6,
+  "title": "Prototype Night: jump, crouch, sprint, mantle, climbing, ledges and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -15,6 +15,24 @@
       "title": "Crouch and stand up again",
       "kind": "observation",
       "prompt": "Hold C. Your view drops to about half height and you move at half speed. Hold C and W together: you walk forward crouched and the browser tab stays open. You can't jump while crouched. Let go and you stand up, unless something low is over your head."
+    },
+    {
+      "id": "sprint",
+      "title": "Hold Shift to sprint",
+      "kind": "observation",
+      "prompt": "Hold Shift while you move: you go half as fast again. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump and into a wall, then with C held (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back? Is the speed right?"
+    },
+    {
+      "id": "sprint-no-attack",
+      "title": "No attacks while you sprint, or just after",
+      "kind": "observation",
+      "prompt": "Draw a sword and click while you sprint, and again the moment you let go of Shift: nothing swings, and nothing swings later by itself. About a third of a second after you let go, a new click swings as usual. Start sprinting during a wind-up: the swing is dropped. Try the bow, B, and a raised shield, which comes down while you sprint and goes up again if you still hold it. Is the wait too short, too long or right?"
+    },
+    {
+      "id": "sprint-others",
+      "title": "The second player sees you sprint",
+      "kind": "observation",
+      "prompt": "With two players in the room, one sprints past the other and stops. Does the runner move smoothly, use the running animation, and stop where they really are?"
     },
     {
       "id": "others-see-moves",

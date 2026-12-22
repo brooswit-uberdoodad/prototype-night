@@ -201,6 +201,14 @@ export const counterWindupMicros = 600_000n;
 export const counterActiveMicros = 20_000n;
 export const counterRecoveryMicros = 450_000n;
 
+// Sprinting (Static Void's network/world/README.md, "Sprinting"): hold Shift
+// while moving to go this fast, in cells a second (walking is 4, the engine
+// takes up to 6.5). While sprinting, and for this long after the last of it,
+// nobody attacks, bashes, kicks or raises a shield, and a press made then is not
+// kept for later. PLACEHOLDER numbers for John to tune: both are read by the
+// server and sent to every client, so they change here and nowhere else.
+export const sprint = {speed: 6, recoveryMicros: 350_000n};
+
 // Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
 // raised shield takes a melee strike (another player's swing, the creature's
 // counter) that comes from within 60 degrees either side of where it faces,

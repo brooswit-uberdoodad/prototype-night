@@ -1,8 +1,8 @@
 // node tools/controls/check.mjs [STATIC_VOID_CHECKOUT]
 // Movement and fighting never share an input. Reads the game's sources (and,
 // given a checkout of the locked engine, its first-person controller) and
-// checks both directions: Space and the crouch keys never attack, and the
-// attack input never jumps or crouches. A click attacks only while the game
+// checks both directions: Space, the crouch keys and the sprint keys never
+// attack, and the attack input never jumps, crouches or sprints. A click attacks only while the game
 // already has the pointer, so the click that captures it does nothing else.
 import assert from 'node:assert/strict'
 import {existsSync, readFileSync} from 'node:fs'
@@ -16,7 +16,7 @@ const key = name => {
   assert(m, `PrototypeNightControls has no ${name} key`)
   return m[1]
 }
-const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), attack:key('Attack'), block:key('Block'), bash:key('Bash')}
+const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), sprint:key('Sprint'), sprintAlt:key('SprintAlt'), attack:key('Attack'), block:key('Block'), bash:key('Bash')}
 assert.equal(keys.jump, 'Space', 'Space is the jump')
 // In the browser (the first, UNITY_WEBGL branch) crouch is C alone, because
 // Ctrl+W closes the tab; the desktop app wraps the same web build. Only the
@@ -27,12 +27,13 @@ assert(/Crouch = KeyCode\.C;/.test(web[1]) && /CrouchAlt = KeyCode\.C;/.test(web
   'in the browser, C is the only crouch key')
 assert(!/Control|Command|Alt\b|Shift/.test(web[1].replace(/CrouchAlt/g, '')), 'no modifier key crouches in the browser')
 assert(/Crouch = KeyCode\.LeftControl;/.test(web[2]), 'in the editor, Left Ctrl still crouches')
+assert.deepEqual([keys.sprint, keys.sprintAlt], ['LeftShift', 'RightShift'], 'either Shift sprints')
 for (const fight of ['attack', 'block', 'bash'])
-  assert(![keys.jump, keys.crouch, keys.crouchAlt].includes(keys[fight]), `${fight} (${keys[fight]}) shares a movement key`)
+  assert(![keys.jump, keys.crouch, keys.crouchAlt, keys.sprint, keys.sprintAlt].includes(keys[fight]), `${fight} (${keys[fight]}) shares a movement key`)
 assert.equal(new Set([keys.attack, keys.block, keys.bash]).size, 3, 'attack, block and bash share an input')
 assert.equal(keys.block, 'Mouse1', 'the right mouse button holds the shield up')
 assert.equal(keys.bash, 'B', 'B is the Bash control')
-assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt \}/, 'every movement key is listed as one')
+assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt, Sprint, SprintAlt \}/, 'every movement key is listed as one')
 assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown && captured;/,
   'an attack needs the attack input and a captured pointer, nothing else')
 assert.match(controls, /Blocks\(bool blockHeld, bool captured\) => blockHeld && captured;/, 'a block needs the block input and the pointer')
@@ -52,6 +53,12 @@ assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(Proto
   'the attack is the attack input with the pointer state')
 for (const call of ['Shoot()', 'Swing()', 'Bash()'])
   assert.equal(encounter.split(call).length - 1, 2, `${call} is reached only from its input`)
+// Sprinting, or just after it, no attack is sent or numbered, and a held one ends.
+assert(encounter.includes('bool winded = session.Winded;'), 'the fight asks the engine whether a sprint is over')
+assert(encounter.includes('if (!winded && PrototypeNightControls.Attacks('), 'a press while sprinting still attacks')
+assert(encounter.includes('if (winded) LoseAttack(); else HoldMelee(captured);'), 'a held attack goes on through a sprint')
+assert(encounter.includes('if (!winded && PrototypeNightControls.Bashes('), 'a bash while sprinting is still sent')
+assert(/WASD moves  •  Shift sprints/.test(encounter) && /WASD move  •  Shift sprints/.test(encounter), 'the HUD names the sprint key')
 assert.match(encounter, /if \(Ranged\) Shoot\(\); else Swing\(\);/)
 // Telegraphed melee, one press: the press commits one attack (a wind-up
 // everyone sees, then the fast cut lands by itself), holding keeps attacking,
@@ -202,7 +209,7 @@ assert(JSON.parse(read('Assets/Resources/PrototypeNightCharacters.json')).models
 
 // The player is given exactly these movement keys.
 const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
-for (const [field, constant] of [['jumpKey', 'Jump'], ['crouchKey', 'Crouch'], ['crouchKeyAlt', 'CrouchAlt']])
+for (const [field, constant] of [['jumpKey', 'Jump'], ['crouchKey', 'Crouch'], ['crouchKeyAlt', 'CrouchAlt'], ['sprintKey', 'Sprint'], ['sprintKeyAlt', 'SprintAlt']])
   assert.match(bootstrap, new RegExp(`player\\.${field} = PrototypeNightControls\\.${constant};`), `the player's ${field} isn't the game's`)
 
 // The capturing click: Captured is false until the browser is seen holding the lock,
@@ -218,14 +225,14 @@ assert.equal(tower.milestone, 'climbable-tower')
 assert.equal(movement.milestone, 'jump-and-crouch')
 const towerIds = new Set(tower.goals.map(g => g.id))
 for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'shoot-from-view', 'mantle', 'kit-shortcuts', 'mantle-hands',
-  'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others']) {
+  'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others', 'sprint', 'sprint-no-attack', 'sprint-others']) {
   assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
   assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
 }
 assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
-assert(movement.version >= 5, 'the combined movement list (crouch on C, mantle, climbing, ledge hang) has a new version')
+assert(movement.version >= 6, 'the combined movement list (crouch on C, mantle, climbing, ledge hang, sprint) has a new version')
 for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(doc), 'docs still offer Ctrl in the browser')
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.
@@ -243,7 +250,8 @@ if (engine) {
   const player = readFileSync(join(engine, 'Packages/com.brooswit.staticvoid/Runtime/StaticVoidFirstPerson.cs'), 'utf8')
   assert.match(player, /Input\.GetKeyDown\(jumpKey\)\) jumpPressed = true;/, 'the engine jumps on jumpKey')
   assert.match(player, /Input\.GetKey\(crouchKey\) \|\| Input\.GetKey\(crouchKeyAlt\)/, 'the engine crouches on its crouch keys')
+  assert.match(player, /Input\.GetKey\(sprintKey\) \|\| Input\.GetKey\(sprintKeyAlt\)/, 'the engine sprints on its sprint keys')
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
   assert.match(player, /\(Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)

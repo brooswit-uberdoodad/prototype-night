@@ -29,11 +29,13 @@ namespace PrototypeNight
                 camera.tag = "MainCamera";
                 player = camera.GetComponent<StaticVoidFirstPerson>();
             }
-            // Space jumps and C crouches (Left Ctrl too in the editor); attacking has its own input
+            // Space jumps, C crouches (Left Ctrl too in the editor) and Shift sprints; attacking has its own input
             // (PrototypeNightControls), so neither ever triggers the other.
             player.jumpKey = PrototypeNightControls.Jump;
             player.crouchKey = PrototypeNightControls.Crouch;
             player.crouchKeyAlt = PrototypeNightControls.CrouchAlt;
+            player.sprintKey = PrototypeNightControls.Sprint;
+            player.sprintKeyAlt = PrototypeNightControls.SprintAlt;
             // Rigged voxel players, creature and first-person arms from
             // Resources/PrototypeNightCharacters.json (tools/characters/build.py),
             // drawn with the landmarks' vertex-colour material. Before the menu so
