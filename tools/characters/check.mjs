@@ -270,6 +270,16 @@ for (const town of worldPack.towns.towns) {
   const militia = kinds.get(`npc:${town.name}-militia`), guard = kinds.get(`npc:${town.name}-guard`)
   assert(militia?.mainHand === 'club' && !militia.offHand && !militia.worn.includes(`${town.name}_helmet`), `${town.name}'s militia`)
   assert(guard?.mainHand === 'sword' && guard.offHand === 'shield' && guard.worn.includes(`${town.name}_helmet`), `${town.name}'s guards`)
+  for (const [role, kind] of [['militia', militia], ['guard', guard]]) {
+    const rig = rigs.get(kind.rig)
+    assert.equal(rig.id, town.name+'_'+role)
+    assert.deepEqual(rig.bones, human.bones)
+    assert.deepEqual(rig.sockets, human.sockets)
+    assert.deepEqual(rig.states, human.states)
+    for (const slot of ['head', 'hand.l', 'hand.r', 'leg.lower.l', 'leg.lower.r', 'leg.upper.l', 'leg.upper.r']) {
+      assert(rig.parts.find(p=>p.name===slot).model.startsWith(rig.id+'_'), rig.id+' distinct '+slot)
+    }
+  }
 }
 assert.equal(new Set(held.map(id => items.get(id).held)).size, held.length, 'two held items share a model')
 console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)

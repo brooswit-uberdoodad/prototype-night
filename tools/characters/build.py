@@ -17,6 +17,7 @@ from pathlib import Path
 
 from art_pass import refine
 from called import called_art
+from defenders import defender_art, defender_rig
 from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
 from raised import raised_art
 from riders import rider_art, rider_clips, rider_joints, rider_states
@@ -171,12 +172,31 @@ battleaxe.fill('I', y0=16, y1=18, z0=4, z1=4)
 mace = add(Model('mace', 3, 12, 3, [1.5, 1, 1.5]))
 mace.fill('w', x0=1, x1=1, y1=7, z0=1, z1=1).fill('I', y0=8, y1=11).fill('i', x0=1, x1=1, y0=8, y1=11)
 mace.fill('i', y0=9, y1=10, x0=1, x1=1).fill('.', x0=0, x1=0, y0=11, y1=11, z0=0, z1=0).fill('.', x0=2, x1=2, y0=11, y1=11, z0=2, z1=2)
-# The militia's club: one piece of wood that thickens to a blunt, knotted head.
-# PLACEHOLDER look; no metal anywhere on it.
-club = add(Model('club', 3, 13, 3, [1.5, 1, 1.5]))
-club.fill('L', x0=1, x1=1, y1=3, z0=1, z1=1).fill('W', x0=1, x1=1, y0=4, y1=12, z0=1, z1=1)
-club.fill('w', x0=1, x1=1, y0=6, y1=11, z0=0, z1=2).fill('w', x0=0, x1=2, y0=7, y1=11, z0=1, z1=1)
-club.fill('W', x0=0, x1=0, y0=9, y1=9, z0=1, z1=1).fill('W', x0=1, x1=1, y0=10, y1=10, z0=2, z1=2)
+# A hand-hewn root club: narrow wrapped grip, asymmetric knot and facets,
+# with dark grain tracking its taper instead of metal ornament. Same grip pivot.
+club = add(Model('club', 4, 13, 4, [1.5, 1, 1.5]))
+club.dye = {'W':'#593a25','w':'#976536','l':'#b9874f','L':'#3d2b25',
+            'H':'#d4a364','G':'#754d2f'}
+for y in range(13):
+    for z in range(4):
+        for x in range(4):
+            # centre stays on the grip, but the crown bends to a knotted side.
+            if y < 4:
+                keep = (x,z)==(1,1)
+            elif y < 7:
+                keep = abs(x-1)+abs(z-1)<=1
+            elif y < 11:
+                keep = abs(x-1.6)+abs(z-1.5)<=2.6
+            elif y < 12:
+                keep = abs(x-1.6)+abs(z-1.5)<=2.0
+            else:
+                keep = abs(x-1.5)+abs(z-1.5)<=1.0
+            if keep:
+                c = 'L' if y<4 else 'W' if x==0 or z==0 else 'l' if (x+2*z+y//3)%5==0 else 'G' if (x+z)%3==0 else 'w'
+                if y in (0,3) and y<4: c='G'
+                if y==12: c='H' if x==1 else 'l'
+                club.grid[y][z][x] = c
+club.fill('W',3,3,8,9,1,2).fill('l',3,3,9,9,1,1).fill('H',2,2,10,10,3,3)
 # The shield faces forward from the off hand: the grip socket turns +y to
 # point ahead, so the board spans x and z and its face is the high y.
 shield = add(Model('shield', 10, 2, 12, [5, 0, 6]))
@@ -487,6 +507,14 @@ for camp in CAMP_PALETTES:
         add(m)
         component['model'] = m.id
     crews[camp]=rig
+
+# Defenders' role-specific appearance on the exact humanoid skeleton.
+defenders = {}
+for camp in CAMP_PALETTES:
+    for role in ('militia', 'guard'):
+        art, parts = defender_art({m.id:m for m in models}, camp, role, Model)
+        models.extend(art)
+        defenders[camp,role] = defender_rig(humanoid, camp, role, parts)
 
 # A rider and the two-legged beast under it, as one character on that skeleton.
 riders = {}
@@ -877,9 +905,9 @@ for camp in CAMP_PALETTES:
          'mainHand': 'sling', 'grip': 2, 'drawn': True},
         # The town's own defenders: militia in cloth with a wooden club, guards
         # in a helmet with a sword and a shield.
-        {'kind': f'npc:{camp}-militia', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
+        {'kind': f'npc:{camp}-militia', 'rig': defenders[camp,'militia']['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
          'mainHand': 'club', 'drawn': True},
-        {'kind': f'npc:{camp}-guard', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
+        {'kind': f'npc:{camp}-guard', 'rig': defenders[camp,'guard']['id'], 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'offHand': 'shield', 'drawn': True},
     ]
 kinds += npc_kinds
@@ -903,7 +931,7 @@ for camp in CAMP_PALETTES:
                     'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in humanoid['parts']]}
     kinds.append({'kind': f'npc:{camp}-raised', 'rig': raised[camp]['id']})
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values(), *called.values(), *raised.values()],
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 
