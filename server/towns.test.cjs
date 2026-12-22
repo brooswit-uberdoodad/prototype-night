@@ -325,11 +325,17 @@ let veteran
   const one = (name, role, def) => folk(name).find(f => f.unit === name + '-' + role && (!def || held(f.key)?.def === def))
   for (let s = 0; s < 240 && !(one('tide', 'fighter', 'sword') && one('tide', 'archer', 'bow') && one('ember', 'fighter')); s++) run(1)
   const cast = [one('tide', 'fighter', 'sword'), one('tide', 'archer', 'bow')]; assert(cast.every(Boolean), 'a fighter and an archer of Tide')
-  // Nobody new, nobody else about, and the two of them home at their gate.
+  // Nobody new, nobody else about.
   for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n, raidAt:clock + 3_600_000_000n})
   const rival = one('ember', 'fighter'), keep = new Set([...cast, rival].map(f => f.key))
   for (const f of db.folk.iter()) if (!keep.has(f.key)) db.npc.key.update({...db.npc.key.find(f.key), health:0})
-  run(40)
+  // The two of them walk home, however far off they were: to stand by a gate, or up on the tower.
+  { const at = f => db.npcBody.key.find(f.key), site = sites[1].site
+    const home = f => { const b = at(f); return b.y > site.base + 1 || sites[1].plan.gates.some(g => Math.hypot(b.x - site.x - g.in.x, b.z - site.z - g.in.z) < 12) }
+    let still = 0, s = 0
+    for (; s < 180 && still < 5; s++) { const was = cast.map(at); run(1); still = cast.every((f, i) => home(f) && Math.hypot(at(f).x - was[i].x, at(f).z - was[i].z) < .1) ? still + 1 : 0 }
+    assert(still === 5, 'both are home: ' + cast.map(f => [at(f).x - site.x, at(f).z - site.z].map(Math.round)).join(' and '))
+    notes.push(`the two of Tide who trade up were home after ${s} s`) }
   // One player comes by to watch; the other stays far off.
   { const at = db.npcBody.key.find(cast[0].key); a = visit(a, Math.round(at.x), Math.round(at.z), at.y); run(1) }
   const g = () => { const s = scene(); return {columns:s.columns, solid:s.solid} }
