@@ -20,17 +20,11 @@ lockfile=$game/staging/static-void-package.lock.json
 rules=$game/$(node -p 'require(process.argv[1]).rules' "$lockfile")
 world=$game/$(node -p 'require(process.argv[1]).world' "$lockfile")
 catalog=$game/$(node -p 'require(process.argv[1]).tiles' "$lockfile")
-# The engine's own generation checks, run on this game's world pack and catalog,
-# without its towns: the locked engine's three checks below don't pass its pack
-# compiler the solid objects a town's forest needs, which its real module does
-# (network/world/survey.ts). server/towns.test.cjs covers the towns, and the
-# build at the end compiles the whole pack.
-townless=$work/world-without-towns.json
-node -e 'const f=require("fs"),w=JSON.parse(f.readFileSync(process.argv[1]));delete w.towns;f.writeFileSync(process.argv[2],JSON.stringify(w))' "$world" "$townless"
-NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/generation.test.cjs" --world "$townless" --catalog "$catalog"
-NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/spawns.test.cjs" --world "$townless" --catalog "$catalog" --rules "$rules"
+# The engine's own generation checks, run on this game's world pack and catalog.
+NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/generation.test.cjs" --world "$world" --catalog "$catalog"
+NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/spawns.test.cjs" --world "$world" --catalog "$catalog" --rules "$rules"
 # Rooms in use when the coast worlds joined the seed list: they stay on their own ground, places and items kept.
-NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/upgrade.test.cjs" --world "$townless" --catalog "$catalog" --rules "$rules"
+NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/upgrade.test.cjs" --world "$world" --catalog "$catalog" --rules "$rules"
 # The engine's reducers with these rules: a resumed old loadout fights with nothing.
 node "$game/server/legacy-resume.test.cjs" "$work/engine"
 # The engine's sweep, Bash and reaction odds with these rules and items.
