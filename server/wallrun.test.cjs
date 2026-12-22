@@ -1,0 +1,129 @@
+// node server/wallrun.test.cjs ENGINE_CHECKOUT
+// The pinned engine's real reducers over in-memory tables (its
+// network/world/test-module.cjs), with this game's rules, world pack and tile
+// catalog, for the wallrun John asked for (wallrun in rules.ts): beside a plain
+// outer wall of the tower a held jump goes higher and comes down slower for the
+// seconds the rules give, letting go stops the count, only landing gives the
+// time back, and it is no way up a tall wall. Nobody in the world pack has any.
+// The engine's own wallrun.test.cjs covers the rest, NPCs that do included.
+// The checkout needs network/world/node_modules (ci/engine.sh).
+'use strict'
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const engine = path.resolve(process.argv[2] || '')
+const world = path.join(engine, 'network/world')
+assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/wallrun.test.cjs ENGINE_CHECKOUT')
+const game = path.join(__dirname, '..')
+const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
+const ts = require(path.join(world, 'node_modules/typescript'))
+
+const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-wallrun-'))
+require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules),
+  world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
+const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules'].map(f => out + '/src/' + f + '.ts'),
+  {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
+const errors = ts.getPreEmitDiagnostics(program)
+assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileName:f => f, getCurrentDirectory:() => out, getNewLine:() => '\n'}))
+program.emit()
+
+const {api, client, db, rules, survey, walk} = require(path.join(world, 'test-module.cjs'))(out)
+const {JUMP, HOLD, TICK_MICROS, TICK_SECONDS, cellOf} = walk
+const seconds = rules.wallrun.playerSeconds, all = Math.round(seconds / TICK_SECONDS)
+assert.deepEqual([...api.wallrunRulesView({db})].map(r => r.seconds), [seconds], 'every client is told the seconds')
+
+// Nobody the pack puts in the world has any: that is theirs to be given there.
+const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const units = pack.towns.towns.flatMap(t => [...t.units, ...t.called ?? []])
+assert(units.length, 'the towns have people')
+assert(units.every(u => !u.wallrun), 'no NPC wallruns')
+
+const p = client({name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }})
+let clock = 5_000_000n, sequence = 0
+p.timestamp.microsSinceUnixEpoch = clock
+api.joinRoom(p, {roomId:'alpha', intent:'host'})
+const at = () => db.motion.identity.find(p.sender)
+const used = () => [...api.myWallrun({db, sender:p.sender})][0]?.used ?? 0
+
+// A plain stretch of the tower's outer wall, taller than any jump, open ground before it.
+const seed = survey.seedFor('alpha', 0), chunks = new Map()
+const of = (x, z) => {
+  const [cx, cz] = [x, z].map(v => Math.floor(v / survey.size)), key = cx + ':' + cz
+  if (!chunks.has(key)) chunks.set(key, survey.materialize('alpha', seed, cx, cz))
+  return chunks.get(key)
+}
+const name = pack.structures.find(s => s.tower).name
+let r
+for (let x = -32; x < 32 && !r; x += survey.size) for (let z = -32; z < 32 && !r; z += survey.size)
+  r = survey.towersOf(of(x, z)).regions.find(r => r.name === name)
+assert(r, 'the tower stands near the start')
+const spans = (x, z) => survey.towersOf(of(x, z)).spans.get(x + ',' + z) ?? []
+const plain = x => {
+  let top = r.base
+  for (const s of spans(x, r.maxZ).filter(s => !s.climb && !s.ramp).sort((a, b) => a.lo - b.lo)) if (s.lo === top) top = s.hi
+  return top - r.base >= 6 && !survey.solidCells(of(x, r.maxZ + 1)).has(x + ',' + (r.maxZ + 1)) && !spans(x, r.maxZ + 1).length
+}
+const wall = Array.from({length:r.maxX - r.minX - 1}, (_, i) => r.minX + 1 + i).find(plain)
+assert(wall !== undefined, 'the tower has a plain outer wall')
+
+const tick = act => {
+  p.timestamp.microsSinceUnixEpoch = clock += TICK_MICROS
+  api.stepIntent(p, {sequence:++sequence, mx:0, mz:-1000, act})
+  return at()
+}
+// Put them on the ground in front of it, with the land about it streamed in.
+const stand = () => {
+  const x = wall, z = r.maxZ + 1
+  api.stepIntent(p, {sequence:++sequence, mx:0, mz:0, act:0})
+  db.motion.identity.update({...at(), x, z, y:0, vy:0, crouch:false, grip:0})
+  db.player.identity.update({...db.player.identity.find(p.sender), x, z})
+  for (const {key, cx, cz} of survey.windowFor({roomId:'alpha', x, z}))
+    if (!db.chunk.key.find(key)) db.chunk.insert({key, roomId:'alpha', payload:survey.materialize('alpha', seed, cx, cz)})
+  for (let i = 0; i < 10; i++) tick(0)
+  assert.equal(at().vy, 0, 'on the ground')
+  assert.equal(used(), 0, 'with all its time')
+  return at().y
+}
+// One jump, held for as long as hold says, to the landing.
+const jump = (from, hold) => {
+  let high = 0, ticks = 0
+  do { const m = tick((ticks ? 0 : JUMP) | (hold(ticks) ? HOLD : 0)); high = Math.max(high, m.y - from); ticks++; most = Math.max(most, used()) }
+  while (at().vy !== 0 && ticks < 400)
+  assert(ticks < 400, 'it lands')
+  return {high, ticks}
+}
+let most = 0
+const floor = stand()
+const let_go = jump(floor, () => false)
+assert.equal(most, 0, 'a jump let go of uses none')
+const held = jump(floor, () => true)
+assert(most > 0 && most <= all, 'a held one does: ' + most)
+assert(held.high > let_go.high * 1.5 && held.ticks > let_go.ticks * 1.5, `higher and longer: ${JSON.stringify({held, let_go})}`)
+assert(cellOf(at().z) === r.maxZ + 1, 'and is still outside the wall')
+assert.equal(used(), 0, 'landing gives it all back')
+
+// Down a long wall it runs out after just those seconds; feathered, it lasts
+// through the gaps. The tower isn't tall enough for that: near its foot, the
+// first few times, the walker goes on from further up.
+const fall = hold => {
+  stand()
+  db.motion.identity.update({...at(), y:floor + 8, vy:-1})
+  let n = 0, last = 0, rests = 0, again = 5
+  while (at().vy !== 0 && n < 600) {
+    const on = hold(n++)
+    tick(on ? HOLD : 0)
+    if (at().vy === 0) break
+    if (at().y < floor + 2 && again) { again--; db.motion.identity.update({...at(), y:floor + 8}) }
+    if (!on) { assert.equal(used(), last, 'let go, the count stands still'); rests++ }
+    assert(used() >= last && used() <= all, 'never given back in the air')
+    last = used()
+  }
+  assert.equal(used(), 0, 'landing gives it back')
+  return {n, last, rests}
+}
+const through = fall(() => true), feathered = fall(n => n % 4 < 2)
+assert.equal(through.last, all, 'all of it is used: ' + JSON.stringify(through))
+assert(feathered.rests > 5 && feathered.last > 0, 'feathered: ' + JSON.stringify(feathered))
+
+console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a held jump beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)}, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back`)

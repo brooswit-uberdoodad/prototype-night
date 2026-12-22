@@ -211,6 +211,13 @@ export const counterRecoveryMicros = 450_000n;
 // server and sent to every client, so they change here and nowhere else.
 export const sprint = {speed: 6, recoveryMicros: 350_000n};
 
+// Wallrunning (Static Void's network/world/README.md, "Wallrunning"): in the air
+// beside a wall with jump held, a player rises under half gravity and falls
+// slowly, for this many seconds until it stands on the ground again. NPCs have
+// none unless their unit in world.json says so (wallrun, in seconds).
+// PLACEHOLDER for John to tune; the engine's own damper (.2) stands.
+export const wallrun = {playerSeconds: 3};
+
 // Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
 // raised shield takes a melee strike (another player's swing, the creature's
 // counter) that comes from within 60 degrees either side of where it faces,
