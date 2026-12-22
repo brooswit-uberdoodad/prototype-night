@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 10,
+  "version": 11,
   "title": "Prototype Night: jump, crouch, sprint, wallrun, walljump, mantle, climbing, ledges and the attack input",
   "goals": [
     {
@@ -44,13 +44,25 @@
       "id": "wallrun",
       "title": "Hold Space along a wall to rise higher and fall slower",
       "kind": "observation",
-      "prompt": "Jump beside a tall plain wall and keep Space held: you rise about twice as high as a jump and come down slowly. Run along it with W and Shift too. Let go and you fall as usual; hold again and it goes on. It works with a weapon drawn. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+      "prompt": "With your weapon holstered, jump beside a tall plain wall and keep Space held: you rise about twice as high as a jump and come down slowly. Run along it with W and Shift too. Let go and you fall as usual; hold again and it goes on. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+    },
+    {
+      "id": "wallrun-hands",
+      "title": "A drawn weapon or shield ends a wallrun",
+      "kind": "observation",
+      "prompt": "Draw a sword (1 or 2) and hold Space beside a tall plain wall: you jump and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and letting go of Space doesn't leap. Is the change smooth, with no snap?"
+    },
+    {
+      "id": "wallrun-lean",
+      "title": "The view leans away from the wall you run on",
+      "kind": "observation",
+      "prompt": "Wallrun with the wall on your left, then on your right: the view tilts a little away from the wall and comes back level when you let go, land, leap or run out of time. Facing the wall head on, just standing beside it, hanging from a ledge or climbing a ladder, it stays level. Turn round during a run: the tilt changes over smoothly. Only the picture tilts: you aim and move as before. Is it too much, too little or right, and does it make you feel sick?"
     },
     {
       "id": "walljump",
       "title": "Let go of Space on the way out from a wall to leap off it",
       "kind": "observation",
-      "prompt": "Wallrun along a tall plain wall with Space held, then press the key that takes you away from it (A or D) and let go of Space at the same moment. You leap up and straight out from the wall, whichever way you were running. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. Let go while you still run along the wall, or toward it, and you just fall. In a corner, move away from both walls. Is the moment to let go easy to hit, is the leap too high, too far or right, and does it ever happen when you didn't mean it or snap you back?"
+      "prompt": "With your weapon holstered, wallrun along a tall plain wall with Space held, then press the key that takes you away from it (A or D) and let go of Space at the same moment. You leap up and straight out from the wall, whichever way you were running. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. Let go while you still run along the wall, or toward it, and you just fall. In a corner, move away from both walls. Is the moment to let go easy to hit, is the leap too high, too far or right, and does it ever happen when you didn't mean it or snap you back?"
     },
     {
       "id": "others-see-moves",

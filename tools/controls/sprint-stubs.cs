@@ -31,13 +31,20 @@ namespace UnityEngine
     }
     public class Transform
     {
-        public Vector3 forward = new Vector3(0, 0, 1), right = new Vector3(1, 0, 0), localEulerAngles, position, localScale;
+        public Vector3 forward = new Vector3(0, 0, 1), right = new Vector3(1, 0, 0), up = new Vector3(0, 1, 0), localEulerAngles, position, localScale;
+        public Quaternion localRotation;
         public int childCount;
         public GameObject gameObject => new GameObject();
         public void Rotate(float x, float y, float z, Space s) { }
         public void SetParent(Transform t, bool b) { }
         public Vector3 TransformPoint(Vector3 v) => v;
         public Vector3 InverseTransformDirection(Vector3 v) => v;
+    }
+    // The view never turns here, and there is no wall for it to lean away from.
+    public struct Quaternion
+    {
+        public static Quaternion Euler(float x, float y, float z) => default(Quaternion);
+        public static Quaternion operator *(Quaternion a, Quaternion b) => a;
     }
     public class Camera : Component { public static Camera main; }
     public enum PrimitiveType { Capsule }
@@ -138,6 +145,9 @@ namespace StaticVoid
         public WalkColumn Column(int x, int z) => null;
         public bool TryFeet(double x, double z, double y, out float height) { height = 0; return true; }
         public bool IsSolid(int x, int z) => false;
+        public double WallHeight(int x, int z) => 0;
+        public bool HasSlopes => false;
+        public WalkGrade Slope(int x, int z) => default(WalkGrade);
     }
     public static class PlaytestEvents { public static void Raise(string name, params (string key, object value)[] fields) { } }
     public class ItemNames { public string Name(string id) => id; }
