@@ -55,7 +55,7 @@ namespace PrototypeNight
             feel.session = session;
             feel.Watch();
             // The swing's crescent projectile draws as this game's swipe, and a
-            // shot that mends as its own light.
+            // shot that mends or a wand's bolt as its own.
             StaticVoidShots.CreateShotFor = feel.CreateShot;
             StaticVoidShots.MinimumLaunchSeconds = .16f;
             if (session.GetComponent<PrototypeNightBowString>() == null)
@@ -527,10 +527,11 @@ namespace PrototypeNight
         const float CloseSmearBelowEye = .12f;
 
         // StaticVoidShots.CreateShotFor: a shot that mends draws as a light of
-        // its own, whoever sent it, and a melee crescent as this game's swipe;
-        // anything else keeps the engine's look.
+        // its own and a wand's bolt as a shard, whoever sent them, and a melee
+        // crescent as this game's swipe; anything else keeps the engine's look.
         public GameObject CreateShot(StaticVoidShotState row) =>
-            row.kind == PrototypeNightMendShot.Kind ? PrototypeNightMendShot.Create() : CreateCrescent(row);
+            row.kind == PrototypeNightMendShot.Kind ? PrototypeNightMendShot.Create() :
+            row.kind == PrototypeNightArcaneShot.Kind ? PrototypeNightArcaneShot.Create() : CreateCrescent(row);
 
         public GameObject CreateCrescent(StaticVoidShotState row)
         {

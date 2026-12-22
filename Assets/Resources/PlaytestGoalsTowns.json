@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 5,
+  "version": 6,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -145,6 +145,18 @@
       "title": "See a healer mend somebody",
       "kind": "observation",
       "prompt": "A healer comes out of the Chapel soon after it stands: a Hearthmender in Emberhold, a Tidemender in Tidewatch. Does it walk to a hurt soldier or worker of its own town and send a green light with a bright cross that opens into a ring where it lands? Pick up the staff of one that fell and shoot it: does your light look the same, and nothing like an arrow? It mends nobody yet when a player sends it, because a player has no town."
+    },
+    {
+      "id": "spire",
+      "title": "Climb the Sigil spire",
+      "kind": "observation",
+      "prompt": "It follows the first stretch of town wall and its gate, about an hour into a new town; one that already has that much wall raises it next, with a path to its door. Can you walk through the stillroom, up to the library and on up to the study, by stairs, straight or spiral, and fight on each floor? A few towns that grew tight have no room for one."
+    },
+    {
+      "id": "caster",
+      "title": "See a caster's bolt burst",
+      "kind": "observation",
+      "prompt": "A caster comes out of the Sigil spire soon after it stands: a Cinderweaver in Emberhold, a Brineweaver in Tidewatch. Do they wait in the study, come down for a raid, and throw a violet bolt that bursts where it lands? Does a wall stop it? Pick up the wand of one that fell and shoot it: is it the same bolt, and nothing like an arrow or a healer's light?"
     },
     {
       "id": "tree",

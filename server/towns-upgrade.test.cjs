@@ -10,7 +10,9 @@
 //   1. Wherever a town of any seed stood in the former order when the game
 //      changed, up to the last piece of its wall, it has room for all that is
 //      new, and what it had stays where it was. So has one begun under any
-//      earlier order that grew on under the last before this change came.
+//      earlier order that grew on under the last before this change came. A
+//      few lie too tight for the sigil spire once they have grown without it:
+//      they keep all they have and go on without one, and are counted.
 //   2. A room of the former game, grown to where the two orders part, with a
 //      stump, a tree half chopped, a block knocked out and people in training,
 //      is loaded into this one. The first looks change nothing in it but the note of which order the
@@ -54,6 +56,12 @@ const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
 assert.deepEqual(old.pack.towns.order, def.former[last], 'the order the game had is written down')
 
 // ---- 1. Room for it ----
+const without = {}
+const room = (seed, name, works, why) => {
+  const lacks = fresh.filter(n => !works.some(w => w.name === n)); if (!lacks.length) return
+  assert(lacks.join() === 'arcane', `seed ${seed}: ${name} ${why} has room for its ${lacks}`)
+  without[seed + ' ' + name] = (without[seed + ' ' + name] ?? 0) + 1
+}
 const place = w => ({name:w.name, structure:w.structure, seed:w.seed, tx:w.tx, tz:w.tz, turns:w.turns, cells:w.cells})
 let cuts = 0, twice = 0
 for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf(seed).entries()) {
@@ -61,18 +69,20 @@ for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf
   for (let until = 1; until <= was.length; until++, cuts++) {
     const {works} = next.survey.townSince(seed, today, [{order:last, until}]).plan
     assert.deepEqual(works.slice(0, until).map(place), was.slice(0, until).map(place), `seed ${seed}: ${today.name} after ${until} works lies as it did`)
-    for (const n of fresh) assert(works.slice(until).some(w => w.name === n), `seed ${seed}: ${today.name} after ${until} works has room for its ${n}`)
+    room(seed, today.name, works.slice(until), `after ${until} works`)
   }
   for (let order = 0; order < last; order++) for (let first = 1; first <= def.former[order].length; first += 3) {
     const grown = old.survey.townSince(seed, old.survey.townsOf(seed)[i], [{order, until:first}]).plan.works
     for (let until = first + 1; until <= grown.length; until += 4, twice++) {
       const {works} = next.survey.townSince(seed, today, [{order, until:first}, {order:last, until}]).plan
       assert.deepEqual(works.slice(0, until).map(place), grown.slice(0, until).map(place), `seed ${seed}: ${today.name}, changed after ${first} works and after ${until}, lies as it did`)
-      for (const n of fresh) assert(works.slice(until).some(w => w.name === n), `seed ${seed}: ${today.name}, changed after ${first} works and after ${until}, has room for its ${n}`)
+      room(seed, today.name, works.slice(until), `changed after ${first} works and after ${until}`)
     }
   }
 }
-notes.push(`room for ${fresh.join(' and ')} in ${cuts} of ${cuts} towns stopped anywhere on ${next.pack.seeds.length} seeds, and in ${twice} that had been changed once before`)
+const lacking = Object.values(without).reduce((n, k) => n + k, 0)
+assert(lacking < (cuts + twice) / 5, `${lacking} of ${cuts + twice} towns have no room: ` + JSON.stringify(without))
+notes.push(`room for ${fresh.join(' and ')} in ${cuts + twice - lacking} of ${cuts + twice} towns stopped anywhere on ${next.pack.seeds.length} seeds, ${twice} of them changed once before; the rest keep what they have and go without: ` + (Object.entries(without).map(([k, n]) => `${k} ${n} times`).join(', ') || 'none'))
 
 // ---- 2. A grown room ----
 let clock = 1_000_000n, ticks = 0, dice = 2463534242
@@ -96,7 +106,7 @@ const parts = Object.fromEntries([...old.db.town.iter()].map(t => {
   return [t.key, was.findIndex((w, i) => w !== is[i])]
 }))
 const parted = () => [...old.db.town.iter()].every(t => t.next > parts[t.key])
-for (let m = 0; m < 20 && !parted(); m++) {
+for (let m = 0; m < 45 && !parted(); m++) {
   for (const t of [...old.db.town.iter()]) old.db.town.key.update({...t, gold:Math.max(t.gold, 1500), wood:Math.max(t.wood, 1500)})
   run(old, 60, parted)
 }
@@ -136,13 +146,15 @@ run(now, 0.5)
 TABLES.forEach((t, i) => assert(plain(t) === was[i], 'the update leaves every row of ' + t + ' as it was'))
 for (const n of names) assert.match(town(n).plan, new RegExp(`:${last}@${start[n].works}$`), n + ' is known to be begun by the former order')
 
+// The player's page has another catalog now, so it loads again and comes back.
+{ const back = now.client(host.sender); back.timestamp.microsSinceUnixEpoch = clock; now.api.leave(back); now.api.joinRoom(back, {roomId:'alpha', intent:'resume'}) }
 // And on they go. What they earn is topped up, to see both buildings within the time there is.
 for (const t of ['folk', 'town']) for (const r of [...db[t].iter()]) db[t].key.update({...r, nextAt:turns.get(r.key)})
 const blueprints = [...db.townPlan.iter()].map(copy), finished = new Set([...db.townWork.iter()].filter(w => w.finished).map(w => w.key)), stood = n => fresh.every(f => works(n).some(w => w.name === f && w.finished))
 const fund = () => { for (const n of names) db.town.key.update({...town(n), gold:Math.max(town(n).gold, 1500), wood:Math.max(town(n).wood, 1500)}) }, mended = () => !db.townWork.key.find(farm.key).missing
 fund(); run(now, 180, mended)
 assert(mended() && db.townWork.key.find(farm.key).finished, 'the hole is mended')
-for (let m = 0; m < 30 && !names.every(stood); m++) { fund(); run(now, 60, () => names.every(stood)) }
+for (let m = 0; m < 45 && !names.every(stood); m++) { fund(); run(now, 60, () => names.every(stood)) }
 for (const n of names) {
   assert(stood(n), `${n} raises its ${fresh.join(' and ')}: ` + works(n).map(w => w.name + ' ' + w.missing + '/' + w.total).join(', '))
   // What the last road that was laid out leads to is its own, and still comes first.

@@ -60,8 +60,8 @@ export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { ret
 
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
-// A melee weapon: an item that swings under its own name (every one but the bows
-// and the mender's staff).
+// A melee weapon: an item that swings under its own name (every one but the bows,
+// the mender's staff and the weaver's wand).
 const melee = (held:string) => items[held]?.equipment === held && !(held in bows);
 
 // The old one-cell attack (actionIntent). The client swings with the melee
@@ -80,12 +80,18 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // plain bow doesn't pierce; the longbow passes through one. The staff looses a
 // mending light by the same rules: it flies straight, does no harm and gives the
 // first hurt friend it meets `mends` health, never past what they had whole
-// (network/world/README.md, "Healers"). PLACEHOLDER numbers for John to tune.
-type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number, mends?:number};
+// (network/world/README.md, "Healers"). The wand looses an arcane bolt: slow to
+// fly and slow to follow up, it hits harder than an arrow and bursts where it
+// stops, which hurts whoever else it could have hit within `radius` cells with
+// no wall between ("Casters"). `kind` is what the client draws, and an NPC only
+// trades its weapon for one of the same kind. PLACEHOLDER numbers for John to tune.
+type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number, mends?:number,
+  kind?:string, burst?:{radius:number, damage:number}};
 const bows: Record<string, Shot> = {
   bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
   longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1},
+  wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}},
 };
 export function projectile(player:Cell & {equipment:string}) {
   return bows[weapon(player.equipment)];
@@ -138,6 +144,7 @@ export const items: Record<string, ItemDef> = {
   bow:        {worth:1, hand:'two', equipment:'bow'},
   longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
   staff:      {worth:1, hand:'two', equipment:'staff'},
+  wand:       {worth:1, hand:'two', equipment:'wand'},
   // The quiver is a worn slot and a look, never an ammunition count: bows
   // shoot without limit.
   quiver_basic: {slots:['ammo']},
