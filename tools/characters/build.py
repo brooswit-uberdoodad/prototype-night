@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from art_pass import refine
-from factions import PALETTES as CAMP_PALETTES, sculpt
+from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
 
 V = 1 / 16  # world units per voxel
 
@@ -208,7 +208,9 @@ COAT = {'torso': 'torso', 'arm.upper.l': 'upper_arm_l', 'arm.upper.r': 'upper_ar
         'arm.lower.l': 'forearm_l', 'arm.lower.r': 'forearm_r'}
 for camp in CAMP_PALETTES:
     for base in [*COAT.values(), 'helm_expedition']:
-        add(sculpt(next(m for m in models if m.id == base), camp, Model))
+        fitted = add(sculpt(next(m for m in models if m.id == base), camp, Model))
+        if base == 'helm_expedition':
+            add(helmet_display(fitted, Model))
 
 # ---------------------------------------------------------------- rigs
 def bone(name, parent, pivot, rest=(0, 0, 0)):
@@ -639,7 +641,10 @@ items = [
 for camp in CAMP_PALETTES:
     items += [
         {'id': f'{camp}_coat', 'parts': [{'part': part, 'model': f'{camp}_{base}'} for part, base in COAT.items()]},
-        {'id': f'{camp}_helmet', 'parts': [{'part': 'head', 'model': f'{camp}_helm_expedition'}]},
+        # ItemDisplay uses the standalone mesh first; the head-slot swap still
+        # uses a fitted head. Server rules never put this item in a hand.
+        {'id': f'{camp}_helmet', 'held': f'{camp}_helm_expedition_display',
+         'parts': [{'part': 'head', 'model': f'{camp}_helm_expedition'}]},
     ]
 
 kinds = [

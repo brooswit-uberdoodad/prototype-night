@@ -68,3 +68,12 @@ def sculpt(base, faction, model_type):
     else:
         m.fill('g' if faction == 'ember' else 'i', 0, 2, 2, 2, 2, 2)
     return m
+
+
+def helmet_display(worn, model_type):
+    """Inventory and ground use the shell, not the rig's baked-in face."""
+    shell = model_type(worn.id + '_display', worn.w, worn.h, worn.d, worn.pivot[:])
+    shell.dye = worn.dye.copy()
+    shell.grid = [[[ch if ch in 'iIJgmUO6k' else '.' for ch in row]
+                   for row in layer] for layer in worn.grid]
+    return shell

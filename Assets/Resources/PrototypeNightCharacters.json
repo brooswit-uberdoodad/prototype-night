@@ -1418,6 +1418,35 @@
    ]
   },
   {
+   "id": "ember_helm_expedition_display",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "6=#aa7354",
+    "I=#392638",
+    "J=#65343e",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "g=#ca8a52",
+    "i=#65343e",
+    "m=#f3c078"
+   ],
+   "layers": [
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./.JJiJiiJ./.i.....i./.i.....i./.I.....I./.I.....I./.I.....I./.g6IOI6g.",
+    "........./.JJiJiiJ./.iiJiiJi./.iJiiJii./.JiiJiiJ./.iiJiiJi./.iJiiJii./.igggggi.",
+    "........./.JJiJiiJ./.iiIIIJi./.iJIIIii./.JiIIIiJ./.iiIIIJi./.iJIIIii./.IiUmUiI.",
+    "........./........./...iii.../...iii.../...iii.../...iii.../...iii.../.........",
+    "........./........./........./....g..../....g..../....m..../........./........."
+   ]
+  },
+  {
    "id": "tide_torso",
    "pivot": [
     4.5,
@@ -1577,6 +1606,35 @@
     "........./.VVhhhhV./.hhhhhhh./.hsssssh./.IsssssI./.IsssssI./.IsssssI./.Is2s2sI.",
     "........./.VVhhhhV./.hhhhhhh./.hhhhhhh./.IsssssI./.IsssssI./.IsssssI./.Ise1esI.",
     "........./.JJiJiiJ./.ihhhhhi./.ihhhhhi./.IsssssI./.IsssssI./.IsssssI./.I6IOI6I.",
+    "........./iiiiiiiii/giiiiiiig/giiiiiiig/giiiiiiig/giiiiiiig/.iJiiJii./.iUmmmUi.",
+    ".IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.iJiiJii./.IiUmUiI.",
+    "..iiiii../..iiiii../..iiiii../..iiiii../..iiiii../........./........./.........",
+    "........./...III.../...III.../...III.../........./........./........./........."
+   ]
+  },
+  {
+   "id": "tide_helm_expedition_display",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "6=#aa7354",
+    "I=#25394f",
+    "J=#3d6276",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "g=#74a99f",
+    "i=#3d6276",
+    "m=#b1ddd0"
+   ],
+   "layers": [
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./.JJiJiiJ./.i.....i./.i.....i./.I.....I./.I.....I./.I.....I./.I6IOI6I.",
     "........./iiiiiiiii/giiiiiiig/giiiiiiig/giiiiiiig/giiiiiiig/.iJiiJii./.iUmmmUi.",
     ".IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.iJiiJii./.IiUmUiI.",
     "..iiiii../..iiiii../..iiiii../..iiiii../..iiiii../........./........./.........",
@@ -5986,6 +6044,7 @@
   },
   {
    "id": "ember_helmet",
+   "held": "ember_helm_expedition_display",
    "parts": [
     {
      "part": "head",
@@ -6020,6 +6079,7 @@
   },
   {
    "id": "tide_helmet",
+   "held": "tide_helm_expedition_display",
    "parts": [
     {
      "part": "head",
