@@ -202,30 +202,86 @@ for x in (-24,20):
     b(x-1,x+5,32,34,-10,8,'bark')
     b(x-1,x+5,42,44,-10,-7,'brass')
 b(-10,10,52,54,-8,8,'wood')
-# Signal fire: a stepped stone foot, an iron basket of crossed logs, flames over
-# its rim, and a poker and a pail standing by.
+# Watchtower beacon: octagonal iron brazier over a carved stone pedestal.
+# Open sides, riveted rim, charred logs and asymmetrical voxel flame tongues.
 b=model(729)
-b(-28,28,0,6,-28,28,'stone'); b(-22,22,6,12,-22,22,'iron')
-for x in (-18,14):
-    for z in (-18,14): b(x,x+4,12,34,z,z+4,'soot')
-b(-24,24,24,29,-24,24,'iron')
-for x in (-24,20):
-    b(x,x+4,29,42,-24,24,'soot')
-for z in (-24,20): b(-20,20,29,42,z,z+4,'soot')
-for x in (-14,2): b(x,x+9,29,37,-19,19,'bark')
-for z in (-13,4): b(-18,18,37,44,z,z+8,'dark')
-b(-13,13,44,51,-13,13,'coal'); b(-10,9,51,57,-9,10,'fire'); b(-5,6,57,64,-6,5,'gold')
-b(-17,-11,45,54,3,9,'fire'); b(11,17,45,52,-9,-3,'fire'); b(-3,4,45,55,14,18,'gold')
-b(25,27,6,44,-12,-10,'steel'); b(-31,-23,6,16,-4,5,'oak'); b(-31,-23,16,18,-5,6,'iron')
-# Arrow barrel: staves and hoops, sheaves standing in it, a bow leaning on it.
+# Three staggered masonry courses, with inset chisel lines.
+b(-25,25,0,5,-25,25,'stone'); b(-20,20,5,9,-20,20,'soot')
+b(-13,13,9,24,-13,13,'stone'); b(-17,17,24,29,-17,17,'iron')
+for x in (-10,7):
+    for z in (-14,13): b(x,x+3,12,22,z,z+1,'soot')
+# Eight-step shallow bowl: neck, flared bottom, then open iron basket.
+b(-13,13,29,33,-13,13,'soot')
+b(-20,20,33,37,-14,14,'iron'); b(-14,14,33,37,-20,-14,'iron'); b(-14,14,33,37,14,20,'iron')
+b(-23,23,37,40,-16,16,'soot'); b(-16,16,37,40,-23,-16,'soot'); b(-16,16,37,40,16,23,'soot')
+for z in (-24,22):
+    b(-16,16,40,43,z,z+2,'iron')
+    for x in (-14,-5,4,13):
+        b(x,x+2,43,49,z,z+2,'iron')
+        b(x-1,x+3,45,47,z-1,z,'brass')
+for x in (-24,22):
+    b(x,x+2,40,43,-16,16,'iron')
+    for z in (-14,-5,4,13):
+        b(x,x+2,43,49,z,z+2,'iron')
+        b(x-1,x,45,47,z-1,z+3,'brass')
+# Heavy upper rim, separate corner joins.
+for z in (-25,22): b(-19,19,49,52,z,z+3,'iron')
+for x in (-25,22): b(x,x+3,49,52,-19,19,'iron')
+for x in (-22,19):
+    for z in (-22,19): b(x,x+3,48,53,z,z+3,'iron')
+# Coal, paired logs with alternating end grain.
+b(-18,18,40,44,-18,18,'coal')
+for x in (-13,4):
+    b(x,x+8,44,48,-16,16,'bark')
+    b(x+1,x+7,45,47,16,17,'wood')
+# Irregular hot core and three individual tongues. Tops reach different heights.
+b(-15,15,48,51,-13,13,'coal')
+b(-12,10,51,54,-10,11,'fire')
+b(-10,-1,54,59,-7,6,'fire'); b(-8,-3,59,64,-4,2,'gold')
+b(2,13,54,57,-9,1,'gold'); b(5,10,57,61,-7,-2,'fire')
+b(-1,7,54,58,6,13,'fire'); b(1,5,58,60,8,11,'gold')
+b(-17,-12,51,55,2,8,'emberlight'); b(11,16,51,55,5,10,'fire')
+# A small ash scoop and poker sit on the stone base.
+b(26,28,2,30,-12,-10,'steel'); b(24,30,27,31,-13,-9,'oak')
+b(-30,-23,0,3,8,16,'iron'); b(-28,-25,3,17,11,13,'steel')
+# Arrow barrel: individual eight-sided staves, tapered heel/toe and iron hoops.
 b=model(747)
-b(-22,22,0,38,-26,26,'oak'); b(-26,26,1,37,-22,22,'oak'); b(-24,24,2,39,-24,24,'pale')
-for y in (6,28): b(-27,27,y,y+4,-23,23,'iron'); b(-23,23,y,y+4,-27,27,'iron')
-b(-19,19,39,41,-19,19,'soot')
-for n,(x,z) in enumerate([(-15,-14),(-5,-16),(6,-13),(14,-6),(-11,-3),(2,-2),(-16,8),(-3,9),(9,6),(4,16),(15,14)]):
-    top=57+(n*5)%7
-    b(x-1,x+1,41,top,z-1,z+1,'wood'); b(x-3,x+3,top-9,top-2,z,z+2,('linen','ember','cream')[n%3]); b(x-1,x+1,top,top+1,z-1,z+1,'brass')
-b(27,30,4,16,-20,-17,'dark'); b(28,31,14,46,-24,-20,'bark'); b(27,30,44,58,-20,-17,'dark'); b(27,28,8,56,-17,-16,'cream')
+# A hollow black mouth and polygonal stave silhouette, cut at varying heights.
+b(-17,17,1,4,-17,17,'dark')
+for z in (-22,19):
+    for n,x in enumerate((-19,-10,-1,8)):
+        b(x,x+8,4,36,z,z+3,('oak','wood','pale','oak')[n])
+for x in (-22,19):
+    for n,z in enumerate((-17,-8,1,10)):
+        b(x,x+3,4,36,z,z+8,('wood','oak','oak','pale')[n])
+for x in (-19,15):
+    for z in (-19,15): b(x,x+4,3,37,z,z+4,'dark')
+# Barrel bulge and iron bands with stepped corners.
+for y in (7,27):
+    for z in (-25,22): b(-19,19,y,y+4,z,z+3,'iron')
+    for x in (-25,22): b(x,x+3,y,y+4,-19,19,'iron')
+    for x in (-24,18):
+        for z in (-24,18): b(x,x+6,y-1,y+5,z,z+6,'soot')
+    for x in (-12,10):
+        b(x,x+2,y+1,y+3,25,26,'brass')
+        b(25,26,y+1,y+3,x,x+2,'brass')
+# Rim around actual open center, dark shaft bed lower inside.
+for z in (-22,18): b(-18,18,36,40,z,z+4,'dark')
+for x in (-22,18): b(x,x+4,36,40,-18,18,'dark')
+b(-17,17,31,33,-17,17,'soot')
+# Arrow points face down; stagger visible nocks, split feathers and bindings.
+for n,(x,z,h) in enumerate([(-12,-12,58),(-2,-13,62),(9,-11,55),(12,-2,63),(-10,-2,61),(1,-1,57),(-13,10,56),(-2,9,63),(9,10,59)]):
+    b(x-1,x+1,32,h,z-1,z+1,'wood')
+    c=('linen','emberlight','tidelight')[n%3]
+    b(x-3,x-1,h-9,h-3,z,z+1,c); b(x+1,x+3,h-9,h-3,z,z+1,c)
+    b(x,x+1,h-8,h-4,z-3,z-1,c); b(x,x+1,h-8,h-4,z+1,z+3,c)
+    b(x-2,x+2,h-10,h-9,z-2,z+2,'dark')
+    b(x-1,x+1,h,h+1,z-1,z+1,'linen')
+# Bow leans on the stave rim: curved stepped limbs, light string and wrapped grip.
+b(28,30,5,13,-13,-10,'dark'); b(27,30,13,20,-17,-14,'wood')
+b(26,29,20,32,-21,-18,'wood'); b(26,29,32,39,-21,-18,'linen')
+b(26,29,39,49,-21,-18,'wood'); b(27,30,49,55,-17,-14,'wood')
+b(28,30,55,60,-13,-10,'dark'); b(28,29,12,56,-10,-9,'cream')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]
