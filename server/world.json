@@ -20,6 +20,7 @@
  "terrain": {
   "amplitude": 5,
   "scale": 22,
+  "steep": 1.2,
   "profile": {
    "name": "coast-to-summit",
    "version": 1,
