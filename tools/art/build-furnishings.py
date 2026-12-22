@@ -202,6 +202,30 @@ for x in (-24,20):
     b(x-1,x+5,32,34,-10,8,'bark')
     b(x-1,x+5,42,44,-10,-7,'brass')
 b(-10,10,52,54,-8,8,'wood')
+# Signal fire: a stepped stone foot, an iron basket of crossed logs, flames over
+# its rim, and a poker and a pail standing by.
+b=model(729)
+b(-28,28,0,6,-28,28,'stone'); b(-22,22,6,12,-22,22,'iron')
+for x in (-18,14):
+    for z in (-18,14): b(x,x+4,12,34,z,z+4,'soot')
+b(-24,24,24,29,-24,24,'iron')
+for x in (-24,20):
+    b(x,x+4,29,42,-24,24,'soot')
+for z in (-24,20): b(-20,20,29,42,z,z+4,'soot')
+for x in (-14,2): b(x,x+9,29,37,-19,19,'bark')
+for z in (-13,4): b(-18,18,37,44,z,z+8,'dark')
+b(-13,13,44,51,-13,13,'coal'); b(-10,9,51,57,-9,10,'fire'); b(-5,6,57,64,-6,5,'gold')
+b(-17,-11,45,54,3,9,'fire'); b(11,17,45,52,-9,-3,'fire'); b(-3,4,45,55,14,18,'gold')
+b(25,27,6,44,-12,-10,'steel'); b(-31,-23,6,16,-4,5,'oak'); b(-31,-23,16,18,-5,6,'iron')
+# Arrow barrel: staves and hoops, sheaves standing in it, a bow leaning on it.
+b=model(747)
+b(-22,22,0,38,-26,26,'oak'); b(-26,26,1,37,-22,22,'oak'); b(-24,24,2,39,-24,24,'pale')
+for y in (6,28): b(-27,27,y,y+4,-23,23,'iron'); b(-23,23,y,y+4,-27,27,'iron')
+b(-19,19,39,41,-19,19,'soot')
+for n,(x,z) in enumerate([(-15,-14),(-5,-16),(6,-13),(14,-6),(-11,-3),(2,-2),(-16,8),(-3,9),(9,6),(4,16),(15,14)]):
+    top=57+(n*5)%7
+    b(x-1,x+1,41,top,z-1,z+1,'wood'); b(x-3,x+3,top-9,top-2,z,z+2,('linen','ember','cream')[n%3]); b(x-1,x+1,top,top+1,z-1,z+1,'brass')
+b(27,30,4,16,-20,-17,'dark'); b(28,31,14,46,-24,-20,'bark'); b(27,30,44,58,-20,-17,'dark'); b(27,28,8,56,-17,-16,'cream')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]
