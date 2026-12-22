@@ -23,7 +23,8 @@
 //      the first stretch of wall with its gate and before the rest of the ring;
 //      a caster trained there waits in the study two floors up, comes down on
 //      foot when the town raids, and its bolts, the same as a player's with a
-//      wand, hurt the rival's people.
+//      wand, hurt the rival's people. There they call up one fighter each, who
+//      strikes for them and is gone when their time is up.
 //   6. A town's own soldiers trade up: a fighter and an archer walk to better
 //      gear, take it, fight with it and leave the piece it replaced, once, for a
 //      player to pick up. A second sword like theirs moves nobody.
@@ -136,7 +137,7 @@ const me = p => db.player.identity.find(p.sender), bodyOf = p => db.motion.ident
 const town = name => db.town.key.find(room + '/' + name)
 const works = name => [...db.townWork.iter()].filter(w => w.town === room + '/' + name).sort((p, q) => p.index - q.index)
 const folk = name => [...db.folk.iter()].filter(f => f.town === room + '/' + name && db.npc.key.find(f.key)?.health)
-const unitOf = f => def.towns.find(t => f.town === room + '/' + t.name).units.find(u => u.creature === f.unit)
+const unitOf = f => { const t = def.towns.find(t => f.town === room + '/' + t.name); return [...t.units, ...t.called].find(u => u.creature === f.unit) }
 const carried = key => [...db.item.iter()].filter(i => i.owner === 'npc:' + key)
 const setOf = key => text(Object.fromEntries(carried(key).map(i => [i.slot, i.def]).sort()))
 const sorted = g => text(Object.fromEntries(Object.entries(g).sort()))
@@ -165,7 +166,7 @@ function books() {
       spent[name].gold += price.gold; spent[name].wood += price.wood; spent[name].blocks++
     }
   }
-  for (const t of db.training.iter()) if (!trained.has(t.key + t.until)) {
+  for (const t of db.training.iter()) if (!t.unit.startsWith('called:') && !trained.has(t.key + t.until)) { // whoever is called costs nothing
     trained.add(t.key + t.until)
     const name = t.town.split('/')[1], {cost} = def.towns.find(d => d.name === name).units.find(u => u.creature === t.unit)
     spent[name].gold += cost.gold ?? 0; spent[name].wood += cost.wood ?? 0; spent[name].people++
@@ -180,7 +181,7 @@ const minutes = 11
 const meet = () => {
   for (const f of db.folk.iter()) if (!known.has(f.key) && db.npc.key.find(f.key)?.health) {
     known.add(f.key); kitted.add(f.unit)
-    assert(unitOf(f).gear.map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
+    assert((unitOf(f).gear ?? [{}]).map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
     if (f.unit.endsWith('-archer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'mill' && w.finished), 'bowyers need the sawmill')
     if (f.unit.endsWith('-healer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'temple' && w.finished), 'healers come from the chapel')
     if (f.unit.endsWith('-caster')) assert(works(f.town.split('/')[1]).some(w => w.name === 'arcane' && w.finished), 'casters come from the spire')
@@ -315,17 +316,26 @@ function trades() {
     assert(study.y >= base + up, 'the study is on the third floor')
     for (let s = 0; s < 180 && !waits(); s++) run(1, trades)
     const caster = waits(); assert(caster, 'a caster waits in the study'); let last = {...body(caster.key)}, gone = false
-    db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); spire.shots = new Map(); spire.hurt = 0
+    db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); spire.shots = new Map(); spire.hurt = 0; spire.called = new Map()
+    // Whoever they call up: one each at most, right beside who called them, for as long as the data says.
+    const calls = () => {
+      const rows = [...db.training.iter()].filter(r => r.unit.startsWith('called:')), by = rows.map(r => r.unit); assert.equal(new Set(by).size, by.length, 'one each')
+      for (const r of rows) { const [, name, , n] = r.key.split('/'), key = `${room}/town:${name}#${n}`, it = body(key), at = body(r.unit.slice(7))
+        if (!spire.called.has(key)) { spire.called.set(key, {name, until:r.until, struck:false}); assert(!it || !at || Math.hypot(it.x - at.x, it.z - at.z) < 7, 'beside who called them') } }
+      for (const s of db.shotBy.iter()) { const c = spire.called.get(s.who.slice(4)); if (c) c.struck = true }
+      for (const [key, c] of spire.called) assert(clock <= c.until + 100_000n || !body(key), 'gone when their time is up')
+    }
     const hit = p => p.hits > 0 // with nobody near, folk take a whole second's steps at once (3.2 cells); y is 0 on open country
-    for (let s = 0; s < 420 && !(spire.hurt && gone); s++) run(1, () => {
-      trades(); const at = body(caster.key)
+    for (let s = 0; s < 420 && !(spire.hurt && gone && [...spire.called.values()].some(c => c.struck)); s++) run(1, () => {
+      trades(); calls(); const at = body(caster.key)
       if (at && db.npc.key.find(caster.key)?.health) { const far = Math.hypot(at.x - last.x, at.z - last.z); assert(far < 3.5 && (!at.y || !last.y || Math.abs(at.y - last.y) < 1.2), `it goes on foot: ${far} cells at once`); last = {...at}; if (at.y < base + 1) gone = true }
       for (const p of db.projectile.iter()) if (p.kind === 'arcane') {
         const who = db.shotBy.id.find(p.id)?.who; if (!spire.shots.has(p.id)) assert(who?.startsWith('npc:' + room + '/town:ember') || who?.startsWith('npc:' + room + '/town:tide'), "by a town's own")
         if (!spire.shots.has(p.id) || hit(p) && !hit(spire.shots.get(p.id))) { spire.shots.set(p.id, {...p, ember:who?.includes('town:ember') ?? spire.shots.get(p.id).ember}); if (hit(p) && spire.shots.get(p.id).ember) spire.hurt++ }
       }
     })
-    assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt somebody of Tidewatch: ' + spire.shots.size + ' shots') }
+    assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt somebody of Tidewatch: ' + spire.shots.size + ' shots')
+    assert([...spire.called.values()].some(c => c.struck), 'and somebody they called up struck at them: ' + spire.called.size + ' called') }
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
     .find(g => blocksOf(gate.key).some(q => Math.abs(q.x - (g.in.x + g.out.x) / 2) < 8 && Math.abs(q.z - (g.in.z + g.out.z) / 2) < 8))
@@ -371,7 +381,7 @@ function trades() {
   const bolt = [...spire.shots.values()].find(p => p.ember); assert.equal(bolt.kind, 'arcane')
   same('staff', [...mended.shots.values()][0]); same('wand', bolt)
   notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind, and a player's staff sends the same one`)
-  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot and ${spire.hurt} of the town's bolts hurt Tidewatch's people on a raid (${spire.shots.size} sent), and a player's wand sends the same one`)
+  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${spire.called.size} were called up, and ${spire.hurt} of the town's bolts hurt Tidewatch's people on a raid (${spire.shots.size} sent), and a player's wand sends the same one`)
   notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
 }
 

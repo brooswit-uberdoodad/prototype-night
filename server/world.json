@@ -1754,7 +1754,8 @@
       "gear": [{"kit0.mainHand": "wand", "chest": "ember_coat", "feet": "boots_leather"}],
       "health": 3,
       "pace": 0.8,
-      "rest": 1.6
+      "rest": 1.6,
+      "calls": {"creature": "ember-called", "most": 1}
      },
      {
       "creature": "ember-crew",
@@ -1768,6 +1769,17 @@
       "health": 5,
       "pace": 0.7,
       "rest": 1.2
+     }
+    ],
+    "called": [
+     {
+      "creature": "ember-called",
+      "label": "Cinderling",
+      "equipment": "mace",
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1.4,
+      "stays": 30
      }
     ]
    },
@@ -1867,7 +1879,8 @@
       "gear": [{"kit0.mainHand": "wand", "chest": "tide_coat", "feet": "boots_leather"}],
       "health": 3,
       "pace": 0.8,
-      "rest": 1.6
+      "rest": 1.6,
+      "calls": {"creature": "tide-called", "most": 1}
      },
      {
       "creature": "tide-crew",
@@ -1881,6 +1894,17 @@
       "health": 5,
       "pace": 0.7,
       "rest": 1.2
+     }
+    ],
+    "called": [
+     {
+      "creature": "tide-called",
+      "label": "Tidewight",
+      "equipment": "mace",
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1.4,
+      "stays": 30
      }
     ]
    }

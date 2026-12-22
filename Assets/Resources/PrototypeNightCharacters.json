@@ -2750,6 +2750,571 @@
     "...../...../.AA../.AA../...../...../...../...../...../...../.....",
     "...../...../.AA../.AA../...../...../...../...../...../...../....."
    ]
+  },
+  {
+   "id": "ember_called_torso",
+   "pivot": [
+    5.5,
+    0,
+    3
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CCCCCCCCC./CCmCCCCCCCC/CCCCmCCCCCC/CCCCCCmCCCC/CCCCCCCCmCC/.CCCCCCCCC.",
+    "CCCCCCCmCCC/CCCCCCCCCmC/CCCCCCCCCCC/mCCCCCCCCCC/CCmCCCCCCCC/CCCCmCCCCCC",
+    "CmCCCCCCCCC/CCCmCCCCCCC/CCCCCmCCCCC/CCCCCCCmCCC/CCCCCCCCCmC/CCCCCCCCCCC",
+    "CCCCCCCCmCC/CCCCCCCCCCm/CCCCCCCCCCC/CmCCCCCCCCC/CCCmCCCCCCC/CCCCCmCCCCC",
+    "CCmCCCCCCCC/CCCCmCCCCCC/CCCCCCmCCCC/CCCCCCCCmCC/CCCCCCCCCCm/CCCCCCCCCCC",
+    "cccccccccmc/ccccccccccc/mcccccccccc/ccmcccccccc/ccccmcccccc/ccccccmcccc",
+    "cccmccccccc/cccccmccccc/cccccccmccc/cccccccccmc/ccccccccccc/mcccccccccc",
+    "ccccccccccm/ccccccccccc/cmccccccccc/cccmccccccc/cccccmccccc/cccccccmccc",
+    ".cccmccccc./ccccccmcccc/ccccccccmcc/ccccccccccm/ccccccccccc/.mcccccccc."
+   ]
+  },
+  {
+   "id": "ember_called_head",
+   "pivot": [
+    4,
+    0,
+    4
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348",
+    "r=#ffb04a"
+   ],
+   "layers": [
+    ".CCCCCC./CCmCCCCC/CCCCmCCC/CCCCCCmC/CCCCCCCC/CCCCCCCC/CCCCCCCC/CmCCCCCC/CCCmCCCC/.CCCCmC.",
+    "CCCCCCCm/CCCCCCCC/CCCCCCCC/mCCCCCCC/CCmCCCCC/CCCCmCCC/CCCCCCmC/CCCCCCCC/CCCCCCCC/CCCCCCCC",
+    "CmCCCCCC/CCCmCCCC/CCCCCmCC/CCCCCCCm/CCCCCCCC/CCCCCCCC/mCCCCCCC/CCmCCCCC/CCCCmCCC/CCCCCCmC",
+    "CCCCCCCC/CCCCCCCC/CCCCCCCC/CmCCCCCC/CCCmCCCC/CCCCCmCC/CCCCCCCm/CCCCCCCC/CCCCCCCC/mrCCCCrC",
+    "ccmccccc/ccccmccc/ccccccmc/cccccccc/cccccccc/cccccccc/cmcccccc/cccmcccc/cccccmcc/crccccrm",
+    "cccccccc/cccccccc/mccccccc/ccmccccc/ccccmccc/ccccccmc/cccccccc/cccccccc/cccccccc/cmcccccc",
+    "cccmcccc/cccccmcc/cccccccm/cccccccc/cccccccc/mccccccc/ccmccccc/ccccmccc/ccccccmc/cccccccc",
+    ".cccccc./cccccccc/cmcccccc/cccmcccc/cccccmcc/cccccccm/cccccccc/cccccccc/mccccccc/.cmcccc.",
+    "......../.mmmmmm./.mmmmmm./.mmmmmm./.mmmmmm./.mmmmmm./.mmmmmm./.mmmmmm./.mmmmmm./........",
+    "......../......../..mmmm../..mmmm../..mmmm../..mmmm../..mmmm../..mmmm../......../........",
+    "......../......../......../...rr.../...rr.../...rr.../...rr.../......../......../........"
+   ]
+  },
+  {
+   "id": "ember_called_upper_arm_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    "CmCC/CCCm/CCCC/CCCC",
+    "cccc/cccc/cccc/cmcc",
+    "ccmc/cccc/cccc/cccc",
+    ".cc./cccc/mccc/.cm."
+   ]
+  },
+  {
+   "id": "ember_called_forearm_l",
+   "pivot": [
+    2,
+    5,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    "CmCC/CCCm/CCCC/CCCC",
+    "cccc/cccc/cccc/cmcc",
+    ".cm./cccc/cccc/.cc."
+   ]
+  },
+  {
+   "id": "ember_called_hand_l",
+   "pivot": [
+    2,
+    3,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    ".mc./cccm/cccc/.cc."
+   ]
+  },
+  {
+   "id": "ember_called_upper_arm_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    "CmCC/CCCm/CCCC/CCCC",
+    "cccc/cccc/cccc/cmcc",
+    "ccmc/cccc/cccc/cccc",
+    ".cc./cccc/mccc/.cm."
+   ]
+  },
+  {
+   "id": "ember_called_forearm_r",
+   "pivot": [
+    2,
+    5,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    "CmCC/CCCm/CCCC/CCCC",
+    "cccc/cccc/cccc/cmcc",
+    ".cm./cccc/cccc/.cc."
+   ]
+  },
+  {
+   "id": "ember_called_hand_r",
+   "pivot": [
+    2,
+    3,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    ".mc./cccm/cccc/.cc."
+   ]
+  },
+  {
+   "id": "ember_called_thigh_l",
+   "pivot": [
+    2.5,
+    5,
+    2.5
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CCC./CCmCC/CCCCm/CCCCC/.CCC.",
+    "CCCCC/CCCCC/CCCCC/mCCCC/CCmCC",
+    "CmCCC/CCCmC/CCCCC/CCCCC/CCCCC",
+    "ccccc/ccccc/ccccc/cmccc/cccmc",
+    ".cmc./ccccm/ccccc/ccccc/.ccc."
+   ]
+  },
+  {
+   "id": "ember_called_shin_l",
+   "pivot": [
+    2,
+    5,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    "CmCC/CCCm/CCCC/CCCC",
+    "cccc/cccc/cccc/cmcc",
+    ".cm./cccc/cccc/.cc."
+   ]
+  },
+  {
+   "id": "ember_called_foot_l",
+   "pivot": [
+    2.5,
+    2,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CCC./CCmCC/CCCCm/CCCCC/CCCCC/.CCC.",
+    ".ccc./ccccc/ccccc/mcccc/ccmcc/.ccc."
+   ]
+  },
+  {
+   "id": "ember_called_thigh_r",
+   "pivot": [
+    2.5,
+    5,
+    2.5
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CCC./CCmCC/CCCCm/CCCCC/.CCC.",
+    "CCCCC/CCCCC/CCCCC/mCCCC/CCmCC",
+    "CmCCC/CCCmC/CCCCC/CCCCC/CCCCC",
+    "ccccc/ccccc/ccccc/cmccc/cccmc",
+    ".cmc./ccccm/ccccc/ccccc/.ccc."
+   ]
+  },
+  {
+   "id": "ember_called_shin_r",
+   "pivot": [
+    2,
+    5,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CC./CCmC/CCCC/.CC.",
+    "CCCC/CCCC/CCCC/mCCC",
+    "CmCC/CCCm/CCCC/CCCC",
+    "cccc/cccc/cccc/cmcc",
+    ".cm./cccc/cccc/.cc."
+   ]
+  },
+  {
+   "id": "ember_called_foot_r",
+   "pivot": [
+    2.5,
+    2,
+    2
+   ],
+   "palette": [
+    "C=#352d35",
+    "c=#4d434a",
+    "m=#e97348"
+   ],
+   "layers": [
+    ".CCC./CCmCC/CCCCm/CCCCC/CCCCC/.CCC.",
+    ".ccc./ccccc/ccccc/mcccc/ccmcc/.ccc."
+   ]
+  },
+  {
+   "id": "tide_called_torso",
+   "pivot": [
+    4.5,
+    0,
+    2.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.CCCCCCC.",
+    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.CCCCCCC.",
+    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.CCCCCCC.",
+    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.CCCCCCC.",
+    ".CCCCCCC./CCCCCCCCC/CCCCCCCCC/CCCCCCCCC/.CCCCCCC.",
+    ".ccccccc./ccccccccc/ccccccccc/ccccccccc/.ccccccc.",
+    ".ccccccc./ccccccccc/ccccccccc/ccccccccc/.ccccccc.",
+    ".ccccccc./ccccccccc/ccccccccc/ccccccccc/.ccccccc.",
+    ".cmcmcmc./cmcmcmcmc/mcmcmcmcm/cmcmcmcmc/.cmcmcmc."
+   ]
+  },
+  {
+   "id": "tide_called_head",
+   "pivot": [
+    3.5,
+    0,
+    3.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6",
+    "r=#eafbf4"
+   ],
+   "layers": [
+    ".CCCCC./CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/.CCCCC.",
+    ".CCCCC./CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/.CCCCC.",
+    ".CCCCC./CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/.CCCCC.",
+    ".CCCCC./CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/CCCCCCC/.rCCCr.",
+    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
+    ".ccccc./ccccccc/ccccccc/ccccccc/ccccccc/ccccccc/.ccccc.",
+    ".cmcmc./cmcmcmc/mcmcmcm/cmcmcmc/mcmcmcm/cmcmcmc/.cmcmc.",
+    "......./...c.../...c.../...c.../......./......./.......",
+    "......./......./...c.../...c.../...c.../......./.......",
+    "......./......./......./...r.../...r.../...r.../......."
+   ]
+  },
+  {
+   "id": "tide_called_upper_arm_l",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".c./ccc/.c.",
+    ".c./cmc/.c."
+   ]
+  },
+  {
+   "id": "tide_called_forearm_l",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".c./ccc/.c.",
+    ".c./cmc/.c."
+   ]
+  },
+  {
+   "id": "tide_called_hand_l",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".c./cmc/.c."
+   ]
+  },
+  {
+   "id": "tide_called_upper_arm_r",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".c./ccc/.c.",
+    ".c./cmc/.c."
+   ]
+  },
+  {
+   "id": "tide_called_forearm_r",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".c./ccc/.c.",
+    ".c./cmc/.c."
+   ]
+  },
+  {
+   "id": "tide_called_hand_r",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".C./CCC/.C.",
+    ".C./CCC/.C.",
+    ".c./cmc/.c."
+   ]
+  },
+  {
+   "id": "tide_called_thigh_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".cc./cccc/cccc/.cc.",
+    ".cc./cccc/cccc/.cc.",
+    ".cm./cmcm/mcmc/.mc."
+   ]
+  },
+  {
+   "id": "tide_called_shin_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".cc./cccc/cccc/.cc.",
+    ".cc./cccc/cccc/.cc.",
+    ".cm./cmcm/mcmc/.mc."
+   ]
+  },
+  {
+   "id": "tide_called_foot_l",
+   "pivot": [
+    2,
+    2,
+    2
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".CC./CCCC/CCCC/CCCC/CCCC/.CC.",
+    ".cm./cmcm/mcmc/cmcm/mcmc/.mc."
+   ]
+  },
+  {
+   "id": "tide_called_thigh_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".cc./cccc/cccc/.cc.",
+    ".cc./cccc/cccc/.cc.",
+    ".cm./cmcm/mcmc/.mc."
+   ]
+  },
+  {
+   "id": "tide_called_shin_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".CC./CCCC/CCCC/.CC.",
+    ".cc./cccc/cccc/.cc.",
+    ".cc./cccc/cccc/.cc.",
+    ".cm./cmcm/mcmc/.mc."
+   ]
+  },
+  {
+   "id": "tide_called_foot_r",
+   "pivot": [
+    2,
+    2,
+    2
+   ],
+   "palette": [
+    "C=#24506b",
+    "c=#3f86a0",
+    "m=#a9dcd6"
+   ],
+   "layers": [
+    ".CC./CCCC/CCCC/CCCC/CCCC/.CC.",
+    ".cm./cmcm/mcmc/cmcm/mcmc/.mc."
+   ]
   }
  ],
  "rigs": [
@@ -6652,6 +7217,976 @@
      "name": "foot.r",
      "bone": "foot.r",
      "model": "foot_r"
+    },
+    {
+     "name": "quiver",
+     "bone": "spine",
+     "model": "",
+     "offset": [
+      0.1875,
+      0.125,
+      -0.21875
+     ]
+    }
+   ],
+   "sockets": [
+    {
+     "name": "grip.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "grip.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "back",
+     "bone": "spine",
+     "offset": [
+      0.0,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      35
+     ]
+    },
+    {
+     "name": "back.l",
+     "bone": "spine",
+     "offset": [
+      -0.0625,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      -35
+     ]
+    },
+    {
+     "name": "bow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ]
+    }
+   ],
+   "states": [
+    {
+     "state": "idle",
+     "clip": "idle"
+    },
+    {
+     "state": "walk",
+     "clip": "walk"
+    },
+    {
+     "state": "run",
+     "clip": "run"
+    },
+    {
+     "state": "attack",
+     "clip": "attack"
+    },
+    {
+     "state": "hurt",
+     "clip": "hurt"
+    },
+    {
+     "state": "death",
+     "clip": "death"
+    },
+    {
+     "state": "jump",
+     "clip": "jump"
+    },
+    {
+     "state": "crouch",
+     "clip": "crouch"
+    },
+    {
+     "state": "crouchWalk",
+     "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
+    },
+    {
+     "state": "block",
+     "clip": "block"
+    },
+    {
+     "state": "bash",
+     "clip": "bash"
+    },
+    {
+     "state": "kick",
+     "clip": "kick"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "swing_lr"
+    },
+    {
+     "state": "shieldRest",
+     "clip": "shieldRest"
+    },
+    {
+     "state": "blockHit",
+     "clip": "blockHit"
+    },
+    {
+     "state": "bowReady",
+     "clip": "bowReady"
+    },
+    {
+     "state": "shoot",
+     "clip": "shoot"
+    }
+   ]
+  },
+  {
+   "id": "ember_called",
+   "walkSpeed": 0.3,
+   "runSpeed": 4.5,
+   "bones": [
+    {
+     "name": "hips",
+     "parent": "",
+     "pivot": [
+      0.0,
+      0.75,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "spine",
+     "parent": "hips",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      14,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "spine",
+     "pivot": [
+      0.0,
+      0.5625,
+      0.0625
+     ],
+     "rest": [
+      -14,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.l",
+     "parent": "spine",
+     "pivot": [
+      -0.46875,
+      0.5,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.l",
+     "parent": "arm.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.l",
+     "parent": "forearm.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.r",
+     "parent": "spine",
+     "pivot": [
+      0.46875,
+      0.5,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.r",
+     "parent": "arm.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.r",
+     "parent": "forearm.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.l",
+     "parent": "hips",
+     "pivot": [
+      -0.1875,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.l",
+     "parent": "leg.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.l",
+     "parent": "shin.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.r",
+     "parent": "hips",
+     "pivot": [
+      0.1875,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.r",
+     "parent": "leg.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.r",
+     "parent": "shin.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "torso",
+     "bone": "spine",
+     "model": "ember_called_torso"
+    },
+    {
+     "name": "head",
+     "bone": "head",
+     "model": "ember_called_head"
+    },
+    {
+     "name": "arm.upper.l",
+     "bone": "arm.l",
+     "model": "ember_called_upper_arm_l"
+    },
+    {
+     "name": "arm.lower.l",
+     "bone": "forearm.l",
+     "model": "ember_called_forearm_l"
+    },
+    {
+     "name": "hand.l",
+     "bone": "hand.l",
+     "model": "ember_called_hand_l"
+    },
+    {
+     "name": "arm.upper.r",
+     "bone": "arm.r",
+     "model": "ember_called_upper_arm_r"
+    },
+    {
+     "name": "arm.lower.r",
+     "bone": "forearm.r",
+     "model": "ember_called_forearm_r"
+    },
+    {
+     "name": "hand.r",
+     "bone": "hand.r",
+     "model": "ember_called_hand_r"
+    },
+    {
+     "name": "leg.upper.l",
+     "bone": "leg.l",
+     "model": "ember_called_thigh_l"
+    },
+    {
+     "name": "leg.lower.l",
+     "bone": "shin.l",
+     "model": "ember_called_shin_l"
+    },
+    {
+     "name": "foot.l",
+     "bone": "foot.l",
+     "model": "ember_called_foot_l"
+    },
+    {
+     "name": "leg.upper.r",
+     "bone": "leg.r",
+     "model": "ember_called_thigh_r"
+    },
+    {
+     "name": "leg.lower.r",
+     "bone": "shin.r",
+     "model": "ember_called_shin_r"
+    },
+    {
+     "name": "foot.r",
+     "bone": "foot.r",
+     "model": "ember_called_foot_r"
+    },
+    {
+     "name": "quiver",
+     "bone": "spine",
+     "model": "",
+     "offset": [
+      0.1875,
+      0.125,
+      -0.25
+     ]
+    }
+   ],
+   "sockets": [
+    {
+     "name": "grip.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "grip.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "back",
+     "bone": "spine",
+     "offset": [
+      0.0,
+      0.28125,
+      -0.25
+     ],
+     "rotation": [
+      0,
+      0,
+      35
+     ]
+    },
+    {
+     "name": "back.l",
+     "bone": "spine",
+     "offset": [
+      -0.0625,
+      0.28125,
+      -0.25
+     ],
+     "rotation": [
+      0,
+      0,
+      -35
+     ]
+    },
+    {
+     "name": "bow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ]
+    }
+   ],
+   "states": [
+    {
+     "state": "idle",
+     "clip": "idle"
+    },
+    {
+     "state": "walk",
+     "clip": "walk"
+    },
+    {
+     "state": "run",
+     "clip": "run"
+    },
+    {
+     "state": "attack",
+     "clip": "attack"
+    },
+    {
+     "state": "hurt",
+     "clip": "hurt"
+    },
+    {
+     "state": "death",
+     "clip": "death"
+    },
+    {
+     "state": "jump",
+     "clip": "jump"
+    },
+    {
+     "state": "crouch",
+     "clip": "crouch"
+    },
+    {
+     "state": "crouchWalk",
+     "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
+    },
+    {
+     "state": "block",
+     "clip": "block"
+    },
+    {
+     "state": "bash",
+     "clip": "bash"
+    },
+    {
+     "state": "kick",
+     "clip": "kick"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "swing_lr"
+    },
+    {
+     "state": "shieldRest",
+     "clip": "shieldRest"
+    },
+    {
+     "state": "blockHit",
+     "clip": "blockHit"
+    },
+    {
+     "state": "bowReady",
+     "clip": "bowReady"
+    },
+    {
+     "state": "shoot",
+     "clip": "shoot"
+    }
+   ]
+  },
+  {
+   "id": "tide_called",
+   "walkSpeed": 0.3,
+   "runSpeed": 4.5,
+   "bones": [
+    {
+     "name": "hips",
+     "parent": "",
+     "pivot": [
+      0.0,
+      0.875,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "spine",
+     "parent": "hips",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "spine",
+     "pivot": [
+      0.0,
+      0.5625,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.l",
+     "parent": "spine",
+     "pivot": [
+      -0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.l",
+     "parent": "arm.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.l",
+     "parent": "forearm.l",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.r",
+     "parent": "spine",
+     "pivot": [
+      0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.r",
+     "parent": "arm.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.r",
+     "parent": "forearm.r",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.l",
+     "parent": "hips",
+     "pivot": [
+      -0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.l",
+     "parent": "leg.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.l",
+     "parent": "shin.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.r",
+     "parent": "hips",
+     "pivot": [
+      0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.r",
+     "parent": "leg.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.r",
+     "parent": "shin.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "torso",
+     "bone": "spine",
+     "model": "tide_called_torso"
+    },
+    {
+     "name": "head",
+     "bone": "head",
+     "model": "tide_called_head"
+    },
+    {
+     "name": "arm.upper.l",
+     "bone": "arm.l",
+     "model": "tide_called_upper_arm_l"
+    },
+    {
+     "name": "arm.lower.l",
+     "bone": "forearm.l",
+     "model": "tide_called_forearm_l"
+    },
+    {
+     "name": "hand.l",
+     "bone": "hand.l",
+     "model": "tide_called_hand_l"
+    },
+    {
+     "name": "arm.upper.r",
+     "bone": "arm.r",
+     "model": "tide_called_upper_arm_r"
+    },
+    {
+     "name": "arm.lower.r",
+     "bone": "forearm.r",
+     "model": "tide_called_forearm_r"
+    },
+    {
+     "name": "hand.r",
+     "bone": "hand.r",
+     "model": "tide_called_hand_r"
+    },
+    {
+     "name": "leg.upper.l",
+     "bone": "leg.l",
+     "model": "tide_called_thigh_l"
+    },
+    {
+     "name": "leg.lower.l",
+     "bone": "shin.l",
+     "model": "tide_called_shin_l"
+    },
+    {
+     "name": "foot.l",
+     "bone": "foot.l",
+     "model": "tide_called_foot_l"
+    },
+    {
+     "name": "leg.upper.r",
+     "bone": "leg.r",
+     "model": "tide_called_thigh_r"
+    },
+    {
+     "name": "leg.lower.r",
+     "bone": "shin.r",
+     "model": "tide_called_shin_r"
+    },
+    {
+     "name": "foot.r",
+     "bone": "foot.r",
+     "model": "tide_called_foot_r"
     },
     {
      "name": "quiver",
@@ -11547,6 +13082,14 @@
    "mainHand": "sling",
    "grip": 2,
    "drawn": true
+  },
+  {
+   "kind": "npc:ember-called",
+   "rig": "ember_called"
+  },
+  {
+   "kind": "npc:tide-called",
+   "rig": "tide_called"
   }
  ]
 }

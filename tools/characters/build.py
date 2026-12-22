@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 from art_pass import refine
+from called import called_art
 from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
 from riders import rider_art, rider_clips, rider_joints, rider_states
 from workers import worker_art, worker_rig
@@ -860,7 +861,17 @@ for camp in CAMP_PALETTES:
     ]
 kinds += npc_kinds
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values()],
+# What the weavers call up: a body of its own on a rig the set has, squat for
+# Ember and a person's height for Tide, with bare hands.
+called = {}
+for camp, base, prefix in (('ember', creature, 'creature_'), ('tide', humanoid, '')):
+    art, parts = called_art({name: next(m for m in models if m.id == prefix + name) for name in BODY_MODELS.values()}, camp, prefix, Model)
+    models.extend(art)
+    called[camp] = {**base, 'id': f'{camp}_called', 'states': humanoid['states'],
+                    'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in base['parts']]}
+    kinds.append({'kind': f'npc:{camp}-called', 'rig': called[camp]['id']})
+
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values(), *called.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 
