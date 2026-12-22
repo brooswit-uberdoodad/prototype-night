@@ -26,6 +26,7 @@ Shader "Prototype Night/Ground"
             #pragma target 3.0
             #include "UnityCG.cginc"
             #include "Packages/com.brooswit.staticvoid/Runtime/StaticVoidLand.cginc"
+            #include "PrototypeNightCoast.cginc"
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; fixed4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; fixed4 color : COLOR; };
@@ -44,12 +45,15 @@ Shader "Prototype Night/Ground"
 
             fixed4 frag(v2f i) : SV_Target
             {
-                float light = _Ambient + (1 - _Ambient) * saturate(dot(normalize(i.normal), normalize(_Sun.xyz)));
-                float3 c = i.color.rgb * light * 1.25;
+                float3 normal = normalize(i.normal);
+                float light = _Ambient + (1 - _Ambient) * saturate(dot(normal, normalize(_Sun.xyz)));
+                float dist = distance(i.world, _WorldSpaceCameraPos);
+                float3 paint = i.color.rgb;
+                if (_StaticVoidView > 0) paint = PrototypeNightCoast(paint, i.world, normal, dist);
+                float3 c = paint * light * 1.25;
                 // Tiles sit on whole cells; lines run between them, on the half cells.
                 float2 cell = abs(frac(i.world.xz + 0.5) - 0.5) / fwidth(i.world.xz);
                 float gridLine = 1 - saturate(min(cell.x, cell.y));
-                float dist = distance(i.world, _WorldSpaceCameraPos);
                 c *= 1 - _Grid * gridLine * saturate(1 - dist / _GridFade);
                 c = lerp(c, _Fog.rgb, _StaticVoidView > 0 ? StaticVoidHaze(i.world) : saturate(dist / _FogEnd) * 0.75);
                 return fixed4(c, 1);
