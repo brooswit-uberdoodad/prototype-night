@@ -1,8 +1,6 @@
-// Pixel-scaled mortar and worn stone for generated cubes. With By colour on (the
-// towns' blocks), a block's own colour says what it is made of: a strong colour
-// is timber, laid in boards; a faint one is dressed stone or cobbles; next to
-// none is plaster, cloth or metal, left plain. The
-// lithic pattern follows world position, so adjacent chunks agree at seams.
+// World-aligned voxel material detail; the town palette carries its material
+// family without extra meshes, texture memory, or a changed collision catalog.
+// Towers keep the original mortar treatment.
 Shader "Prototype Night/Masonry"
 {
     Properties
@@ -42,11 +40,70 @@ Shader "Prototype Night/Masonry"
                 return frac(dot(frac(cell * float2(.1719,.1379)), float2(11.279, 23.671)));
             }
 
+            // Palette channels are multiplied together by the mesh's face
+            // lighting and damage tone, so ratios (not absolute brightness)
+            // distinguish the town's materials. Avoid per-chunk stochastic
+            // patterns; stone courses and timber grain meet at shared seams.
+            float3 townCraft(float2 uv, float3 normal, float3 color)
+            {
+                float peak = max(color.r, max(color.g, color.b));
+                float3 hue = color / max(peak, .001);
+                float saturation = 1 - min(hue.r, min(hue.g, hue.b));
+                float onTop = step(.55, abs(normal.y));
+                float cool = step(hue.r + .07, hue.b);
+                float cloth = max(step(.44, saturation) * step(hue.g, hue.r*.58),
+                                  cool * step(.40, saturation));
+                float wood = (1-cool) * step(.30, saturation) * (1-cloth);
+                float plaster = (1-wood) * (1-cloth) * step(saturation, .115);
+                float stone = (1-wood) * (1-cloth) * (1-plaster);
+
+                // Ember: broad staggered ashlar, Tide: narrower blue-grey
+                // split-slate courses. Roads stay flatter and finer.
+                float2 stoneScale = lerp(float2(2.0, 3.0), float2(3.0, 5.0), cool);
+                stoneScale = lerp(stoneScale, float2(3,3), onTop);
+                float2 timberScale = lerp(float2(3, .75), float2(4, .65), onTop);
+                float2 scale = lerp(stoneScale, timberScale, wood);
+                float2 tile = uv*scale;
+                // Preserve derivatives before the row step, so the brick
+                // conjunction doesn't shimmer at mid-distance.
+                float2 px = max(fwidth(tile), .001);
+                tile.x += .5*fmod(abs(floor(tile.y)),2)*(1-wood);
+                tile.y += .37*floor(tile.x)*wood;
+                float2 cell = floor(tile), f = frac(tile);
+                float2 edge = min(f,1-f);
+                float seam = min(smoothstep(.025,.025+px.x,edge.x),
+                                 smoothstep(.033,.033+px.y,edge.y));
+                float close = 1 - saturate(max(px.x,px.y)*3.5);
+                float2 pixel = floor(uv*12);
+                float chips = stoneHash(pixel+float2(8,3));
+                float grain = stoneHash(floor(uv*float2(25,4))) - .5;
+                float relief = (smoothstep(.035,.10,f.y)-smoothstep(.10,.20,f.y))*stone;
+                float faceShade = .88+.21*stoneHash(cell)+close*(.09*(chips-.5)*stone+.15*grain*wood+.12*relief);
+                float3 mortar = color * lerp(float3(.47,.44,.42),float3(.43,.50,.57),cool);
+                float3 dressed = lerp(color*faceShade, lerp(mortar,color*faceShade,seam), close);
+
+                // Plaster gets chalky mottling instead of false brick joints;
+                // painted cloth has a woven stripe, not wood grain.
+                float speck = stoneHash(floor(uv*float2(9,9)));
+                float3 lime = color*(.95+.09*speck*close);
+                float stripe = step(.72,frac(uv.y*6.0));
+                float3 clothColor = color*(.91+close*(.08*stripe+.06*(chips-.5)));
+                float3 finish = lerp(lerp(dressed,lime,plaster),clothColor,cloth);
+                return finish*(.64+.42*saturate(dot(normal,normalize(float3(-.45,.75,.35)))));
+            }
+
             fixed4 frag(v2f i) : SV_Target
             {
                 float3 normal = normalize(i.normal);
                 float3 a = abs(normal);
                 float2 coord = a.y > .55 ? i.world.xz : (a.x > a.z ? i.world.zy : i.world.xy);
+                if (_ByColour > .5)
+                {
+                    float3 craft = townCraft(coord, normal, i.color.rgb);
+                    float townHaze = _StaticVoidView > 0 ? StaticVoidHaze(i.world) :
+                        saturate(distance(i.world,_WorldSpaceCameraPos)/_FogEnd)*.65;
+                    return fixed4(lerp(craft,_Fog.rgb,townHaze),1);
+                }
                 // Quarter-cube courses, with longer overlapping bricks on walls.
                 float strong = max(i.color.r, max(i.color.g, i.color.b));
                 float dye = (strong - min(i.color.r, min(i.color.g, i.color.b))) / max(strong, .001);
