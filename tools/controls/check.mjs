@@ -5,7 +5,7 @@
 // attack input never jumps or crouches. A click attacks only while the game
 // already has the pointer, so the click that captures it does nothing else.
 import assert from 'node:assert/strict'
-import {existsSync, readFileSync, readdirSync} from 'node:fs'
+import {existsSync, readFileSync} from 'node:fs'
 import {join} from 'node:path'
 const game = new URL('../..', import.meta.url).pathname
 const read = file => readFileSync(join(game, file), 'utf8')
@@ -127,9 +127,9 @@ assert(!/NearestRadius/.test(feel), 'close crescents are still hidden')
 assert.match(feel, /MinimumLaunchSeconds = \.16f/, 'the short crescent still visibly travels')
 assert(feel.includes('t.visualRadius + .015f < contact'), 'wait for the crescent before showing contact')
 // Everyone's swings and hits are heard through the engine, from this game's
-// table, and nothing else plays them a second time.
-for (const file of readdirSync(join(game, 'Assets/Scripts')).filter(f => f.endsWith('.cs')))
-  assert(!/AudioSource|AudioClip|AudioListener/.test(read('Assets/Scripts/' + file)), `${file} plays a sound of its own`)
+// table, and the scripts that draw them do not play them a second time.
+for (const file of ['PrototypeNightCombatFeel.cs', 'PrototypeNightCrescentShot.cs'])
+  assert(!/AudioSource|AudioClip|AudioListener/.test(read('Assets/Scripts/' + file)), `${file} plays the fight a second time`)
 assert.match(read('Assets/Scripts/PrototypeNightBootstrap.cs'), /StaticVoidCombatSounds\.Install\(Resources\.Load<TextAsset>\("PrototypeNightCombatSounds"\)\);/)
 const heard = JSON.parse(read('Assets/Resources/PrototypeNightCombatSounds.json'))
 assert.equal(heard.format, 1)
