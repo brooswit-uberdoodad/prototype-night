@@ -206,6 +206,24 @@ for (const side of ['r', 'l']) {
   assert.deepEqual({...equipped, name: old.name}, old, 'the third-person pose stays as it was')
 }
 
+// The worker's handaxe is turned around its own haft. The cutting edge
+// now sits at positive local Z, opposite the old rear-facing edge.
+const axe = models.get('handaxe')
+const depth = axe.layers[0].split('/').length
+assert(axe.pivot[2] < depth / 2, 'axe grip stays on the haft, away from the outward edge')
+assert(axe.layers.some(layer => layer.split('/').at(-1).includes('M')), 'axe edge faces outward')
+// A staff is asymmetric unlike a bow: its +Y crown must be upright in
+// bowReady. The staff-only socket turns 180 degrees around the same hand
+// grip, preserving bow, sling, wand, and the holstered staff pose.
+assert.equal(items.get('staff').socket, 'staff.l')
+for (const rig of rigs.values()) {
+  const staff = rig.sockets.find(s => s.name === 'staff.l')
+  const bow = rig.sockets.find(s => s.name === 'bow.l')
+  assert.equal(staff.bone, bow.bone)
+  assert.deepEqual(staff.offset, bow.offset)
+  assert.equal(staff.rotation[0] - bow.rotation[0], 180)
+}
+
 // The boots acceptance check: each pair replaces both feet and nothing else.
 for (const id of ['boots_leather', 'boots_iron']) {
   const swaps = items.get(id).parts.map(p => p.part).sort()
