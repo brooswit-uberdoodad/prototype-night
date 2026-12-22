@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 6,
+  "version": 7,
   "title": "Prototype Night: jump, crouch, sprint, mantle, climbing, ledges and the attack input",
   "goals": [
     {
@@ -26,7 +26,7 @@
       "id": "sprint-no-attack",
       "title": "No attacks while you sprint, or just after",
       "kind": "observation",
-      "prompt": "Draw a sword and click while you sprint, and again the moment you let go of Shift: nothing swings, and nothing swings later by itself. About a third of a second after you let go, a new click swings as usual. Start sprinting during a wind-up: the swing is dropped. Try the bow, B, and a raised shield, which comes down while you sprint and goes up again if you still hold it. Is the wait too short, too long or right?"
+      "prompt": "Draw a sword and click while you sprint, and again the moment you let go of Shift: nothing swings, and nothing swings later by itself. About a third of a second after you let go, a new click swings as usual. Now keep the button held through a sprint: the swings start again by themselves after the same short wait. Start sprinting during a wind-up: the swing is dropped. Try the bow, B, and a raised shield, which comes down while you sprint and goes up again if you still hold it. Is the wait too short, too long or right?"
     },
     {
       "id": "sprint-others",

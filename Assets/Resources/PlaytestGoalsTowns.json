@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 11,
+  "version": 12,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -228,6 +228,12 @@
       "title": "See a raid",
       "kind": "observation",
       "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the other town and fight, and leave you alone unless you land a killing blow?"
+    },
+    {
+      "id": "forgiven",
+      "title": "Be forgiven",
+      "kind": "observation",
+      "prompt": "Land a killing blow on one of a town's people, get away, and hit nobody and nothing of theirs for two minutes. Do they leave you be after that? Each more you kill doubles the wait, up to 16 minutes. Does two minutes feel right?"
     },
     {
       "id": "tide",
