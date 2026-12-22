@@ -861,25 +861,28 @@
     1.5
    ],
    "palette": [
-    "L=#47363a",
-    "N=#c78e5d",
-    "W=#64443c",
-    "w=#a06a45"
+    "G=#754d2f",
+    "H=#d4a364",
+    "K=#7b5742",
+    "L=#3d2b25",
+    "W=#593a25",
+    "l=#b9874f",
+    "w=#976536"
    ],
    "layers": [
-    ".../.L./...",
-    ".../.L./...",
-    ".../.L./...",
-    ".../.L./...",
-    ".../.W./...",
-    ".../.W./...",
-    ".N./.w./.w.",
-    ".N./www/.w.",
-    ".N./www/.w.",
-    ".N./Www/.w.",
-    ".N./www/.W.",
-    ".N./www/.w.",
-    ".../.W./..."
+    "..../.G../..../....",
+    "..../.L../..../....",
+    "..../.L../..../....",
+    "..../.G../..../....",
+    ".K../Wwl./.G../....",
+    ".K../Wwl./.G../....",
+    ".K../WlG./.G../....",
+    ".KW./WlGw/WGww/.wl.",
+    ".KW./WlGW/WGwW/.wl.",
+    ".KW./WwGl/WGwW/.lw.",
+    ".KW./WwGw/WGwl/.lH.",
+    "..W./.wGw/.Gwl/..w.",
+    "..../.Hl./.Hl./...."
    ]
   },
   {
@@ -2380,6 +2383,698 @@
     "pYpp/pppp/pppp/YGGP/.GG.",
     "pYpp/pppp/pppp/PgGP/.ll.",
     "pYpp/pppp/pppp/PPpP/...."
+   ]
+  },
+  {
+   "id": "ember_militia_head",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "2=#cc886e",
+    "3=#713f50",
+    "H=#c59864",
+    "L=#45322e",
+    "T=#6a3028",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "s=#dca580",
+    "t=#ad4d36"
+   ],
+   "layers": [
+    "........./...hhh.../...hhh.../...sss.../...sss.../...sss.../...sss.../..LLLLL../.........",
+    "........./..Vhhhh../..hhhhh../..sssss../..sssss../..sssss../..sssss../..2s3s2../.........",
+    ".TT....../..Vhhhh../..hhhhh../..sssss../..sssss../..sssss../..sssss../..21112../.........",
+    ".tT....../..Vhhhh../.hhhhhhh./.hhhhhhh./.ssssssh./.sssssss./.Lessse2./.L.1s1.../.........",
+    ".tT....../.LLLLLLL./.LLLLLLL./.hhhhhhh./.Vsssssh./.hsssssh./.Lsssssh./.Lhs1sh../.........",
+    ".TT....../.LLLLLLL./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.LTTTTTT./.LHHHHHH./.........",
+    "........./.LLLLLLL./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.........",
+    "........./........./..ttttt../..ttttt../..ttttt../..ttttt../..ttttt../........./.........",
+    "........./........./...TTT.../...TTT.../...TTT.../...TTT.../........./........./........."
+   ]
+  },
+  {
+   "id": "ember_militia_thigh_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "H=#c59864",
+    "J=#735043",
+    "L=#45322e",
+    "P=#3a2d2e",
+    "T=#6a3028",
+    "l=#97714b",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PpPP/....",
+    "PPPP/pppp/pppp/PJpP/LLL.",
+    "PPPP/pppp/pppp/PppP/Lll.",
+    "PPPP/pppp/pppp/llll/LHl.",
+    "PPPP/pppp/pppp/TTTT/....",
+    "PPPP/pppp/pppp/TTTT/...."
+   ]
+  },
+  {
+   "id": "ember_militia_shin_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "H=#c59864",
+    "J=#735043",
+    "L=#45322e",
+    "P=#3a2d2e",
+    "Y=#84738a",
+    "l=#97714b",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PLPP/....",
+    "LLLL/LLLL/LLLL/LLLL/....",
+    "ppYp/pppp/pppp/LppP/....",
+    "llll/llll/llll/Llll/.HH.",
+    "ppYp/pppp/pppp/LJJJ/.HH.",
+    "ppYp/pppp/pppp/PpPP/...."
+   ]
+  },
+  {
+   "id": "ember_militia_hand_l",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#45322e",
+    "S=#ad6d57",
+    "l=#97714b",
+    "s=#dca580"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "lll/sss/2ss",
+    "LLL/LLL/LLL"
+   ]
+  },
+  {
+   "id": "ember_militia_thigh_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "J=#735043",
+    "P=#3a2d2e",
+    "T=#6a3028",
+    "l=#97714b",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PPpP/....",
+    "PPPP/pppp/pppp/PpJP/....",
+    "PPPP/pppp/pppp/PppP/....",
+    "PPPP/pppp/pppp/llll/....",
+    "PPPP/pppp/pppp/TTTT/....",
+    "PPPP/pppp/pppp/TTTT/...."
+   ]
+  },
+  {
+   "id": "ember_militia_shin_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "H=#c59864",
+    "J=#735043",
+    "L=#45322e",
+    "P=#3a2d2e",
+    "Y=#84738a",
+    "l=#97714b",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PPLP/....",
+    "LLLL/LLLL/LLLL/LLLL/....",
+    "pYpp/pppp/pppp/LppP/....",
+    "llll/llll/llll/Llll/.HH.",
+    "pYpp/pppp/pppp/LJJJ/.HH.",
+    "pYpp/pppp/pppp/PPpP/...."
+   ]
+  },
+  {
+   "id": "ember_militia_hand_r",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#45322e",
+    "S=#ad6d57",
+    "l=#97714b",
+    "s=#dca580"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "lll/sss/ss2",
+    "LLL/LLL/LLL"
+   ]
+  },
+  {
+   "id": "ember_guard_head",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "2=#cc886e",
+    "3=#713f50",
+    "L=#45322e",
+    "T=#6a3028",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "s=#dca580"
+   ],
+   "layers": [
+    "........./...hhh.../...hhh.../...sss.../...sss.../...sss.../...sss.../..TTTTT../.........",
+    "........./.LVhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LsssssL./.LsssssL./.L2s3s2L./.........",
+    "........./.LVhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LsssssL./.LsssssL./.L21112L./.........",
+    "........./.LVhhhhL./.LhhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LessseL./.L.1s1.L./.........",
+    "........./.LVhhhhL./.LhhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LsssssL./.Lhs1shL./.........",
+    "........./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.........",
+    "........./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.........",
+    "........./........./..TTTTT../..TTTTT../..TTTTT../..TTTTT../..TTTTT../........./.........",
+    "........./........./........./........./........./........./........./........./........."
+   ]
+  },
+  {
+   "id": "ember_guard_thigh_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "4=#538c90",
+    "G=#9a7243",
+    "H=#c59864",
+    "I=#4e5866",
+    "J=#735043",
+    "P=#3a2d2e",
+    "g=#d5a35f",
+    "i=#87929c",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PpPP/....",
+    "PPPP/pppp/pppp/PJpP/....",
+    "PPPP/pppp/pppp/PppP/IiiI",
+    "PPPP/pppp/pppp/GPpH/IiiI",
+    "PPPP/pppp/pppp/GGGG/IggI",
+    "PPPP/pppp/pppp/P4pP/.ii."
+   ]
+  },
+  {
+   "id": "ember_guard_shin_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "G=#9a7243",
+    "I=#4e5866",
+    "J=#735043",
+    "L=#45322e",
+    "P=#3a2d2e",
+    "Y=#84738a",
+    "i=#87929c",
+    "m=#b0bdc0",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PLPP/.ii./....",
+    "PPPP/PPPP/PPPP/GGGG/ImiI/....",
+    "ppYp/pppp/pppp/PppP/ImiI/....",
+    "ppYp/pppp/pppp/PppY/ImiI/IIII",
+    "ppYp/pppp/pppp/PJpP/IiiI/ImmI",
+    "ppYp/pppp/pppp/PpPP/.ii./...."
+   ]
+  },
+  {
+   "id": "ember_guard_hand_l",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#45322e",
+    "S=#ad6d57",
+    "i=#87929c"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "LLL/LLL/LLL",
+    "iii/iii/LLL"
+   ]
+  },
+  {
+   "id": "ember_guard_thigh_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "4=#538c90",
+    "G=#9a7243",
+    "H=#c59864",
+    "I=#4e5866",
+    "J=#735043",
+    "P=#3a2d2e",
+    "g=#d5a35f",
+    "i=#87929c",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PPpP/....",
+    "PPPP/pppp/pppp/PpJP/....",
+    "PPPP/pppp/pppp/PppP/IiiI",
+    "PPPP/pppp/pppp/HpPG/IiiI",
+    "PPPP/pppp/pppp/GGGG/IggI",
+    "PPPP/pppp/pppp/Pp4P/.ii."
+   ]
+  },
+  {
+   "id": "ember_guard_shin_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "G=#9a7243",
+    "I=#4e5866",
+    "J=#735043",
+    "L=#45322e",
+    "P=#3a2d2e",
+    "Y=#84738a",
+    "i=#87929c",
+    "m=#b0bdc0",
+    "p=#674337"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PPLP/.ii./....",
+    "PPPP/PPPP/PPPP/GGGG/ImiI/....",
+    "pYpp/pppp/pppp/PppP/ImiI/....",
+    "pYpp/pppp/pppp/YppP/ImiI/IIII",
+    "pYpp/pppp/pppp/PpJP/IiiI/ImmI",
+    "pYpp/pppp/pppp/PPpP/.ii./...."
+   ]
+  },
+  {
+   "id": "ember_guard_hand_r",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#45322e",
+    "S=#ad6d57",
+    "i=#87929c"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "LLL/LLL/LLL",
+    "iii/iii/LLL"
+   ]
+  },
+  {
+   "id": "tide_militia_head",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "2=#cc886e",
+    "3=#713f50",
+    "H=#ccbc8e",
+    "L=#354345",
+    "T=#254d63",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "s=#dca580",
+    "t=#438597"
+   ],
+   "layers": [
+    "........./...hhh.../...hhh.../...sss.../...sss.../...sss.../...sss.../..TTTTT../.........",
+    "........./..Vhhhh../..hhhhh../..sssss../..sssss../..sssss../..sssss../..2s3s2../.........",
+    "........./.LLhhhh../.LLhhhh../..sssss../..sssss../..sssss../..sssss../..21112../.........",
+    "........./.LLhhhhT./.LLhhhhT./.hhhhhhT./.ssssssT./.ssssssT./.sessseT./...1s1.../.........",
+    ".......tt/.LLhhhhtt/.LLhhhhtt/.hhhhhhT./.VsssssT./.hsssssT./.ssssssT./..hs1sh../.........",
+    ".......tt/.TTTTTTtt/.TTTTTTtt/.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.THHHHHT./.........",
+    "........./.ttttttT./.ttttttT./.ttttttT./.ttttttT./.ttttttT./.ttttttT./.ttttttt./.........",
+    "........./..ttttt../..ttttt../..ttttt../..ttttt../..ttttt../..ttttt../........./.........",
+    "........./........./........./........./........./........./........./........./........."
+   ]
+  },
+  {
+   "id": "tide_militia_thigh_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "J=#587170",
+    "P=#263d47",
+    "T=#254d63",
+    "l=#88816a",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PpPP/....",
+    "PPPP/pppp/pppp/PJpP/....",
+    "PPPP/pppp/pppp/PppP/....",
+    "PPPP/pppp/pppp/llll/....",
+    "PPPP/pppp/pppp/TTTT/....",
+    "PPPP/pppp/pppp/TTTT/...."
+   ]
+  },
+  {
+   "id": "tide_militia_shin_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "H=#ccbc8e",
+    "J=#587170",
+    "L=#354345",
+    "P=#263d47",
+    "Y=#84738a",
+    "l=#88816a",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PLPP/....",
+    "LLLL/LLLL/LLLL/LLLL/....",
+    "ppYp/pppp/pppp/LppP/....",
+    "llll/llll/llll/Llll/.HH.",
+    "ppYp/pppp/pppp/LJJJ/.HH.",
+    "ppYp/pppp/pppp/PpPP/...."
+   ]
+  },
+  {
+   "id": "tide_militia_hand_l",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#354345",
+    "S=#ad6d57",
+    "l=#88816a",
+    "s=#dca580"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "lll/sss/2ss",
+    "LLL/LLL/LLL"
+   ]
+  },
+  {
+   "id": "tide_militia_thigh_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "H=#ccbc8e",
+    "J=#587170",
+    "L=#354345",
+    "P=#263d47",
+    "T=#254d63",
+    "l=#88816a",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PPpP/....",
+    "PPPP/pppp/pppp/PpJP/LLL.",
+    "PPPP/pppp/pppp/PppP/Lll.",
+    "PPPP/pppp/pppp/llll/LHl.",
+    "PPPP/pppp/pppp/TTTT/....",
+    "PPPP/pppp/pppp/TTTT/...."
+   ]
+  },
+  {
+   "id": "tide_militia_shin_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "H=#ccbc8e",
+    "J=#587170",
+    "L=#354345",
+    "P=#263d47",
+    "Y=#84738a",
+    "l=#88816a",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PPLP/....",
+    "LLLL/LLLL/LLLL/LLLL/....",
+    "pYpp/pppp/pppp/LppP/....",
+    "llll/llll/llll/Llll/.HH.",
+    "pYpp/pppp/pppp/LJJJ/.HH.",
+    "pYpp/pppp/pppp/PPpP/...."
+   ]
+  },
+  {
+   "id": "tide_militia_hand_r",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#354345",
+    "S=#ad6d57",
+    "l=#88816a",
+    "s=#dca580"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "lll/sss/ss2",
+    "LLL/LLL/LLL"
+   ]
+  },
+  {
+   "id": "tide_guard_head",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "2=#cc886e",
+    "3=#713f50",
+    "L=#354345",
+    "T=#254d63",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "s=#dca580"
+   ],
+   "layers": [
+    "........./...hhh.../...hhh.../...sss.../...sss.../...sss.../...sss.../..TTTTT../.........",
+    "........./.LVhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LsssssL./.LsssssL./.L2s3s2L./.........",
+    "........./.LVhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LsssssL./.LsssssL./.L21112L./.........",
+    "........./.LVhhhhL./.LhhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LessseL./.L.1s1.L./.........",
+    "........./.LVhhhhL./.LhhhhhL./.LhhhhhL./.LsssssL./.LsssssL./.LsssssL./.Lhs1shL./.........",
+    "........./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.LTTTTTL./.........",
+    "........./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.........",
+    "........./........./..TTTTT../..TTTTT../..TTTTT../..TTTTT../..TTTTT../........./.........",
+    "........./........./........./........./........./........./........./........./........."
+   ]
+  },
+  {
+   "id": "tide_guard_thigh_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "4=#538c90",
+    "G=#7c989b",
+    "H=#ccbc8e",
+    "I=#4e5866",
+    "J=#587170",
+    "P=#263d47",
+    "g=#b8c4b5",
+    "i=#87929c",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PpPP/....",
+    "PPPP/pppp/pppp/PJpP/....",
+    "PPPP/pppp/pppp/PppP/IiiI",
+    "PPPP/pppp/pppp/GPpH/IiiI",
+    "PPPP/pppp/pppp/GGGG/IggI",
+    "PPPP/pppp/pppp/P4pP/.ii."
+   ]
+  },
+  {
+   "id": "tide_guard_shin_l",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "G=#7c989b",
+    "I=#4e5866",
+    "J=#587170",
+    "L=#354345",
+    "P=#263d47",
+    "Y=#84738a",
+    "i=#87929c",
+    "m=#b0bdc0",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PLPP/.ii./....",
+    "PPPP/PPPP/PPPP/GGGG/ImiI/....",
+    "ppYp/pppp/pppp/PppP/ImiI/....",
+    "ppYp/pppp/pppp/PppY/ImiI/IIII",
+    "ppYp/pppp/pppp/PJpP/IiiI/ImmI",
+    "ppYp/pppp/pppp/PpPP/.ii./...."
+   ]
+  },
+  {
+   "id": "tide_guard_hand_l",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#354345",
+    "S=#ad6d57",
+    "i=#87929c"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "LLL/LLL/LLL",
+    "iii/iii/LLL"
+   ]
+  },
+  {
+   "id": "tide_guard_thigh_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "4=#538c90",
+    "G=#7c989b",
+    "H=#ccbc8e",
+    "I=#4e5866",
+    "J=#587170",
+    "P=#263d47",
+    "g=#b8c4b5",
+    "i=#87929c",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/pppp/pppp/PPpP/....",
+    "PPPP/pppp/pppp/PpJP/....",
+    "PPPP/pppp/pppp/PppP/IiiI",
+    "PPPP/pppp/pppp/HpPG/IiiI",
+    "PPPP/pppp/pppp/GGGG/IggI",
+    "PPPP/pppp/pppp/Pp4P/.ii."
+   ]
+  },
+  {
+   "id": "tide_guard_shin_r",
+   "pivot": [
+    2,
+    6,
+    2
+   ],
+   "palette": [
+    "G=#7c989b",
+    "I=#4e5866",
+    "J=#587170",
+    "L=#354345",
+    "P=#263d47",
+    "Y=#84738a",
+    "i=#87929c",
+    "m=#b0bdc0",
+    "p=#405863"
+   ],
+   "layers": [
+    "PPPP/PPPP/PPPP/PPLP/.ii./....",
+    "PPPP/PPPP/PPPP/GGGG/ImiI/....",
+    "pYpp/pppp/pppp/PppP/ImiI/....",
+    "pYpp/pppp/pppp/YppP/ImiI/IIII",
+    "pYpp/pppp/pppp/PpJP/IiiI/ImmI",
+    "pYpp/pppp/pppp/PPpP/.ii./...."
+   ]
+  },
+  {
+   "id": "tide_guard_hand_r",
+   "pivot": [
+    1.5,
+    3,
+    1.5
+   ],
+   "palette": [
+    "2=#cc886e",
+    "L=#354345",
+    "S=#ad6d57",
+    "i=#87929c"
+   ],
+   "layers": [
+    "SSS/SSS/S2S",
+    "LLL/LLL/LLL",
+    "iii/iii/LLL"
    ]
   },
   {
@@ -8020,6 +8715,2002 @@
      "name": "leg.lower.r",
      "bone": "shin.r",
      "model": "tide_crew_shin_r"
+    },
+    {
+     "name": "foot.r",
+     "bone": "foot.r",
+     "model": "foot_r"
+    },
+    {
+     "name": "quiver",
+     "bone": "spine",
+     "model": "",
+     "offset": [
+      0.1875,
+      0.125,
+      -0.21875
+     ]
+    }
+   ],
+   "sockets": [
+    {
+     "name": "grip.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "grip.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "back",
+     "bone": "spine",
+     "offset": [
+      0.0,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      35
+     ]
+    },
+    {
+     "name": "back.l",
+     "bone": "spine",
+     "offset": [
+      -0.0625,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      -35
+     ]
+    },
+    {
+     "name": "bow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "staff.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    }
+   ],
+   "states": [
+    {
+     "state": "idle",
+     "clip": "idle"
+    },
+    {
+     "state": "walk",
+     "clip": "walk"
+    },
+    {
+     "state": "run",
+     "clip": "run"
+    },
+    {
+     "state": "attack",
+     "clip": "attack"
+    },
+    {
+     "state": "hurt",
+     "clip": "hurt"
+    },
+    {
+     "state": "death",
+     "clip": "death"
+    },
+    {
+     "state": "jump",
+     "clip": "jump"
+    },
+    {
+     "state": "crouch",
+     "clip": "crouch"
+    },
+    {
+     "state": "crouchWalk",
+     "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
+    },
+    {
+     "state": "block",
+     "clip": "block"
+    },
+    {
+     "state": "bash",
+     "clip": "bash"
+    },
+    {
+     "state": "kick",
+     "clip": "kick"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "swing_lr"
+    },
+    {
+     "state": "shieldRest",
+     "clip": "shieldRest"
+    },
+    {
+     "state": "blockHit",
+     "clip": "blockHit"
+    },
+    {
+     "state": "bowReady",
+     "clip": "bowReady"
+    },
+    {
+     "state": "shoot",
+     "clip": "shoot"
+    }
+   ]
+  },
+  {
+   "id": "ember_militia",
+   "walkSpeed": 0.3,
+   "runSpeed": 4.5,
+   "bones": [
+    {
+     "name": "hips",
+     "parent": "",
+     "pivot": [
+      0.0,
+      0.875,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "spine",
+     "parent": "hips",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "spine",
+     "pivot": [
+      0.0,
+      0.5625,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.l",
+     "parent": "spine",
+     "pivot": [
+      -0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.l",
+     "parent": "arm.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.l",
+     "parent": "forearm.l",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.r",
+     "parent": "spine",
+     "pivot": [
+      0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.r",
+     "parent": "arm.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.r",
+     "parent": "forearm.r",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.l",
+     "parent": "hips",
+     "pivot": [
+      -0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.l",
+     "parent": "leg.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.l",
+     "parent": "shin.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.r",
+     "parent": "hips",
+     "pivot": [
+      0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.r",
+     "parent": "leg.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.r",
+     "parent": "shin.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "torso",
+     "bone": "spine",
+     "model": "torso"
+    },
+    {
+     "name": "head",
+     "bone": "head",
+     "model": "ember_militia_head"
+    },
+    {
+     "name": "arm.upper.l",
+     "bone": "arm.l",
+     "model": "upper_arm_l"
+    },
+    {
+     "name": "arm.lower.l",
+     "bone": "forearm.l",
+     "model": "forearm_l"
+    },
+    {
+     "name": "hand.l",
+     "bone": "hand.l",
+     "model": "ember_militia_hand_l"
+    },
+    {
+     "name": "arm.upper.r",
+     "bone": "arm.r",
+     "model": "upper_arm_r"
+    },
+    {
+     "name": "arm.lower.r",
+     "bone": "forearm.r",
+     "model": "forearm_r"
+    },
+    {
+     "name": "hand.r",
+     "bone": "hand.r",
+     "model": "ember_militia_hand_r"
+    },
+    {
+     "name": "leg.upper.l",
+     "bone": "leg.l",
+     "model": "ember_militia_thigh_l"
+    },
+    {
+     "name": "leg.lower.l",
+     "bone": "shin.l",
+     "model": "ember_militia_shin_l"
+    },
+    {
+     "name": "foot.l",
+     "bone": "foot.l",
+     "model": "foot_l"
+    },
+    {
+     "name": "leg.upper.r",
+     "bone": "leg.r",
+     "model": "ember_militia_thigh_r"
+    },
+    {
+     "name": "leg.lower.r",
+     "bone": "shin.r",
+     "model": "ember_militia_shin_r"
+    },
+    {
+     "name": "foot.r",
+     "bone": "foot.r",
+     "model": "foot_r"
+    },
+    {
+     "name": "quiver",
+     "bone": "spine",
+     "model": "",
+     "offset": [
+      0.1875,
+      0.125,
+      -0.21875
+     ]
+    }
+   ],
+   "sockets": [
+    {
+     "name": "grip.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "grip.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "back",
+     "bone": "spine",
+     "offset": [
+      0.0,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      35
+     ]
+    },
+    {
+     "name": "back.l",
+     "bone": "spine",
+     "offset": [
+      -0.0625,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      -35
+     ]
+    },
+    {
+     "name": "bow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "staff.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    }
+   ],
+   "states": [
+    {
+     "state": "idle",
+     "clip": "idle"
+    },
+    {
+     "state": "walk",
+     "clip": "walk"
+    },
+    {
+     "state": "run",
+     "clip": "run"
+    },
+    {
+     "state": "attack",
+     "clip": "attack"
+    },
+    {
+     "state": "hurt",
+     "clip": "hurt"
+    },
+    {
+     "state": "death",
+     "clip": "death"
+    },
+    {
+     "state": "jump",
+     "clip": "jump"
+    },
+    {
+     "state": "crouch",
+     "clip": "crouch"
+    },
+    {
+     "state": "crouchWalk",
+     "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
+    },
+    {
+     "state": "block",
+     "clip": "block"
+    },
+    {
+     "state": "bash",
+     "clip": "bash"
+    },
+    {
+     "state": "kick",
+     "clip": "kick"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "swing_lr"
+    },
+    {
+     "state": "shieldRest",
+     "clip": "shieldRest"
+    },
+    {
+     "state": "blockHit",
+     "clip": "blockHit"
+    },
+    {
+     "state": "bowReady",
+     "clip": "bowReady"
+    },
+    {
+     "state": "shoot",
+     "clip": "shoot"
+    }
+   ]
+  },
+  {
+   "id": "ember_guard",
+   "walkSpeed": 0.3,
+   "runSpeed": 4.5,
+   "bones": [
+    {
+     "name": "hips",
+     "parent": "",
+     "pivot": [
+      0.0,
+      0.875,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "spine",
+     "parent": "hips",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "spine",
+     "pivot": [
+      0.0,
+      0.5625,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.l",
+     "parent": "spine",
+     "pivot": [
+      -0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.l",
+     "parent": "arm.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.l",
+     "parent": "forearm.l",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.r",
+     "parent": "spine",
+     "pivot": [
+      0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.r",
+     "parent": "arm.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.r",
+     "parent": "forearm.r",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.l",
+     "parent": "hips",
+     "pivot": [
+      -0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.l",
+     "parent": "leg.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.l",
+     "parent": "shin.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.r",
+     "parent": "hips",
+     "pivot": [
+      0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.r",
+     "parent": "leg.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.r",
+     "parent": "shin.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "torso",
+     "bone": "spine",
+     "model": "torso"
+    },
+    {
+     "name": "head",
+     "bone": "head",
+     "model": "ember_guard_head"
+    },
+    {
+     "name": "arm.upper.l",
+     "bone": "arm.l",
+     "model": "upper_arm_l"
+    },
+    {
+     "name": "arm.lower.l",
+     "bone": "forearm.l",
+     "model": "forearm_l"
+    },
+    {
+     "name": "hand.l",
+     "bone": "hand.l",
+     "model": "ember_guard_hand_l"
+    },
+    {
+     "name": "arm.upper.r",
+     "bone": "arm.r",
+     "model": "upper_arm_r"
+    },
+    {
+     "name": "arm.lower.r",
+     "bone": "forearm.r",
+     "model": "forearm_r"
+    },
+    {
+     "name": "hand.r",
+     "bone": "hand.r",
+     "model": "ember_guard_hand_r"
+    },
+    {
+     "name": "leg.upper.l",
+     "bone": "leg.l",
+     "model": "ember_guard_thigh_l"
+    },
+    {
+     "name": "leg.lower.l",
+     "bone": "shin.l",
+     "model": "ember_guard_shin_l"
+    },
+    {
+     "name": "foot.l",
+     "bone": "foot.l",
+     "model": "foot_l"
+    },
+    {
+     "name": "leg.upper.r",
+     "bone": "leg.r",
+     "model": "ember_guard_thigh_r"
+    },
+    {
+     "name": "leg.lower.r",
+     "bone": "shin.r",
+     "model": "ember_guard_shin_r"
+    },
+    {
+     "name": "foot.r",
+     "bone": "foot.r",
+     "model": "foot_r"
+    },
+    {
+     "name": "quiver",
+     "bone": "spine",
+     "model": "",
+     "offset": [
+      0.1875,
+      0.125,
+      -0.21875
+     ]
+    }
+   ],
+   "sockets": [
+    {
+     "name": "grip.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "grip.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "back",
+     "bone": "spine",
+     "offset": [
+      0.0,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      35
+     ]
+    },
+    {
+     "name": "back.l",
+     "bone": "spine",
+     "offset": [
+      -0.0625,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      -35
+     ]
+    },
+    {
+     "name": "bow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "staff.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    }
+   ],
+   "states": [
+    {
+     "state": "idle",
+     "clip": "idle"
+    },
+    {
+     "state": "walk",
+     "clip": "walk"
+    },
+    {
+     "state": "run",
+     "clip": "run"
+    },
+    {
+     "state": "attack",
+     "clip": "attack"
+    },
+    {
+     "state": "hurt",
+     "clip": "hurt"
+    },
+    {
+     "state": "death",
+     "clip": "death"
+    },
+    {
+     "state": "jump",
+     "clip": "jump"
+    },
+    {
+     "state": "crouch",
+     "clip": "crouch"
+    },
+    {
+     "state": "crouchWalk",
+     "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
+    },
+    {
+     "state": "block",
+     "clip": "block"
+    },
+    {
+     "state": "bash",
+     "clip": "bash"
+    },
+    {
+     "state": "kick",
+     "clip": "kick"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "swing_lr"
+    },
+    {
+     "state": "shieldRest",
+     "clip": "shieldRest"
+    },
+    {
+     "state": "blockHit",
+     "clip": "blockHit"
+    },
+    {
+     "state": "bowReady",
+     "clip": "bowReady"
+    },
+    {
+     "state": "shoot",
+     "clip": "shoot"
+    }
+   ]
+  },
+  {
+   "id": "tide_militia",
+   "walkSpeed": 0.3,
+   "runSpeed": 4.5,
+   "bones": [
+    {
+     "name": "hips",
+     "parent": "",
+     "pivot": [
+      0.0,
+      0.875,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "spine",
+     "parent": "hips",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "spine",
+     "pivot": [
+      0.0,
+      0.5625,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.l",
+     "parent": "spine",
+     "pivot": [
+      -0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.l",
+     "parent": "arm.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.l",
+     "parent": "forearm.l",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.r",
+     "parent": "spine",
+     "pivot": [
+      0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.r",
+     "parent": "arm.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.r",
+     "parent": "forearm.r",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.l",
+     "parent": "hips",
+     "pivot": [
+      -0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.l",
+     "parent": "leg.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.l",
+     "parent": "shin.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.r",
+     "parent": "hips",
+     "pivot": [
+      0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.r",
+     "parent": "leg.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.r",
+     "parent": "shin.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "torso",
+     "bone": "spine",
+     "model": "torso"
+    },
+    {
+     "name": "head",
+     "bone": "head",
+     "model": "tide_militia_head"
+    },
+    {
+     "name": "arm.upper.l",
+     "bone": "arm.l",
+     "model": "upper_arm_l"
+    },
+    {
+     "name": "arm.lower.l",
+     "bone": "forearm.l",
+     "model": "forearm_l"
+    },
+    {
+     "name": "hand.l",
+     "bone": "hand.l",
+     "model": "tide_militia_hand_l"
+    },
+    {
+     "name": "arm.upper.r",
+     "bone": "arm.r",
+     "model": "upper_arm_r"
+    },
+    {
+     "name": "arm.lower.r",
+     "bone": "forearm.r",
+     "model": "forearm_r"
+    },
+    {
+     "name": "hand.r",
+     "bone": "hand.r",
+     "model": "tide_militia_hand_r"
+    },
+    {
+     "name": "leg.upper.l",
+     "bone": "leg.l",
+     "model": "tide_militia_thigh_l"
+    },
+    {
+     "name": "leg.lower.l",
+     "bone": "shin.l",
+     "model": "tide_militia_shin_l"
+    },
+    {
+     "name": "foot.l",
+     "bone": "foot.l",
+     "model": "foot_l"
+    },
+    {
+     "name": "leg.upper.r",
+     "bone": "leg.r",
+     "model": "tide_militia_thigh_r"
+    },
+    {
+     "name": "leg.lower.r",
+     "bone": "shin.r",
+     "model": "tide_militia_shin_r"
+    },
+    {
+     "name": "foot.r",
+     "bone": "foot.r",
+     "model": "foot_r"
+    },
+    {
+     "name": "quiver",
+     "bone": "spine",
+     "model": "",
+     "offset": [
+      0.1875,
+      0.125,
+      -0.21875
+     ]
+    }
+   ],
+   "sockets": [
+    {
+     "name": "grip.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "grip.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.r",
+     "bone": "hand.r",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shield.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "back",
+     "bone": "spine",
+     "offset": [
+      0.0,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      35
+     ]
+    },
+    {
+     "name": "back.l",
+     "bone": "spine",
+     "offset": [
+      -0.0625,
+      0.28125,
+      -0.21875
+     ],
+     "rotation": [
+      0,
+      0,
+      -35
+     ]
+    },
+    {
+     "name": "bow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "staff.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    }
+   ],
+   "states": [
+    {
+     "state": "idle",
+     "clip": "idle"
+    },
+    {
+     "state": "walk",
+     "clip": "walk"
+    },
+    {
+     "state": "run",
+     "clip": "run"
+    },
+    {
+     "state": "attack",
+     "clip": "attack"
+    },
+    {
+     "state": "hurt",
+     "clip": "hurt"
+    },
+    {
+     "state": "death",
+     "clip": "death"
+    },
+    {
+     "state": "jump",
+     "clip": "jump"
+    },
+    {
+     "state": "crouch",
+     "clip": "crouch"
+    },
+    {
+     "state": "crouchWalk",
+     "clip": "crouchWalk"
+    },
+    {
+     "state": "flinch",
+     "clip": "flinch"
+    },
+    {
+     "state": "stagger",
+     "clip": "stagger"
+    },
+    {
+     "state": "knockdown",
+     "clip": "knockdown"
+    },
+    {
+     "state": "block",
+     "clip": "block"
+    },
+    {
+     "state": "bash",
+     "clip": "bash"
+    },
+    {
+     "state": "kick",
+     "clip": "kick"
+    },
+    {
+     "state": "swing_rl",
+     "clip": "swing_rl"
+    },
+    {
+     "state": "swing_lr",
+     "clip": "swing_lr"
+    },
+    {
+     "state": "shieldRest",
+     "clip": "shieldRest"
+    },
+    {
+     "state": "blockHit",
+     "clip": "blockHit"
+    },
+    {
+     "state": "bowReady",
+     "clip": "bowReady"
+    },
+    {
+     "state": "shoot",
+     "clip": "shoot"
+    }
+   ]
+  },
+  {
+   "id": "tide_guard",
+   "walkSpeed": 0.3,
+   "runSpeed": 4.5,
+   "bones": [
+    {
+     "name": "hips",
+     "parent": "",
+     "pivot": [
+      0.0,
+      0.875,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "spine",
+     "parent": "hips",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "spine",
+     "pivot": [
+      0.0,
+      0.5625,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.l",
+     "parent": "spine",
+     "pivot": [
+      -0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.l",
+     "parent": "arm.l",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.l",
+     "parent": "forearm.l",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arm.r",
+     "parent": "spine",
+     "pivot": [
+      0.375,
+      0.53125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "forearm.r",
+     "parent": "arm.r",
+     "pivot": [
+      0.0,
+      -0.3125,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand.r",
+     "parent": "forearm.r",
+     "pivot": [
+      0.0,
+      -0.25,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.l",
+     "parent": "hips",
+     "pivot": [
+      -0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.l",
+     "parent": "leg.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.l",
+     "parent": "shin.l",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg.r",
+     "parent": "hips",
+     "pivot": [
+      0.15625,
+      0.0,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "shin.r",
+     "parent": "leg.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "foot.r",
+     "parent": "shin.r",
+     "pivot": [
+      0.0,
+      -0.375,
+      0.0
+     ],
+     "rest": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "name": "torso",
+     "bone": "spine",
+     "model": "torso"
+    },
+    {
+     "name": "head",
+     "bone": "head",
+     "model": "tide_guard_head"
+    },
+    {
+     "name": "arm.upper.l",
+     "bone": "arm.l",
+     "model": "upper_arm_l"
+    },
+    {
+     "name": "arm.lower.l",
+     "bone": "forearm.l",
+     "model": "forearm_l"
+    },
+    {
+     "name": "hand.l",
+     "bone": "hand.l",
+     "model": "tide_guard_hand_l"
+    },
+    {
+     "name": "arm.upper.r",
+     "bone": "arm.r",
+     "model": "upper_arm_r"
+    },
+    {
+     "name": "arm.lower.r",
+     "bone": "forearm.r",
+     "model": "forearm_r"
+    },
+    {
+     "name": "hand.r",
+     "bone": "hand.r",
+     "model": "tide_guard_hand_r"
+    },
+    {
+     "name": "leg.upper.l",
+     "bone": "leg.l",
+     "model": "tide_guard_thigh_l"
+    },
+    {
+     "name": "leg.lower.l",
+     "bone": "shin.l",
+     "model": "tide_guard_shin_l"
+    },
+    {
+     "name": "foot.l",
+     "bone": "foot.l",
+     "model": "foot_l"
+    },
+    {
+     "name": "leg.upper.r",
+     "bone": "leg.r",
+     "model": "tide_guard_thigh_r"
+    },
+    {
+     "name": "leg.lower.r",
+     "bone": "shin.r",
+     "model": "tide_guard_shin_r"
     },
     {
      "name": "foot.r",
@@ -14863,7 +17554,7 @@
   },
   {
    "kind": "npc:ember-militia",
-   "rig": "humanoid",
+   "rig": "ember_militia",
    "worn": [
     "ember_coat",
     "boots_leather"
@@ -14873,7 +17564,7 @@
   },
   {
    "kind": "npc:ember-guard",
-   "rig": "humanoid",
+   "rig": "ember_guard",
    "worn": [
     "ember_coat",
     "ember_helmet",
@@ -14962,7 +17653,7 @@
   },
   {
    "kind": "npc:tide-militia",
-   "rig": "humanoid",
+   "rig": "tide_militia",
    "worn": [
     "tide_coat",
     "boots_leather"
@@ -14972,7 +17663,7 @@
   },
   {
    "kind": "npc:tide-guard",
-   "rig": "humanoid",
+   "rig": "tide_guard",
    "worn": [
     "tide_coat",
     "tide_helmet",
