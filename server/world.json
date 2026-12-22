@@ -1041,7 +1041,34 @@
      "count": 2,
      "health": 3,
      "pace": 0.5,
-     "rest": 1.2
+     "rest": 1.2,
+     "gear": [
+      {
+       "kit0.mainHand": "sword",
+       "head": "ember_helmet",
+       "chest": "ember_coat",
+       "feet": "boots_leather"
+      },
+      {
+       "kit0.mainHand": "sword",
+       "head": "ember_helmet",
+       "chest": "ember_coat",
+       "feet": "boots_leather"
+      },
+      {
+       "kit0.mainHand": "sword",
+       "head": "ember_helmet",
+       "chest": "ember_coat",
+       "feet": "boots_leather"
+      },
+      {
+       "kit0.mainHand": "katana",
+       "head": "ember_helmet",
+       "chest": "ember_coat",
+       "feet": "boots_leather"
+      }
+     ],
+     "scavenge": 10
     },
     {
      "creature": "ember-archer",
@@ -1049,7 +1076,34 @@
      "count": 1,
      "health": 2,
      "pace": 0.5,
-     "rest": 1.2
+     "rest": 1.2,
+     "gear": [
+      {
+       "kit0.mainHand": "bow",
+       "chest": "ember_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      },
+      {
+       "kit0.mainHand": "bow",
+       "chest": "ember_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      },
+      {
+       "kit0.mainHand": "bow",
+       "chest": "ember_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      },
+      {
+       "kit0.mainHand": "longbow",
+       "chest": "ember_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      }
+     ],
+     "scavenge": 10
     }
    ],
    "first": 4,
@@ -1083,7 +1137,34 @@
      "count": 2,
      "health": 3,
      "pace": 0.5,
-     "rest": 1.2
+     "rest": 1.2,
+     "gear": [
+      {
+       "kit0.mainHand": "sword",
+       "head": "tide_helmet",
+       "chest": "tide_coat",
+       "feet": "boots_leather"
+      },
+      {
+       "kit0.mainHand": "sword",
+       "head": "tide_helmet",
+       "chest": "tide_coat",
+       "feet": "boots_leather"
+      },
+      {
+       "kit0.mainHand": "sword",
+       "head": "tide_helmet",
+       "chest": "tide_coat",
+       "feet": "boots_leather"
+      },
+      {
+       "kit0.mainHand": "katana",
+       "head": "tide_helmet",
+       "chest": "tide_coat",
+       "feet": "boots_leather"
+      }
+     ],
+     "scavenge": 10
     },
     {
      "creature": "tide-archer",
@@ -1091,7 +1172,34 @@
      "count": 1,
      "health": 2,
      "pace": 0.5,
-     "rest": 1.2
+     "rest": 1.2,
+     "gear": [
+      {
+       "kit0.mainHand": "bow",
+       "chest": "tide_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      },
+      {
+       "kit0.mainHand": "bow",
+       "chest": "tide_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      },
+      {
+       "kit0.mainHand": "bow",
+       "chest": "tide_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      },
+      {
+       "kit0.mainHand": "longbow",
+       "chest": "tide_coat",
+       "feet": "boots_leather",
+       "ammo": "quiver_basic"
+      }
+     ],
+     "scavenge": 10
     }
    ],
    "first": 4,

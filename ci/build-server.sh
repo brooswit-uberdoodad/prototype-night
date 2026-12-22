@@ -33,6 +33,8 @@ node "$game/server/guard.test.cjs" "$work/engine"
 node "$game/server/climb.test.cjs" "$work/engine"
 # The rival camps on every seed: they fight each other, turn on a player who kills, and stop at their cap.
 node "$game/server/camps.test.cjs" "$work/engine"
+# What their members carry: real items, dropped once by the fallen, taken up by whoever finds something better.
+node "$game/server/gear.test.cjs" "$work/engine"
 # The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
 node "$game/server/landscape.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"

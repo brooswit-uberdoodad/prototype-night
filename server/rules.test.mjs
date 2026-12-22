@@ -43,7 +43,7 @@ assert(longest(oneHanded) < shortest(heavy), 'one-handed weapons wind up quicker
 const slowest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
 const quickest = ids => Math.min(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
 assert(slowest(light) < quickest(oneHanded) && slowest(oneHanded) < quickest(heavy), 'recovery follows the same order')
-assert.equal(r.sweep, undefined, 'no shared sweep wind-up: each weapon times its own')
+assert.deepEqual(r.sweep, {fixedSide:'rl'}, 'no shared sweep wind-up: each weapon times its own')
 assert(r.counterActiveMicros > 0n && r.counterActiveMicros < r.counterWindupMicros, 'the creature\'s cut is short beside its tell')
 assert.equal(r.primaryAction({x:0, z:0, equipment:'shield'}, creature(1, 0), ground), 3, 'a shield alone doesn\'t hit')
 const bow = r.projectile({x:0, z:0, equipment:'bow'})
@@ -126,6 +126,13 @@ for (const [id, def] of Object.entries(r.items)) {
   if (id !== 'mace') assert.equal(def.impact ?? 0, 0, `${id} adds no Impact`)
   assert.equal(!!def.block, id === 'shield', `${id} ${id === 'shield' ? 'blocks' : 'doesn\'t block'}`)
 }
+// Worth only says what an NPC would trade up to: every weapon has one, armour
+// (looks only so far) and the shield none, so nobody trades for those.
+for (const [id, def] of Object.entries(r.items)) {
+  if (def.equipment) assert(Number.isInteger(def.worth) && def.worth > 0 && def.worth <= 1000, `the ${id} is worth something`)
+  else assert.equal(def.worth, undefined, `nobody trades for ${id}`)
+}
+assert(r.items.longbow.worth > r.items.bow.worth && r.items.katana.worth > r.items.sword.worth && r.items.sword.worth > r.items.knife.worth)
 console.log('PASS ground items, slots, Pierce, Cleave, Impact and block data')
 
 // The sweep counts everything that fights, one point each, and lets the blade
