@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 7,
+  "version": 8,
   "title": "Prototype Night: jump, crouch, sprint, mantle, climbing, ledges and the attack input",
   "goals": [
     {
@@ -33,6 +33,12 @@
       "title": "The second player sees you sprint",
       "kind": "observation",
       "prompt": "With two players in the room, one sprints past the other and stops. Does the runner move smoothly, use the running animation, and stop where they really are?"
+    },
+    {
+      "id": "solid-others",
+      "title": "Walk into another player",
+      "kind": "observation",
+      "prompt": "With two players in the room, walk straight into each other, then at an angle, and sprint past close by. Do you stop or slide along without passing through, shaking or snapping back, and can you both still hit each other with a sword?"
     },
     {
       "id": "others-see-moves",

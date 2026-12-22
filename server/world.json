@@ -41,6 +41,7 @@
    "tileSize": 3,
    "border": "wall",
    "entrance": "hall",
+   "ground": 210,
    "connected": true,
    "tiles": [
     {
@@ -296,6 +297,7 @@
    "border": "wall",
    "entrance": "hall",
    "floor": 602,
+   "ground": 604,
    "stairs": {
     "foot": "stair-foot",
     "head": "stair-head"
@@ -1623,6 +1625,7 @@
   "size": 20,
   "distance": {"min": 145, "max": 185},
   "road": 707,
+  "ground": 702,
   "hall": "hall",
   "buildings": {
    "hall": {"structure": "hall", "label": "Great hall", "food": 12},

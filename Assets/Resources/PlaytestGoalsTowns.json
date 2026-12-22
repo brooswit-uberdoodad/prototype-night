@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 12,
+  "version": 13,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -97,6 +97,18 @@
       "title": "Move and fight inside the Great hall",
       "kind": "observation",
       "prompt": "Go in by the door and swing a weapon around the rooms. Is there room for a fight, with nothing you pass through or get stuck on?"
+    },
+    {
+      "id": "town-floor",
+      "title": "Walk on boards in a town building",
+      "kind": "observation",
+      "prompt": "In the hall, a farmstead and one that is still going up, look down. Is there a floor from the door to every wall, easy to tell from the path and the grass, with none of the ground showing through? It comes with the building: workers don't lay it, it costs nothing, and your blows don't break it."
+    },
+    {
+      "id": "make-way",
+      "title": "Meet people in a doorway",
+      "kind": "observation",
+      "prompt": "Stand in the Great hall's door while workers carry their loads home. They can't walk through you or each other. Do they wait a moment, go round by another door or get on with something else, and come through once you step aside, with nobody stuck for good?"
     },
     {
       "id": "upstairs",
