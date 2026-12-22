@@ -45,7 +45,7 @@ assert.equal(world.tilesets[tower.tower.tileset].stairs.foot, 'stair-foot', 'the
 // Face bits (walk.ts climbFaces) and the way out of a cell through each one.
 const faces = [[1, 1, 0], [2, -1, 0], [4, 0, 1], [8, 0, -1]]
 const notes = []
-for (let index = 0; index < 4; index++) {
+for (let index = 0; index < world.seeds.length; index++) {
   const seed = survey.seedFor('alpha', index)
   const chunks = new Map()
   for (let cz = -2; cz <= 1; cz++) for (let cx = -2; cx <= 1; cx++)
@@ -112,8 +112,9 @@ for (let index = 0; index < 4; index++) {
     assert(Math.abs(w.y - top) < 1e-9 && w.grip === 0 && inTower(walk.cellOf(w.x), walk.cellOf(w.z)),
       'seed ' + index + ': tops out on the wall above the ' + kind + ': ' + JSON.stringify(w))
     // The top is a hang: let go there and keep hanging, hold again and climb over.
+    // Outside the tower feet count from the ground, which its base stands on.
     const held = climbUp(f.x, f.z, -f.dx, -f.dz, 20)
-    assert(held.hung > 0 && hanging(held.rest.grip) && Math.abs(held.rest.y - (top - 2)) < 1e-9 && held.rest.vy === 0,
+    assert(held.hung > 0 && hanging(held.rest.grip) && Math.abs(held.rest.y - (top - r.base - 2)) < 1e-9 && held.rest.vy === 0,
       'seed ' + index + ': letting go at the top of the ' + kind + ' hangs from the edge: ' + JSON.stringify(held.rest))
     assert(Math.abs(held.w.y - top) < 1e-9 && held.w.grip === 0, 'seed ' + index + ': holding again climbs over the ' + kind)
     // A plain wall beside it: the same push only jumps and falls back.

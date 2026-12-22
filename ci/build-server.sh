@@ -33,6 +33,8 @@ node "$game/server/guard.test.cjs" "$work/engine"
 node "$game/server/climb.test.cjs" "$work/engine"
 # The rival camps on every seed: they fight each other, turn on a player who kills, and stop at their cap.
 node "$game/server/camps.test.cjs" "$work/engine"
+# The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
+node "$game/server/landscape.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
 STATIC_VOID_RULES="$rules" STATIC_VOID_WORLD="$world" STATIC_VOID_CATALOG="$catalog" bash "$work/engine/network/world/build.sh" "$work/world"
 rm -rf "$out"; mkdir -p "$out"

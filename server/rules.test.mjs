@@ -186,10 +186,10 @@ assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) &&
   'the goal asks for a tap, a hold while switching strafe, then letting go')
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
-// Tower stays the default list; Combat and Movement are picked under the open panel, never in its place.
+// Tower stays the default list; Combat, Movement and Landscape are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -208,9 +208,23 @@ for (const [name, resource] of offered) {
 const movementList = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsMovement.json', import.meta.url)))
 for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others'])
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
+// The landscape goals tick on ground a coast world really has, and the pack plays those worlds first.
+const landscape = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLandscape.json', import.meta.url)))
+const pack = JSON.parse(readFileSync(new URL('world.json', import.meta.url)))
+for (const g of landscape.goals.filter(g => g.kind === 'event')) {
+  assert(['world.biomeReached', 'world.viewDrawn'].includes(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
+  for (const w of g.where ?? []) assert(w.key === 'biome' && ['shallows', 'beach', 'hills', 'snow'].includes(w.value), `${g.id} waits on ${w.key} ${w.value}`)
+}
+assert.deepEqual(pack.seeds, [...pack.terrain.profile.seeds, 1337, 2718, 31415, 8086], 'the coast worlds come first and the four old worlds are still played')
 const bootstrap = readFileSync(new URL('../Assets/Scripts/PrototypeNightBootstrap.cs', import.meta.url), 'utf8')
 assert(bootstrap.includes('PrototypeNightGoalLists.Install();') && !bootstrap.includes('PlaytestGoals.Install('),
   'the game installs the goals panel through the list chooser')
+// Far land is drawn in this game's light: its materials exist and share the ground's sky colour.
+const fogOf = name => readFileSync(new URL(`../Assets/Resources/${name}.mat`, import.meta.url), 'utf8').match(/_Fog: (\{.*\})/)[1]
+for (const name of ['PrototypeNightDistant', 'PrototypeNightSea']) {
+  assert(bootstrap.includes(`"${name}"`), `the game never asks for ${name}`)
+  assert.equal(fogOf(name), fogOf('PrototypeNightGround'), `${name} fades into another colour than the ground`)
+}
 // A combat line and its goal evidence name the weapon the server swung.
 const encounter = readFileSync(new URL('../Assets/Scripts/PrototypeNightEncounter.cs', import.meta.url), 'utf8')
 const swung = encounter.slice(encounter.indexOf('void Swung('), encounter.indexOf('static void Forget('))

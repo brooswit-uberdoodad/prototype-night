@@ -43,6 +43,10 @@ namespace PrototypeNight
             // The lit ground (Resources/PrototypeNightGround.mat); without it the engine's flat floor.
             StaticVoidSessionMenu.Install(tiles, Vector3.right, PrototypeNightEncounter.Attach, Route(),
                 Resources.Load<Material>("PrototypeNightGround"));
+            // Far land and sea in worlds that have them (server/world.json,
+            // terrain.profile): the engine's shaders in this game's light and dusk.
+            StaticVoidSessionMenu.Distant(Resources.Load<Material>("PrototypeNightDistant"),
+                Resources.Load<Material>("PrototypeNightSea"));
             // The opt-in goals panel (G): the tower list by default, or another
             // milestone's list (Combat) picked under the open panel.
             PrototypeNightGoalLists.Install();
