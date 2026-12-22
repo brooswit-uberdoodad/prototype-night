@@ -49,6 +49,8 @@ node "$game/server/floors.test.cjs" "$work/engine"
 node "$game/server/playtest.test.cjs" "$work/engine"
 # The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
 node "$game/server/landscape.test.cjs" "$work/engine"
+# Ground too steep to stand on cuts nothing off: every tower, town and ruin in all six worlds is reached and left on foot.
+node "$game/server/steep.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
 STATIC_VOID_RULES="$rules" STATIC_VOID_WORLD="$world" STATIC_VOID_CATALOG="$catalog" bash "$work/engine/network/world/build.sh" "$work/world"
 rm -rf "$out"; mkdir -p "$out"

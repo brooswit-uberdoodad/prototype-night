@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "coast-to-summit",
-  "version": 3,
+  "version": 4,
   "title": "Prototype Night: from the beach to the snow",
   "goals": [
     {
@@ -88,6 +88,12 @@
         "height",
         "seed"
       ]
+    },
+    {
+      "id": "steep-ground",
+      "title": "Try to walk up a cliff",
+      "kind": "observation",
+      "prompt": "On the way up, walk straight at a steep face, and jump at it. Do you stay at the bottom? Then step off the top of one. Do you slide down smoothly, with no jerks, and walk off normally at the foot? Is it clear by looking which ground is too steep?"
     },
     {
       "id": "look-back",

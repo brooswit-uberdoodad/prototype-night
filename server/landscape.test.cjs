@@ -7,7 +7,9 @@
 //   1. the tower and both towns stand on dry, level ground, and trees and
 //      shrubs only where they grow;
 //   2. a player walks from the start down to the water and up to the snow
-//      with nine chunks loaded, while all of their distant view stays there;
+//      with nine chunks loaded, while all of their distant view stays there,
+//      going round ground too steep to stand on (terrain.steep), which they
+//      try to walk up on the way and can't;
 //   3. a second player gets the same land;
 // and the older worlds have no sea and no distant view. The engine's own
 // network/world/coast.test.cjs covers the generation and streaming rules.
@@ -85,9 +87,37 @@ rooms.forEach((room, r) => {
       if (b?.health && Math.max(Math.abs(b.x - x), Math.abs(b.z - z)) < 2) return false
     const p = db.chunk.key.find(room + ':' + Math.floor(x / size) + ':' + Math.floor(z / size))
     if (!p) return false
-    if (!solid.has(p.key)) solid.set(p.key, {cells:survey.solidCells(p.payload), towers:survey.towersOf(p.payload).regions})
-    const {cells, towers} = solid.get(p.key)   // round the tower, not through it
-    return !cells.has(x + ',' + z) && !towers.some(t => x >= t.minX - 1 && x <= t.maxX + 1 && z >= t.minZ - 1 && z <= t.maxZ + 1)
+    if (!solid.has(p.key)) solid.set(p.key, ground(p.payload))
+    return stands(solid.get(p.key), x, z)
+  }
+  // Round the tower, not through it, and round the slopes.
+  const ground = payload => ({cells:survey.solidCells(payload), towers:survey.towersOf(payload).regions, steep:survey.surfaceOf(payload).steep})
+  const stands = ({cells, towers, steep}, x, z) => !cells.has(x + ',' + z) && !steep.has(x + ',' + z) &&
+    !towers.some(t => x >= t.minX - 1 && x <= t.maxX + 1 && z >= t.minZ - 1 && z <= t.maxZ + 1)
+  // The whole way to the nearest land of a kind, over chunks nobody has loaded: a player sees the mountain and the
+  // way round its cliffs from far off, which nine chunks don't show.
+  const made = new Map()
+  const known = (x, z) => {
+    const cx = Math.floor(x / size), cz = Math.floor(z / size), key = cx + ',' + cz
+    if (!made.has(key)) made.set(key, ground(survey.materialize(room, seed, cx, cz)))
+    return made.get(key)
+  }
+  const trail = done => {
+    const start = {x:Math.round(at().x), z:Math.round(at().z)}, key = c => c.x + ',' + c.z
+    const from = new Map([[key(start), undefined]]), queue = [start]
+    for (const c of queue) {
+      if (done(land(c.x, c.z))) {
+        const steps = []
+        for (let s = c; s; s = from.get(key(s))) steps.push(s)
+        return steps.reverse()
+      }
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const n = {x:c.x + dx, z:c.z + dz}
+        if (from.has(key(n)) || Math.hypot(n.x, n.z) > 600 || !stands(known(n.x, n.z), n.x, n.z)) continue
+        from.set(key(n), c); queue.push(n)
+      }
+    }
+    assert.fail(`seed ${seed}: no way there on foot`)
   }
   // The open cell nearest a goal, by breadth-first search over the loaded chunks, and the way there.
   const way = to => {
@@ -108,33 +138,44 @@ rooms.forEach((room, r) => {
     return steps.reverse().slice(1, 40)
   }
   const met = new Set()
-  const walk = (to, done) => {
-    for (let leg = 0; leg < 120; leg++) for (const c of way(to)) {
-      for (let i = 0; ; i++) {
-        const dx = c.x - at().x, dz = c.z - at().z, d = Math.hypot(dx, dz)
-        if (d < 0.12) break
-        assert(i < 20, `seed ${seed}: stuck at ${at().x},${at().z}`)
-        now += 50_000n; inputs++
-        call(ann, 'walkIntent', {sequence:++sequence, mx:Math.round(dx / d * 1000 * Math.min(1, d / 0.2)), mz:Math.round(dz / d * 1000 * Math.min(1, d / 0.2))})
-        tick()
-        assert.equal(api.distantLand(ann).length, view(ann).tiles, `seed ${seed}: the distant view is whole at every step`)
+  let tried = 0
+  const press = (mx, mz) => { now += 50_000n; inputs++; call(ann, 'walkIntent', {sequence:++sequence, mx:Math.round(mx * 1000), mz:Math.round(mz * 1000)}); tick() }
+  const walk = done => {
+    const all = trail(done)
+    // Leg by leg along it, each the way over the loaded chunks to a point a little further on.
+    for (let leg = 0, k = 0; leg < 400; leg++) {
+      while (k < all.length - 1 && Math.hypot(all[k].x - at().x, all[k].z - at().z) < 12) k++
+      for (const c of way(all[k])) {
+        for (let i = 0; ; i++) {
+          const dx = c.x - at().x, dz = c.z - at().z, d = Math.hypot(dx, dz)
+          if (d < 0.12) break
+          assert(i < 20, `seed ${seed}: stuck at ${at().x},${at().z}`)
+          press(dx / d * Math.min(1, d / 0.2), dz / d * Math.min(1, d / 0.2))
+          assert.equal(api.distantLand(ann).length, view(ann).tiles, `seed ${seed}: the distant view is whole at every step`)
+        }
+        const w = Math.floor(c.x / size) + ',' + Math.floor(c.z / size)
+        if (w !== window) { window = w; solid = new Map() }
+        chunks = Math.max(chunks, [...db.chunk.iter()].filter(k => k.roomId === room).length)
+        met.add(land(c.x, c.z).biome)
+        if (done(land(c.x, c.z))) return land(c.x, c.z)
+        // A bank beside the way, with nothing else in front of it: nobody gets up it.
+        const bank = tried < 3 && [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dz]) => {
+          const x = c.x + dx, z = c.z + dz, there = known(x, z)
+          return there.steep.has(x + ',' + z) && !there.cells.has(x + ',' + z) && land(x, z).height > land(c.x, c.z).height + 0.5
+        })
+        if (!bank) continue
+        tried++
+        const here = () => land(Math.round(at().x), Math.round(at().z)).height, height = here()
+        for (let i = 0; i < 20; i++) press(...bank)
+        assert(here() < height + 0.5, `seed ${seed}: walked up the bank at ${c.x},${c.z}`)
+        break   // on from wherever that left them
       }
-      const w = Math.floor(c.x / size) + ',' + Math.floor(c.z / size)
-      if (w !== window) { window = w; solid = new Map() }
-      chunks = Math.max(chunks, [...db.chunk.iter()].filter(k => k.roomId === room).length)
-      met.add(land(c.x, c.z).biome)
-      if (done(land(c.x, c.z))) return land(c.x, c.z)
     }
-    assert.fail(`seed ${seed}: never got to ${to.x},${to.z}`)
+    assert.fail(`seed ${seed}: never got there`)
   }
-  const nearest = test => {
-    let best
-    for (let z = -600; z <= 600; z += 12) for (let x = -600; x <= 600; x += 12)
-      if (test(land(x, z)) && (!best || Math.hypot(x, z) < Math.hypot(best.x, best.z))) best = {x, z}
-    return best
-  }
-  const low = walk(nearest(l => l.height < -3), l => l.biome === 'shallows')
-  const high = walk(nearest(l => l.biome === 'snow'), l => l.biome === 'snow')
+  const low = walk(l => l.biome === 'shallows')
+  const high = walk(l => l.biome === 'snow')
+  assert(tried > 0, `seed ${seed}: a bank to try beside the way`)
   for (const b of ['shallows', 'beach', 'grass', 'hills', 'rock', 'snow']) assert(met.has(b), `seed ${seed}: the way crosses ${b}`)
   assert.equal(chunks, 9, 'the view brings no chunks')
 
@@ -145,7 +186,7 @@ rooms.forEach((room, r) => {
   const theirs = new Map(api.distantLand(bob).map(t => [t.key, t.payload]))
   const shared = api.distantLand(ann).filter(t => theirs.has(t.key))
   assert(shared.length > 0 && shared.every(t => theirs.get(t.key) === t.payload), `seed ${seed}: both players hold the same distant land`)
-  notes.push(`${seed}: ${low.height.toFixed(2)} to ${high.height.toFixed(1)} in ${inputs} steps, ${trees} plants near the start`)
+  notes.push(`${seed}: ${low.height.toFixed(2)} to ${high.height.toFixed(1)} in ${inputs} steps, ${trees} plants near the start, ${tried} banks nobody gets up`)
   call(bob, 'leave'); call(ann, 'leave')
 })
 
