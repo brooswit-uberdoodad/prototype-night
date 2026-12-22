@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 13,
+  "version": 14,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -102,7 +102,7 @@
       "id": "town-floor",
       "title": "Walk on boards in a town building",
       "kind": "observation",
-      "prompt": "In the hall, a farmstead and one that is still going up, look down. Is there a floor from the door to every wall, easy to tell from the path and the grass, with none of the ground showing through? It comes with the building: workers don't lay it, it costs nothing, and your blows don't break it."
+      "prompt": "In the hall, a farmstead and one that is still going up, look down, then go upstairs in the hall and look again. Is the floor on the ground the same tiles as the one above, level with the land at the door, with none of the ground showing through and no flicker? In one still going up, do workers lay it tile by tile before the walls?"
     },
     {
       "id": "make-way",

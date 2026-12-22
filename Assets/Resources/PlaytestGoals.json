@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "climbable-tower",
-  "version": 3,
+  "version": 4,
   "title": "Prototype Night: seeded climbable tower",
   "goals": [
     {
@@ -53,7 +53,7 @@
       "id": "ground-floor",
       "title": "Walk on a real floor at ground level",
       "kind": "observation",
-      "prompt": "Look down as you step in, then walk the whole ground floor. Is there a brown floor underfoot in every room and passage, clear of the grey walls and the paler stairs, with no grass or slope coming through, no flicker, and no step up at the door? Press L for the next world and look again."
+      "prompt": "Look down as you step in, then walk the whole ground floor. Is it the same floor as upstairs in every room and passage, with no grass or slope coming through, no flicker, and no step up at the door? Press L for the next world and look again."
     },
     {
       "id": "next-floor",
