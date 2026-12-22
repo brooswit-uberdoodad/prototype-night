@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 12,
+  "version": 13,
   "title": "Prototype Night: jump, crouch, sprint, wallrun, walljump, mantle, climbing, ledges and the attack input",
   "goals": [
     {
@@ -20,13 +20,13 @@
       "id": "sprint",
       "title": "Hold Shift to sprint",
       "kind": "observation",
-      "prompt": "Hold Shift while you move: you go half as fast again at once, and faster the longer you keep going. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump and into a wall, then with C held (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back?"
+      "prompt": "Hold Shift while you move: you go half as fast again at once, and faster the longer you keep going. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump in the open and into a wall on the ground, then with C held (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back?"
     },
     {
       "id": "sprint-build-up",
       "title": "A sprint builds up speed over four seconds",
       "kind": "observation",
-      "prompt": "On open ground, hold Shift and W and keep the mouse still: you start at one and a half times your walk and reach three times after four seconds. Let go for a moment and hold again: it starts over. Run at full speed into a wall, a doorway, stairs, another player and off a roof: each holds you or carries you as it does at a walk. Are four seconds and the top speed too much, too little or right?"
+      "prompt": "On open ground, hold Shift and W and keep the mouse still: you start at one and a half times your walk and reach three times after four seconds. Let go for a moment and hold again: it starts over. Run at full speed into a wall, a doorway, stairs, another player and off a roof: each holds you or carries you as it does at a walk (beside a wall in the air, Shift also wallruns). Are four seconds and the top speed too much, too little or right?"
     },
     {
       "id": "sprint-turn",
@@ -54,15 +54,15 @@
     },
     {
       "id": "wallrun",
-      "title": "Hold Space along a wall to rise higher and fall slower",
+      "title": "Hold Shift beside a wall to rise higher and fall slower",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a tall plain wall and keep Space held: you rise about twice as high as a jump and come down slowly. Run along it with W and Shift too. Let go and you fall as usual; hold again and it goes on. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own only jumps. Let go of Shift and you fall as usual; hold it again and it goes on. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
     },
     {
       "id": "wallrun-hands",
       "title": "A drawn weapon or shield ends a wallrun",
       "kind": "observation",
-      "prompt": "Draw a sword (1 or 2) and hold Space beside a tall plain wall: you jump and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and letting go of Space doesn't leap. Is the change smooth, with no snap?"
+      "prompt": "Draw a sword (1 or 2), jump beside a tall plain wall and hold Shift: you rise and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and letting go of Shift doesn't leap. Is the change smooth, with no snap?"
     },
     {
       "id": "wallrun-lean",
@@ -72,9 +72,9 @@
     },
     {
       "id": "walljump",
-      "title": "Let go of Space on the way out from a wall to leap off it",
+      "title": "Let go of Shift on the way out from a wall to leap off it",
       "kind": "observation",
-      "prompt": "With your weapon holstered, wallrun along a tall plain wall with Space held, then press the key that takes you away from it (A or D) and let go of Space at the same moment. You leap up and straight out from the wall, whichever way you were running. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. Let go while you still run along the wall, or toward it, and you just fall. In a corner, move away from both walls. Is the moment to let go easy to hit, is the leap too high, too far or right, and does it ever happen when you didn't mean it or snap you back?"
+      "prompt": "With your weapon holstered, wallrun along a tall plain wall with Shift held, then press the key that takes you away from it (A or D) and let go of Shift at the same moment. You leap up and straight out from the wall, whichever way you were running. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. Let go of Shift while you still run along the wall, or toward it, and you just fall. Letting go of Space does nothing. In a corner, move away from both walls. Is the moment to let go easy to hit, is the leap too high, too far or right, and does it ever happen when you didn't mean it or snap you back?"
     },
     {
       "id": "others-see-moves",
@@ -98,7 +98,7 @@
       "id": "mantle",
       "title": "Mantle onto a four-cube wall, but not five",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run at a wall three or four cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. The fourth cube comes from the wallrun, and a five-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
+      "prompt": "With your weapon holstered, run at a wall three cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. For a four-cube wall hold Shift as well: the last cube comes from the wallrun. A five-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
     },
     {
       "id": "kit-shortcuts",
@@ -122,7 +122,7 @@
       "id": "climb-plain",
       "title": "The plain wall beside it can't be climbed",
       "kind": "observation",
-      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only rise a little higher than a jump, come down slowly and land again. Holding on never takes you up a tall plain wall."
+      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only jump and land again. With Shift held too you rise higher and come down slowly, but holding on never takes you up a tall plain wall."
     },
     {
       "id": "climb-let-go",
