@@ -5,7 +5,7 @@
 // attack input never jumps or crouches. A click attacks only while the game
 // already has the pointer, so the click that captures it does nothing else.
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {existsSync, readFileSync, readdirSync} from 'node:fs'
 import {join} from 'node:path'
 const game = new URL('../..', import.meta.url).pathname
 const read = file => readFileSync(join(game, file), 'utf8')
@@ -126,8 +126,25 @@ assert.match(feel, /PrototypeNightCrescentShape\.At\(radius, arc\)/, 'short cont
 assert(!/NearestRadius/.test(feel), 'close crescents are still hidden')
 assert.match(feel, /MinimumLaunchSeconds = \.16f/, 'the short crescent still visibly travels')
 assert(feel.includes('t.visualRadius + .015f < contact'), 'wait for the crescent before showing contact')
-assert.match(feel, /Sound\(Woosh,/, 'a released melee swing has a woosh')
-assert.match(feel, /Sound\(Squish,/, 'a flesh hit has a separate squish sound')
+// Everyone's swings and hits are heard through the engine, from this game's
+// table, and nothing else plays them a second time.
+for (const file of readdirSync(join(game, 'Assets/Scripts')).filter(f => f.endsWith('.cs')))
+  assert(!/AudioSource|AudioClip|AudioListener/.test(read('Assets/Scripts/' + file)), `${file} plays a sound of its own`)
+assert.match(read('Assets/Scripts/PrototypeNightBootstrap.cs'), /StaticVoidCombatSounds\.Install\(Resources\.Load<TextAsset>\("PrototypeNightCombatSounds"\)\);/)
+const heard = JSON.parse(read('Assets/Resources/PrototypeNightCombatSounds.json'))
+assert.equal(heard.format, 1)
+for (const event of ['swing', 'flesh', 'block', 'wall'])
+  assert.equal(heard.sounds.filter(s => s.event === event && s.weapon === '').length, 1, `${event} has one sound for any weapon`)
+for (const s of heard.sounds) {
+  assert(['swing', 'flesh', 'block', 'wall'].includes(s.event), `${s.event} is no combat sound`)
+  assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event}: volume over 0 to 1, near over 0, far beyond near`)
+  assert(s.clips.length, `${s.event} names no clip`)
+  for (const clip of s.clips) {
+    const found = ['wav', 'ogg', 'mp3', 'aif', 'aiff'].filter(e => existsSync(join(game, `Assets/Resources/${clip}.${e}`)))
+    assert.equal(found.length, 1, `${clip} is one file under Assets/Resources`)
+    assert(existsSync(join(game, `Assets/Resources/${clip}.${found[0]}.meta`)), `${clip} has its .meta`)
+  }
+}
 
 assert.match(read('Assets/Scripts/PrototypeNightCrescentShot.cs'), /IStaticVoidShotView[\s\S]*feel\.DrawCrescent\(this, row, from, at, along, flying, seconds\)/)
 assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/)

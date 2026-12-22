@@ -25,9 +25,12 @@ namespace PrototypeNight
     // Nothing is guessed from where characters appear to stand. A hit or a
     // kill gets a short wet impact when the displayed crescent reaches it,
     // whether or not it rolled a reaction; a blocked strike gets
-    // sparks and a clank on the shield (the engine plays its recoil) and no
-    // blood. A wall stop gets sparks, dust and a thud where the crescent
+    // sparks on the shield (the engine plays its recoil) and no
+    // blood. A wall stop gets sparks and dust where the crescent
     // stopped. A miss gets nothing but its crescent.
+    //
+    // Nothing here is heard: the engine plays every character's swings and
+    // hits (StaticVoidCombatSounds) from PrototypeNightCombatSounds.json.
     [DefaultExecutionOrder(100)]
     public sealed class PrototypeNightCombatFeel : MonoBehaviour
     {
@@ -60,9 +63,6 @@ namespace PrototypeNight
             StaticVoidShots.MinimumLaunchSeconds = .16f;
             if (session.GetComponent<PrototypeNightBowString>() == null)
                 session.gameObject.AddComponent<PrototypeNightBowString>().session = session;
-            // The scene’s camera has no listener; combat sounds need one.
-            if (FindObjectOfType<AudioListener>() == null && Camera.main != null)
-                Camera.main.gameObject.AddComponent<AudioListener>();
         }
 
         StaticVoidRoomSession watched;
@@ -189,7 +189,6 @@ namespace PrototypeNight
             t.origin = feet();
             t.stopProgress = arc;
             trails.Add(t);
-            Sound(Woosh, t.origin + Vector3.up * Chest + f * .35f, .70f);
         }
 
         // The angle right of facing at a progress along the arc (sweep.ts angleAt).
@@ -216,7 +215,8 @@ namespace PrototypeNight
                 rows.Sort((x, y) => x.place.CompareTo(y.place));
                 foreach (var row in rows)
                 {
-                    if (!t.places.Add(row.place)) continue;
+                    // A wall's own row is no target: Wall draws that stop.
+                    if (row.outcome == "wall" || !t.places.Add(row.place)) continue;
                     var c = ContactFor(row);
                     if (c != null) t.contacts.Add(c);
                 }
@@ -310,8 +310,8 @@ namespace PrototypeNight
                 foreach (var c in t.contacts)
                 {
                     if (c.fired) continue;
-                    // Damage is already authoritative. Wait only to show and
-                    // hear the hit until the displayed wave reaches it.
+                    // Damage is already authoritative. Wait only to show the
+                    // hit until the displayed wave reaches it.
                     if (age < .35f && !t.visualStopped)
                     {
                         var gap = c.serverFeet - t.visualOrigin;
@@ -372,13 +372,11 @@ namespace PrototypeNight
             }
             if (c.blocked)
             {
-                // The engine plays the shield's recoil; here only the clank.
+                // The engine plays the shield's recoil.
                 var shield = ShieldPoint(c.identity) ?? point;
                 Burst(shield, toward, Spark, 9, .045f, 3.2f, .22f, .5f);
-                Sound(Clank, shield, .55f);
                 return;
             }
-            Sound(Squish, point, .78f);
             var away = -toward;
             Burst(point, away + Vector3.up * .3f, Blood, 10, .07f, 2.0f, .5f, 9);
             Burst(point, away, BloodDark, 5, .09f, 1.2f, .55f, 9);
@@ -418,7 +416,6 @@ namespace PrototypeNight
             }
             Burst(point, -dir, Spark, 10, .04f, 3.6f, .2f, .5f);
             Burst(point, -dir + Vector3.up * .5f, Dust, 7, .09f, .7f, .6f, -.6f);
-            Sound(Thud, point, .8f);
         }
 
         // The crescent owns the horizontal path and its stop. The sword owns
@@ -782,53 +779,6 @@ namespace PrototypeNight
                 if (Vector3.Dot(Vector3.Cross(b - a, c - a), centre) < 0) { var x = tri[i + 1]; tri[i + 1] = tri[i + 2]; tri[i + 2] = x; }
             }
             mesh.triangles = tri;
-        }
-
-        // ------------------------------------------------------------ sound
-        static AudioClip thud, clank, woosh, squish;
-        // A soft attack and fast noise sweep reads as air, not a hit.
-        static AudioClip Woosh => woosh != null ? woosh : woosh = Make("swing woosh", .19f, t =>
-        {
-            float env = Mathf.Clamp01(t / .028f) * Mathf.Exp(-Mathf.Max(0, t - .04f) * 24);
-            float air = (Noise(t) + Noise(Mathf.Max(0, t - 1f / 22050))) * .5f;
-            float sweep = Mathf.Sin(2 * Mathf.PI * (610 * t - 1050 * t * t));
-            return env * (air * .58f + sweep * .19f);
-        });
-        // A low, pitched-down transient plus two wet noise bursts.
-        static AudioClip Squish => squish != null ? squish : squish = Make("flesh squish", .17f, t =>
-        {
-            float body = Mathf.Sin(2 * Mathf.PI * (155 * t - 410 * t * t)) * Mathf.Exp(-t * 32);
-            float wet = (Noise(t) * .35f + Noise(t * .41f) * .65f)
-                * (Mathf.Exp(-t * 72) + .35f * Mathf.Exp(-Mathf.Abs(t - .038f) * 85));
-            return Mathf.Clamp01(t / .002f) * (body * .66f + wet * .44f);
-        });
-        static AudioClip Thud => thud != null ? thud : thud = Make("thud", .16f, t =>
-            Mathf.Exp(-t * 32) * (Mathf.Sin(2 * Mathf.PI * 72 * t) * .8f + Mathf.Sin(2 * Mathf.PI * 118 * t) * .35f)
-            + Mathf.Exp(-t * 90) * Noise(t) * .5f);
-        static AudioClip Clank => clank != null ? clank : clank = Make("clank", .2f, t =>
-            Mathf.Exp(-t * 26) * (Mathf.Sin(2 * Mathf.PI * 1480 * t) * .35f + Mathf.Sin(2 * Mathf.PI * 2290 * t) * .25f + Mathf.Sin(2 * Mathf.PI * 3170 * t) * .12f)
-            + Mathf.Exp(-t * 120) * Noise(t) * .35f);
-
-        static float Noise(float t)
-        {
-            var x = Mathf.Sin(t * 12.9898f * 4000) * 43758.5453f;
-            return (x - Mathf.Floor(x)) * 2 - 1;
-        }
-
-        static AudioClip Make(string name, float seconds, Func<float, float> wave)
-        {
-            const int rate = 22050;
-            int n = Mathf.CeilToInt(seconds * rate);
-            var data = new float[n];
-            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(wave(i / (float)rate), -1, 1);
-            var clip = AudioClip.Create("Prototype Night " + name, n, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
-        }
-
-        static void Sound(AudioClip clip, Vector3 at, float volume)
-        {
-            if (clip != null) AudioSource.PlayClipAtPoint(clip, at, volume);
         }
 
         void OnDestroy()
