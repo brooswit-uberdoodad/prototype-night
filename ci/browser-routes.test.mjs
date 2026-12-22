@@ -22,6 +22,12 @@ assert.throws(() => build({routes: edit(r => { r[2].database = 'smoke' })}), /sm
 assert.throws(() => build({routes: edit(r => { r.push({...r[0]}) })}), /repeated host/)
 assert.throws(() => build({routes: edit(r => { r[0].database = 'Bad_Name' })}), /bad database/)
 assert.throws(() => build({ship: ship.replace('prototype-night-smoke.test', 'other-smoke.test')}), /but Ship deploys to/)
+// The playtest room is for staging's pages alone.
+assert.deepEqual(list.filter(r => r.playtest).map(r => r.host), ['prototype-night-staging.brooswit.nexus'])
+for (const i of [1, 2]) assert.throws(() => build({routes: edit(r => { r[i].playtest = true })}), /only staging, .* may open the playtest room/)
+assert.throws(() => build({routes: edit(r => { delete r[0].playtest })}), /only staging, .* not nobody/)
+assert.throws(() => build({routes: edit(r => { r[1].playtest = 'false' })}), /playtest must be true or false/)
+assert.throws(() => build({bootstrap: bootstrap.replace('route.playtest', 'true')}), /must pass on the route's playtest/)
 // The bug John hit: the database derived from the host's first label.
 assert.throws(() => build({bootstrap: bootstrap.replace('Routes();', 'Routes(); var x = page.Host.Split(\'.\')[0];')}), /not the host name/)
 assert.throws(() => build({bootstrap: bootstrap.replace('Resources.Load<TextAsset>("PrototypeNightRoutes")', 'null')}), /not the host name/)
