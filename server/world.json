@@ -1498,6 +1498,19 @@
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
+   "siege": {
+    "tileset": "town",
+    "width": 2,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": ["stairs", "spiral"],
+    "levels": [
+     {"groups": ["mill", "room", "smith", "stair"], "frame": "house", "rooms": ["forge"]},
+     {"groups": ["room", "stair"], "frame": "house"}
+    ],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
    "farm": {
     "tileset": "town",
     "width": 2,
@@ -1625,15 +1638,17 @@
    "stable": {"structure": "stable", "label": "Stable", "needs": ["mill"]},
    "tower": {"structure": "tower", "label": "Watchtower", "needs": ["smith"], "watch": 2},
    "temple": {"structure": "temple", "label": "Chapel", "needs": ["mill"]},
-   "arcane": {"structure": "arcane", "label": "Sigil spire", "needs": ["smith"]}
+   "arcane": {"structure": "arcane", "label": "Sigil spire", "needs": ["smith"]},
+   "siege": {"structure": "siege", "label": "Siege works", "needs": ["smith"]}
   },
-  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm"],
+  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege"],
   "former": [
    ["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
-   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm"]
   ],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
   "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
@@ -1740,6 +1755,19 @@
       "health": 3,
       "pace": 0.8,
       "rest": 1.6
+     },
+     {
+      "creature": "ember-crew",
+      "label": "Slagbreaker",
+      "role": "soldier",
+      "at": "siege",
+      "cost": {"gold": 200, "wood": 80},
+      "seconds": 24,
+      "equipment": "sling",
+      "gear": [{"kit0.mainHand": "sling", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.7,
+      "rest": 1.2
      }
     ]
    },
@@ -1840,6 +1868,19 @@
       "health": 3,
       "pace": 0.8,
       "rest": 1.6
+     },
+     {
+      "creature": "tide-crew",
+      "label": "Surfbreaker",
+      "role": "soldier",
+      "at": "siege",
+      "cost": {"gold": 200, "wood": 80},
+      "seconds": 24,
+      "equipment": "sling",
+      "gear": [{"kit0.mainHand": "sling", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.7,
+      "rest": 1.2
      }
     ]
    }

@@ -183,6 +183,24 @@ arrow.fill('u', x0=0, x1=2, y0=1, y1=1, z0=0, z1=2)         # fletching, flat
 arrow.fill('u', x0=1, x1=1, y0=0, y1=2, z0=0, z1=2)         # and upright
 arrow.fill('I', x0=1, x1=1, y0=1, y1=1, z0=10, z1=11)       # iron head
 
+# A siege crew's stone: a rough ball, its darker side down.
+stone = add(Model('shot_stone', 7, 7, 7, [3.5, 3.5, 3.5]))
+for y in range(7):
+    for z in range(7):
+        for x in range(7):
+            if (x-3)**2 + (y-3)**2 + (z-3)**2 <= 11: stone.grid[y][z][x] = 'I' if y < 3 or (x*5 + y*3 + z*7) % 11 == 0 else 'i'
+stone.dye = {'i':'#a39c90','I':'#7d766c'}
+
+# The crews' siege sling: a thick ash pole, bound at the grip and shod with iron,
+# with a leather cradle at its head and a stone in it. PLACEHOLDER look.
+sling = add(Model('sling', 9, 30, 5, [4.5, 13, 2.5]))
+sling.fill('w', x0=4, x1=4, y0=1, y1=23, z0=2, z1=2).fill('w', x0=3, x1=5, y0=14, y1=22, z0=2, z1=2)
+sling.fill('I', x0=3, x1=5, y0=0, y1=2, z0=1, z1=3).fill('L', x0=3, x1=5, y0=8, y1=13, z0=2, z1=2)
+sling.fill('I', x0=3, x1=5, y0=21, y1=22, z0=1, z1=3).fill('l', x0=2, x1=6, y0=23, y1=23, z0=1, z1=3)
+sling.fill('l', x0=1, x1=1, y0=24, y1=27, z0=1, z1=3).fill('l', x0=7, x1=7, y0=24, y1=27, z0=1, z1=3)
+sling.fill('r', x0=2, x1=6, y0=24, y1=28, z0=1, z1=3).fill('r', x0=3, x1=5, y0=24, y1=29, z0=1, z1=3).fill('r', x0=3, x1=5, y0=25, y1=27)
+sling.dye = {'r':'#a39c90'}
+
 # The menders' staff: held and dropped model, a carved ash haft, bronze
 # collars and three-dimensional open crown cradling a faceted verdigris stone.
 # Keep the original pivot and 7x30x3 envelope so grips stay unchanged.
@@ -703,6 +721,8 @@ items = [
     # Held up and drawn, ready to release.
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    # The crews' siege sling, the same way as the menders' staff.
+    {'id': 'sling', 'held': 'sling', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The menders' staff, held out like a bow in the same hand; the other draws
     # the light from it.
     {'id': 'staff', 'held': 'staff', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
@@ -744,7 +764,7 @@ npc_kinds = [
 # The rival towns' people (server/world.json towns): workers with a hand axe,
 # fighters in faction helmets with a sword, archers bareheaded with a bow,
 # riders with a mace and no boots of their own to lose, menders bareheaded with a
-# staff and weavers with a wand, all in their town's coat.
+# staff, weavers with a wand and siege crews in a helmet with a sling, all in their town's coat.
 for camp in CAMP_PALETTES:
     npc_kinds += [
         {'kind': f'npc:{camp}-worker', 'rig': workers[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
@@ -759,6 +779,8 @@ for camp in CAMP_PALETTES:
          'mainHand': 'staff', 'grip': 2, 'drawn': True},
         {'kind': f'npc:{camp}-caster', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
          'mainHand': 'wand', 'grip': 2, 'drawn': True},
+        {'kind': f'npc:{camp}-crew', 'rig': 'humanoid', 'worn': [f'{camp}_helmet', f'{camp}_coat', 'boots_leather'],
+         'mainHand': 'sling', 'grip': 2, 'drawn': True},
     ]
 kinds += npc_kinds
 

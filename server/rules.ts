@@ -61,7 +61,7 @@ export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { ret
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
 // A melee weapon: an item that swings under its own name (every one but the bows,
-// the mender's staff and the weaver's wand).
+// the mender's staff, the weaver's wand and the crew's sling).
 const melee = (held:string) => items[held]?.equipment === held && !(held in bows);
 
 // The old one-cell attack (actionIntent). The client swings with the melee
@@ -84,7 +84,8 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // fly and slow to follow up, it hits harder than an arrow and bursts where it
 // stops, which hurts whoever else it could have hit within `radius` cells with
 // no wall between ("Casters"). `kind` is what the client draws, and an NPC only
-// trades its weapon for one of the same kind. PLACEHOLDER numbers for John to tune.
+// trades its weapon for one of the same kind. The siege sling lobs a heavy stone,
+// once in a long while, that breaks walls (breaks, below). PLACEHOLDER numbers for John to tune.
 type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number}};
 const bows: Record<string, Shot> = {
@@ -92,7 +93,13 @@ const bows: Record<string, Shot> = {
   longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1},
   wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}},
+  sling:   {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, kind:'stone', burst:{radius:1.4, damage:1}},
 };
+// What a kind of shot does to a town's walls and houses (network/world/README.md,
+// "Siege"): a siege sling's stone takes `blows` off each block within `burst`
+// cells of where it lands, anybody's from a player and only the rival's from a
+// town's crew. No other shot breaks anything. PLACEHOLDER numbers for John to tune.
+export const breaks = {stone: {blows:3, burst:0.9}};
 export function projectile(player:Cell & {equipment:string}) {
   return bows[weapon(player.equipment)];
 }
@@ -145,6 +152,7 @@ export const items: Record<string, ItemDef> = {
   longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
   staff:      {worth:1, hand:'two', equipment:'staff'},
   wand:       {worth:1, hand:'two', equipment:'wand'},
+  sling:      {worth:1, hand:'two', equipment:'sling'},
   // The quiver is a worn slot and a look, never an ammunition count: bows
   // shoot without limit.
   quiver_basic: {slots:['ammo']},

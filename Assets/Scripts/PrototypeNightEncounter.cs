@@ -198,8 +198,9 @@ namespace PrototypeNight
 
         // What the server attacks with: the drawn kit's main-hand item, or
         // nothing. Item ids and attack names agree for the bows and for the
-        // staff and the wand, which shoot too: one mends, the other bursts.
-        static readonly string[] Bows = { "bow", "longbow", "staff", "wand" };
+        // staff, the wand and the sling, which shoot too: one mends, one bursts and
+        // one breaks walls.
+        static readonly string[] Bows = { "bow", "longbow", "staff", "wand", "sling" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
         {

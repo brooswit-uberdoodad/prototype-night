@@ -229,7 +229,7 @@ assert(view.bones.some(b => b.name === view.swingBone), 'the viewmodel sweeps on
 // The block clip poses only the arms, so a raised shield never stops the legs.
 for (const t of clips.get(stateOf('player', 'block').clip).tracks) assert(/^(arm|forearm|hand)\./.test(t.bone), `block poses ${t.bone}`)
 // Every item a hand can hold shows in the hand: a sword, axe, mace and shield look different.
-const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'shield', 'bow', 'longbow', 'staff', 'wand']
+const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'shield', 'bow', 'longbow', 'staff', 'wand', 'sling']
 for (const id of held) assert(items.get(id)?.held, `${id} has no held model`)
 assert.equal(new Set(held.map(id => items.get(id).held)).size, held.length, 'two held items share a model')
 console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)

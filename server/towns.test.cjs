@@ -39,7 +39,8 @@
 //      Emberhold's first raid there comes later than this looks.
 // The engine's own tests in network/world cover the rules one by one: refused
 // strokes, breaches and their mending, trees and stumps, saves (towns.test.cjs),
-// and gear behind walls and in doorways (towns-gear.test.cjs).
+// and gear behind walls and in doorways (towns-gear.test.cjs). The siege works
+// and its crews are in server/siege.test.cjs.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -183,6 +184,7 @@ const meet = () => {
     if (f.unit.endsWith('-archer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'mill' && w.finished), 'bowyers need the sawmill')
     if (f.unit.endsWith('-healer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'temple' && w.finished), 'healers come from the chapel')
     if (f.unit.endsWith('-caster')) assert(works(f.town.split('/')[1]).some(w => w.name === 'arcane' && w.finished), 'casters come from the spire')
+    if (f.unit.endsWith('-crew')) assert(works(f.town.split('/')[1]).some(w => w.name === 'siege' && w.finished), 'crews come from the siege works')
     if (f.unit.endsWith('-rider')) assert(works(f.town.split('/')[1]).some(w => w.name === 'stable' && w.finished), 'riders come from the stable')
   }
 }

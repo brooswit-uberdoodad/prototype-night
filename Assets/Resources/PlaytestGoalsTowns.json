@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 6,
+  "version": 7,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -157,6 +157,18 @@
       "title": "See a caster's bolt burst",
       "kind": "observation",
       "prompt": "A caster comes out of the Sigil spire soon after it stands: a Cinderweaver in Emberhold, a Brineweaver in Tidewatch. Do they wait in the study, come down for a raid, and throw a violet bolt that bursts where it lands? Does a wall stop it? Pick up the wand of one that fell and shoot it: is it the same bolt, and nothing like an arrow or a healer's light?"
+    },
+    {
+      "id": "siegeworks",
+      "title": "Walk through the Siege works",
+      "kind": "observation",
+      "prompt": "It follows the Sigil spire, more than an hour into a new town; one that already has a spire raises it next, with a path to its door. Can you walk in to the forge, fight there, and take the stairs to the room above? A few towns that grew tight have no room for one."
+    },
+    {
+      "id": "breach",
+      "title": "See a stone break into a town",
+      "kind": "observation",
+      "prompt": "A crew comes out of the Siege works soon after it stands: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, do they stay well back and lob stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Pick up the sling of one that fell and shoot at a wall: can you make a hole and walk through it? Anybody standing close to where a stone lands is hurt."
     },
     {
       "id": "tree",
