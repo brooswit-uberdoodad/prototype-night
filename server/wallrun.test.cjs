@@ -5,7 +5,8 @@
 // outer wall of the tower a held jump goes higher and comes down slower for the
 // seconds the rules give, letting go stops the count, only landing gives the
 // time back, and it is no way up a tall wall. Let go on the way out from it, and
-// a second of the time goes on a leap (walljump there). Nobody in the world pack
+// a second of the time goes on a leap (walljump there). All of it takes both
+// hands free: a sword or a shield drawn on the way ends it. Nobody in the world pack
 // has any.
 // The engine's own wallrun.test.cjs covers the rest, NPCs that do included.
 // The checkout needs network/world/node_modules (ci/engine.sh).
@@ -154,4 +155,32 @@ for (const [why, spent, mz] of [['toward the wall', 10, -1000], ['standing still
   assert(none.cost === 0 && none.up <= 0, `no leap ${why}: ${JSON.stringify(none)}`)
 }
 
-console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a held jump beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)}, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; a leap off it goes ${away.up.toFixed(2)} up and ${away.out.toFixed(2)} out for one second of more than one`)
+// Free hands: with either thing drawn there is no wallrun and no leap, drawing
+// it on the way ends both at once, and put away it goes on where it was.
+const put = (def, slot) => {
+  const it = [...db.item.iter()].find(i => i.def === def && i.owner === '')
+  assert(it, `a ${def} lies on the ground`)
+  db.item.id.update({...it, owner:p.sender.toHexString(), slot, x:0, z:0})
+}
+const drawn = (kit, on) => { api.setKit(p, {kit}); api.setDrawn(p, {drawn:on}); assert.equal(db.stance.identity.find(p.sender).handsFree, !on) }
+put('sword', 'kit0.mainHand'); put('shield', 'kit1.offHand')
+for (const [kit, what] of [[0, 'a sword'], [1, 'only a shield']]) {
+  drawn(kit, true)
+  stand(); most = 0
+  const busy = jump(floor, () => true)
+  assert(most === 0 && busy.high === let_go.high && busy.ticks === let_go.ticks, `no wallrun with ${what} drawn: ` + JSON.stringify(busy))
+  drawn(kit, false)
+  stand()
+  db.motion.identity.update({...at(), y:floor + 6, vy:-1})
+  for (let i = 0; i < 5; i++) tick(HOLD)
+  assert.equal(used(), 5, 'holstered it runs')
+  drawn(kit, true)
+  const before = at(), after = tick(HOLD)
+  assert(used() === 5 && after.vy <= before.vy - .9, `${what} drawn ends it: ` + JSON.stringify({before:before.vy, after:after.vy}))
+  const let_off = tick(0, 1000)
+  assert(used() === 5 && let_off.vy < after.vy, `and no leap with ${what} drawn`)
+  drawn(kit, false); tick(HOLD); tick(HOLD)
+  assert(used() > 5, 'put away it goes on')
+}
+
+console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a held jump beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)}, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; a leap off it goes ${away.up.toFixed(2)} up and ${away.out.toFixed(2)} out for one second of more than one; a sword or a shield drawn allows neither and ends both`)
