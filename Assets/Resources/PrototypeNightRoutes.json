@@ -1,7 +1,7 @@
 {
   "format": 1,
   "routes": [
-    {"host": "prototype-night-staging.brooswit.nexus", "database": "prototype-night-ci-staging"},
+    {"host": "prototype-night-staging.brooswit.nexus", "database": "prototype-night-ci-staging", "playtest": true},
     {"host": "prototype-night.brooswit.nexus", "database": "prototype-night"},
     {"host": "prototype-night-smoke.test", "database": "prototype-night-smoke"}
   ]

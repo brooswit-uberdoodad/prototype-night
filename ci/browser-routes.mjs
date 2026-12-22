@@ -5,7 +5,8 @@
 //     staging, production and smoke hosts, staging first (the fallback);
 //     production and smoke use their host's first DNS label, as the engine's
 //     production check and smoke do; and the bootstrap reads this table rather
-//     than deriving the database from the host.
+//     than deriving the database from the host. Only staging's pages open the
+//     playtest room.
 //   node ci/browser-routes.mjs --deployed ORIGIN COMMIT
 //     Deploy contract, run after Ship deploys staging: that build's public
 //     online.route (written by the deploy receiver from the database it really
@@ -26,6 +27,7 @@ export function table(text = read('Assets/Resources/PrototypeNightRoutes.json'))
   for (const r of t.routes) {
     if (typeof r.host !== 'string' || !/^[a-z0-9.-]+$/.test(r.host) || hosts.has(r.host)) throw Error(`routes: bad or repeated host ${r.host}`)
     if (typeof r.database !== 'string' || !DATABASE.test(r.database)) throw Error(`routes: bad database for ${r.host}`)
+    if (r.playtest !== undefined && typeof r.playtest !== 'boolean') throw Error(`routes: playtest must be true or false for ${r.host}`)
     hosts.add(r.host)
   }
   return t.routes
@@ -46,6 +48,9 @@ export function build({routes = read('Assets/Resources/PrototypeNightRoutes.json
   const db = host => list.find(r => r.host === host).database
   if (db(production) !== label(production)) throw Error(`production ${production} must use database ${label(production)}`)
   if (db(smoke) !== label(smoke)) throw Error(`smoke ${smoke} must use database ${label(smoke)}`)
+  const open = list.filter(r => r.playtest).map(r => r.host).join(' ')
+  if (open !== staging) throw Error(`only staging, ${staging}, may open the playtest room, not ${open || 'nobody'}`)
+  if (!/new StaticVoidSessionMenu\.BrowserRoute\([^;]*, route\.playtest\);/.test(bootstrap)) throw Error("PrototypeNightBootstrap must pass on the route's playtest")
   if (!bootstrap.includes('Resources.Load<TextAsset>("PrototypeNightRoutes")') || /Host\.Split\(|host\.Split\(/.test(bootstrap))
     throw Error('PrototypeNightBootstrap must take the database from PrototypeNightRoutes.json, not the host name')
   return list
