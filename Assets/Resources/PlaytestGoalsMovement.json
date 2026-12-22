@@ -1,14 +1,14 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 8,
-  "title": "Prototype Night: jump, crouch, sprint, mantle, climbing, ledges and the attack input",
+  "version": 9,
+  "title": "Prototype Night: jump, crouch, sprint, wallrun, mantle, climbing, ledges and the attack input",
   "goals": [
     {
       "id": "jump",
       "title": "Jump onto something one cube high, but not two",
       "kind": "observation",
-      "prompt": "Press Space to jump. You rise a little over one cube and land. Jump onto the side of a staircase partway up, or any one-cube block. A wall two cubes high stays out of reach."
+      "prompt": "Tap Space to jump. You rise a little over one cube and land. Jump onto the side of a staircase partway up, or any one-cube block. A wall two cubes high stays out of reach of a tap."
     },
     {
       "id": "crouch",
@@ -41,6 +41,12 @@
       "prompt": "With two players in the room, walk straight into each other, then at an angle, and sprint past close by. Do you stop or slide along without passing through, shaking or snapping back, and can you both still hit each other with a sword?"
     },
     {
+      "id": "wallrun",
+      "title": "Hold Space along a wall to rise higher and fall slower",
+      "kind": "observation",
+      "prompt": "Jump beside a tall plain wall and keep Space held: you rise about twice as high as a jump and come down slowly. Run along it with W and Shift too. Let go and you fall as usual; hold again and it goes on. It works with a weapon drawn. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+    },
+    {
       "id": "others-see-moves",
       "title": "The second player sees you jump and crouch",
       "kind": "observation",
@@ -60,9 +66,9 @@
     },
     {
       "id": "mantle",
-      "title": "Mantle onto a three-cube wall, but not four",
+      "title": "Mantle onto a four-cube wall, but not five",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run at a wall three cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. A four-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
+      "prompt": "With your weapon holstered, run at a wall three or four cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. The fourth cube comes from the wallrun, and a five-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
     },
     {
       "id": "kit-shortcuts",
@@ -86,7 +92,7 @@
       "id": "climb-plain",
       "title": "The plain wall beside it can't be climbed",
       "kind": "observation",
-      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only jump and land again. Plain walls keep the three-cube jump and mantle limit."
+      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only rise a little higher than a jump, come down slowly and land again. Holding on never takes you up a tall plain wall."
     },
     {
       "id": "climb-let-go",
