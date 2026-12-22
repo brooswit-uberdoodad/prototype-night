@@ -4,7 +4,8 @@
 // ENGINE_CHECKOUT is the engine commit staging/static-void-package.lock.json
 // locks, with network/world/node_modules (ci/engine.sh).
 //   1. Every building of both towns on every seed, as it is raised, stands: each
-//      by itself, before there is anything beside it, and all of them together.
+//      by itself, before there is anything beside it, and all of them together,
+//      and so does every one of a town begun by any former order.
 //      So whoever adds a building, a tile or a wider room, and makes something
 //      its material can't carry, hears of it here, and nobody ever sees a town
 //      that comes down by itself or a block its workers can't lay.
@@ -83,6 +84,19 @@ for (const seed of pack.seeds) for (const t of survey.townsOf(seed)) {
   })
   stands(all, base, `seed ${seed}, all of ${t.name}`)
 }
+// A town begun by a former order got as far by it as it did, and has the rest where there was room: other lots, other buildings.
+const elsewhere = new Set()
+for (const seed of pack.seeds) for (const t of survey.townsOf(seed)) (towns.former ?? []).forEach((names, order) => {
+  for (let until = 1; until <= names.length; until++) {
+    const old = survey.townSince(seed, t, [{order, until}])
+    old.plan.works.forEach((w, i) => {
+      const key = [t.index, w.structure, w.seed, w.door].join()
+      if (w.name === 'road' || elsewhere.has(key)) return
+      elsewhere.add(key); stands(piecesOf(old, i), t.site.base, `seed ${seed}, former order ${order} up to ${until}, ${t.name}'s ${w.name} (${i})`)
+    })
+  }
+})
+notes.push(`${elsewhere.size} more in towns begun by the ${(towns.former ?? []).length} former orders`)
 assert.deepEqual([...kinds].sort(), [...new Set(towns.order)].sort(), 'every building there is was looked at')
 notes.push(`${buildings} buildings on ${pack.seeds.length} seeds, ${blocks} blocks, stand alone and together`, `${pairs} raised pairs stay over a gap of three and fall over four`)
 
