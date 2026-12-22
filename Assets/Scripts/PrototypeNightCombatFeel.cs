@@ -23,8 +23,8 @@ namespace PrototypeNight
     // strikes_in_my_room), added as the crescent meets each target: who it
     // actually met, in order, and whether each was hit, killed or blocked.
     // Nothing is guessed from where characters appear to stand. A hit or a
-    // kill gets a brief burst of voxel blood on that character as its row
-    // arrives, whether or not it rolled a reaction; a blocked strike gets
+    // kill gets a short wet impact when the displayed crescent reaches it,
+    // whether or not it rolled a reaction; a blocked strike gets
     // sparks and a clank on the shield (the engine plays its recoil) and no
     // blood. A wall stop gets sparks, dust and a thud where the crescent
     // stopped. A miss gets nothing but its crescent.
@@ -56,9 +56,10 @@ namespace PrototypeNight
             feel.Watch();
             // The swing's crescent projectile draws as this game's swipe.
             StaticVoidShots.CreateShotFor = feel.CreateCrescent;
+            StaticVoidShots.MinimumLaunchSeconds = .16f;
             if (session.GetComponent<PrototypeNightBowString>() == null)
                 session.gameObject.AddComponent<PrototypeNightBowString>().session = session;
-            // The scene's camera has no listener; the thud and clank need one.
+            // The scene’s camera has no listener; combat sounds need one.
             if (FindObjectOfType<AudioListener>() == null && Camera.main != null)
                 Camera.main.gameObject.AddComponent<AudioListener>();
         }
@@ -136,6 +137,7 @@ namespace PrototypeNight
             public bool blocked;
             public Func<Vector3> feet;     // where the target stands now
             public bool fired;
+            public Vector3 serverFeet;
         }
 
         sealed class Trail
@@ -151,6 +153,9 @@ namespace PrototypeNight
             public float stopProgress;
             public bool resolved;          // its crescent stopped and its strike rows are read
             public bool wallFired;
+            public bool crescentSeen, visualStopped;
+            public float visualRadius;
+            public Vector3 visualOrigin;
             public bool local;
             public bool launched;
             public float smearShownAt, viewRecovery;
@@ -183,6 +188,7 @@ namespace PrototypeNight
             t.origin = feet();
             t.stopProgress = arc;
             trails.Add(t);
+            Sound(Woosh, t.origin + Vector3.up * Chest + f * .35f, .70f);
         }
 
         // The angle right of facing at a progress along the arc (sweep.ts angleAt).
@@ -224,7 +230,7 @@ namespace PrototypeNight
             // Where the server says it stood, feet height included: the
             // fallback when its model is gone (a finishing blow), on its floor.
             var at = new Vector3((float)r.x, (float)r.y, (float)r.z);
-            var c = new Contact { identity = "", blocked = r.outcome == "blocked" };
+            var c = new Contact { identity = "", blocked = r.outcome == "blocked", serverFeet = at };
             if (target == "creature")
             {
                 var room = session.RoomId;
@@ -288,7 +294,7 @@ namespace PrototypeNight
                 float visualAge = t.launched ? now - t.smearShownAt : 0;
                 // Kept while its crescent may still be drawing (it reads the
                 // weapon's size from here), and for the view's recovery.
-                float finish = Mathf.Max(t.local ? ViewRecovery(t) : 0, SwipeFlashSeconds + StaticVoidShots.MinimumLaunchSeconds);
+                float finish = Mathf.Max(t.local ? ViewRecovery(t) : 0, CrescentFadeSeconds + StaticVoidShots.MinimumLaunchSeconds);
                 if (t.launched && visualAge > finish && AllFired(t))
                 {
                     trails.RemoveAt(i);
@@ -303,10 +309,18 @@ namespace PrototypeNight
                 foreach (var c in t.contacts)
                 {
                     if (c.fired) continue;
+                    // Damage is already authoritative. Wait only to show and
+                    // hear the hit until the displayed wave reaches it.
+                    if (age < .35f && !t.visualStopped)
+                    {
+                        var gap = c.serverFeet - t.visualOrigin;
+                        float contact = Mathf.Max(0, new Vector2(gap.x, gap.z).magnitude - TargetRadius);
+                        if (!t.crescentSeen || t.visualRadius + .015f < contact) continue;
+                    }
                     c.fired = true;
                     Impact(t, c, t.origin);
                 }
-                if (!t.wallFired && t.swing.reason == "wall")
+                if (!t.wallFired && t.swing.reason == "wall" && (t.visualStopped || age >= .35f))
                 {
                     t.wallFired = true;
                     Wall(t, t.origin);
@@ -363,6 +377,7 @@ namespace PrototypeNight
                 Sound(Clank, shield, .55f);
                 return;
             }
+            Sound(Squish, point, .78f);
             var away = -toward;
             Burst(point, away + Vector3.up * .3f, Blood, 10, .07f, 2.0f, .5f, 9);
             Burst(point, away, BloodDark, 5, .09f, 1.2f, .55f, 9);
@@ -448,7 +463,6 @@ namespace PrototypeNight
         static float CutPitch(float phase) => Mathf.Lerp(15f, -9f, phase);
         static float CutGripHeight(float phase) => EyeHeight - .34f + .05f * Mathf.Sin(Mathf.PI * phase);
 
-        const float SwipeFlashSeconds = .18f;
 
         // The engine keeps the same cooldown. This is only the view: a snap
         // at release, a short recoil/downstroke, then a return from below.
@@ -507,6 +521,7 @@ namespace PrototypeNight
         static readonly Color TrailCore = new Color(1f, 1f, .94f);
         Material swipeMaterial;
         const int TrailSegments = 24;
+        const float CrescentFadeSeconds = .065f;
         // A close smear sits this far under the eyes, so it shows in view.
         const float CloseSmearBelowEye = .12f;
 
@@ -536,7 +551,7 @@ namespace PrototypeNight
             Vector3 along, bool flying, double seconds)
         {
             if (!flying && shot.stoppedAt < 0) shot.stoppedAt = seconds;
-            float fade = flying ? 1 : 1 - (float)((seconds - shot.stoppedAt) / SwipeFlashSeconds);
+            float fade = flying ? 1 : 1 - (float)((seconds - shot.stoppedAt) / CrescentFadeSeconds);
             if (shot.mesh == null)
             {
                 if (swipeMaterial == null) swipeMaterial = Resources.Load<Material>("PrototypeNightSwipe");
@@ -572,14 +587,21 @@ namespace PrototypeNight
                     t = TrailOf(w.identity, w.seq);
                     break;
                 }
+            if (t != null)
+            {
+                t.crescentSeen = true;
+                t.visualOrigin = from;
+                t.visualRadius = radius;
+                t.visualStopped = !flying;
+            }
             var shape = PrototypeNightCrescentShape.At(radius, arc);
             shot.shown.enabled = fade > 0 && shape.visible;
             if (!shot.shown.enabled) return;
             // The swinger's feet where it left: the crescent leaves at chest height.
             var feet = from - Vector3.up * Chest;
-            float opacity = Mathf.SmoothStep(0, 1, Mathf.Clamp01(fade * 1.50f));
+            float opacity = .57f * Mathf.Clamp01(fade);
             float thickness = (t != null && t.smearLength > 0
-                ? Mathf.Lerp(.25f, .41f, Mathf.Clamp01(t.smearLength)) : .32f) * shape.thicknessScale;
+                ? Mathf.Lerp(.095f, .15f, Mathf.Clamp01(t.smearLength)) : .12f) * shape.thicknessScale;
             float swordTip = t?.smearSwordTip ?? .32f;
 
             var vertices = new List<Vector3>((TrailSegments + 1) * 3);
@@ -602,9 +624,9 @@ namespace PrototypeNight
                 vertices.Add(space.InverseTransformPoint(center));
                 vertices.Add(space.InverseTransformPoint(center + Vector3.up * half + dir * (.04f * taper)));
                 var rim = Color.Lerp(TrailTail, TrailHead, u);
-                rim.a = opacity * .76f;
+                rim.a = opacity * .23f * taper;
                 var core = TrailCore;
-                core.a = opacity;
+                core.a = opacity * taper;
                 colors.Add(rim);
                 colors.Add(core);
                 colors.Add(rim);
@@ -757,7 +779,23 @@ namespace PrototypeNight
         }
 
         // ------------------------------------------------------------ sound
-        static AudioClip thud, clank;
+        static AudioClip thud, clank, woosh, squish;
+        // A soft attack and fast noise sweep reads as air, not a hit.
+        static AudioClip Woosh => woosh != null ? woosh : woosh = Make("swing woosh", .19f, t =>
+        {
+            float env = Mathf.Clamp01(t / .028f) * Mathf.Exp(-Mathf.Max(0, t - .04f) * 24);
+            float air = (Noise(t) + Noise(Mathf.Max(0, t - 1f / 22050))) * .5f;
+            float sweep = Mathf.Sin(2 * Mathf.PI * (610 * t - 1050 * t * t));
+            return env * (air * .58f + sweep * .19f);
+        });
+        // A low, pitched-down transient plus two wet noise bursts.
+        static AudioClip Squish => squish != null ? squish : squish = Make("flesh squish", .17f, t =>
+        {
+            float body = Mathf.Sin(2 * Mathf.PI * (155 * t - 410 * t * t)) * Mathf.Exp(-t * 32);
+            float wet = (Noise(t) * .35f + Noise(t * .41f) * .65f)
+                * (Mathf.Exp(-t * 72) + .35f * Mathf.Exp(-Mathf.Abs(t - .038f) * 85));
+            return Mathf.Clamp01(t / .002f) * (body * .66f + wet * .44f);
+        });
         static AudioClip Thud => thud != null ? thud : thud = Make("thud", .16f, t =>
             Mathf.Exp(-t * 32) * (Mathf.Sin(2 * Mathf.PI * 72 * t) * .8f + Mathf.Sin(2 * Mathf.PI * 118 * t) * .35f)
             + Mathf.Exp(-t * 90) * Noise(t) * .5f);

@@ -122,9 +122,14 @@ assert.match(feel, /float radius = new Vector2\(offset\.x, offset\.z\)\.magnitud
 // the contact (tools/controls/crescent-check.sh checks the shape).
 assert.match(feel, /PrototypeNightCrescentShape\.At\(radius, arc\)/, 'short contacts draw as a close smear')
 assert(!/NearestRadius/.test(feel), 'close crescents are still hidden')
+assert.match(feel, /MinimumLaunchSeconds = \.16f/, 'the short crescent still visibly travels')
+assert(feel.includes('t.visualRadius + .015f < contact'), 'wait for the crescent before showing contact')
+assert.match(feel, /Sound\(Woosh,/, 'a released melee swing has a woosh')
+assert.match(feel, /Sound\(Squish,/, 'a flesh hit has a separate squish sound')
+
 assert.match(read('Assets/Scripts/PrototypeNightCrescentShot.cs'), /IStaticVoidShotView[\s\S]*feel\.DrawCrescent\(this, row, from, at, along, flying, seconds\)/)
 assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/)
-assert.match(feel, /SwipeFlashSeconds = \.18f;/)
+assert.match(feel, /CrescentFadeSeconds = \.065f;/)
 const swipeShader = read('Assets/Shaders/PrototypeNightSwipe.shader')
 assert.match(swipeShader, /Cull Off[\s\S]*ZWrite Off[\s\S]*Blend SrcAlpha OneMinusSrcAlpha/)
 const swipeGuid = read('Assets/Shaders/PrototypeNightSwipe.shader.meta').match(/guid: ([a-f0-9]+)/)?.[1]
