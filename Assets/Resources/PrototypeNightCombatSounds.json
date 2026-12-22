@@ -1,9 +1,9 @@
 {
   "format": 1,
   "sounds": [
-    {"event": "swing", "weapon": "", "clips": ["CombatSounds/swing"], "volume": 0.7, "near": 1, "far": 30},
-    {"event": "flesh", "weapon": "", "clips": ["CombatSounds/flesh"], "volume": 0.78, "near": 1, "far": 30},
-    {"event": "block", "weapon": "", "clips": ["CombatSounds/block"], "volume": 0.55, "near": 1, "far": 30},
-    {"event": "wall", "weapon": "", "clips": ["CombatSounds/wall"], "volume": 0.8, "near": 1, "far": 30}
+    {"event": "swing", "weapon": "", "clips": ["CombatSounds/swing", "CombatSounds/swing_2", "CombatSounds/swing_3"], "volume": 0.7, "near": 1, "far": 30},
+    {"event": "flesh", "weapon": "", "clips": ["CombatSounds/flesh", "CombatSounds/flesh_2", "CombatSounds/flesh_3"], "volume": 0.78, "near": 1, "far": 30},
+    {"event": "block", "weapon": "", "clips": ["CombatSounds/block", "CombatSounds/block_2", "CombatSounds/block_3"], "volume": 0.55, "near": 1, "far": 30},
+    {"event": "wall", "weapon": "", "clips": ["CombatSounds/wall", "CombatSounds/wall_2", "CombatSounds/wall_3"], "volume": 0.8, "near": 1, "far": 30}
   ]
 }
