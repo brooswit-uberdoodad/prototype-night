@@ -208,20 +208,26 @@ staff.fill('c',x0=3,x1=3,y0=26,y1=27)
 staff.fill('C',x0=3,x1=3,y0=26,y1=26,z0=2,z1=2)
 staff.dye = {'c':'#4fbfa0','C':'#d5ffdf','g':'#d8ab67','I':'#434d57','w':'#a67349','W':'#715037','L':'#503938','l':'#79544b'}
 
-# The weavers' wand: shorter than the staff and dark all over, a crooked
-# blackwood rod whose fork closes round a violet crystal. PLACEHOLDER look.
+# Weavers' wand: a blackwood handle, gilt collar and a four-pronged
+# crown around a faceted amethyst. Keep the original hand socket and size.
 wand = add(Model('wand', 7, 25, 3, [3.5, 9, 1.5]))
-wand.fill('w', x0=3,x1=3,y0=1,y1=15,z0=1,z1=1)
-wand.fill('g', x0=3,x1=3,y0=0,y1=0,z0=1,z1=1)
-wand.fill('L', x0=3,x1=3,y0=6,y1=11,z0=1,z1=1)
-for y in (5,12): wand.fill('g', x0=2,x1=4,y0=y,y1=y,z0=1,z1=1)
-wand.fill('w', x0=2,x1=4,y0=15,y1=16,z0=1,z1=1)
-wand.fill('w', x0=1,x1=1,y0=16,y1=19,z0=1,z1=1); wand.fill('w', x0=5,x1=5,y0=16,y1=18,z0=1,z1=1)
-wand.fill('w', x0=0,x1=0,y0=19,y1=22,z0=1,z1=1); wand.fill('w', x0=6,x1=6,y0=18,y1=20,z0=1,z1=1)
-wand.fill('W', x0=1,x1=1,y0=22,y1=24,z0=1,z1=1); wand.fill('W', x0=5,x1=5,y0=20,y1=21,z0=1,z1=1)
-wand.fill('c', x0=3,x1=3,y0=17,y1=23,z0=1,z1=1); wand.fill('c', x0=2,x1=4,y0=18,y1=21,z0=1,z1=1)
-wand.fill('c', x0=3,x1=3,y0=18,y1=21); wand.fill('C', x0=3,x1=3,y0=20,y1=21,z0=0,z1=2)
-wand.dye = {'c':'#8a55d6','C':'#e6ccff','g':'#8f7bb0','w':'#3b2d3f','W':'#5a4560','L':'#6b3a4a'}
+wand.fill('w',x0=3,x1=3,y0=1,y1=16,z0=1,z1=1)
+wand.fill('g',x0=3,x1=3,y0=0,y1=1,z0=1,z1=1)
+for y in (5,12,15):
+    wand.fill('g',x0=2,x1=4,y0=y,y1=y,z0=1,z1=1)
+    wand.fill('g',x0=3,x1=3,y0=y,y1=y)
+for y in range(6,12):
+    wand.fill('L' if y%2 else 'W',x0=3,x1=3,y0=y,y1=y,z0=1,z1=1)
+for y,x in [(16,2),(17,1),(18,0),(19,0),(20,0),(21,1),(22,1),(23,2),(24,3)]:
+    wand.fill('g' if y in (16,24) else 'W',x0=x,x1=x,y0=y,y1=y,z0=1,z1=1)
+    wand.fill('g' if y in (16,24) else 'W',x0=6-x,x1=6-x,y0=y,y1=y,z0=1,z1=1)
+wand.fill('g',x0=2,x1=4,y0=16,y1=16,z0=1,z1=1)
+wand.fill('c',x0=3,x1=3,y0=17,y1=23,z0=1,z1=1)
+wand.fill('c',x0=2,x1=4,y0=19,y1=21,z0=1,z1=1)
+wand.fill('C',x0=3,x1=3,y0=19,y1=22)
+wand.fill('g',x0=3,x1=3,y0=17,y1=18,z0=0,z1=0)
+wand.fill('g',x0=3,x1=3,y0=17,y1=18,z0=2,z1=2)
+wand.dye = {'c':'#8153c5','C':'#e6ccff','g':'#d8aa66','w':'#342c40','W':'#806a94','L':'#564052'}
 
 # Creature: hunched, broad, horned; clawed feet the boots replace.
 c_head = add(Model('creature_head', 8, 7, 8, [4, 0, 4]).fill('c').fill('C', y0=0, y1=1))
