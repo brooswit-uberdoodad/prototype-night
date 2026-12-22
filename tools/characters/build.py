@@ -298,6 +298,12 @@ c_foot_r = add(Model('creature_foot_r', 5, 2, 6, [2.5, 2, 2]).fill('C').fill('k'
 add(c_foot_r.mirror('creature_foot_l'))
 
 refine(models, PALETTE, Model)
+# Turn the single-edged axe around its haft, not its grip point. The
+# hand socket points the haft along local +Y; the edge must face the
+# other way (outward/down on the chopping stroke), without changing
+# the shared grip position or the blade's authored paint.
+handaxe.grid = [[row[::-1] for row in layer[::-1]] for layer in handaxe.grid]
+handaxe.pivot = [handaxe.w - handaxe.pivot[0], handaxe.pivot[1], handaxe.d - handaxe.pivot[2]]
 
 # Rival equipment uses the same rig and asset IDs, but each faction's kit
 # has its own cut. Drops and thumbnails resolve these same part meshes.
@@ -371,6 +377,8 @@ SOCKETS = [
     ('back.l', 'spine', v(-1, 4.5, -3.5), (0, 0, -35)),
     # A bow in the bow hand: limbs up and down, string toward the archer.
     ('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
+    # The asymmetric mender staff needs its crown upright in bowReady.
+    ('staff.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
 ]
 QUIVER_OFFSET = v(3, 2, -3.5)
 # The animation contract: every state, on every character.
@@ -519,6 +527,7 @@ viewmodel = {
         socket('shield.r', 'hand.r', v(0, -1.5, 0.5), (160, 0, 0)),
         socket('shield.l', 'hand.l', v(0, -1.5, 0.5), (160, 0, 0)),
         socket('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
+        socket('staff.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
     ],
     'states': [{'state': 'idle', 'clip': 'view.idle'}, {'state': 'walk', 'clip': 'view.walk'},
                {'state': 'attack', 'clip': 'view.attack'},
@@ -803,7 +812,7 @@ items = [
     {'id': 'sling', 'held': 'sling', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The menders' staff, held out like a bow in the same hand; the other draws
     # the light from it.
-    {'id': 'staff', 'held': 'staff', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    {'id': 'staff', 'held': 'staff', 'grip': 2, 'socket': 'staff.l', 'holster': 'back', 'pose': 'bowReady'},
     # The weavers' wand, the same way.
     {'id': 'wand', 'held': 'wand', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
 ]
