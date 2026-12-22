@@ -31,6 +31,8 @@ node "$game/server/combat.test.cjs" "$work/engine"
 node "$game/server/guard.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 node "$game/server/climb.test.cjs" "$work/engine"
+# The rival camps on every seed: they fight each other, turn on a player who kills, and stop at their cap.
+node "$game/server/camps.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
 STATIC_VOID_RULES="$rules" STATIC_VOID_WORLD="$world" STATIC_VOID_CATALOG="$catalog" bash "$work/engine/network/world/build.sh" "$work/world"
 rm -rf "$out"; mkdir -p "$out"

@@ -14,6 +14,9 @@ P = {
     'canvas':'#a58a74','tentshade':'#756979','tentlight':'#d5b69a','thread':'#e4c79b',
     'brick':'#836879','brickshade':'#5b4e68','mortar':'#48465c',
     'signal':'#4e7481','signalshade':'#344d64','tilemarble':'#a4aaa0',
+    # Rival camps' dyes: the same colours as their members' coats (tools/characters/build.py).
+    'ember':'#c24a2e','embershade':'#8a2c2a','emberlight':'#f08a4a',
+    'tide':'#2f68cc','tideshade':'#25407f','tidelight':'#7fb2f2',
 }
 designs = []
 def prop(id_, name):
@@ -122,16 +125,19 @@ for x in (-.31,.31):
 put('light',.24,.045,.33,.19,0,.48)
 put('signalshade',.066,.052,.39,.064,0,.508)
 
-put=prop(204,'stitched expedition tent')
-for i in range(6):
-    put('canvas' if i%2 else 'tentshade',3.0-i*.32,1.97-i*.18,-.99+i*.36,.40)
-    put('thread',.06,1.99-i*.18,-.95+i*.36,.26,-.37)
-    put('tentlight',.06,1.99-i*.18,-.95+i*.36,.26,.63)
-put('tentlight',1.40,.95,1.20,.74)
-put('tentshade',.53,.041,-.82,1.14,0,.989)
-put('thread',.062,.042,-.80,1.17,-.30,.989)
-put('wooddark',.11,.11,-.98,.48,-1.43,1.02)
-put('wooddark',.11,.11,-.98,.48,1.43,1.02)
+def tent(id_, name, cloth, shade, light):
+    put=prop(id_, name)
+    for i in range(6):
+        put(cloth if i%2 else shade,3.0-i*.32,1.97-i*.18,-.99+i*.36,.40)
+        put('thread',.06,1.99-i*.18,-.95+i*.36,.26,-.37)
+        put(light,.06,1.99-i*.18,-.95+i*.36,.26,.63)
+    put(light,1.40,.95,1.20,.74)
+    put(shade,.53,.041,-.82,1.14,0,.989)
+    put('thread',.062,.042,-.80,1.17,-.30,.989)
+    put('wooddark',.11,.11,-.98,.48,-1.43,1.02)
+    put('wooddark',.11,.11,-.98,.48,1.43,1.02)
+
+tent(204,'stitched expedition tent','canvas','tentshade','tentlight')
 
 put=prop(205,'camp fire')
 put('dark',.82,.81,-1,.25)
@@ -147,6 +153,32 @@ for x,z,h in ((-.16,.06,.50),(.15,-.06,.62),(.04,.15,.76),(-.05,-.13,.67)):
 put('amber',.23,.21,-.30,.92)
 put('core',.13,.12,-.32,.58)
 put('amber',.10,.11,.48,.21,.03,.02)
+
+# Rival camps: the expedition tent in each camp's dye, and a tall banner that
+# shows over the tents from every side: ember's striped upright, tide's across, so
+# they differ by more than colour.
+def banner(id_, name, cloth, shade, light):
+    put=prop(id_, name)
+    put('stone',.44,.44,-1,1.09)
+    put('wooddark',.13,.13,-.95,4.95)
+    put('bronze',.20,.20,3.98,.14)
+    for w,d in ((1.16,.10),(.10,1.16)):
+        put('wood',w,d,3.72,.10)
+        put(cloth,w*.86 if w>1 else .07,d*.86 if d>1 else .07,2.02,1.70)
+        put(shade,w*.86 if w>1 else .075,d*.86 if d>1 else .075,1.86,.16)
+        put(light,w*.87 if w>1 else .08,d*.87 if d>1 else .08,3.50,.13)
+    return put
+
+tent(206,'ember camp tent','ember','embershade','emberlight')
+put=banner(207,'ember camp banner','ember','embershade','emberlight')
+for a in (-.30,.30):
+    put('core',.15,.10,2.02,1.48,a,0)
+    put('core',.10,.15,2.02,1.48,0,a)
+tent(208,'tide camp tent','tide','tideshade','tidelight')
+put=banner(209,'tide camp banner','tide','tideshade','tidelight')
+for y in (2.30,2.78):
+    put('core',1.02,.10,y,.20)
+    put('core',.10,1.02,y,.20)
 
 out=Path(__file__).resolve().parents[2]/'Assets/Resources/PrototypeNightPropArt.json'
 rendered='{\n  "props": [\n'+',\n'.join(

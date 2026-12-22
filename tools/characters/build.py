@@ -43,6 +43,7 @@ class Model:
     def __init__(self, model_id, w, h, d, pivot):
         self.id, self.w, self.h, self.d, self.pivot = model_id, w, h, d, pivot
         self.grid = [[['.'] * w for _ in range(d)] for _ in range(h)]
+        self.dye = {}  # colours this model shows instead of PALETTE's
 
     def fill(self, ch, x0=0, x1=None, y0=0, y1=None, z0=0, z1=None):
         """Paint the inclusive box (defaults: the whole model) with ch ('.' clears)."""
@@ -60,12 +61,17 @@ class Model:
         m.grid = [[row[::-1] for row in layer] for layer in self.grid]
         return m
 
+    def dyed(self, model_id, dye):
+        m = Model(model_id, self.w, self.h, self.d, self.pivot)
+        m.grid, m.dye = self.grid, dye
+        return m
+
     def data(self):
         used = sorted({ch for layer in self.grid for row in layer for ch in row if ch != '.'})
         return {
             'id': self.id,
             'pivot': self.pivot,
-            'palette': [f'{ch}={PALETTE[ch]}' for ch in used],
+            'palette': [f'{ch}={self.dye.get(ch, PALETTE[ch])}' for ch in used],
             'layers': ['/'.join(''.join(row) for row in layer) for layer in self.grid],
         }
 
@@ -194,6 +200,21 @@ c_foot_r = add(Model('creature_foot_r', 5, 2, 6, [2.5, 2, 2]).fill('C').fill('k'
 add(c_foot_r.mirror('creature_foot_l'))
 
 refine(models, PALETTE, Model)
+
+# Rival camps: the adventurer's own coat and helmet in each camp's dye, the
+# colours of its tents and banners (tools/art/build-props.py). Cloth, its shade,
+# its stitching and its folds; then the helmet's plate, its shades and its shine.
+CAMP_DYES = {
+    'ember': {'t': '#c24a2e', 'T': '#8a2c2a', '4': '#f08a4a', '5': '#5c1f24',
+              'i': '#c24a2e', 'J': '#a13a2b', 'I': '#6a2527', 'm': '#f08a4a', 'U': '#fff1ac'},
+    'tide': {'t': '#2f68cc', 'T': '#25407f', '4': '#7fb2f2', '5': '#182a58',
+             'i': '#2f68cc', 'J': '#2a55a8', 'I': '#1d3468', 'm': '#7fb2f2', 'U': '#fff1ac'},
+}
+COAT = {'torso': 'torso', 'arm.upper.l': 'upper_arm_l', 'arm.upper.r': 'upper_arm_r',
+        'arm.lower.l': 'forearm_l', 'arm.lower.r': 'forearm_r'}
+for camp, dye in CAMP_DYES.items():
+    for base in [*COAT.values(), 'helm_expedition']:
+        add(next(m for m in models if m.id == base).dyed(f'{camp}_{base}', dye))
 
 # ---------------------------------------------------------------- rigs
 def bone(name, parent, pivot, rest=(0, 0, 0)):
@@ -621,6 +642,11 @@ items = [
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
 ]
+for camp in CAMP_DYES:
+    items += [
+        {'id': f'{camp}_coat', 'parts': [{'part': part, 'model': f'{camp}_{base}'} for part, base in COAT.items()]},
+        {'id': f'{camp}_helmet', 'parts': [{'part': 'head', 'model': f'{camp}_helm_expedition'}]},
+    ]
 
 kinds = [
     {'kind': 'player', 'rig': 'humanoid'},
@@ -645,6 +671,15 @@ npc_kinds = [
     {'kind': 'npc:scavenger', 'rig': 'creature', 'mainHand': 'knife', 'drawn': True},
     {'kind': 'npc:bandit', 'rig': 'humanoid', 'worn': ['boots_leather'], 'mainHand': 'handaxe', 'drawn': True},
 ]
+# The rival camps' members (server/world.json camps): fighters in a dyed helmet
+# with a sword, archers bareheaded with a bow, both in their camp's coat.
+for camp in CAMP_DYES:
+    npc_kinds += [
+        {'kind': f'npc:{camp}-fighter', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
+         'mainHand': 'sword', 'drawn': True},
+        {'kind': f'npc:{camp}-archer', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather', 'quiver_basic'],
+         'mainHand': 'bow', 'grip': 2, 'drawn': True},
+    ]
 kinds += npc_kinds
 
 SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel],

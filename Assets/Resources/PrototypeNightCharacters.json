@@ -1247,6 +1247,320 @@
     "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/iUmOmUi",
     "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/IiUmUiI"
    ]
+  },
+  {
+   "id": "ember_torso",
+   "pivot": [
+    4.5,
+    0,
+    2.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "4=#f08a4a",
+    "5=#5c1f24",
+    "6=#aa7354",
+    "J=#a13a2b",
+    "L=#47363a",
+    "O=#e7ce87",
+    "S=#ad6d57",
+    "T=#8a2c2a",
+    "g=#d8a764",
+    "l=#80583f",
+    "s=#dca580",
+    "t=#c24a2e"
+   ],
+   "layers": [
+    ".LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL.",
+    ".6LLLLL6./.lllllll./.lllllll./.lllllll./.6LlgOL6.",
+    ".444tt4T./.ttttttt./.ttttttt./.ttttttt./.6lTt44t.",
+    ".4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l6t4tt.",
+    ".44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4L64t4.",
+    ".4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l6tt.",
+    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J.",
+    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJSstJJ.",
+    "..44T44../tttttttt4/tttttttt4/4tttttttt/..s1s4T.."
+   ]
+  },
+  {
+   "id": "ember_upper_arm_l",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "4=#f08a4a",
+    "5=#5c1f24",
+    "T=#8a2c2a",
+    "t=#c24a2e"
+   ],
+   "layers": [
+    "TTT/TTT/5T5",
+    "t4t/ttt/tt4",
+    "t4t/ttt/tTt",
+    "t4t/ttt/4tt",
+    "t4t/ttt/T4T"
+   ]
+  },
+  {
+   "id": "ember_upper_arm_r",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "4=#f08a4a",
+    "5=#5c1f24",
+    "T=#8a2c2a",
+    "t=#c24a2e"
+   ],
+   "layers": [
+    "TTT/TTT/5T5",
+    "t4t/ttt/4tt",
+    "t4t/ttt/tTt",
+    "t4t/ttt/tt4",
+    "t4t/ttt/T4T"
+   ]
+  },
+  {
+   "id": "ember_forearm_l",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "5=#5c1f24",
+    "6=#aa7354",
+    "L=#47363a",
+    "O=#e7ce87",
+    "T=#8a2c2a",
+    "b=#925639",
+    "l=#80583f",
+    "s=#dca580"
+   ],
+   "layers": [
+    "sss/sss/lOL",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
+   ]
+  },
+  {
+   "id": "ember_forearm_r",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "5=#5c1f24",
+    "6=#aa7354",
+    "L=#47363a",
+    "O=#e7ce87",
+    "T=#8a2c2a",
+    "b=#925639",
+    "l=#80583f",
+    "s=#dca580"
+   ],
+   "layers": [
+    "sss/sss/LOl",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
+   ]
+  },
+  {
+   "id": "ember_helm_expedition",
+   "pivot": [
+    3.5,
+    0,
+    3.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "2=#cc886e",
+    "6=#aa7354",
+    "I=#6a2527",
+    "J=#a13a2b",
+    "O=#e7ce87",
+    "S=#ad6d57",
+    "U=#fff1ac",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "i=#c24a2e",
+    "m=#f08a4a",
+    "s=#dca580"
+   ],
+   "layers": [
+    "VVhhhhV/VhhhhhV/hsssssh/SsssssS/SsssssS/SsssssS/SSSSSSS",
+    "VVhhhhV/hhhhhhh/hsssssh/2sssss2/sssssss/SsssssS/SS2s2SS",
+    "VVhhhhV/hhhhhhh/hsssssh/IsssssI/IsssssI/IsssssI/Is2s2sI",
+    "VVhhhhV/hhhhhhh/hhhhhhh/IsssssI/IsssssI/IsssssI/Ise1esI",
+    "JJiJiiJ/ihhhhhi/ihhhhhi/IsssssI/IsssssI/IsssssI/I6IOI6I",
+    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/iUmOmUi",
+    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/IiUmUiI"
+   ]
+  },
+  {
+   "id": "tide_torso",
+   "pivot": [
+    4.5,
+    0,
+    2.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "4=#7fb2f2",
+    "5=#182a58",
+    "6=#aa7354",
+    "J=#2a55a8",
+    "L=#47363a",
+    "O=#e7ce87",
+    "S=#ad6d57",
+    "T=#25407f",
+    "g=#d8a764",
+    "l=#80583f",
+    "s=#dca580",
+    "t=#2f68cc"
+   ],
+   "layers": [
+    ".LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL.",
+    ".6LLLLL6./.lllllll./.lllllll./.lllllll./.6LlgOL6.",
+    ".444tt4T./.ttttttt./.ttttttt./.ttttttt./.6lTt44t.",
+    ".4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l6t4tt.",
+    ".44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4L64t4.",
+    ".4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l6tt.",
+    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J.",
+    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJSstJJ.",
+    "..44T44../tttttttt4/tttttttt4/4tttttttt/..s1s4T.."
+   ]
+  },
+  {
+   "id": "tide_upper_arm_l",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "4=#7fb2f2",
+    "5=#182a58",
+    "T=#25407f",
+    "t=#2f68cc"
+   ],
+   "layers": [
+    "TTT/TTT/5T5",
+    "t4t/ttt/tt4",
+    "t4t/ttt/tTt",
+    "t4t/ttt/4tt",
+    "t4t/ttt/T4T"
+   ]
+  },
+  {
+   "id": "tide_upper_arm_r",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "4=#7fb2f2",
+    "5=#182a58",
+    "T=#25407f",
+    "t=#2f68cc"
+   ],
+   "layers": [
+    "TTT/TTT/5T5",
+    "t4t/ttt/4tt",
+    "t4t/ttt/tTt",
+    "t4t/ttt/tt4",
+    "t4t/ttt/T4T"
+   ]
+  },
+  {
+   "id": "tide_forearm_l",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "5=#182a58",
+    "6=#aa7354",
+    "L=#47363a",
+    "O=#e7ce87",
+    "T=#25407f",
+    "b=#925639",
+    "l=#80583f",
+    "s=#dca580"
+   ],
+   "layers": [
+    "sss/sss/lOL",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
+   ]
+  },
+  {
+   "id": "tide_forearm_r",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "5=#182a58",
+    "6=#aa7354",
+    "L=#47363a",
+    "O=#e7ce87",
+    "T=#25407f",
+    "b=#925639",
+    "l=#80583f",
+    "s=#dca580"
+   ],
+   "layers": [
+    "sss/sss/LOl",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
+   ]
+  },
+  {
+   "id": "tide_helm_expedition",
+   "pivot": [
+    3.5,
+    0,
+    3.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "2=#cc886e",
+    "6=#aa7354",
+    "I=#1d3468",
+    "J=#2a55a8",
+    "O=#e7ce87",
+    "S=#ad6d57",
+    "U=#fff1ac",
+    "V=#332c3c",
+    "e=#212431",
+    "h=#3d2a32",
+    "i=#2f68cc",
+    "m=#7fb2f2",
+    "s=#dca580"
+   ],
+   "layers": [
+    "VVhhhhV/VhhhhhV/hsssssh/SsssssS/SsssssS/SsssssS/SSSSSSS",
+    "VVhhhhV/hhhhhhh/hsssssh/2sssss2/sssssss/SsssssS/SS2s2SS",
+    "VVhhhhV/hhhhhhh/hsssssh/IsssssI/IsssssI/IsssssI/Is2s2sI",
+    "VVhhhhV/hhhhhhh/hhhhhhh/IsssssI/IsssssI/IsssssI/Ise1esI",
+    "JJiJiiJ/ihhhhhi/ihhhhhi/IsssssI/IsssssI/IsssssI/I6IOI6I",
+    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/iUmOmUi",
+    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/IiUmUiI"
+   ]
   }
  ],
  "rigs": [
@@ -5623,6 +5937,74 @@
    "socket": "bow.l",
    "holster": "back",
    "pose": "bowReady"
+  },
+  {
+   "id": "ember_coat",
+   "parts": [
+    {
+     "part": "torso",
+     "model": "ember_torso"
+    },
+    {
+     "part": "arm.upper.l",
+     "model": "ember_upper_arm_l"
+    },
+    {
+     "part": "arm.upper.r",
+     "model": "ember_upper_arm_r"
+    },
+    {
+     "part": "arm.lower.l",
+     "model": "ember_forearm_l"
+    },
+    {
+     "part": "arm.lower.r",
+     "model": "ember_forearm_r"
+    }
+   ]
+  },
+  {
+   "id": "ember_helmet",
+   "parts": [
+    {
+     "part": "head",
+     "model": "ember_helm_expedition"
+    }
+   ]
+  },
+  {
+   "id": "tide_coat",
+   "parts": [
+    {
+     "part": "torso",
+     "model": "tide_torso"
+    },
+    {
+     "part": "arm.upper.l",
+     "model": "tide_upper_arm_l"
+    },
+    {
+     "part": "arm.upper.r",
+     "model": "tide_upper_arm_r"
+    },
+    {
+     "part": "arm.lower.l",
+     "model": "tide_forearm_l"
+    },
+    {
+     "part": "arm.lower.r",
+     "model": "tide_forearm_r"
+    }
+   ]
+  },
+  {
+   "id": "tide_helmet",
+   "parts": [
+    {
+     "part": "head",
+     "model": "tide_helm_expedition"
+    }
+   ]
   }
  ],
  "kinds": [
@@ -5704,6 +6086,52 @@
     "boots_leather"
    ],
    "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-fighter",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "ember_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-archer",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "bow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-fighter",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "tide_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-archer",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "bow",
+   "grip": 2,
    "drawn": true
   }
  ]
