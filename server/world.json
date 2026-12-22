@@ -1653,7 +1653,7 @@
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm"]
   ],
-  "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
+  "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4},
   "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
   "wood": {"trees": [20], "stump": 721, "each": 150, "radius": 32},
   "gold": {"mine": 22, "each": 1000000},

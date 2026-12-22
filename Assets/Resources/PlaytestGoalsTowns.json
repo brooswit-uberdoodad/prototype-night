@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 10,
+  "version": 11,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -218,10 +218,16 @@
       "prompt": "A new town starts its wall after the Chapel, 30 to 45 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
     },
     {
+      "id": "wallwatch",
+      "title": "See archers up on the town wall",
+      "kind": "observation",
+      "prompt": "Once a gate stands and the Watchtower has its two archers, others go up on the wall: one over each gate first, then on other pieces with a way up. Do they climb it by stairs, a spiral or a ladder like you would, stand at the outer edge, shoot at what the town fights outside, and come down to go along with a raid?"
+    },
+    {
       "id": "raid",
       "title": "See a raid",
       "kind": "observation",
-      "prompt": "From about 10 minutes in, soldiers set out for the other town. Do they walk there and fight, and leave you alone unless you land a killing blow?"
+      "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the other town and fight, and leave you alone unless you land a killing blow?"
     },
     {
       "id": "tide",
