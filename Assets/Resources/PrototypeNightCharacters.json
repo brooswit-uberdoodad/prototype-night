@@ -854,6 +854,35 @@
    ]
   },
   {
+   "id": "club",
+   "pivot": [
+    1.5,
+    1,
+    1.5
+   ],
+   "palette": [
+    "L=#47363a",
+    "N=#c78e5d",
+    "W=#64443c",
+    "w=#a06a45"
+   ],
+   "layers": [
+    ".../.L./...",
+    ".../.L./...",
+    ".../.L./...",
+    ".../.L./...",
+    ".../.W./...",
+    ".../.W./...",
+    ".N./.w./.w.",
+    ".N./www/.w.",
+    ".N./www/.w.",
+    ".N./Www/.w.",
+    ".N./www/.W.",
+    ".N./www/.w.",
+    ".../.W./..."
+   ]
+  },
+  {
    "id": "shield",
    "pivot": [
     5,
@@ -14547,6 +14576,13 @@
    "holsterOff": "back.l"
   },
   {
+   "id": "club",
+   "held": "club",
+   "grip": 1,
+   "holster": "back",
+   "holsterOff": "back.l"
+  },
+  {
    "id": "shield",
    "held": "shield",
    "grip": 1,
@@ -14826,6 +14862,28 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-militia",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "club",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-guard",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "ember_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
    "kind": "npc:tide-worker",
    "rig": "tide_worker",
    "worn": [
@@ -14900,6 +14958,28 @@
    ],
    "mainHand": "sling",
    "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-militia",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "club",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-guard",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "tide_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "offHand": "shield",
    "drawn": true
   },
   {

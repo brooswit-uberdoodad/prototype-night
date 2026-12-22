@@ -154,6 +154,8 @@ export const items: Record<string, ItemDef> = {
   knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
   shield:     {hand:'off', block:true},
   mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
+  // All wood, for the towns' militia: about as slow as a mace, without its Impact.
+  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380)},
   handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
   battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
   greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
