@@ -370,76 +370,132 @@ for x in (-23,19):
     for z in (-19,15): b(x,x+4,55,59,z,z+4,'brass')
 b(-20,20,40,53,-14,14,'water'); b(-11,3,53,54,-7,-6,'glow'); b(1,13,53,54,5,6,'glow')
 b(12,24,58,61,-10,8,'cream'); b(14,22,61,62,-8,6,'veil')
-# The Sigil spire's own five, in slate, brass and violet. PLACEHOLDER looks for an art pass.
-P.update(slate=0x4b4a63, slatelight=0x6d6c8a, violet=0x7e4fc4, lilac=0xc7a4ff, spark=0xf0e2ff, night=0x2b2a45, glass=0x8fb9c4)
-# Sigil plinth: a stepped slate drum, runes let into its four faces, a ring of
-# studs on top and a lit mark in the middle.
-b=model(753)
-b(-30,30,0,8,-30,30,'slate'); b(-25,25,8,14,-25,25,'slatelight'); b(-20,20,14,46,-20,20,'slate')
-for x in (-22,16):
-    for z in (-22,16): b(x,x+6,13,47,z,z+6,'night')
-for z in (-22,20):
-    b(-2,2,20,40,z,z+2,'lilac'); b(-9,-5,28,40,z,z+2,'violet'); b(5,9,20,32,z,z+2,'violet'); b(-7,7,42,44,z,z+2,'brass')
-for x in (-22,20):
-    b(x,x+2,20,40,-2,2,'lilac'); b(x,x+2,20,32,-9,-5,'violet'); b(x,x+2,28,40,5,9,'violet'); b(x,x+2,42,44,-7,7,'brass')
-b(-26,26,46,52,-26,26,'slatelight'); b(-23,23,52,57,-23,23,'slate')
-for x in (-21,17):
-    for z in (-21,17): b(x,x+4,57,61,z,z+4,'brass')
-b(-13,13,57,58,-13,13,'night'); b(-10,10,58,59,-2,2,'violet'); b(-2,2,56,60,-10,10,'lilac'); b(-1,1,60,64,-1,1,'spark')
-# Crystal stand: iron claws round a cluster of stepped crystals, each leaning its own way.
-b=model(754)
-b(-27,27,0,5,-27,27,'slate'); b(-19,19,5,11,-19,19,'night')
-for x,z in [(-24,-3),(18,-3),(-3,-24),(-3,18)]:
-    b(x,x+6,4,20,z,z+6,'iron')
-for x0,x1,z0,z1 in [(-20,-12,-2,2),(12,20,-2,2),(-2,2,-20,-12),(-2,2,12,20)]: b(x0,x1,16,21,z0,z1,'brass')
-b(-9,9,11,40,-9,9,'violet'); b(-7,7,40,52,-7,7,'lilac'); b(-4,4,52,60,-4,4,'lilac'); b(-2,2,60,64,-2,2,'spark')
-b(-10,-9,18,34,-4,2,'lilac'); b(9,10,22,38,-2,4,'lilac'); b(-3,3,16,30,9,10,'lilac'); b(-2,4,24,37,-10,-9,'lilac')
-for x,z,h in [(-16,-15,31),(9,-17,25),(-17,8,22),(10,10,35)]:
-    b(x,x+7,11,h,z,z+7,'violet'); b(x+1,x+6,h,h+5,z+1,z+6,'lilac'); b(x+2,x+5,h+5,h+8,z+2,z+5,'spark')
-# Orrery: a turned stand, three square hoops one inside the other, a gold sun and its planets.
-b=model(755)
-b(-26,26,0,5,-26,26,'dark'); b(-17,17,5,9,-17,17,'oak'); b(-5,5,9,16,-5,5,'brass'); b(-3,3,16,30,-3,3,'iron')
-def hoop(r,y,t,c):
-    b(-r,r,y,y+t,-r,-r+t,c); b(-r,r,y,y+t,r-t,r,c); b(-r,-r+t,y,y+t,-r+t,r-t,c); b(r-t,r,y,y+t,-r+t,r-t,c)
-hoop(31,36,3,'brass'); hoop(23,42,2,'steel')
-b(-1,1,18,20,-28,28,'brass'); b(-1,1,20,60,-28,-26,'brass'); b(-1,1,20,60,26,28,'brass'); b(-1,1,60,62,-28,28,'brass')
-for x in (-29,27): b(x,x+2,9,36,-2,2,'iron')
-for x in (-28,16): b(x,x+12,9,11,-2,2,'iron')
-b(-7,7,34,48,-7,7,'gold'); b(-9,9,37,45,-5,5,'fire'); b(-5,5,37,45,-9,9,'fire'); b(-1,1,48,60,-1,1,'iron'); b(-3,3,60,64,-3,3,'brass')
-for x,y,z,a,c in [(-29,39,-18,4,'violet'),(25,39,12,3,'tidelight'),(-18,44,21,3,'emberlight'),(14,44,-23,2,'cream')]: b(x-min(a,3),x+a,y,y+2*a,z-a,z+a,c)
-# Alembic bench: a slate top on a cupboard, a flask over a burner, its neck running down
-# to a jar, bottles and a mortar.
-b=model(756)
-b(-30,30,0,4,-27,27,'dark'); b(-29,29,4,32,-25,25,'oak'); b(-32,32,32,37,-29,29,'slate')
-for z in (-27,25):
-    for x in (-26,2): b(x,x+24,8,29,z,z+2,'wood')
-    zz=-28 if z<0 else 26; b(-5,-3,17,21,zz,zz+2,'brass'); b(3,5,17,21,zz,zz+2,'brass')
-for x in (-31,29): b(x,x+2,8,29,-20,20,'wood')
-b(-24,-10,37,39,-9,5,'iron'); b(-19,-15,39,42,-4,0,'fire')
-for x in (-24,-12):
-    for z in (-9,3): b(x,x+2,39,45,z,z+2,'iron')
-b(-25,-9,45,56,-10,6,'glass'); b(-23,-11,47,53,-11,7,'violet'); b(-20,-14,56,64,-5,1,'glass')
-b(-14,8,60,62,-3,-1,'brass'); b(6,8,49,60,-3,-1,'brass')
-b(1,13,37,48,-8,4,'glass'); b(2,12,39,44,-9,5,'lilac')
-b(20,27,37,47,-24,-17,'violet'); b(22,25,47,51,-22,-19,'cream'); b(20,27,37,44,-11,-4,'moss'); b(22,25,44,48,-9,-6,'cream')
-b(17,28,37,43,9,20,'stone'); b(19,26,43,45,11,18,'grain'); b(24,26,45,53,15,17,'pale')
-b(-26,-6,37,38,13,26,'page')
-for z in (16,20,23): b(-24,-9,38,39,z,z+1,'ink')
-# Scroll rack: pigeonholes on both faces with the rolled ends showing, books and a chart on top.
-b=model(757)
-b(-32,32,0,5,-28,28,'dark'); b(-31,31,55,59,-28,28,'dark'); b(-27,27,4,54,-2,2,'wood')
-for x in (-32,-11,7,28): b(x,x+4,5,55,-27,27,'oak')
-for y in (20,37): b(-28,28,y,y+3,-26,26,'pale')
-rolls=['page','cream','linen','page']
-for j,y in enumerate((5,23,40)):
-    for k,x in enumerate((-27,-6,12)):
-        for f,(z0,z1,e) in enumerate(((-24,-4,-25),(4,24,24))):
-            n=(j*2+k+f)%3
-            if n==2: b(x+1,x+6,y,y+13,z0,z1,('ember','tide','violet')[(j+k+f)%3]); b(x+7,x+12,y,y+11,z0,z1,('moss','violet','ember')[(j+k)%3])
-            else:
-                for m,(dx,dy) in enumerate([(0,0),(7,1)][:2-n]):
-                    b(x+dx,x+dx+6,y+dy,y+dy+6,z0,z1,rolls[(j+k+m)%4]); b(x+dx+2,x+dx+4,y+dy+2,y+dy+4,e,e+1,'emberlight')
-b(-26,-6,59,62,-20,14,'violet'); b(-24,-8,62,64,-17,11,'page'); b(4,24,59,63,-16,-10,'cream'); b(2,26,59,63,-4,2,'linen'); b(8,12,59,64,8,12,'brass')
+# Sigil spire — midnight slate, brass, crystal and parchment. The smaller
+# cuboids are deliberately kept inside the original solid cell envelope.
+# Paint on a 2/64-cell lattice then merge adjacent same-colour voxels. This
+# gives faceted silhouettes and inset detail without overlapping faces.
+P.update(slate=0x454960, slatelight=0x777a95, violet=0x8153c5, lilac=0xc5a4ff,
+         spark=0xf3e6ff, night=0x26283c, glass=0x83b2c3, copper=0xb87957,
+         patina=0x537b77, vellum=0xeed8aa, ink=0x493648)
+class Arcane:
+    def __init__(self,i): self.i=i; self.v={}
+    def box(self,x,X,y,Y,z,Z,c):
+        for a in range(x,X):
+            for b in range(y,Y):
+                for d in range(z,Z): self.v[a,b,d]=c
+    def disc(self,x,z,y,Y,r,c,inner=0):
+        for a in range(x-r,x+r+1):
+            for d in range(z-r,z+r+1):
+                dist=(a-x)**2+(d-z)**2
+                if inner**2<=dist<=r*r:
+                    self.box(a,a+1,y,Y,d,d+1,c)
+    def orb(self,x,y,z,r,c,shine):
+        for a in range(x-r,x+r+1):
+            for b in range(y-r,y+r+1):
+                for d in range(z-r,z+r+1):
+                    if (a-x)**2+(b-y)**2+(d-z)**2<=r*r:
+                        self.v[a,b,d]=shine if a<x-1 and b>y else c
+    def hoop(self,plane,x,y,z,r,c):
+        for a in range(-r,r+1):
+            for b in range(-r,r+1):
+                if (r-1.35)**2<=a*a+b*b<=r*r:
+                    q=(x+a,y,z+b) if plane=='xz' else (x,y+a,z+b) if plane=='yz' else (x+a,y+b,z)
+                    self.v[q]=c
+    def done(self):
+        # Pick the least costly of the three orthogonal greedy passes.
+        # Identical lattice and colours, fewer boxes for a town full of props.
+        def pack(order):
+            v={tuple(k[i] for i in order):c for k,c in self.v.items() if -16<=k[0]<16 and 0<=k[1]<32 and -16<=k[2]<16}
+            out=[]
+            while v:
+                x,y,z=min(v); c=v[x,y,z]; X=x+1; Y=y+1; Z=z+1
+                while v.get((X,y,z))==c: X+=1
+                while all(v.get((a,y,Z))==c for a in range(x,X)): Z+=1
+                while all(v.get((a,Y,d))==c for a in range(x,X) for d in range(z,Z)): Y+=1
+                bounds=[None]*3
+                for i,pair in zip(order,((x,X),(y,Y),(z,Z))): bounds[i]=pair
+                out.append((*bounds[0],*bounds[1],*bounds[2],c))
+                for a in range(x,X):
+                    for h in range(y,Y):
+                        for d in range(z,Z): del v[a,h,d]
+            return out
+        b=model(self.i)
+        for *q,c in min((pack(order) for order in [(0,1,2),(1,2,0),(2,0,1)]),key=len):
+            b(*(a*2 for a in q),c)
+# Rune altar: octagonal stepped stone, inset panels and a brass ring around the focus.
+g=Arcane(753)
+for y,Y,r,c in [(0,2,15,'night'),(2,4,14,'slatelight'),(4,6,12,'slate'),(6,22,10,'slate'),(22,24,12,'slatelight'),(24,26,14,'slate'),(26,27,13,'brass')]: g.disc(0,0,y,Y,r,c)
+for x,z in [(-7,-7),(-7,7),(7,-7),(7,7)]:
+    g.box(x-1,x+2,6,22,z-1,z+2,'night')
+for flip in [False,True]:
+    for sign in [-1,1]:
+        face=sign*10
+        for a,h in [(0,10),(0,11),(0,12),(0,13),(0,14),(-2,15),(2,15),(-3,16),(3,16),(-2,17),(2,17),(0,18)]:
+            pos=(face,h,a) if flip else (a,h,face);g.v[pos]='lilac'
+        for a in range(-5,6):
+            for h in (8,20): g.v[(face,h,a) if flip else (a,h,face)]='brass'
+g.disc(0,0,27,28,10,'night');g.disc(0,0,28,29,9,'gold',8)
+for x,z in [(0,8),(8,0),(0,-8),(-8,0),(5,5),(-5,5),(5,-5),(-5,-5)]:g.box(x,x+1,29,30,z,z+1,'lilac')
+g.disc(0,0,29,30,4,'violet');g.disc(0,0,30,31,2,'lilac');g.box(0,1,31,32,0,1,'spark');g.done()
+# Crystal array: stone socket and blackened metal cradle holding asymmetric faceted shards.
+g=Arcane(754);g.disc(0,0,0,2,15,'night');g.disc(0,0,2,4,14,'slatelight');g.disc(0,0,4,6,11,'slate');g.disc(0,0,6,7,10,'brass',8)
+for x,z in [(-11,0),(11,0),(0,-11),(0,11)]:
+    g.box(x-1,x+2,4,10,z-1,z+2,'iron');g.box(x-2,x+3,9,10,z-2,z+3,'copper')
+for x,z,h,r in [(0,0,32,5),(-7,-6,20,3),(7,-7,24,3),(-7,7,25,3),(7,6,18,3)]:
+    for y in range(7,h):
+        rad=max(0,min(r,(h-y)//2+1,(y-5)//2+1))
+        for a in range(-rad,rad+1):
+            for d in range(-rad,rad+1):
+                if abs(a)+abs(d)<=rad+1:
+                    g.v[x+a,y,z+d]='spark' if y>=h-2 else 'lilac' if a<0 and d>=0 else 'violet' if d>=0 else 'slate'
+g.done()
+# Astrolabe: genuine stepped circular hoops on three axes around a gold sun.
+g=Arcane(755);g.disc(0,0,0,2,15,'dark');g.disc(0,0,2,4,13,'oak');g.disc(0,0,4,6,6,'brass');g.disc(0,0,6,11,3,'iron');g.disc(0,0,11,12,5,'brass')
+g.hoop('xz',0,18,0,15,'brass');g.hoop('yz',0,18,0,13,'copper');g.hoop('xy',0,18,0,12,'steel');g.orb(0,18,0,4,'gold','fire')
+for x,y,z,r,c in [(-11,18,-9,2,'violet'),(8,18,12,2,'tidelight'),(0,27,7,2,'emberlight'),(0,9,-8,1,'vellum')]:g.orb(x,y,z,r,c,'cream')
+for x in [-12,12]:g.box(x-1,x+2,5,17,-1,2,'iron');g.box(x-2,x+3,4,6,-2,3,'brass')
+g.box(-1,2,29,32,-1,2,'gold');g.done()
+# Stillroom bench: open lower shelf and drawers, tarnished copper alembic,
+# winding condenser, sample bottles and a mortar.
+g=Arcane(756)
+for x in [-14,11]:
+    for z in [-13,10]:g.box(x,x+3,0,17,z,z+3,'dark');g.box(x-1,x+4,0,2,z-1,z+4,'iron')
+g.box(-14,14,6,8,-12,12,'oak');g.box(-16,16,16,19,-15,15,'slate')
+g.box(-11,11,12,16,-12,12,'wood')
+for x in [-6,5]:g.box(x,x+2,13,14,12,14,'brass')
+g.disc(-8,-2,19,20,5,'night');g.disc(-8,-2,20,21,3,'fire');g.disc(-8,-2,21,22,4,'iron')
+g.orb(-8,26,-2,5,'copper','gold');g.box(-10,-6,29,32,-4,0,'copper');g.box(-6,3,30,32,-3,-1,'copper');g.box(1,3,25,30,-3,-1,'patina')
+g.disc(3,-2,19,21,4,'glass');g.disc(3,-2,21,24,3,'violet');g.disc(3,-2,24,26,2,'glass')
+for x,z,h,c in [(11,-10,26,'violet'),(11,-3,24,'moss'),(-11,9,25,'tidelight')]:
+    g.disc(x,z,19,h-2,2,c);g.disc(x,z,h-2,h-1,1,'glass');g.box(x,x+1,h-1,h,z,z+1,'vellum')
+g.disc(9,9,19,21,4,'stone');g.disc(9,9,21,23,3,'slatelight',2);g.box(8,10,21,27,9,10,'pale')
+g.box(-6,2,19,20,7,13,'vellum');g.box(-5,1,20,21,9,10,'ink');g.box(-5,1,20,21,11,12,'ink');g.done()
+# Archive rack: actual open cubbies, books of varying height, cylindrical rolls
+# with contrasting seals and gilded corner caps.
+g=Arcane(757);g.box(-16,16,0,2,-15,15,'dark');g.box(-16,16,29,31,-15,15,'oak')
+for x in [-16,-6,4,14]:
+    g.box(x,x+2,2,29,-14,14,'dark')
+    for z in (-14,13):g.box(x,x+2,27,29,z,z+1,'brass')
+for y in [10,19]:g.box(-14,14,y,y+1,-14,14,'pale')
+g.box(-14,14,2,29,-1,1,'wood')
+for j,y in enumerate([2,11,20]):
+    for k,x in enumerate([-13,-3,7]):
+        for sign in [-1,1]:
+            for i in range(3):
+                xx=x+2*i;zz=sign*10; color=['vellum','cream','linen'][(i+j+k)%3]
+                if (j+k+i+(sign==1))%4==0:
+                    h=5+(i+j)%3;g.box(xx,xx+2,y,y+h,min(sign*2,zz),max(sign*2,zz)+1,['ember','tide','violet'][(j+i)%3])
+                    g.box(xx,xx+2,y+1,y+2,zz,zz+1,'brass')
+                else:
+                    for a,d in [(0,0),(1,0),(0,1),(1,1),(0,2),(1,2)]:
+                        g.box(xx+a,xx+a+1,y+d,y+d+1,min(sign*2,zz),max(sign*2,zz)+1,color)
+                    g.v[xx,y+1,zz+sign]='emberlight' if sign<0 else 'tidelight'
+for x in (-16,15):
+    for z in (-13,12): g.box(x,x+1,2,29,z,z+1,'copper')
+    for y in (4,26): g.box(x,x+1,y,y+1,-11,12,'brass')
+    for y,z in [(12,0),(13,-1),(13,1),(14,-2),(14,2),(15,-1),(15,1),(16,0)]:
+        g.v[x,y,z]='gold'
+g.box(-10,-2,31,32,-8,7,'violet');g.box(2,12,31,32,-6,-2,'vellum');g.done()
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]
