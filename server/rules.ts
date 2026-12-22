@@ -216,7 +216,15 @@ export const sprint = {speed: 6, recoveryMicros: 350_000n};
 // slowly, for this many seconds until it stands on the ground again. NPCs have
 // none unless their unit in world.json says so (wallrun, in seconds).
 // PLACEHOLDER for John to tune; the engine's own damper (.2) stands.
-export const wallrun = {playerSeconds: 3};
+//
+// walljump: let go of jump during it while moving away from the wall, with more
+// than a second left, and a second of it goes on a leap: at up cells a second
+// (an ordinary jump's is 7.5) and straight out from the wall at out cells a
+// second (walking is 4, the engine takes up to 6.5) for push seconds. grace is
+// how many seconds after the last of the wallrun letting go still counts. Also
+// PLACEHOLDERS for John, the engine's own defaults spelled out; the server and
+// every client read them from here.
+export const wallrun = {playerSeconds: 3, walljump: {up: 7.5, out: 6, push: .3, grace: .15}};
 
 // Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
 // raised shield takes a melee strike (another player's swing, the creature's
