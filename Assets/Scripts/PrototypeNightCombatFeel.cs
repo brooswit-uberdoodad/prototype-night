@@ -524,10 +524,11 @@ namespace PrototypeNight
         const float CloseSmearBelowEye = .12f;
 
         // StaticVoidShots.CreateShotFor: a shot that mends draws as a light of
-        // its own and a wand's bolt as a shard that leaves a sigil, whoever sent them, and a melee
+        // its own that leaves a halo and a wand's bolt as a shard that leaves a sigil, whoever sent them, and a melee
         // crescent as this game's swipe; anything else keeps the engine's look.
         public GameObject CreateShot(StaticVoidShotState row) =>
             row.kind == PrototypeNightMendShot.Kind ? PrototypeNightMendShot.Create() :
+            row.kind == PrototypeNightHalo.Kind ? PrototypeNightHalo.Create() :
             row.kind == PrototypeNightArcaneShot.Kind ? PrototypeNightArcaneShot.Create() :
             row.kind == PrototypeNightSigil.Kind ? PrototypeNightSigil.Create() : CreateCrescent(row);
 

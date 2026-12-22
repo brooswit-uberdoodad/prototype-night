@@ -115,8 +115,8 @@ assert.match(feel, /float visualAge = t.launched \? now - t.smearShownAt : 0;/)
 // from its own row where the server has it, and the only swipe: nothing is
 // drawn from the swing row.
 assert.match(feel, /StaticVoidShots\.CreateShotFor = feel\.CreateShot;/, 'the game draws its own shots')
-assert.match(feel, /CreateShot\(StaticVoidShotState row\) =>\s*row\.kind == PrototypeNightMendShot\.Kind \? PrototypeNightMendShot\.Create\(\) :\s*row\.kind == PrototypeNightArcaneShot\.Kind \? PrototypeNightArcaneShot\.Create\(\) :\s*row\.kind == PrototypeNightSigil\.Kind \? PrototypeNightSigil\.Create\(\) : CreateCrescent\(row\);/,
-  "a shot that mends, a wand's bolt and the sigil it leaves draw as their own, by their kind and not by who sent them, and the crescent as the swipe")
+assert.match(feel, /CreateShot\(StaticVoidShotState row\) =>\s*row\.kind == PrototypeNightMendShot\.Kind \? PrototypeNightMendShot\.Create\(\) :\s*row\.kind == PrototypeNightHalo\.Kind \? PrototypeNightHalo\.Create\(\) :\s*row\.kind == PrototypeNightArcaneShot\.Kind \? PrototypeNightArcaneShot\.Create\(\) :\s*row\.kind == PrototypeNightSigil\.Kind \? PrototypeNightSigil\.Create\(\) : CreateCrescent\(row\);/,
+  "a shot that mends and the halo it leaves, a wand's bolt and the sigil it leaves draw as their own, by their kind and not by who sent them, and the crescent as the swipe")
 assert.match(feel, /row\.kind != StaticVoidCrescentView\.Kind/, 'only melee crescents draw as the swipe')
 assert(!/DrawTrail/.test(feel), 'a second swipe is still drawn from the swing row')
 assert.match(feel, /float radius = new Vector2\(offset\.x, offset\.z\)\.magnitude;/, 'the swipe sits where the crescent has flown')
@@ -164,6 +164,13 @@ assert.match(mendShot, /const string Kind = "mend";/)
 assert(!/\bowner\b|\bsession\b/.test(mendShot.replace(/\/\/.*$/gm, '')), 'a mending shot looks different by who sent it')
 assert.match(mendShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the light needs the unlit see-through material')
 assert(!/staff|wand|sling/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff, a wand or a sling has no string and no nocked arrow')
+
+// And the halo it leaves by whom it mends: as wide as it shelters.
+const halo = read('Assets/Scripts/PrototypeNightHalo.cs'), wards = rules.match(/^ {2}staff: .*wards:\{(.*?)\}/m)[1]
+assert.equal(halo.match(/const string Kind = "(\w+)";/)[1], wards.match(/kind:'(\w+)'/)[1], "the client draws the staff's halo by another kind")
+assert.equal(Number(halo.match(/Radius = ([\d.]+)f/)[1]), Number(wards.match(/radius:([\d.]+)/)[1]), 'the halo shows another width than it shelters')
+assert(!/\bowner\b|\bsession\b/.test(halo.replace(/\/\/.*$/gm, '')), 'a halo looks different by who left it')
+assert.match(halo, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the halo needs the unlit see-through material')
 
 // The sigil wand the same (tools/controls/arcane-check.sh checks the shape):
 // its kind and how far its burst shows are the server's.
