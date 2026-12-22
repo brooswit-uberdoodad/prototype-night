@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "coast-to-summit",
-  "version": 1,
+  "version": 2,
   "title": "Prototype Night: from the beach to the snow",
   "goals": [
     {
@@ -94,6 +94,12 @@
       "title": "Look back from the snow",
       "kind": "observation",
       "prompt": "Turn round. Can you see the coast you came from, and other peaks or islands across the water? Does anything pop, crack or flicker as you turn and walk?"
+    },
+    {
+      "id": "far-buildings",
+      "title": "See the tower and the towns from far away",
+      "kind": "observation",
+      "prompt": "Walk 80 cells or so from the start to open or high ground and look back at the tower, then along the compass to a town. A new town is small at first and grows in the view too. Can you tell a tower, a hall and a wall by their shape, do they stand on the ground, and as you walk up does the real building take over in the same place, with no gap, no double and no stutter?"
     },
     {
       "id": "same-land",
