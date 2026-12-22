@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 11,
+  "version": 12,
   "title": "Prototype Night: jump, crouch, sprint, wallrun, walljump, mantle, climbing, ledges and the attack input",
   "goals": [
     {
@@ -20,7 +20,19 @@
       "id": "sprint",
       "title": "Hold Shift to sprint",
       "kind": "observation",
-      "prompt": "Hold Shift while you move: you go half as fast again. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump and into a wall, then with C held (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back? Is the speed right?"
+      "prompt": "Hold Shift while you move: you go half as fast again at once, and faster the longer you keep going. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump and into a wall, then with C held (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back?"
+    },
+    {
+      "id": "sprint-build-up",
+      "title": "A sprint builds up speed over four seconds",
+      "kind": "observation",
+      "prompt": "On open ground, hold Shift and W and keep the mouse still: you start at one and a half times your walk and reach three times after four seconds. Let go for a moment and hold again: it starts over. Run at full speed into a wall, a doorway, stairs, another player and off a roof: each holds you or carries you as it does at a walk. Are four seconds and the top speed too much, too little or right?"
+    },
+    {
+      "id": "sprint-turn",
+      "title": "Turning takes speed off a sprint",
+      "kind": "observation",
+      "prompt": "Sprint straight until you are at full speed, then steer a little with the mouse, a lot, and round a corner. The faster you turn, the more speed you lose, down to slower than a walk, and it builds up again once you go straight. Standing still and looking around costs nothing. This is the first strength to try and even a small turn costs much of it. Does it feel right, or should a gentle curve keep more of your speed?"
     },
     {
       "id": "sprint-no-attack",

@@ -1,8 +1,10 @@
 // node server/sprint.test.cjs ENGINE_CHECKOUT
 // The pinned engine's real reducers over in-memory tables (its
 // network/world/test-module.cjs), with this game's rules, world pack and tile
-// catalog, for the sprint John asked for (sprint in rules.ts): holding it goes
-// that fast and letting go walks at once; while it lasts and until its recovery
+// catalog, for the sprint John asked for (sprint and skills in rules.ts): held,
+// it builds up from 1.5 to 3 times the walking speed in 4 seconds, a turn takes
+// speed off as his formula has it, and letting go walks at once and starts the
+// next one over. No NPC has any of a player's skills. While it lasts and until its recovery
 // is over a sword, a bow, a kick and a raised shield are refused and none of
 // them starts later; then each works again, as the weapon always did. The
 // engine's own sprint.test.cjs covers NPCs, stairs, climbing and reconnecting.
@@ -29,8 +31,16 @@ assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileNam
 program.emit()
 
 const {api, client, timer, db, rules, walk} = require(path.join(world, 'test-module.cjs'))(out)
-const {speed, recoveryMicros} = rules.sprint
-assert.deepEqual([...api.sprintRulesView({db})].map(r => [r.speed, r.recovery]), [[speed, recoveryMicros]], 'every client is told both numbers')
+const {turnRate, recoveryMicros} = rules.sprint, {STEP, TICK_SECONDS, SPRINT} = walk
+const START = 1.5, TOP = 3, SECONDS = 4
+assert.deepEqual([...api.sprintRulesView({db})].map(r => [r.speed, r.recovery]), [[START * walk.SPEED, recoveryMicros]], 'every client is told where it starts and the recovery')
+assert.deepEqual([...api.sprintSkillsView({db})].map(({sprint, acceleration, juke, turnRate}) => ({sprint, acceleration, juke, turnRate})),
+  [{sprint:rules.skills.sprint, acceleration:0, juke:0, turnRate}], 'and a player\'s skills and what a turn costs')
+
+// The players' skills are theirs alone: nobody in the world pack has any.
+const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const units = pack.towns.towns.flatMap(t => [...t.units, ...t.called ?? []])
+assert(units.length && units.every(u => !u.skills), 'no NPC has skills')
 
 const p = client({name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }})
 const me = () => db.player.identity.find(p.sender), attack = () => db.attack.key.find('player:c0ffeeA')
@@ -80,8 +90,39 @@ api.setDrawn(p, {drawn:true})
 
 const walked = step(0), ran = step(walk.SPRINT)
 assert(near(walked, walk.STEP), 'walking is as fast as ever: ' + walked)
-assert(near(ran, speed * walk.TICK_SECONDS), 'sprinting goes the rules\' speed: ' + ran)
+assert(near(ran, START * STEP), 'a sprint starts at half as fast again: ' + ran)
 assert(near(step(0), walk.STEP), 'letting go walks from the next tick')
+
+// Straight on, or turned by so many degrees, from the same open spot each tick.
+const home = {...where()}
+let way = 0
+function pace(degrees = 0, act = SPRINT) {
+  way += degrees
+  later(walk.TICK_MICROS)
+  db.motion.identity.update({...where(), x:home.x, z:home.z})
+  const from = where(), a = way * Math.PI / 180
+  api.stepIntent(p, {sequence:++sequence, mx:Math.round(1000 * Math.cos(a)), mz:Math.round(1000 * Math.sin(a)), act})
+  return Math.hypot(where().x - from.x, where().z - from.z) / STEP
+}
+const about = (a, b) => Math.abs(a - b) < .02
+const ticks = Math.round(SECONDS / TICK_SECONDS)
+const full = () => { let last; for (let i = 0; i <= ticks; i++) last = pace(); return last }
+assert(about(pace(), START), 'it starts at 1.5')
+for (let i = 1; i <= ticks; i++) { const now = pace(), want = START + (TOP - START) * i / ticks; assert(about(now, want), `tick ${i}: ${now}, not ${want}`) }
+assert(about(pace(), TOP), 'and stays at 3 times the walk')
+const gain = (TOP - START) / ticks, cost = degrees => degrees / (turnRate * TICK_SECONDS)
+// Input comes in thousandths, so a degree is asked for as a hair less.
+const degree = Math.atan2(17, 1000) * 180 / Math.PI, slowed = pace(1)
+assert(about(slowed, TOP + gain - cost(degree)), `a degree in a tick costs ${cost(1).toFixed(2)}: ${slowed}`)
+assert(about(pace(), slowed + gain), 'and it builds up again')
+full()
+assert(about(pace(90), .5), 'a sharp turn takes it to half a walk and no lower')
+assert(about(pace(180), .5), 'and so does the next')
+full()
+assert(about(pace(0, 0), 1), 'letting go walks')
+assert(about(pace(), START), 'and the next sprint starts over')
+pace(0, 0)
+db.motion.identity.update({...where(), x:home.x, z:home.z})
 
 for (const weapon of ['sword', 'bow', 'kick']) {
   // The last weapon's arrow comes down first.
@@ -128,4 +169,4 @@ for (const weapon of ['sword', 'bow', 'kick']) {
   }
 }
 
-console.log(`PASS sprint: ${speed} cells a second against ${walk.SPEED} walking; sword, bow, kick and shield refused during it and for ${Number(recoveryMicros) / 1e6} s after, none starting later, each working once it is over; a wind-up is dropped and the shield lowered as it starts`)
+console.log(`PASS sprint: ${START * walk.SPEED} cells a second building up to ${TOP * walk.SPEED} in ${SECONDS} s against ${walk.SPEED} walking, a degree a tick costing ${cost(1).toFixed(2)} of a walk and never under half of one; sword, bow, kick and shield refused during it and for ${Number(recoveryMicros) / 1e6} s after, none starting later, each working once it is over; a wind-up is dropped and the shield lowered as it starts`)
