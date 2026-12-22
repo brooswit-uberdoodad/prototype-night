@@ -1,6 +1,14 @@
 {
  "format": 1,
  "seeds": [
+  21,
+  4242,
+  1337,
+  2718,
+  31415,
+  8086
+ ],
+ "formerSeeds": [
   1337,
   2718,
   31415,
@@ -8,7 +16,19 @@
  ],
  "terrain": {
   "amplitude": 5,
-  "scale": 22
+  "scale": 22,
+  "profile": {
+   "name": "coast-to-summit",
+   "version": 1,
+   "seeds": [
+    21,
+    4242
+   ],
+   "view": {
+    "default": 512,
+    "max": 768
+   }
+  }
  },
  "spawn": {
   "clear": 4
@@ -699,6 +719,11 @@
    "root": true,
    "radius": 1,
    "minHeight": -0.5,
+   "biomes": [
+    "grass",
+    "forest",
+    "hills"
+   ],
    "object": 20
   },
   {
@@ -707,6 +732,11 @@
    "root": true,
    "radius": 1,
    "maxSlope": 0.35,
+   "biomes": [
+    "grass",
+    "forest",
+    "hills"
+   ],
    "object": 21
   },
   {

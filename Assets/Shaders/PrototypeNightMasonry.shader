@@ -17,6 +17,7 @@ Shader "Prototype Night/Masonry"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "Packages/com.brooswit.staticvoid/Runtime/StaticVoidLand.cginc"
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; fixed4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; fixed4 color : COLOR; };
             float4 _Fog;
@@ -60,7 +61,8 @@ Shader "Prototype Night/Masonry"
                 float3 grout = i.color.rgb * float3(.47,.52,.62) * lit;
                 float3 finalColor = lerp(stone, lerp(grout,stone,edge), nearEnough);
                 float distanceToEye = distance(i.world,_WorldSpaceCameraPos);
-                return fixed4(lerp(finalColor,_Fog.rgb,saturate(distanceToEye/_FogEnd)*.65),1);
+                float haze = _StaticVoidView > 0 ? StaticVoidHaze(i.world) : saturate(distanceToEye/_FogEnd)*.65;
+                return fixed4(lerp(finalColor,_Fog.rgb,haze),1);
             }
             ENDCG
         }

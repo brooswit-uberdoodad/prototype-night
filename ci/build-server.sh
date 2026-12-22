@@ -23,6 +23,8 @@ catalog=$game/$(node -p 'require(process.argv[1]).tiles' "$lockfile")
 # The engine's own generation checks, run on this game's world pack and catalog.
 NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/generation.test.cjs" --world "$world" --catalog "$catalog"
 NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/spawns.test.cjs" --world "$world" --catalog "$catalog" --rules "$rules"
+# Rooms in use when the coast worlds joined the seed list: they stay on their own ground, places and items kept.
+NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/upgrade.test.cjs" --world "$world" --catalog "$catalog" --rules "$rules"
 # The engine's reducers with these rules: a resumed old loadout fights with nothing.
 node "$game/server/legacy-resume.test.cjs" "$work/engine"
 # The engine's sweep, Bash and reaction odds with these rules and items.
@@ -35,6 +37,8 @@ node "$game/server/climb.test.cjs" "$work/engine"
 node "$game/server/camps.test.cjs" "$work/engine"
 # What their members carry: real items, dropped once by the fallen, taken up by whoever finds something better.
 node "$game/server/gear.test.cjs" "$work/engine"
+# The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
+node "$game/server/landscape.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
 STATIC_VOID_RULES="$rules" STATIC_VOID_WORLD="$world" STATIC_VOID_CATALOG="$catalog" bash "$work/engine/network/world/build.sh" "$work/world"
 rm -rf "$out"; mkdir -p "$out"

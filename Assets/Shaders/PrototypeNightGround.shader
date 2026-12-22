@@ -2,6 +2,8 @@
 // low sun (so slopes and hills show), faint cell lines near the player (so
 // distance and steps read), and a fade into the scene's background colour with distance (so
 // near and far separate). It needs no scene lights and draws nothing else.
+// Where the engine draws distant land the fade follows its view distance, so
+// this ground meets PrototypeNightDistant.mat, the same light and colours.
 Shader "Prototype Night/Ground"
 {
     Properties
@@ -23,6 +25,7 @@ Shader "Prototype Night/Ground"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
+            #include "Packages/com.brooswit.staticvoid/Runtime/StaticVoidLand.cginc"
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; fixed4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; fixed4 color : COLOR; };
@@ -48,7 +51,7 @@ Shader "Prototype Night/Ground"
                 float gridLine = 1 - saturate(min(cell.x, cell.y));
                 float dist = distance(i.world, _WorldSpaceCameraPos);
                 c *= 1 - _Grid * gridLine * saturate(1 - dist / _GridFade);
-                c = lerp(c, _Fog.rgb, saturate(dist / _FogEnd) * 0.75);
+                c = lerp(c, _Fog.rgb, _StaticVoidView > 0 ? StaticVoidHaze(i.world) : saturate(dist / _FogEnd) * 0.75);
                 return fixed4(c, 1);
             }
             ENDCG
