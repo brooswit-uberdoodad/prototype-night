@@ -14,7 +14,7 @@ PACK=json.loads((RES/'PrototypeNightCharacters.json').read_text())
 PROPS=json.loads((RES/'PrototypeNightPropArt.json').read_text())['props']
 FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 BOLD='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-image=Image.new('RGB',(1440,1890),'#161923')
+image=Image.new('RGB',(1440,2079),'#161923')
 draw=ImageDraw.Draw(image)
 
 def font(n,b=False): return ImageFont.truetype(BOLD if b else FONT,n)
@@ -125,5 +125,5 @@ label(43,1038,'02   •   WORLD PIECES',18,'#c3a274',True)
 for i,p in enumerate(PROPS):
     x=42+i%4*347; y=1076+i//4*189
     card(x,y,313,175,p['name'].capitalize(),prop_faces(p))
-label(42,1852,'Rendered directly from game voxel and prop data. Offline asset proof, not a gameplay screenshot.',15,'#a1b6b1')
+label(42,2041,'Rendered directly from game voxel and prop data. Offline asset proof, not a gameplay screenshot.',15,'#a1b6b1')
 image.save(opt.out)

@@ -881,6 +881,198 @@
      "z": 3
     }
    ]
+  },
+  {
+   "id": 13,
+   "name": "ember-tent",
+   "radius": 1,
+   "object": 206
+  },
+  {
+   "id": 14,
+   "name": "ember-banner",
+   "radius": 0,
+   "object": 207
+  },
+  {
+   "id": 15,
+   "name": "tide-tent",
+   "radius": 1,
+   "object": 208
+  },
+  {
+   "id": 16,
+   "name": "tide-banner",
+   "radius": 0,
+   "object": 209
+  },
+  {
+   "id": 31,
+   "name": "ember-camp",
+   "root": true,
+   "radius": 5,
+   "landmark": {
+    "min": 14,
+    "max": 18
+   },
+   "flatten": true,
+   "object": 205,
+   "children": [
+    {
+     "structure": "ember-tent",
+     "x": -3,
+     "z": 0,
+     "turns": 1
+    },
+    {
+     "structure": "ember-tent",
+     "x": 3,
+     "z": 0,
+     "turns": 1
+    },
+    {
+     "structure": "ember-tent",
+     "x": 0,
+     "z": 3
+    },
+    {
+     "structure": "ember-banner",
+     "x": -3,
+     "z": -3
+    },
+    {
+     "structure": "ember-banner",
+     "x": 3,
+     "z": -3
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "name": "tide-camp",
+   "root": true,
+   "radius": 5,
+   "landmark": {
+    "min": 14,
+    "max": 18
+   },
+   "flatten": true,
+   "object": 205,
+   "children": [
+    {
+     "structure": "tide-tent",
+     "x": -3,
+     "z": 0,
+     "turns": 1
+    },
+    {
+     "structure": "tide-tent",
+     "x": 3,
+     "z": 0,
+     "turns": 1
+    },
+    {
+     "structure": "tide-tent",
+     "x": 0,
+     "z": 3
+    },
+    {
+     "structure": "tide-banner",
+     "x": -3,
+     "z": -3
+    },
+    {
+     "structure": "tide-banner",
+     "x": 3,
+     "z": -3
+    }
+   ]
+  }
+ ],
+ "camps": [
+  {
+   "name": "ember",
+   "structure": "ember-camp",
+   "enemies": [
+    "tide"
+   ],
+   "muster": [
+    {
+     "x": -1,
+     "z": -2
+    },
+    {
+     "x": 0,
+     "z": -2
+    },
+    {
+     "x": 1,
+     "z": -2
+    }
+   ],
+   "wave": [
+    {
+     "creature": "ember-fighter",
+     "equipment": "sword",
+     "count": 2,
+     "health": 3,
+     "pace": 0.5,
+     "rest": 1.2
+    },
+    {
+     "creature": "ember-archer",
+     "equipment": "bow",
+     "count": 1,
+     "health": 2,
+     "pace": 0.5,
+     "rest": 1.2
+    }
+   ],
+   "first": 4,
+   "every": 25,
+   "cap": 6
+  },
+  {
+   "name": "tide",
+   "structure": "tide-camp",
+   "enemies": [
+    "ember"
+   ],
+   "muster": [
+    {
+     "x": -1,
+     "z": -2
+    },
+    {
+     "x": 0,
+     "z": -2
+    },
+    {
+     "x": 1,
+     "z": -2
+    }
+   ],
+   "wave": [
+    {
+     "creature": "tide-fighter",
+     "equipment": "sword",
+     "count": 2,
+     "health": 3,
+     "pace": 0.5,
+     "rest": 1.2
+    },
+    {
+     "creature": "tide-archer",
+     "equipment": "bow",
+     "count": 1,
+     "health": 2,
+     "pace": 0.5,
+     "rest": 1.2
+    }
+   ],
+   "first": 4,
+   "every": 25,
+   "cap": 6
   }
  ]
 }

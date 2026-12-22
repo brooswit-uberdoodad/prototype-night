@@ -97,6 +97,18 @@ const worldPack = JSON.parse(readFileSync(new URL('../../server/world.json', imp
 assert(kinds.has('npc'), 'default npc kind')
 for (const [list, spawns] of Object.entries(worldPack.spawnLists ?? {}))
   for (const entry of spawns.entries ?? []) assert(kinds.has(`npc:${entry.creature}`), `spawn list ${list} creature ${entry.creature} has no npc kind`)
+// Rival camps: every member a wave sends out has a kind, dressed so that no two
+// camps share a coat, and holds the weapon the server fights with.
+const coats = new Map()
+for (const camp of worldPack.camps ?? []) for (const unit of camp.wave) {
+  const kind = kinds.get(`npc:${unit.creature}`)
+  assert(kind, `camp ${camp.name} sends out ${unit.creature}, which has no npc kind`)
+  assert.equal(kind.mainHand, unit.equipment, `${unit.creature} shows the weapon it fights with`)
+  const coat = kind.worn.flatMap(id => items.get(id).parts).find(p => p.part === 'torso')?.model
+  assert(coat, `${unit.creature} wears no coat of its camp's`)
+  assert((coats.get(coat) ?? camp.name) === camp.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
+  coats.set(coat, camp.name)
+}
 for (const k of kinds.values()) if (k.kind.startsWith('npc')) assert(k.rig !== 'viewmodel', `${k.kind} uses the first-person rig`)
 
 // One base rig: every character in the world (not the first-person arms)
