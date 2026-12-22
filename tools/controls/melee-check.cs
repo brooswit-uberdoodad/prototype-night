@@ -197,6 +197,18 @@ static class MeleeCheck
         var committed = held2.Frame(.75f, false, false, true, true, true, "sword", 2, "release");
         Expect(committed != P, "held: letting go as the repeat's wind-up shows sends no further press");
 
+        // A sprint: one cancel, no press while it lasts, then a press at once if
+        // the button never came up. That press is a repeat: let go before it
+        // winds up (the weapon may still be recovering) and it is dropped.
+        var spent = new PrototypeNightMeleeInput();
+        const StaticVoidMeleeHold.Act C = StaticVoidMeleeHold.Act.Cancel, None = StaticVoidMeleeHold.Act.None;
+        spent.Frame(10f, true, true, true, true, true, "sword", 1, "strike");
+        Expect(spent.Frame(10.1f, false, true, true, true, true, "sword", 1, "strike", true) == C, "a sprint: drops what was waiting");
+        Expect(spent.Frame(10.2f, false, true, true, true, true, "sword", 1, "strike", true) == None, "a sprint: asks once");
+        Expect(spent.Frame(10.3f, false, true, true, true, true, "sword", 1, "strike") == P, "after a sprint, still held: presses at once");
+        Expect(spent.Frame(10.31f, false, true, true, true, true, "sword", 1, "strike") == None, "after a sprint, still held: one press");
+        Expect(spent.Frame(10.32f, false, false, true, true, true, "sword", 1, "strike") == C, "after a sprint, let go before it winds up: dropped");
+
         if (failures > 0) return 1;
         Console.WriteLine("PASS melee input: tap once, held repeat 0.55 s apart with no backlog, alternating cuts while strafing, release stops in a recovery, " +
             "completes mid wind-up, recapture never attacks, letting go on the strike frame starts nothing, focus loss drops a waiting tap (shown or still in flight), weapon change, bows and going down end the loop");
