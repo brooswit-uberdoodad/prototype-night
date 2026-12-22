@@ -22,6 +22,16 @@ A small game that exercises the [Static Void](https://github.com/brooswit-uberdo
 - Edit `tools/art/build-props.py` for the 18 landmark models, then run it to regenerate `PrototypeNightPropArt.json`. These boxes are client visuals; `PrototypeNightTiles.json` still owns collision geometry and generation. The tower stone uses the separate masonry material, and the towns' blocks a copy of it that also draws boards and plaster (`_ByColour`).
 - Both generators support `--check`. Run `node tools/characters/check.mjs` for rig/item references and `python3 tools/art/render-sheet.py art.png` for an offline visual proof (Pillow required).
 
+## The playtest room on staging
+
+Staging has a third room for checks, beside alpha and beta in the same build and on the same server. Open the staging page, follow its **Offline** link (not Host), and add `?online=playtest` to that address: `https://prototype-night-staging.brooswit.nexus/versions/COMMIT/game/index.html?online=playtest`. Everybody uses that one address.
+
+- The first to come makes the room and everyone after joins it, up to four. Opening it never resets it. It starts on the coast world.
+- Each tab is its own player, with its own gear and saved place, apart from the ones you play the game with. A second player opens the address in a new tab or window; a duplicated tab would copy the first one's player. Closing the tab gives up that player.
+- Ten minutes after the last player left, the room deletes its own rows and nothing else. Whoever opens it next gets a new one.
+- Alpha and beta can't be reached from it or changed by it. It does share the server's processor time with them.
+- Only staging's pages open it (`playtest` in `Assets/Resources/PrototypeNightRoutes.json`, checked by `ci/browser-routes.mjs`). `node server/playtest.test.cjs ENGINE_CHECKOUT` checks the room with this game's data.
+
 ## Playing
 
 The in-game guide shows the next action (capture the mouse, pick up and equip gear, or attack). Press **H** for the control reference or **G** for the current playtest checklist. The guide follows your equipment key bindings and stays out of the equipment and goals panels.
