@@ -140,7 +140,7 @@ for (const town of worldPack.towns.towns) for (const unit of town.units) {
   }
   assert.deepEqual(Object.values(unit.gear[0]).sort(), [...kind.worn, kind.mainHand].sort(), `${unit.creature}'s first set is how its kind looks`)
 }
-// Those a town's casters call up have a body of their own and nothing on it or in
+// Those a town's casters call up and its healers raise have a body of their own and nothing on it or in
 // its hands: what the server gives them to fight with is their fists.
 const summoned = new Set()
 for (const town of worldPack.towns.towns) for (const unit of town.called ?? []) {
@@ -152,7 +152,7 @@ for (const town of worldPack.towns.towns) for (const unit of town.called ?? []) 
     summoned.add(p.model)
   }
 }
-assert.equal(summoned.size, 28, 'each town calls a creature with a body of its own')
+assert.equal(summoned.size, 56, 'each town calls one creature and raises another, each with a body of its own')
 for (const k of kinds.values()) if (k.kind.startsWith('npc')) assert(k.rig !== 'viewmodel', `${k.kind} uses the first-person rig`)
 
 // One base rig: every character in the world (not the first-person arms)

@@ -170,7 +170,7 @@ function books() {
   }
   for (const t of db.training.iter()) {
     const study = /^(study|known):/.test(t.unit), row = t.key + (study ? '' : t.until)
-    if (t.unit.startsWith('called:') || trained.has(row)) continue // whoever is called costs nothing
+    if (/^(called|fell):/.test(t.unit) || trained.has(row)) continue // whoever is called costs nothing, nor does where somebody fell
     trained.add(row)
     const name = t.town.split('/')[1], d = def.towns.find(d => d.name === name), {cost} = study ? d.studies.find(o => o.name === t.unit.slice(6)) : d.units.find(u => u.creature === t.unit)
     spent[name].gold += cost.gold ?? 0; spent[name].wood += cost.wood ?? 0; if (!study) spent[name].people++
@@ -328,12 +328,14 @@ function trades() {
     const calls = () => {
       const rows = [...db.training.iter()].filter(r => r.unit.startsWith('called:')), by = rows.map(r => r.unit); assert.equal(new Set(by).size, by.length, 'one each')
       for (const r of rows) { const [, name, , n] = r.key.split('/'), key = `${room}/town:${name}#${n}`, it = body(key), at = body(r.unit.slice(7))
-        if (!spire.called.has(key)) { spire.called.set(key, {name, until:r.until, struck:false}); assert(!it || !at || Math.hypot(it.x - at.x, it.z - at.z) < 7, 'beside who called them') } }
+        if (!spire.called.has(key)) {
+          const raised = db.folk.key.find(key)?.unit === name + '-raised'; spire.called.set(key, {name, raised, until:r.until, struck:false})
+          assert(!it || !at || Math.hypot(it.x - at.x, it.z - at.z) < (raised ? 12 : 7), raised ? 'near the healer who raised them' : 'beside who called them') } }
       for (const s of db.shotBy.iter()) { const c = spire.called.get(s.who.slice(4)); if (c) c.struck = true }
       for (const [key, c] of spire.called) assert(clock <= c.until + 100_000n || !body(key), 'gone when their time is up')
     }
     const hit = p => p.hits > 0 // with nobody near, folk take a whole second's steps at once (3.2 cells); y is 0 on open country
-    for (let s = 0; s < 420 && !(spire.hurt && gone && [...spire.called.values()].some(c => c.struck)); s++) run(1, () => {
+    for (let s = 0; s < 420 && !(spire.hurt && gone && [...spire.called.values()].some(c => c.struck && !c.raised) && [...spire.called.values()].some(c => c.raised)); s++) run(1, () => {
       trades(); calls(); const at = body(caster.key)
       if (at && db.npc.key.find(caster.key)?.health) { const far = Math.hypot(at.x - last.x, at.z - last.z); assert(far < 3.5 && (!at.y || !last.y || Math.abs(at.y - last.y) < 1.2), `it goes on foot: ${far} cells at once`); last = {...at}; if (at.y < base + 1) gone = true }
       for (const p of db.projectile.iter()) if (p.kind === 'sigil') { spire.sigils.add(p.id); assert(!p.vx && !p.vy && !p.vz && spire.shots.size, 'left by a bolt, and stays') } else if (p.kind === 'arcane') {
@@ -342,7 +344,7 @@ function trades() {
       }
     })
     assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt somebody of Tidewatch: ' + spire.shots.size + ' shots'); assert(spire.sigils.size && spire.sigils.size <= spire.shots.size, 'and they leave a sigil where they land')
-    assert([...spire.called.values()].some(c => c.struck), 'and somebody they called up struck at them: ' + spire.called.size + ' called') }
+    assert([...spire.called.values()].some(c => c.struck && !c.raised), 'and somebody they called up struck at them: ' + spire.called.size + ' called'); assert([...spire.called.values()].some(c => c.raised), 'and a healer raised somebody who fell') }
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
     .find(g => blocksOf(gate.key).some(q => Math.abs(q.x - (g.in.x + g.out.x) / 2) < 8 && Math.abs(q.z - (g.in.z + g.out.z) / 2) < 8))
@@ -388,7 +390,7 @@ function trades() {
   const bolt = [...spire.shots.values()].find(p => p.ember); assert.equal(bolt.kind, 'arcane')
   same('staff', [...mended.shots.values()][0]); same('wand', bolt)
   notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind (${mended.halos.size} halos left), and a player's staff sends the same one`)
-  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${spire.called.size} were called up, and ${spire.hurt} of the town's bolts hurt Tidewatch's people on a raid (${spire.shots.size} sent, ${spire.sigils.size} sigils left), and a player's wand sends the same one`)
+  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${[...spire.called.values()].filter(c => !c.raised).length} were called up, ${[...spire.called.values()].filter(c => c.raised).length} raised where somebody fell, and ${spire.hurt} of the town's bolts hurt Tidewatch's people on a raid (${spire.shots.size} sent, ${spire.sigils.size} sigils left), and a player's wand sends the same one`)
   notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
 }
 
@@ -409,7 +411,9 @@ let veteran
   { const at = f => db.npcBody.key.find(f.key), site = sites[1].site
     const home = f => { const b = at(f); return b.y > site.base + 1 || sites[1].plan.gates.some(g => Math.hypot(b.x - site.x - g.in.x, b.z - site.z - g.in.z) < 12) }
     let still = 0, s = 0
-    for (; s < 180 && still < 5; s++) { const was = cast.map(at); run(1); still = cast.every((f, i) => home(f) && Math.hypot(at(f).x - was[i].x, at(f).z - was[i].z) < .1) ? still + 1 : 0 }
+    // What a fight left on their way is not for them yet, or one would come home with better than it is about to be offered.
+    const clear = () => { for (const i of [...db.item.iter()]) if (!i.owner && i.roomId === room && cast.some(f => Math.hypot(i.x - at(f).x, i.z - at(f).z) < 30)) db.item.id.update({...i, x:sites[0].site.x, z:sites[0].site.z}) }
+    for (; s < 180 && still < 5; s++) { const was = cast.map(at); clear(); run(1); still = cast.every((f, i) => home(f) && Math.hypot(at(f).x - was[i].x, at(f).z - was[i].z) < .1) ? still + 1 : 0 }
     assert(still === 5, 'both are home: ' + cast.map(f => [at(f).x - site.x, at(f).z - site.z].map(Math.round)).join(' and '))
     notes.push(`the two of Tide who trade up were home after ${s} s`) }
   // One player comes by to watch; the other stays far off.

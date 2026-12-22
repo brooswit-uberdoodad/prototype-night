@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 8,
+  "version": 9,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -175,6 +175,12 @@
       "title": "See a caster call up a creature",
       "kind": "observation",
       "prompt": "When a Cinderweaver or Brineweaver has a foe in sight, does a Cinderling or Tidewight rise beside them, fight for them, and go again within half a minute?"
+    },
+    {
+      "id": "raised",
+      "title": "See a healer raise the fallen",
+      "kind": "observation",
+      "prompt": "When somebody has just fallen near a Hearthmender or Tidemender and a foe is close, does a gaunt Charhusk or Saltshade get up right there, fight for the healer's town, and go again within half a minute?"
     },
     {
       "id": "tree",
