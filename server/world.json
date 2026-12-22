@@ -936,6 +936,9 @@
      "N": {"id": 716, "tall": 3},
      "Y": {"id": 717},
      "Z": {"id": 720, "tall": 2},
+     "O": {"id": 722, "tall": 2},
+     "W": {"id": 723},
+     "A": {"id": 724},
      "a": {"id": 703},
      "b": {"id": 703, "y": 1, "under": 700},
      "c": {"id": 703, "y": 2, "under": 700},
@@ -1023,7 +1026,7 @@
      },
      {
       "name": "stores",
-      "group": "room",
+      "group": "hall",
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".S..F.", ".C..F.", ".B..S.", ".SBCS.", "......"],
       "rotate": true,
@@ -1068,6 +1071,30 @@
       "rows": ["......", ".B..R.", ".Y..R.", ".C..Y.", ".CTTR.", "......"],
       "rotate": true,
       "room": "tools"
+     },
+     {
+      "name": "log-stores",
+      "group": "mill",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".O..O.", ".O..C.", ".B..O.", ".OOOO.", "......"],
+      "rotate": true,
+      "room": "stores"
+     },
+     {
+      "name": "saw-floor",
+      "group": "mill",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".W..O.", ".W..F.", ".C..O.", ".TOOT.", "......"],
+      "rotate": true,
+      "room": "saws"
+     },
+     {
+      "name": "forge",
+      "group": "smith",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".B..A.", ".Y..A.", ".Y..R.", ".HHHF.", "......"],
+      "rotate": true,
+      "room": "forge"
      },
      {
       "name": "stair-foot",
@@ -1180,7 +1207,7 @@
     "roof": true,
     "links": ["stairs", "spiral"],
     "levels": [
-     {"groups": ["room", "stair"], "frame": "house", "rooms": ["council", "stores"]},
+     {"groups": ["room", "stair", "hall"], "frame": "house", "rooms": ["council", "stores"]},
      {"groups": ["room", "stair"], "frame": "house", "rooms": ["chamber", "council"]}
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
@@ -1193,6 +1220,26 @@
     "roof": true,
     "links": ["stairs", "spiral"],
     "levels": [{"groups": ["room", "stair"], "frame": "house", "rooms": ["armory"]}, {"groups": ["room", "stair"], "frame": "house", "rooms": ["bunks"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "mill": {
+    "tileset": "town",
+    "width": 3,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room", "mill"], "frame": "house", "rooms": ["stores", "saws"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "smith": {
+    "tileset": "town",
+    "width": 3,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room", "smith"], "frame": "house", "rooms": ["forge", "armory"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "farm": {
@@ -1280,7 +1327,10 @@
    "717": {"wood": 1, "hits": 3},
    "718": {"wood": 1, "hits": 3},
    "719": {"gold": 1, "hits": 5},
-   "720": {"wood": 1, "hits": 3}
+   "720": {"wood": 1, "hits": 3},
+   "722": {"wood": 1, "hits": 3},
+   "723": {"wood": 1, "hits": 3},
+   "724": {"gold": 1, "hits": 5}
   },
   "size": 20,
   "distance": {"min": 145, "max": 185},
@@ -1289,15 +1339,25 @@
   "buildings": {
    "hall": {"structure": "hall", "label": "Great hall", "food": 12},
    "farm": {"structure": "farm", "label": "Farmstead", "food": 5},
-   "barracks": {"structure": "barracks", "label": "Muster house", "needs": ["farm"]}
+   "barracks": {"structure": "barracks", "label": "Muster house", "needs": ["farm"]},
+   "mill": {"structure": "mill", "label": "Sawmill", "needs": ["farm"], "takes": ["wood"]},
+   "smith": {
+    "structure": "smith",
+    "label": "Smithy",
+    "needs": ["mill"],
+    "forges": [
+     {"item": "katana", "cost": {"gold": 60, "wood": 10}, "seconds": 20},
+     {"item": "longbow", "cost": {"gold": 20, "wood": 40}, "seconds": 20}
+    ]
+   }
   },
-  "order": ["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
   "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
-  "wood": {"trees": [20], "stump": 721, "each": 100, "radius": 32},
+  "wood": {"trees": [20], "stump": 721, "each": 150, "radius": 32},
   "gold": {"mine": 22, "each": 1000000},
-  "load": 100,
-  "bite": 20,
+  "load": 150,
+  "bite": 30,
   "workers": 12,
   "raid": {"size": 5, "first": 240, "for": 300},
   "towns": [
@@ -1342,6 +1402,7 @@
       "label": "Flarebow",
       "role": "soldier",
       "at": "barracks",
+      "needs": ["mill"],
       "cost": {"gold": 90, "wood": 20},
       "seconds": 12,
       "equipment": "bow",
@@ -1400,6 +1461,7 @@
       "label": "Gullbow",
       "role": "soldier",
       "at": "barracks",
+      "needs": ["mill"],
       "cost": {"gold": 90, "wood": 20},
       "seconds": 12,
       "equipment": "bow",
