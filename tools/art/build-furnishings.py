@@ -93,6 +93,24 @@ for x,z in [(-30,0),(30,0),(0,-30),(0,30)]:
     else: b(x-6,x+6,0,9,min(z-2,0),max(z+2,0),'bark')
 for x in (-14,0,14):
     b(x-2,x+2,12,53,25,27,'dark'); b(x-2,x+2,10,48,-27,-25,'dark')
+# Log pile: nine sawn logs in three rows, bark sides and pale ends.
+b=model(722)
+for r in range(3):
+    for x in (-21,0,21):
+        y=r*21; n=30-(x//21+r)%2*3
+        b(x-10,x+10,y+3,y+18,-n,n,'bark'); b(x-7,x+7,y,y+21,-n,n,'bark'); b(x-5,x+5,y+5,y+16,-n-2,n+2,'pale')
+# Saw bench: a log on trestles under an upright frame saw.
+b=model(723)
+for z in (-26,18):
+    b(-30,30,28,35,z,z+8,'oak')
+    for x in (-27,20): b(x,x+7,0,28,z+1,z+7,'dark')
+b(-9,9,35,50,-30,30,'bark'); b(-6,6,32,53,-30,30,'bark'); b(-5,5,37,48,-32,32,'pale')
+for x in (-32,26): b(x,x+6,0,64,-5,5,'oak')
+b(-26,26,57,63,-4,4,'oak'); b(-26,26,6,11,-4,4,'oak'); b(-22,22,53,57,-1,1,'steel'); b(-22,-18,11,53,-1,1,'steel'); b(18,22,11,53,-1,1,'steel')
+# Anvil on its stump: horn, heel, waist and a hammer left on the face.
+b=model(724); b(-26,26,0,28,-19,19,'bark'); b(-19,19,0,28,-26,26,'bark'); b(-22,22,0,29,-22,22,'wood'); b(-27,27,10,15,-20,20,'iron'); b(-20,20,10,15,-27,27,'iron')
+b(-16,16,29,35,-12,12,'soot'); b(-10,10,35,45,-7,7,'soot'); b(-20,18,45,57,-11,11,'iron'); b(-32,-20,49,56,-6,6,'iron'); b(18,28,48,56,-9,9,'iron'); b(-19,17,57,59,-10,10,'steel')
+b(-2,13,59,62,-2,2,'pale'); b(-9,-2,59,64,-5,5,'soot')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]

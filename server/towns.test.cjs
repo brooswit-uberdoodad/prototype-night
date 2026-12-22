@@ -13,16 +13,20 @@
 //   3. A player walks from the road into a finished hall, up its stairs to a
 //      room on the second floor and out again, with a player's own input.
 //   4. The gate and the wall by it: through on foot, and up to the wall walk.
-//   5. A town's own soldiers trade up: a fighter and an archer walk to better
+//   5. The sawmill and the smithy: once they stand, workers put their wood down
+//      in the mill, archers can be trained, and the smith makes a piece the town
+//      pays for that one of its own soldiers walks in and takes; a player can
+//      walk round inside both.
+//   6. A town's own soldiers trade up: a fighter and an archer walk to better
 //      gear, take it, fight with it and leave the piece it replaced, once, for a
 //      player to pick up. A second sword like theirs moves nobody.
-//   6. A killing blow turns only that town on only that player, and the fallen
+//   7. A killing blow turns only that town on only that player, and the fallen
 //      leave exactly what they had, once.
-//   7. A room saved when Ember and Tide were camps: on the first look the camps'
+//   8. A room saved when Ember and Tide were camps: on the first look the camps'
 //      members go with the gear they were sent out with and the towns are
 //      founded; what players have or lies on the ground is not touched, then or
 //      on any later look, reconnect or second publish.
-//   8. Part 2 again in the other coast world, Beta, at the same time in a
+//   9. Part 2 again in the other coast world, Beta, at the same time in a
 //      process of its own (node server/towns.test.cjs ENGINE_CHECKOUT beta).
 //      Both towns must have built and trained there as well, and Tidewatch raided;
 //      Emberhold's first raid there comes later than this looks.
@@ -164,23 +168,28 @@ function books() {
   for (const name of NAMES) if (!start[name] && town(name)?.born >= def.start.workers) start[name] = {...town(name)}
 }
 const minutes = 11
-run(minutes * 60, () => {
-  books()
-  if (ticks % 20) return
+/** Everybody new, with what they came with. */
+const meet = () => {
   for (const f of db.folk.iter()) if (!known.has(f.key) && db.npc.key.find(f.key)?.health) {
     known.add(f.key); kitted.add(f.unit)
     assert(unitOf(f).gear.map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
+    if (f.unit.endsWith('-archer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'mill' && w.finished), 'bowyers need the sawmill')
   }
+}
+run(minutes * 60, () => {
+  books()
+  if (ticks % 20) return
+  meet()
   for (const name of NAMES) {
     const mark = (what, yes) => { if (yes) first[name + ' ' + what] ??= Math.round(Number(clock / 1_000_000n) / 60 * 10) / 10 }
     mark('wood', folk(name).some(f => f.wood > 0)); mark('gold', folk(name).some(f => f.gold > 0)); mark('barracks', works(name).some(w => w.name === 'barracks' && w.finished)); mark('raid', town(name)?.raids > 0)
-    for (const role of ['fighter', 'archer']) mark(role, folk(name).some(f => f.unit === name + '-' + role))
+    mark('fighter', folk(name).some(f => f.unit === name + '-fighter'))
   }
   assert.equal(told(a), told(b), 'both players are told the same'); agreed++
 })
 for (const name of NAMES) {
-  for (const what of ['barracks', 'fighter', 'archer', ...beta && name === 'ember' ? [] : ['raid']]) assert(first[name + ' ' + what], `${name}: no ${what} in ${minutes} minutes`)
-  for (const role of ['worker', 'fighter', 'archer']) assert(kitted.has(name + '-' + role))
+  for (const what of ['barracks', 'fighter', ...beta && name === 'ember' ? [] : ['raid']]) assert(first[name + ' ' + what], `${name}: no ${what} in ${minutes} minutes`)
+  for (const role of ['worker', 'fighter']) assert(kitted.has(name + '-' + role))
   assert(spent[name].blocks > 1000 && spent[name].people >= 5, text(spent))
   // Every coin: what came out of the mine less what was paid is what is left.
   assert(first[name + ' wood'] && first[name + ' gold'], name + ' felled and dug'); const t = town(name), s = start[name], hands = folk(name).reduce((n, f) => n + f.gold, 0)
@@ -237,9 +246,37 @@ const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({..
 }
 
 // ---- 4. The gate ----
+// What happens at the mill and the smithy meanwhile, for part 5.
+const trade = {loads:0, made:new Map(), taken:new Set()}, held = key => carried(key).find(i => i.slot === 'kit0.mainHand')
+const roomOf = (w, name) => JSON.parse(db.townPlan.key.find(w.key).spots).find(s => s.name.includes(name))
+let wooden = new Map(), pieces = new Set([...db.item.iter()].map(i => i.id))
+function trades() {
+  const mill = works('ember').find(w => w.name === 'mill' && w.finished), smith = works('ember').find(w => w.name === 'smith' && w.finished), now = new Map()
+  for (const f of db.folk.iter()) {
+    now.set(f.key, f.wood); const at = db.npcBody.key.find(f.key)
+    if (mill && at && !f.wood && wooden.get(f.key) && inside(mill, at) && db.npc.key.find(f.key).health) trade.loads++
+  }
+  wooden = now
+  if (ticks % 20) return
+  meet()
+  for (const i of db.item.iter()) if (!pieces.has(i.id)) {
+    pieces.add(i.id); const at = smith && roomOf(smith, 'forge')
+    if (at && !i.owner && Math.hypot(i.x - at.x, i.z - at.z) < 2) trade.made.set(i.id, i.def)
+  }
+  for (const i of trade.made.keys()) { const who = db.item.id.find(i)?.owner; if (who?.startsWith('npc:' + room + '/town:ember')) trade.taken.add(i) }
+}
 {
-  // Its people finish it: only the gate is looked at, so fast.
-  for (let m = 0; m < 12 && !works('ember').some(w => w.finished && w.name === 'ring'); m++) run(60)
+  // Its people finish it, with all it takes in stock and no war on, so fast. On
+  // the way the sawmill and the smithy go up (part 5 goes in); wood is short from
+  // when the mill stands until the first load is brought to it.
+  // A soldier falls every now and then once it does, so there is food for an archer.
+  for (let m = 0; m < 40 && !(kitted.has('ember-archer') && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
+    const milled = works('ember').some(w => w.name === 'mill' && w.finished), short = milled && !trade.loads
+    const old = milled && !kitted.has('ember-archer') && folk('ember').find(f => f.unit === 'ember-fighter')
+    if (old) db.npc.key.update({...db.npc.key.find(old.key), health:0})
+    for (const n of NAMES) db.town.key.update({...town(n), gold:5000, wood:short ? 0 : 5000, warGold:1000, warWood:1000, raidAt:clock + 3_600_000_000n, raidUntil:0n})
+    run(30, trades)
+  }
   const gate = works('ember').find(w => w.name === 'ring' && w.finished); assert(gate, 'the first gate stands')
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
@@ -253,11 +290,31 @@ const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({..
   notes.push(`through the gate, and up to its wall walk (${top.length} cells) by ${[...new Set(way.map(l => l.move))].join(' and ')}`)
 }
 
-// ---- 5. Trading up ----
+// ---- 5. The sawmill and the smithy ----
+{
+  const forges = def.buildings.smith.forges, mill = works('ember').find(w => w.name === 'mill'), smith = works('ember').find(w => w.name === 'smith')
+  assert(mill?.finished && smith?.finished, 'both stand')
+  assert(trade.loads > 0, 'wood is put down in the mill')
+  assert(kitted.has('ember-archer'), 'archers train once the mill stands')
+  assert(trade.made.size && [...trade.made.values()].every(d => forges.some(p => p.item === d)), 'the smith makes what the data lists: ' + [...trade.made.values()])
+  assert(trade.taken.size, 'and one of its own soldiers comes in and takes it up')
+  const sizes = []
+  for (const [w, names] of [[mill, ['stores', 'saws']], [smith, ['forge', 'armory']]]) {
+    const f = sites[0].plan.works[w.index].front, step = {x:site.x + f.x, z:site.z + f.z, y:base}
+    a = visit(a, step.x, step.z, base); run(0.2, () => {}, false)
+    const s = scene(), open = flood({columns:s.columns, solid:s.solid}, at(a), {inside:(x, z) => Math.abs(x - step.x) < 30 && Math.abs(z - step.z) < 30}).filter(c => inside(w, c) && c.y < base + 1)
+    assert(open.length > 60, `room to fight in the ${w.name}: ${open.length} cells`); sizes.push(open.length)
+    for (const n of names) walkTo(a, roomOf(w, n), `the ${w.name}'s ${n}`)
+    walkTo(a, step, 'out again')
+  }
+  notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; a player walked both (${sizes.join(' and ')} open cells)`)
+}
+
+// ---- 6. Trading up ----
 let veteran
 {
   a = visit(a, 0, 0); b = visit(b, 6, 6)
-  const worth = def => made.rules.items[def].worth ?? 0, held = key => carried(key).find(i => i.slot === 'kit0.mainHand')
+  const worth = def => made.rules.items[def].worth ?? 0
   for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock, gold:5000, wood:5000, warGold:1000, warWood:1000, raidAt:clock + 3_600_000_000n, raidUntil:0n})
   const one = (name, role, def) => folk(name).find(f => f.unit === name + '-' + role && (!def || held(f.key)?.def === def))
   for (let s = 0; s < 240 && !(one('tide', 'fighter', 'sword') && one('tide', 'archer', 'bow') && one('ember', 'fighter')); s++) run(1)
@@ -317,7 +374,7 @@ let veteran
   notes.push("Tide's own fighter and archer walked to a battleaxe and a longbow, left the sword and bow they had, and a player took up the sword")
 }
 
-// ---- 6. A killing blow ----
+// ---- 7. A killing blow ----
 {
   // With the sword it left, on the fighter that has the battle axe now.
   a = visit(a, 0, 0); b = visit(b, 6, 6)
@@ -337,7 +394,7 @@ let veteran
   notes.push(`a killing blow turned only tide on only the killer, and left its ${set.length} things`)
 }
 
-// ---- 7. A room from before ----
+// ---- 8. A room from before ----
 {
   const camp = name => ({name, structure:name + '-camp', enemies:NAMES.filter(n => n !== name), muster:[{x:-1, z:-2}, {x:0, z:-2}, {x:1, z:-2}],
     wave:[{creature:name + '-fighter', equipment:'sword', count:2, health:3, pace:.5, rest:1.2, gear:def.towns.find(t => t.name === name).units[1].gear}], first:1, every:25, cap:6})
@@ -383,7 +440,7 @@ let veteran
 }
 fs.rmSync(made.out, {recursive:true, force:true})
 
-// ---- 8. Beta ----
+// ---- 9. Beta ----
 other.then(({code, said}) => {
   assert.equal(code, 0, 'the towns on Beta'); notes.push('on Beta, ' + said.trim())
   console.log('PASS towns: ' + notes.join('; '))
