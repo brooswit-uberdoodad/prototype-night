@@ -5,14 +5,15 @@
 // ENGINE_CHECKOUT is the engine commit staging/static-void-package.lock.json
 // locks, with network/world/node_modules (ci/engine.sh). The game before is this
 // one's data with the last former order and without the buildings that order
-// lacks; or, with OLD_ENGINE and OLD_GAME, checkouts of the two as they were
-// published, a real update from one to the other.
+// lacks and who is trained in them; or, with OLD_ENGINE and OLD_GAME, checkouts
+// of the two as they were published, a real update from one to the other.
 //   1. Wherever a town of any seed stood in the former order when the game
 //      changed, up to the last piece of its wall, it has room for all that is
-//      new, and what it had stays where it was.
-//   2. A room of the former game, twelve minutes old, with a stump, a tree half
-//      chopped, a block knocked out and people in training, is loaded into this
-//      one. The first looks change nothing in it but the note of which order the
+//      new, and what it had stays where it was. So has one begun under any
+//      earlier order that grew on under the last before this change came.
+//   2. A room of the former game, grown to where the two orders part, with a
+//      stump, a tree half chopped, a block knocked out and people in training,
+//      is loaded into this one. The first looks change nothing in it but the note of which order the
 //      town was begun by. Then it goes on: it mends, trains, and raises the new
 //      buildings on ground where nothing was, and the old blueprints stay.
 'use strict'
@@ -45,13 +46,16 @@ assert(fresh.length, 'this game has buildings the one before had not')
 const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   t.order = t.former.pop()
   for (const n of fresh) delete t.buildings[n]
-  for (const o of t.towns) for (const u of o.units) if (u.needs) u.needs = u.needs.filter(n => had.has(n))
+  for (const o of t.towns) {
+    o.units = o.units.filter(u => had.has(u.at))
+    for (const u of o.units) if (u.needs) u.needs = u.needs.filter(n => had.has(n))
+  }
 })
 assert.deepEqual(old.pack.towns.order, def.former[last], 'the order the game had is written down')
 
 // ---- 1. Room for it ----
 const place = w => ({name:w.name, structure:w.structure, seed:w.seed, tx:w.tx, tz:w.tz, turns:w.turns, cells:w.cells})
-let cuts = 0
+let cuts = 0, twice = 0
 for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf(seed).entries()) {
   const was = old.survey.townsOf(seed)[i].plan.works
   for (let until = 1; until <= was.length; until++, cuts++) {
@@ -59,8 +63,16 @@ for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf
     assert.deepEqual(works.slice(0, until).map(place), was.slice(0, until).map(place), `seed ${seed}: ${today.name} after ${until} works lies as it did`)
     for (const n of fresh) assert(works.slice(until).some(w => w.name === n), `seed ${seed}: ${today.name} after ${until} works has room for its ${n}`)
   }
+  for (let order = 0; order < last; order++) for (let first = 1; first <= def.former[order].length; first += 3) {
+    const grown = old.survey.townSince(seed, old.survey.townsOf(seed)[i], [{order, until:first}]).plan.works
+    for (let until = first + 1; until <= grown.length; until += 4, twice++) {
+      const {works} = next.survey.townSince(seed, today, [{order, until:first}, {order:last, until}]).plan
+      assert.deepEqual(works.slice(0, until).map(place), grown.slice(0, until).map(place), `seed ${seed}: ${today.name}, changed after ${first} works and after ${until}, lies as it did`)
+      for (const n of fresh) assert(works.slice(until).some(w => w.name === n), `seed ${seed}: ${today.name}, changed after ${first} works and after ${until}, has room for its ${n}`)
+    }
+  }
 }
-notes.push(`room for ${fresh.join(' and ')} in ${cuts} of ${cuts} towns stopped anywhere on ${next.pack.seeds.length} seeds`)
+notes.push(`room for ${fresh.join(' and ')} in ${cuts} of ${cuts} towns stopped anywhere on ${next.pack.seeds.length} seeds, and in ${twice} that had been changed once before`)
 
 // ---- 2. A grown room ----
 let clock = 1_000_000n, ticks = 0, dice = 2463534242
@@ -77,6 +89,18 @@ const host = old.client({name:'A', isEqual(o) { return o === this }, toHexString
 host.timestamp.microsSinceUnixEpoch = clock
 old.api.joinRoom(host, {roomId:'alpha', intent:'host'})
 run(old, 12 * 60)
+// Grown to where this game's order parts from the old one, so that going on is not the same as beginning afresh. What
+// they earn is topped up for it.
+const parts = Object.fromEntries([...old.db.town.iter()].map(t => {
+  const seed = Number(t.plan.split(':')[0]), [was, is] = [old, next].map(m => m.survey.townsOf(seed).find(h => h.name === t.name).plan.works.map(w => JSON.stringify(place(w))))
+  return [t.key, was.findIndex((w, i) => w !== is[i])]
+}))
+const parted = () => [...old.db.town.iter()].every(t => t.next > parts[t.key])
+for (let m = 0; m < 20 && !parted(); m++) {
+  for (const t of [...old.db.town.iter()]) old.db.town.key.update({...t, gold:Math.max(t.gold, 1500), wood:Math.max(t.wood, 1500)})
+  run(old, 60, parted)
+}
+assert(parted(), 'both towns have grown on by the former order: ' + [...old.db.town.iter()].map(t => `${t.name} ${t.next} of ${parts[t.key]}`).join(', '))
 // Short of wood and of a soldier each, so that somebody is at a tree and in training when the game is changed.
 for (const t of [...old.db.town.iter()]) {
   old.db.town.key.update({...t, wood:0})
@@ -118,7 +142,10 @@ assert(mended() && db.townWork.key.find(farm.key).finished, 'the hole is mended'
 for (let m = 0; m < 30 && !names.every(stood); m++) { fund(); run(now, 60, () => names.every(stood)) }
 for (const n of names) {
   assert(stood(n), `${n} raises its ${fresh.join(' and ')}: ` + works(n).map(w => w.name + ' ' + w.missing + '/' + w.total).join(', '))
-  assert.deepEqual(works(n).slice(start[n].works).map(w => w.name).filter(w => w !== 'road').slice(0, fresh.length), fresh, n + ' builds what is new next')
+  // What the last road that was laid out leads to is its own, and still comes first.
+  const then = works(n).slice(start[n].works).map(w => w.name).filter(w => w !== 'road')
+  if (works(n)[start[n].works - 1].name === 'road' && !fresh.includes(then[0])) then.shift()
+  assert.deepEqual(then.slice(0, fresh.length), fresh, n + ' builds what is new next')
   assert(town(n).born > start[n].born, n + ' goes on training')
   const taken = new Set(blueprints.filter(p => p.key.startsWith('alpha/' + n + '/')).flatMap(p => now.unpackBlocks(p.blocks).map(q => [q.x, q.y, q.z].join())))
   for (const w of works(n).slice(start[n].works)) if (w.name !== 'ring') for (const q of now.unpackBlocks(db.townPlan.key.find(w.key).blocks)) assert(!taken.has([q.x, q.y, q.z].join()), `${n}'s ${w.name} stands where nothing was`)
