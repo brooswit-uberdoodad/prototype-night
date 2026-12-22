@@ -126,19 +126,23 @@ assert.equal(worldPack.towns.towns.length, 2, 'two rival towns')
 for (const town of worldPack.towns.towns) for (const unit of town.units) {
   const kind = kinds.get(`npc:${unit.creature}`)
   assert(kind, `${town.name} trains ${unit.creature}, which has no npc kind`)
-  assert.equal(kind.mainHand, unit.equipment, `${unit.creature} shows the weapon it fights with`)
+  assert.equal(kind.mainHand ?? '', unit.equipment, `${unit.creature} shows the weapon it fights with`)
   const coat = kind.worn.flatMap(id => items.get(id).parts).find(p => p.part === 'torso')?.model
   assert(coat, `${unit.creature} wears no coat of its town's`)
   assert((coats.get(coat) ?? town.name) === town.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
   coats.set(coat, town.name)
   // What it really carries (gear, sets of slot: item) is drawn from these same
   // items, on it and on the ground after it falls; the kind is the usual set.
+  if (unit.role === 'folk') { // nobody's gear yet: they own nothing to carry or drop until they take a job
+    assert(!unit.gear && !kind.mainHand && !kind.offHand, `${unit.creature} has empty hands`)
+    continue
+  }
   assert(unit.gear?.length, `${unit.creature} carries real gear`)
   for (const set of unit.gear) {
     for (const id of Object.values(set)) assert(items.has(id), `${unit.creature} carries ${id}, which has no art`)
     assert(Object.values(set).includes(`${town.name}_coat`), `every ${unit.creature} wears its town's coat`)
   }
-  assert.deepEqual(Object.values(unit.gear[0]).sort(), [...kind.worn, kind.mainHand].sort(), `${unit.creature}'s first set is how its kind looks`)
+  assert.deepEqual(Object.values(unit.gear[0]).sort(), [...kind.worn, kind.mainHand, kind.offHand].filter(Boolean).sort(), `${unit.creature}'s first set is how its kind looks`)
 }
 // Those a town's casters call up and its healers raise have a body of their own and nothing on it or in
 // its hands: what the server gives them to fight with is their fists.

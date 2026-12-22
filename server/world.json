@@ -1526,6 +1526,36 @@
     "levels": [{"groups": ["room", "stair"], "frame": "house", "rooms": ["granary"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
+   "house": {
+    "tileset": "town",
+    "width": 1,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room"], "frame": "house", "rooms": ["bunks"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "yard": {
+    "tileset": "town",
+    "width": 1,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room"], "frame": "house", "rooms": ["tools"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "guardhouse": {
+    "tileset": "town",
+    "width": 1,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room"], "frame": "house", "rooms": ["armory"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
    "gate": {
     "tileset": "town",
     "width": 4,
@@ -1627,9 +1657,12 @@
   "road": 707,
   "hall": "hall",
   "buildings": {
-   "hall": {"structure": "hall", "label": "Great hall", "food": 12},
-   "farm": {"structure": "farm", "label": "Farmstead", "food": 5},
+   "hall": {"structure": "hall", "label": "Great hall", "homes": 14},
+   "farm": {"structure": "farm", "label": "Farmstead", "homes": 4, "grows": {"each": 60, "again": 90, "room": "granary"}},
+   "house": {"structure": "house", "label": "Cottage", "homes": 7},
+   "yard": {"structure": "yard", "label": "Militia yard", "needs": ["farm"]},
    "barracks": {"structure": "barracks", "label": "Muster house", "needs": ["farm"]},
+   "guardhouse": {"structure": "guardhouse", "label": "Guardhouse", "needs": ["barracks"]},
    "mill": {"structure": "mill", "label": "Sawmill", "needs": ["farm"], "takes": ["wood"]},
    "smith": {
     "structure": "smith",
@@ -1646,17 +1679,19 @@
    "arcane": {"structure": "arcane", "label": "Sigil spire", "needs": ["smith"]},
    "siege": {"structure": "siege", "label": "Siege works", "needs": ["smith"]}
   },
-  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege"],
+  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege", "yard", "house", "guardhouse", "house"],
   "former": [
    ["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
-   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm"]
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm"],
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege"]
   ],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4},
-  "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
+  "start": {"gold": 900, "wood": 900, "food": 120, "metal": 3000, "built": 4, "workers": 10},
+  "folk": {"start": 2, "hands": 4, "near": 120, "idle": 3, "meals": 15, "wages": 4, "quiet": 20, "digs": true},
   "wood": {"trees": [20], "stump": 721, "each": 150, "radius": 32},
   "gold": {"mine": 22, "each": 1000000},
   "load": 150,
@@ -1670,6 +1705,17 @@
     "label": "Emberhold",
     "units": [
      {
+      "creature": "ember-folk",
+      "label": "Emberfolk",
+      "role": "folk",
+      "at": "hall",
+      "cost": {"food": 10},
+      "seconds": 10,
+      "equipment": "",
+      "health": 2,
+      "pace": 0.8
+     },
+     {
       "creature": "ember-worker",
       "label": "Cinderhand",
       "role": "worker",
@@ -1682,11 +1728,39 @@
       "pace": 0.8
      },
      {
+      "creature": "ember-militia",
+      "label": "Cinderlevy",
+      "role": "militia",
+      "at": "yard",
+      "places": 3,
+      "cost": {"gold": 30, "wood": 20},
+      "seconds": 6,
+      "equipment": "club",
+      "gear": [{"kit0.mainHand": "club", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
+     },
+     {
+      "creature": "ember-guard",
+      "label": "Hearthwarden",
+      "role": "guard",
+      "at": "guardhouse",
+      "places": 2,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [{"kit0.mainHand": "sword", "kit0.offHand": "shield", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1
+     },
+     {
       "creature": "ember-fighter",
       "label": "Ashguard",
       "role": "soldier",
       "at": "barracks",
-      "cost": {"gold": 80},
+      "cost": {"gold": 80, "metal": 1},
       "seconds": 10,
       "equipment": "sword",
       "gear": [
@@ -1707,7 +1781,7 @@
       "role": "soldier",
       "at": "barracks",
       "needs": ["mill"],
-      "cost": {"gold": 90, "wood": 20},
+      "cost": {"gold": 90, "wood": 20, "metal": 1},
       "seconds": 12,
       "equipment": "bow",
       "gear": [
@@ -1726,7 +1800,7 @@
       "label": "Cinderstrider",
       "role": "soldier",
       "at": "stable",
-      "cost": {"gold": 160, "wood": 20},
+      "cost": {"gold": 160, "wood": 20, "metal": 1},
       "seconds": 18,
       "equipment": "mace",
       "gear": [{"kit0.mainHand": "mace", "head": "ember_helmet", "chest": "ember_coat"}],
@@ -1755,7 +1829,7 @@
       "role": "soldier",
       "at": "arcane",
       "waits": "study",
-      "cost": {"gold": 170, "wood": 30},
+      "cost": {"gold": 170, "wood": 30, "metal": 1},
       "seconds": 20,
       "equipment": "wand",
       "gear": [{"kit0.mainHand": "wand", "chest": "ember_coat", "feet": "boots_leather"}],
@@ -1769,7 +1843,7 @@
       "label": "Slagbreaker",
       "role": "soldier",
       "at": "siege",
-      "cost": {"gold": 200, "wood": 80},
+      "cost": {"gold": 200, "wood": 80, "metal": 1},
       "seconds": 24,
       "equipment": "sling",
       "gear": [{"kit0.mainHand": "sling", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
@@ -1814,6 +1888,17 @@
     "paint": {"700": 730, "701": 731, "702": 732, "703": 733, "704": 734, "706": 736, "707": 737, "714": 744, "716": 746},
     "units": [
      {
+      "creature": "tide-folk",
+      "label": "Tidefolk",
+      "role": "folk",
+      "at": "hall",
+      "cost": {"food": 10},
+      "seconds": 10,
+      "equipment": "",
+      "health": 2,
+      "pace": 0.8
+     },
+     {
       "creature": "tide-worker",
       "label": "Shorehand",
       "role": "worker",
@@ -1826,11 +1911,39 @@
       "pace": 0.8
      },
      {
+      "creature": "tide-militia",
+      "label": "Shorelevy",
+      "role": "militia",
+      "at": "yard",
+      "places": 3,
+      "cost": {"gold": 30, "wood": 20},
+      "seconds": 6,
+      "equipment": "club",
+      "gear": [{"kit0.mainHand": "club", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
+     },
+     {
+      "creature": "tide-guard",
+      "label": "Tidewarden",
+      "role": "guard",
+      "at": "guardhouse",
+      "places": 2,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [{"kit0.mainHand": "sword", "kit0.offHand": "shield", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1
+     },
+     {
       "creature": "tide-fighter",
       "label": "Reefguard",
       "role": "soldier",
       "at": "barracks",
-      "cost": {"gold": 80},
+      "cost": {"gold": 80, "metal": 1},
       "seconds": 10,
       "equipment": "sword",
       "gear": [
@@ -1851,7 +1964,7 @@
       "role": "soldier",
       "at": "barracks",
       "needs": ["mill"],
-      "cost": {"gold": 90, "wood": 20},
+      "cost": {"gold": 90, "wood": 20, "metal": 1},
       "seconds": 12,
       "equipment": "bow",
       "gear": [
@@ -1870,7 +1983,7 @@
       "label": "Heronrider",
       "role": "soldier",
       "at": "stable",
-      "cost": {"gold": 160, "wood": 20},
+      "cost": {"gold": 160, "wood": 20, "metal": 1},
       "seconds": 18,
       "equipment": "mace",
       "gear": [{"kit0.mainHand": "mace", "head": "tide_helmet", "chest": "tide_coat"}],
@@ -1899,7 +2012,7 @@
       "role": "soldier",
       "at": "arcane",
       "waits": "study",
-      "cost": {"gold": 170, "wood": 30},
+      "cost": {"gold": 170, "wood": 30, "metal": 1},
       "seconds": 20,
       "equipment": "wand",
       "gear": [{"kit0.mainHand": "wand", "chest": "tide_coat", "feet": "boots_leather"}],
@@ -1913,7 +2026,7 @@
       "label": "Surfbreaker",
       "role": "soldier",
       "at": "siege",
-      "cost": {"gold": 200, "wood": 80},
+      "cost": {"gold": 200, "wood": 80, "metal": 1},
       "seconds": 24,
       "equipment": "sling",
       "gear": [{"kit0.mainHand": "sling", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],

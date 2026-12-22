@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 14,
+  "version": 15,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -117,22 +117,34 @@
       "prompt": "Take the stairs, straight or spiral, whichever this hall has. Can you walk all the way up, look round, and come back out?"
     },
     {
+      "id": "jobs",
+      "title": "See somebody take up a job",
+      "kind": "observation",
+      "prompt": "A town's people come out of its homes without a job: Emberfolk in Emberhold, Tidefolk in Tidewatch. Follow one. Does it walk to a building that has work, go in, wait there a few seconds and come out as a worker, a soldier or one of the militia?"
+    },
+    {
+      "id": "food",
+      "title": "Watch food come in",
+      "kind": "observation",
+      "prompt": "A Farmstead now has a field that ripens again and again. Do people pick it by hand and carry the food home, and is it ripe again a minute or two later?"
+    },
+    {
       "id": "mill",
       "title": "Look round the Sawmill",
       "kind": "observation",
-      "prompt": "A new town raises it after the second farm, 10 to 15 minutes in; one that has grown already raises it next, with a path to its door. Do workers carry wood inside and put it down among the log piles? Is there room to fight between the saw benches?"
+      "prompt": "A new town raises it after the second farm, 14 to 17 minutes in; one that has grown already raises it next, with a path to its door. Do workers carry wood inside and put it down among the log piles? Is there room to fight between the saw benches?"
     },
     {
       "id": "smithy",
       "title": "See the Smithy arm a soldier",
       "kind": "observation",
-      "prompt": "The Smithy follows the Sawmill, 15 to 20 minutes into a new town. Wait by the anvil: does a katana or a longbow appear there, and does a soldier walk in, take it and leave the old weapon behind? You can take it first."
+      "prompt": "The Smithy follows the Sawmill, 17 to 37 minutes into a new town. Wait by the anvil: does a katana or a longbow appear there, and does a soldier walk in, take it and leave the old weapon behind? You can take it first."
     },
     {
       "id": "stable",
       "title": "Look round the Stable",
       "kind": "observation",
-      "prompt": "It follows the Smithy, 17 to 23 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
+      "prompt": "It follows the Smithy, 21 to 41 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
     },
     {
       "id": "riders",
@@ -144,13 +156,13 @@
       "id": "watchtower",
       "title": "Climb the Watchtower",
       "kind": "observation",
-      "prompt": "It follows the Stable, 21 to 26 minutes into a new town, just inside the front gate. Can you climb the stairs to the open top, and do up to two archers stand there and shoot at raiders and beasts below?"
+      "prompt": "It follows the Stable, 26 to 46 minutes into a new town, just inside the front gate. Can you climb the stairs to the open top, and do up to two archers stand there and shoot at raiders and beasts below?"
     },
     {
       "id": "chapel",
       "title": "Look round the Chapel",
       "kind": "observation",
-      "prompt": "It is the largest building after the hall and follows the Watchtower, 28 to 45 minutes into a new town; one that has a Watchtower already raises it next, with a path to its door. Can you walk between the benches to the altar, fight there, look into the ward beside it, and take the stairs, straight or spiral, to the room above?"
+      "prompt": "It is the largest building after the hall and follows the Watchtower, 33 to 50 minutes into a new town; one that has a Watchtower already raises it next, with a path to its door. Can you walk between the benches to the altar, fight there, look into the ward beside it, and take the stairs, straight or spiral, to the room above?"
     },
     {
       "id": "healer",
@@ -162,7 +174,7 @@
       "id": "spire",
       "title": "Climb the Sigil spire",
       "kind": "observation",
-      "prompt": "It follows the first stretch of town wall and its gate, about an hour into a new town; one that already has that much wall raises it next, with a path to its door. Can you walk through the stillroom, up to the library and on up to the study, by stairs, straight or spiral, and fight on each floor? A few towns that grew tight have no room for one."
+      "prompt": "It follows the first stretch of town wall and its gate, an hour or more into a new town; one that already has that much wall raises it next, with a path to its door. Can you walk through the stillroom, up to the library and on up to the study, by stairs, straight or spiral, and fight on each floor? A few towns that grew tight have no room for one."
     },
     {
       "id": "caster",
@@ -174,7 +186,7 @@
       "id": "siegeworks",
       "title": "Walk through the Siege works",
       "kind": "observation",
-      "prompt": "It follows the Sigil spire, more than an hour into a new town; one that already has a spire raises it next, with a path to its door. Can you walk in to the forge, fight there, and take the stairs to the room above? A few towns that grew tight have no room for one."
+      "prompt": "It follows the Sigil spire, 70 to 85 minutes into a new town; one that already has a spire raises it next, with a path to its door. Can you walk in to the forge, fight there, and take the stairs to the room above? A few towns that grew tight have no room for one."
     },
     {
       "id": "breach",
@@ -224,10 +236,28 @@
       "prompt": "Is there a stump where the tree stood? It should stop you when you walk at it, and one jump should clear it."
     },
     {
+      "id": "yard",
+      "title": "Meet the militia",
+      "kind": "observation",
+      "prompt": "A town raises its Militia yard once the Siege works stand, 73 to 88 minutes into a new town; one that has them already raises it next, with a path to its door. Do up to three Cinderlevies or Shorelevies come out of it with wooden clubs, stay on the green when the soldiers march off, and go for raiders who come in?"
+    },
+    {
+      "id": "cottage",
+      "title": "Look round a Cottage",
+      "kind": "observation",
+      "prompt": "The first one follows the Militia yard, 75 to 91 minutes into a new town. Is there room among the beds to fight, and do people come out of it one at a time?"
+    },
+    {
+      "id": "guardhouse",
+      "title": "Follow a guard on its round",
+      "kind": "observation",
+      "prompt": "The Guardhouse follows the first Cottage, 79 to 93 minutes into a new town. Do one or two Hearthwardens or Tidewardens with a sword and shield walk round the town, leave their round for somebody who is attacked, and never go along with a raid?"
+    },
+    {
       "id": "gate",
       "title": "Go through the town gate and up on the wall",
       "kind": "observation",
-      "prompt": "A new town starts its wall after the Chapel, 30 to 45 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
+      "prompt": "A new town starts its wall after the Chapel, 37 to 66 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
     },
     {
       "id": "wallwatch",
