@@ -8,6 +8,12 @@
   31415,
   8086
  ],
+ "formerSeeds": [
+  1337,
+  2718,
+  31415,
+  8086
+ ],
  "terrain": {
   "amplitude": 5,
   "scale": 22,

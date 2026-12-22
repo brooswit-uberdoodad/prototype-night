@@ -23,6 +23,8 @@ catalog=$game/$(node -p 'require(process.argv[1]).tiles' "$lockfile")
 # The engine's own generation checks, run on this game's world pack and catalog.
 NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/generation.test.cjs" --world "$world" --catalog "$catalog"
 NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/spawns.test.cjs" --world "$world" --catalog "$catalog" --rules "$rules"
+# Rooms in use when the coast worlds joined the seed list: they stay on their own ground, places and items kept.
+NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/upgrade.test.cjs" --world "$world" --catalog "$catalog" --rules "$rules"
 # The engine's reducers with these rules: a resumed old loadout fights with nothing.
 node "$game/server/legacy-resume.test.cjs" "$work/engine"
 # The engine's sweep, Bash and reaction odds with these rules and items.
