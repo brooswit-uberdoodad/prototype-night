@@ -143,8 +143,18 @@ const wholeOf = f => unitOf(f).health + learnt(f.town.split('/')[1]).reduce((n, 
 const carried = key => [...db.item.iter()].filter(i => i.owner === 'npc:' + key)
 const setOf = key => text(Object.fromEntries(carried(key).map(i => [i.slot, i.def]).sort()))
 const sorted = g => text(Object.fromEntries(Object.entries(g).sort()))
-const told = p => text([api.townsInMyRoom(p), api.worksInMyWindow(p), api.masonryInMyWindow(p), api.stumpsInMyWindow(p),
-  api.npcsInMyRoom(p), api.itemsInMyRoom(p).filter(i => !i.owner || i.owner.startsWith('npc:'))])
+const told = p => text([api.townsInMyRoom(p), api.worksInMyWindow(p), api.masonryInMyWindow(p), api.stumpsInMyWindow(p)])
+// Two players can't stand on one spot, so the one nearer somebody at the edge of
+// what is sent sees them first. Everybody else both are told of, and the same.
+const met = p => new Map([...api.npcsInMyRoom(p).map(n => [n.key, n]), ...api.itemsInMyRoom(p).filter(i => !i.owner || i.owner.startsWith('npc:')).map(i => ['item ' + i.id, i])])
+const reach = (p, row) => { const who = row.key ?? (row.owner && row.owner.slice(4)), at = (who && db.npcBody.key.find(who)) ?? row, m = me(p); return Math.max(Math.abs(at.x - m.x), Math.abs(at.z - m.z)) }
+function alike(p, q) {
+  assert.equal(told(p), told(q), 'both players are told the same')
+  const one = met(p), two = met(q)
+  for (const [k, row] of one) if (two.has(k)) assert.equal(text(row), text(two.get(k)), 'and of the same people')
+  for (const [mine, theirs, near, far] of [[one, two, p, q], [two, one, q, p]]) for (const [k, row] of mine)
+    if (!theirs.has(k)) assert(reach(near, row) < reach(far, row) && reach(far, row) > 40, k + ' is told only to whoever is nearer')
+}
 
 let a = person(id('A')), b = person(id('B'))
 api.joinRoom(a, {roomId:room, intent:'host'}); api.joinRoom(b, {roomId:room, intent:'join'})
@@ -202,7 +212,7 @@ run(minutes * 60, () => {
     mark('wood', folk(name).some(f => f.wood > 0)); mark('gold', folk(name).some(f => f.gold > 0)); mark('barracks', works(name).some(w => w.name === 'barracks' && w.finished)); mark('raid', town(name)?.raids > 0)
     mark('fighter', folk(name).some(f => f.unit === name + '-fighter'))
   }
-  assert.equal(told(a), told(b), 'both players are told the same'); agreed++
+  alike(a, b); agreed++
 })
 for (const name of NAMES) {
   for (const what of ['barracks', 'fighter', ...beta && name === 'ember' ? [] : ['raid']]) assert(first[name + ' ' + what], `${name}: no ${what} in ${minutes} minutes`)
@@ -213,7 +223,7 @@ for (const name of NAMES) {
   assert.equal(t.gold + t.warGold + hands, s.gold + s.warGold + (s.ore - t.ore) - spent[name].gold - fellWith[name].gold, name + "'s gold, to the coin")
 }
 assert([...db.felling.iter()].some(f => !f.left), 'trees came down')
-assert.deepEqual([me(a).x, me(a).z, me(a).health, me(b).health], [0, 0, full, full], 'the players never moved, and were left alone')
+assert.deepEqual([me(a).x, me(a).z, me(a).health, me(b).health], [0, 0, full, full], 'the players never moved, and were left alone'); assert(Math.hypot(bodyOf(a).x - bodyOf(b).x, bodyOf(a).z - bodyOf(b).z) >= .6, 'side by side, not on one spot')
 assert.equal(db.grudge.count(), 0)
 notes.push(`${minutes} minutes with the players at the start: ` + NAMES.map(n => `${n} placed ${spent[n].blocks} blocks and trained ${spent[n].people}, barracks at ${first[n + ' barracks'] ?? 'more than ' + minutes} min, first raid at ${first[n + ' raid'] ?? 'more than ' + minutes}`).join('; ') + `; ${agreed} looks alike for both players`)
 if (beta) { fs.rmSync(made.out, {recursive:true, force:true}); console.log(notes.join('; ')); process.exit(0) }
@@ -236,7 +246,7 @@ function walkTo(p, goal, why) {
     for (let i = 0, n = 0; i < way.length && n < way.length * 12 + 200; n++) {
       const go = steer(bodyOf(p), way, i); i = go.at
       if (i >= way.length) return way
-      api.stepIntent(p, {sequence:bodyOf(p).sequence + 1, mx:go.mx, mz:go.mz, act:go.act}); run(0.05, () => {}, false)
+      api.stepIntent(p, {sequence:bodyOf(p).sequence + 1, mx:go.mx, mz:go.mz, act:go.act}); run(0.05) // and everybody else goes on: who stands in a doorway makes way
     }
   }
   assert.fail(why + ': stuck at ' + text(bodyOf(p)))
