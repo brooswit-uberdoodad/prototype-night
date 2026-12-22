@@ -1743,7 +1743,8 @@
       "gear": [{"kit0.mainHand": "staff", "chest": "ember_coat", "feet": "boots_leather"}],
       "health": 3,
       "pace": 0.8,
-      "rest": 1.2
+      "rest": 1.2,
+      "calls": {"creature": "ember-raised", "most": 1, "fallen": 20}
      },
      {
       "creature": "ember-caster",
@@ -1782,6 +1783,15 @@
       "health": 4,
       "pace": 0.8,
       "rest": 1.4,
+      "stays": 30
+     },
+     {
+      "creature": "ember-raised",
+      "label": "Charhusk",
+      "equipment": "mace",
+      "health": 3,
+      "pace": 0.7,
+      "rest": 1.5,
       "stays": 30
      }
     ],
@@ -1877,7 +1887,8 @@
       "gear": [{"kit0.mainHand": "staff", "chest": "tide_coat", "feet": "boots_leather"}],
       "health": 3,
       "pace": 0.8,
-      "rest": 1.2
+      "rest": 1.2,
+      "calls": {"creature": "tide-raised", "most": 1, "fallen": 20}
      },
      {
       "creature": "tide-caster",
@@ -1916,6 +1927,15 @@
       "health": 4,
       "pace": 0.8,
       "rest": 1.4,
+      "stays": 30
+     },
+     {
+      "creature": "tide-raised",
+      "label": "Saltshade",
+      "equipment": "mace",
+      "health": 3,
+      "pace": 0.7,
+      "rest": 1.5,
       "stays": 30
      }
     ],

@@ -18,6 +18,7 @@ from pathlib import Path
 from art_pass import refine
 from called import called_art
 from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
+from raised import raised_art
 from riders import rider_art, rider_clips, rider_joints, rider_states
 from workers import worker_art, worker_rig
 
@@ -871,7 +872,16 @@ for camp, base, prefix in (('ember', creature, 'creature_'), ('tide', humanoid, 
                     'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in base['parts']]}
     kinds.append({'kind': f'npc:{camp}-called', 'rig': called[camp]['id']})
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values(), *called.values()],
+# Whom the menders raise where somebody fell: gaunt, a person's height, with bare hands.
+raised = {}
+for camp in CAMP_PALETTES:
+    art, parts = raised_art({name: next(m for m in models if m.id == name) for name in BODY_MODELS.values()}, camp, '', Model)
+    models.extend(art)
+    raised[camp] = {**humanoid, 'id': f'{camp}_raised',
+                    'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in humanoid['parts']]}
+    kinds.append({'kind': f'npc:{camp}-raised', 'rig': raised[camp]['id']})
+
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values(), *called.values(), *raised.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 
