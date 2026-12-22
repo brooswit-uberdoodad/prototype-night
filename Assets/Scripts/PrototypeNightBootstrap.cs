@@ -65,6 +65,10 @@ namespace PrototypeNight
             // Display only: swing trails, hit and wall effects, and a drawn
             // bow's string and nocked arrow (PrototypeNightCombatFeel).
             PrototypeNightCombatFeel.Install();
+            // Swing and hit sounds for every character: the engine says when and
+            // where, Resources/PrototypeNightCombatSounds.json which clips
+            // (Resources/CombatSounds), how loud and how far.
+            StaticVoidCombatSounds.Install(Resources.Load<TextAsset>("PrototypeNightCombatSounds"));
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()
