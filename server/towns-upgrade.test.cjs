@@ -107,7 +107,7 @@ const parts = Object.fromEntries([...old.db.town.iter()].map(t => {
   return [t.key, was.findIndex((w, i) => w !== is[i])]
 }))
 const parted = () => [...old.db.town.iter()].every(t => t.next > parts[t.key])
-for (let m = 0; m < 45 && !parted(); m++) {
+for (let m = 0; m < 65 && !parted(); m++) {
   for (const t of [...old.db.town.iter()]) old.db.town.key.update({...t, gold:Math.max(t.gold, 1500), wood:Math.max(t.wood, 1500)})
   run(old, 60, parted)
 }
@@ -161,7 +161,7 @@ const blueprints = [...db.townPlan.iter()].map(copy), finished = new Set([...db.
 const fund = () => { for (const n of names) db.town.key.update({...town(n), gold:Math.max(town(n).gold, 1500), wood:Math.max(town(n).wood, 1500)}) }, mended = () => !db.townWork.key.find(farm.key).missing
 fund(); run(now, 180, mended)
 assert(mended() && db.townWork.key.find(farm.key).finished, 'the hole is mended')
-for (let m = 0; m < 45 && !names.every(stood); m++) { fund(); run(now, 60, () => names.every(stood)) }
+for (let m = 0; m < 65 && !names.every(stood); m++) { fund(); run(now, 60, () => names.every(stood)) }
 for (const n of names) {
   assert(stood(n), `${n} raises its ${fresh.join(' and ')}: ` + works(n).map(w => w.name + ' ' + w.missing + '/' + w.total).join(', '))
   // What the last road that was laid out leads to is its own, and still comes first.

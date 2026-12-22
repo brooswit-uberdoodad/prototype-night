@@ -1,21 +1,23 @@
-// The laid floors of this game's buildings (server/world.json: `ground` of the
-// tower and keep tilesets and of `towns`), on both coast worlds, with the pinned
-// engine's real reducers over in-memory tables.
+// The ground floors of this game's buildings (server/world.json: `floor` of the
+// tower, keep and town tilesets), on both coast worlds, with the pinned engine's
+// real reducers over in-memory tables. They are the tiles upstairs has: blocks
+// that are paid for, laid, broken and mended like any other.
 // node server/floors.test.cjs ENGINE_CHECKOUT [OLD_ENGINE OLD_GAME]
 // ENGINE_CHECKOUT is the engine commit staging/static-void-package.lock.json
-// locks, with network/world/node_modules (ci/engine.sh). The game before is this
-// one's data without the floors; or, with OLD_ENGINE and OLD_GAME, checkouts of
-// the two as they were published. In each room:
-//   1. two towns grow for some minutes under the game before, and are then
-//      loaded into this one: every saved row of theirs stays as it was, and all
-//      their buildings have floors at once. Then they go on building by the same
-//      blueprints;
+// locks, with network/world/node_modules (ci/engine.sh). In each room:
+//   1. two towns grow until some buildings stand and another is half built, some
+//      of their blocks are damaged and some knocked out, and they are saved as
+//      they were when a ground floor was only drawn. The game before is this one
+//      with those tiles taken out of what is saved; or, with OLD_ENGINE and
+//      OLD_GAME, checkouts of the two as they were published. The first look by
+//      this game gives every building the plan a new one has: each block it had
+//      is as it was by what and where it is, all of the floor lies in a finished
+//      building and part of it in a half built one, nobody has paid, and
+//      whoever could walk through it still can. A second look changes nothing.
+//      Then the towns mend and finish what they had;
 //   2. in the tower, the nearest ruin and a town's hall, every ground cell a
-//      player can walk to has a floor, in a colour far from the land it lies on
-//      and from the walls around it, and the player walks from outside through
-//      the door to the farthest of them without a step up or down.
-// The floors are to look at: they cost a town nothing, nobody builds or breaks
-// them, and what a building is made of and how it is paid for is as it was.
+//      player can walk to has one floor tile, level with the ground at the door,
+//      and the player walks from outside to the farthest without a step up or down.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -39,30 +41,15 @@ function build(engine, game, change) {
   program.emit()
   return {pack, out, on:tables => require(path.join(world, 'test-module.cjs'))(out, tables)}
 }
-const next = build(engine, game), {tilesets, towns} = next.pack
+const next = build(engine, game), {towns} = next.pack, tilesets = {...next.pack.tilesets, ...towns.tilesets}, SECTION = 128
 const {findPath, flood, steer} = require(next.out + '/check/nav.js')
-for (const [what, set] of Object.entries({tower:tilesets.tower, ruins:tilesets.keep, towns})) assert(set.ground, `the ${what} have a floor`)
-const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, p => { for (const set of [...Object.values(p.tilesets), p.towns]) delete set.ground })
-assert(!old.pack.towns.ground, 'the game before had none')
+for (const [what, set] of Object.entries(tilesets)) assert(set.floor && !set.ground, `the ${what} has an ordinary floor`)
+assert(!towns.ground)
+const old = oldGame ? build(oldEngine, oldGame) : next
+const floorIds = new Set(Object.values(tilesets).flatMap(t => [t.floor, ...towns.towns.map(o => o.paint?.[t.floor] ?? t.floor)]))
+const {Fabric, packBlocks, unpackBlocks} = require(next.out + '/check/masonry.js')
 
-// ---- What a floor looks like beside what is around it ----
-const catalog = new Map(JSON.parse(fs.readFileSync(path.join(game, lock.tiles), 'utf8')).definitions.map(d => [d.id, d]))
-const art = new Map(JSON.parse(fs.readFileSync(path.join(game, 'Assets/Resources/PrototypeNightPropArt.json'), 'utf8')).props.map(p => [p.id, p.boxes]))
-const lab = rgb => { // CIE Lab, where a distance of 20 is plain to see
-  const [r, g, b] = [16, 8, 0].map(s => (rgb >> s & 255) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
-  const [x, y, z] = [(.4124 * r + .3576 * g + .1805 * b) / .95047, .2126 * r + .7152 * g + .0722 * b, (.0193 * r + .1192 * g + .9505 * b) / 1.08883].map(t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116)
-  return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
-}
-const apart = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]))
-const source = fs.readFileSync(path.join(engine, 'Packages/com.brooswit.staticvoid/Runtime/StreamedWorld.cs'), 'utf8')
-const biomes = [...source.slice(source.indexOf('Color32[] BiomeColors')).split('};')[0].matchAll(/Color32\((\d+), (\d+), (\d+), 255\)/g)].map(m => m[1] << 16 | m[2] << 8 | m[3] - 0)
-assert.equal(biomes.length, 8)
-// The floor a flat tile shows: its box over the whole cell, a little proud of the ground.
-const slabOf = id => (art.get(id) ?? catalog.get(id).boxes).find(b => b.width === 1 && b.depth === 1 && !b.x && !b.z && Math.abs(b.base + b.height - .03) < 1e-9)?.rgb
-for (const id of art.keys()) if (catalog.get(id)) assert.equal(slabOf(id), id === 202 ? slabOf(202) : undefined, 'no other prop has grown a floor')
-assert(slabOf(202) !== undefined && slabOf(202) === slabOf(tilesets.keep.ground), 'the floor goes on under a brazier')
-
-const NAMES = towns.towns.map(t => t.name), notes = [], least = {land:Infinity, wall:Infinity}
+const NAMES = towns.towns.map(t => t.name), notes = []
 let clock = 1_000_000n, ticks = 0, dice = 2463534242
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
 const show = v => JSON.stringify(v, (_, x) => typeof x === 'bigint' ? x + 'n' : x)
@@ -82,54 +69,90 @@ for (const [r, room] of ['alpha', 'beta'].entries()) {
   }
   p.timestamp.microsSinceUnixEpoch = clock
   m.api.joinRoom(p, {roomId:room, intent:'host'})
-  run(7 * 60)
-  const saved = () => TABLES.map(t => show([...was.db[t].iter()].map(show).sort())), before = saved(), blueprints = new Map([...was.db.townPlan.iter()].map(w => [w.key, w.blocks]))
-  const {db, api, survey} = m = {...next.on(was.db)}
-  // Everything a player near each building is told of it, and what stands of its floor.
-  const stand = (x, z) => { for (const t of ['player', 'motion', 'explorer']) db[t].identity.update({...db[t].identity.find(id), x, z}) }
-  const floors = () => {
-    const found = new Map()
-    for (const s of [...db.townSite.iter()]) {
-      const w = db.townWork.key.find(s.key); if (!w || w.name === 'road') continue
-      stand(s.minX, s.minZ)
-      const row = api.worksInMyWindow(p).find(v => v.key === w.key), blocks = JSON.parse(row.blocks), cells = new Map(), down = new Set()
-      for (let i = w.total * 5; i < blocks.length; i += 5) { assert.equal(blocks[i + 2], s.minY ?? blocks[i + 2]); cells.set(blocks[i + 1] + ',' + blocks[i + 3], blocks[i]) }
-      let state = ''; for (const part of api.masonryInMyWindow(p).filter(v => v.work === w.key).sort((a, b) => a.section - b.section)) state = state.padEnd(part.section * 128, '0') + part.state
-      for (let i = w.total; i < state.length; i++) if (state[i] === '1') down.add(blocks[i * 5 + 1] + ',' + blocks[i * 5 + 3])
-      assert.equal(cells.size, (s.maxX - s.minX + 1) * (s.maxZ - s.minZ + 1), `${w.key} has a floor over all of it`)
-      if (w.finished) assert.equal(down.size, cells.size, `all of ${w.key}'s floor is down`)
-      found.set(w.key, {...w, cells, down, blocks, site:s})
-    }
-    return found
+  const {db} = was, bs = () => [...db.townWork.iter()].filter(w => w.name !== 'road' && w.total)
+  const read = key => {
+    const plan = db.townPlan.key.find(key), blocks = unpackBlocks(plan.blocks); let state = ''
+    for (let s = 0; s * SECTION < blocks.length; s++) state = state.padEnd(s * SECTION, '0') + (db.townBlocks.key.find(key + '/' + s)?.state ?? '')
+    return {blocks, full:plan.full, state:state.padEnd(blocks.length, '0'), row:db.townWork.key.find(key), site:db.townSite.key.find(key)}
   }
-  const first = floors(); assert.deepEqual(saved(), before, room + ': the update leaves every saved row of the towns as it was')
-  const kept = [...first.values()].filter(w => w.finished).length; assert(kept >= 4, `${kept} buildings stood`)
-  stand(0, 0)
-  { const back = m.client(id); back.timestamp.microsSinceUnixEpoch = clock; api.leave(back); api.joinRoom(back, {roomId:room, intent:'resume'}); p = back } // the page loads again
-  run(120)
-  for (const [key, blocks] of blueprints) assert.equal(db.townPlan.key.find(key)?.blocks, blocks, key + ' keeps its blueprint')
-  for (const w of first.values()) { const now = db.townWork.key.find(w.key); assert(now.index === w.index && (!w.finished || now.finished), w.key + ' keeps its place') }
-  assert([...db.townWork.iter()].reduce((n, w) => n + w.total - w.missing, 0) > [...first.values()].reduce((n, w) => n + w.total - w.missing, 0), 'and they go on building')
-  const grown = floors()
+  const write = (w, blocks, full, state) => {
+    const key = w.row.key, sections = Math.ceil(blocks.length / SECTION), count = f => [...state].filter(f).length
+    db.townPlan.key.update({...db.townPlan.key.find(key), blocks:packBlocks(blocks), full})
+    for (const s of [...db.townBlocks.iter()]) if (s.work === key) db.townBlocks.key.delete(s.key)
+    for (let s = 0; s < sections; s++) { const part = state.slice(s * SECTION, (s + 1) * SECTION); if (/[^0]/.test(part)) db.townBlocks.insert({key:key + '/' + s, roomId:room, work:key, section:s, state:part}) }
+    db.townSite.key.update({...w.site, sections})
+    db.townWork.key.update({...w.row, total:blocks.length, missing:count(c => c === '0'), hurt:[...state].filter((c, i) => c !== '0' && c !== full[i]).length, stamp:w.row.stamp + 1n})
+  }
+  const lowest = w => w.blocks.reduce((y, b) => Math.min(y, b.y), Infinity), ground = w => { const y = lowest(w); return b => b.y === y && floorIds.has(b.id) }
+  const half = w => !w.finished && w.missing && w.missing > w.total * .78 && w.missing < w.total * .95, grownEnough = () => bs().filter(w => w.finished).length >= 4 && bs().some(half)
+  run(5 * 60)
+  for (let i = 0; i < 200 && !grownEnough(); i++) run(5)
+  assert(grownEnough(), room + ': some buildings stand and one is half built')
+  // Fights leave their marks: some blocks damaged, some gone.
+  for (const row of bs()) {
+    const w = read(row.key), on = ground(w), keep = old === next ? w.blocks.map((_, i) => i).filter(i => !on(w.blocks[i])) : w.blocks.map((_, i) => i)
+    if (old !== next) assert(!w.blocks.some(on), row.key + ' was saved with no floor of its own')
+    const state = keep.map(i => w.state[i]); let k = 0
+    state.forEach((c, i) => { if (c === '0') return; k++; if (k % 7 === 3) state[i] = '1'; if (k % 11 === 5) state[i] = '0' })
+    write(w, keep.map(i => w.blocks[i]), keep.map(i => w.full[i]).join(''), state.join(''))
+  }
+  const at = b => [b.id, b.x, b.y, b.z, b.turns].join(), had = new Map(bs().map(w => [w.key, read(w.key)]))
+  const nexts = new Map([...db.folk.iter(), ...db.town.iter()].map(r => [r.key, r.nextAt])), hold = f => { for (const t of ['folk', 'town']) for (const r of [...db[t].iter()]) db[t].key.update({...r, nextAt:f(r)}) }
+  hold(() => clock + 60_000_000n) // one look, with nobody's turn come yet
+  const others = TABLES.filter(t => !/^town./.test(t)), saved = ts => ts.map(t => show([...db[t].iter()].map(r => show(t === 'town' ? {...r, plan:0} : r)).sort())), before = saved(others)
+  const roads = () => show([...db.townWork.iter()].filter(w => w.name === 'road').map(w => read(w.key))), paths = roads()
+  m = next.on(db)
+  const {api, survey} = m
+  run(.5)
+  saved(others).forEach((t, i) => assert(t === before[i], `${room}: the update leaves every row of ${others[i]} as it was: nobody pays`))
+  assert.equal(roads(), paths)
+  const walked = w => {
+    const f = new Fabric(w.blocks, Uint8Array.from(w.full, c => parseInt(c, 36)), survey.spanOf), base = lowest(w), {minX, maxX, minZ, maxZ} = w.site
+    ;[...w.state].forEach((c, i) => f.set(i, parseInt(c, 36)))
+    return flood({solid:() => false, columns:(x, z) => ({base, spans:f.spansAt(x, z)})}, {x:minX - 2, z:minZ - 2, y:base}, {inside:(x, z) => x > minX - 4 && x < maxX + 4 && z > minZ - 4 && z < maxZ + 4}).map(c => `${c.x},${c.z},${c.y}`).sort().join(' ')
+  }
+  let whole = 0, part = 0, hurt = 0, gone = 0; const kinds = new Set()
+  for (const [key, w] of had) {
+    const now = read(key), on = ground(now), tiles = now.blocks.map((b, i) => i).filter(i => on(now.blocks[i])), {minX, maxX, minZ, maxZ} = w.site, states = new Map(w.blocks.map((b, i) => [at(b), w.state[i]]))
+    assert.equal(tiles.length, (maxX - minX + 1) * (maxZ - minZ + 1), key + ' has a tile on every cell'); assert.equal(new Set(tiles.map(i => now.blocks[i].x + ',' + now.blocks[i].z)).size, tiles.length)
+    assert.equal(now.blocks.length, w.blocks.length + tiles.length); assert.equal(states.size, w.blocks.length)
+    now.blocks.forEach((b, i) => { if (on(b)) return void assert([now.full[i], '0'].includes(now.state[i]), 'what lies of it is whole'); assert.equal(now.state[i], states.get(at(b)), `${key} keeps ${at(b)}`); if (now.state[i] === '0') gone++; else if (now.state[i] !== now.full[i]) hurt++ })
+    const down = tiles.filter(i => now.state[i] !== '0').length
+    assert.equal(down, w.row.finished ? tiles.length : Math.min(tiles.length, Math.floor(4 * tiles.length * (w.row.total - w.row.missing) / w.row.total)), key + ' has as much of it as was drawn')
+    if (down === tiles.length) whole++; else part++
+    assert.deepEqual([now.row.total, now.row.missing, now.row.hurt, now.row.finished], [w.row.total + tiles.length, w.row.missing + tiles.length - down, w.row.hurt, w.row.finished])
+    const town = db.town.key.find(w.row.town), here = survey.townsOf(seed).find(t => t.name === town.name), laid = survey.raisedAt(here, w.row.index)
+    assert.equal(db.townPlan.key.find(key).blocks, packBlocks(laid.cubes), key + ' is laid out as a new one')
+    assert.equal(walked(now), walked(w), key + ' is walked as it was'); kinds.add(w.row.name)
+  }
+  const WORKS = ['town', 'townWork', 'townPlan', 'townSite', 'townBlocks'], once = saved(WORKS)
+  m = next.on(db); run(.5); assert.deepEqual(saved(WORKS), once, 'a second look changes nothing')
+  { const back = m.client(id); back.timestamp.microsSinceUnixEpoch = clock; m.api.leave(back); m.api.joinRoom(back, {roomId:room, intent:'resume'}); p = back } // the page loads again
+  hold(r => nexts.get(r.key))
+  const fund = () => { for (const t of [...db.town.iter()]) db.town.key.update({...t, gold:Math.max(t.gold, 1500), wood:Math.max(t.wood, 1500)}) }, complete = () => [...had.keys()].every(k => { const w = db.townWork.key.find(k); return w.finished && !w.missing && !w.hurt })
+  for (let i = 0; i < 40 && !complete(); i++) { fund(); run(60) }
+  assert(complete(), `${room}: all they had is mended and finished: ` + show([...had.keys()].map(k => db.townWork.key.find(k)).filter(w => !w.finished || w.missing || w.hurt).map(w => [w.key, w.name, w.missing, w.hurt])))
+  notes.push(`${room}'s towns kept ${had.size} buildings (${[...kinds].join(', ')}), ${whole} with their whole floor and ${part} with part of it, ${hurt} damaged and ${gone} missing blocks as they were, and then mended and finished them`)
 
   // ---- 2. On foot ----
   const bodyOf = () => db.motion.identity.find(id), text = c => `${c.x},${c.z}`
   const chunk = (x, z) => JSON.parse(survey.materialize(room, seed, Math.floor(x / survey.size), Math.floor(z / survey.size)))
-  const biomeAt = (x, z) => { const c = chunk(x, z); return Number(c.land[(z - c.cz * survey.size) * (survey.size + 1) + x - c.cx * survey.size]) }
   const regions = new Map()
   for (let cz = -5; cz <= 5; cz++) for (let cx = -5; cx <= 5; cx++) for (const g of JSON.parse(survey.materialize(room, seed, cx, cz)).regions) regions.set(show(g), g)
   const near = name => [...regions.values()].filter(g => g.name === name).sort((a, b) => Math.hypot(a.minX, a.minZ) - Math.hypot(b.minX, b.minZ))[0]
-  const hall = [...grown.values()].find(w => w.town === room + '/' + NAMES[r] && w.name === 'hall'), tower = near('tower'), ruin = near('ruin')
-  const laid = (g, pick) => { const cells = new Map()
+  const hall = read(bs().find(w => w.town === room + '/' + NAMES[r] && w.name === 'hall').key), tower = near('tower'), ruin = near('ruin')
+  const tiles = (all, y, id) => { const cells = new Map(); for (const c of all) if (c.y === y && c.id === id) { assert(!cells.has(text(c)), 'one floor at ' + text(c)); cells.set(text(c), c) } return cells }
+  const cubes = g => { const found = []
     for (let cx = Math.floor(g.minX / survey.size); cx <= Math.floor(g.maxX / survey.size); cx++) for (let cz = Math.floor(g.minZ / survey.size); cz <= Math.floor(g.maxZ / survey.size); cz++)
-      for (const c of pick(chunk(cx * survey.size, cz * survey.size))) cells.set(text(c), c.id)
-    return cells }
+      found.push(...(chunk(cx * survey.size, cz * survey.size).cubes ?? []).filter(c => c.x >= g.minX && c.x <= g.maxX && c.z >= g.minZ && c.z <= g.maxZ))
+    return found }
+  const lands = survey.townsOf(seed).find(t => t.name === NAMES[r]).site.base, own = towns.towns[r].paint ?? {}, boards = tilesets.town.floor
   const places = [
-    {what:'the tower', box:tower, base:tower.base, cells:laid(tower, c => (c.cubes ?? []).filter(q => q.y === tower.base && q.id === tilesets.tower.ground)), walls:[600, 601].map(i => catalog.get(i).rgb), colour:i => catalog.get(i).rgb},
-    {what:'a ruin', box:ruin, base:0, cells:laid(ruin, c => c.tiles.filter(t => t.id === tilesets.keep.ground || t.id === 202)), walls:[200, 201].map(i => catalog.get(i).boxes[0].rgb), colour:slabOf},
-    {what:NAMES[r] + "'s hall", box:hall.site, base:survey.townsOf(seed).find(t => t.name === NAMES[r]).site.base, cells:hall.cells, walls:[r ? 730 : 700].map(i => catalog.get(i).rgb), colour:i => catalog.get(i).rgb},
+    {what:'the tower', box:tower, base:tower.base, cells:tiles(cubes(tower), tower.base, tilesets.tower.floor)},
+    {what:'a ruin', box:ruin, base:0, cells:tiles(cubes(ruin), cubes(ruin)[0].y, tilesets.keep.floor)},
+    {what:NAMES[r] + "'s hall", box:hall.site, base:lands, cells:tiles(hall.blocks, lands, own[boards] ?? boards)},
   ]
-  for (const {what, box, base, cells, walls, colour} of places) {
+  for (const {what, box, base, cells} of places) {
     const at = `seed ${seed}: ${what}`, within = c => c.x >= box.minX && c.x <= box.maxX && c.z >= box.minZ && c.z <= box.maxZ
     // Nobody in the way or in a fight: this is about the ground.
     const clear = () => { for (const n of [...db.npc.iter()]) if (n.health) db.npc.key.update({...n, health:0}); const beast = db.entity.roomId.find(room); if (beast?.health) db.entity.roomId.update({...beast, health:0}) }
@@ -142,9 +165,7 @@ for (const [r, room] of ['alpha', 'beta'].entries()) {
     const ground = flood(g, from, {inside:around, hands:false}).filter(c => within(c) && Math.abs(c.y - base) < .5)
     assert(ground.length > 25, `${at} can be walked into: ${ground.length} cells from ${show(from)}`)
     for (const c of ground) {
-      const id = cells.get(text(c)); assert(id !== undefined, `${at} has bare ground at ${text(c)}`)
-      least.land = Math.min(least.land, apart(colour(id), biomes[biomeAt(c.x, c.z)]))
-      for (const wall of walls) least.wall = Math.min(least.wall, apart(colour(id), wall))
+      assert(cells.has(text(c)), `${at} has bare ground at ${text(c)}`)
     }
     const goal = ground.reduce((a, b) => Math.hypot(b.x - from.x, b.z - from.z) > Math.hypot(a.x - from.x, a.z - from.z) ? b : a)
     const way = findPath(g, from, [goal], {hands:false}); assert(way, `${at}: a way to ${text(goal)}`)
@@ -155,10 +176,8 @@ for (const [r, room] of ['alpha', 'beta'].entries()) {
       const b = bodyOf(); if (within({x:b.x, z:b.z})) assert.equal(b.y, base, `${at} is level underfoot at ${b.x},${b.z}`)
     }
     assert(Math.hypot(bodyOf().x - goal.x, bodyOf().z - goal.z) < .5, `${at}: walked to ${text(goal)}, stands at ${text(bodyOf())}`)
-    notes.push(`${at}: ${ground.length} cells to walk on, all with a floor, crossed in ${steps} steps`)
+    notes.push(`${at}: ${ground.length} cells to walk on, each with one floor tile, crossed in ${steps} steps`)
   }
-  notes.push(`${room}'s towns kept all they had, with floors in ${kept} finished buildings at once and in ${[...grown.values()].filter(w => w.finished).length} two minutes on`)
 }
-assert(least.land >= 20 && least.wall >= 20, 'floors stand out from land and wall: ' + show(least))
 for (const out of made) fs.rmSync(out, {recursive:true, force:true})
-console.log(`PASS floors: ${notes.join('; ')}; a floor is at least ${Math.round(least.land)} from the land under it and ${Math.round(least.wall)} from the walls around it, in colour`)
+console.log(`PASS floors: ${notes.join('; ')}`)

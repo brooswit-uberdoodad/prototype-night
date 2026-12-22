@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "coast-to-summit",
-  "version": 4,
+  "version": 5,
   "title": "Prototype Night: from the beach to the snow",
   "goals": [
     {
@@ -109,7 +109,7 @@
     },
     {
       "id": "ruin-floor",
-      "title": "Walk through a ruin on its floor",
+      "title": "Walk through a ruin on its floor tiles",
       "kind": "observation",
       "prompt": "Go into a ruin near the start. Do you walk on red tiles from the way in to every corner, with no grass coming through and nothing to step over? Press L and try the other world with a sea."
     },
