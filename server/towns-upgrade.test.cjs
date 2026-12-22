@@ -11,7 +11,7 @@
 //      changed, up to the last piece of its wall, it has room for all that is
 //      new, and what it had stays where it was. So has one begun under any
 //      earlier order that grew on under the last before this change came. A
-//      few lie too tight for the sigil spire once they have grown without it:
+//      few lie too tight for the siege works once they have grown without it:
 //      they keep all they have and go on without one, and are counted.
 //   2. A room of the former game, grown to where the two orders part, with a
 //      stump, a tree half chopped, a block knocked out and people in training,
@@ -59,7 +59,7 @@ assert.deepEqual(old.pack.towns.order, def.former[last], 'the order the game had
 const without = {}
 const room = (seed, name, works, why) => {
   const lacks = fresh.filter(n => !works.some(w => w.name === n)); if (!lacks.length) return
-  assert(lacks.join() === 'arcane', `seed ${seed}: ${name} ${why} has room for its ${lacks}`)
+  assert(lacks.join() === 'siege', `seed ${seed}: ${name} ${why} has room for its ${lacks}`)
   without[seed + ' ' + name] = (without[seed + ' ' + name] ?? 0) + 1
 }
 const place = w => ({name:w.name, structure:w.structure, seed:w.seed, tx:w.tx, tz:w.tz, turns:w.turns, cells:w.cells})

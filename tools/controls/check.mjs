@@ -146,7 +146,7 @@ assert.deepEqual(shooters, [...rules.match(/const bows[^=]*= \{([\s\S]*?)\n\};/)
 assert.match(mendShot, /const string Kind = "mend";/)
 assert(!/\bowner\b|\bsession\b/.test(mendShot.replace(/\/\/.*$/gm, '')), 'a mending shot looks different by who sent it')
 assert.match(mendShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the light needs the unlit see-through material')
-assert(!/staff|wand/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff or a wand has no string and no nocked arrow')
+assert(!/staff|wand|sling/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff, a wand or a sling has no string and no nocked arrow')
 
 // The sigil wand the same (tools/controls/arcane-check.sh checks the shape):
 // its kind and how far its burst shows are the server's.
@@ -157,6 +157,11 @@ assert.equal(Number(read('Assets/Scripts/PrototypeNightArcaneShape.cs').match(/f
   'the burst shows further or nearer than it hurts')
 assert(!/\bowner\b|\bsession\b/.test(arcaneShot.replace(/\/\/.*$/gm, '')), 'an arcane shot looks different by who sent it')
 assert.match(arcaneShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the bolt needs the unlit see-through material')
+
+// A siege sling's stone is the character set's model for its kind.
+const stone = rules.match(/^ {2}sling: +\{.*kind:'(\w+)'/m)[1]
+assert(rules.includes(`export const breaks = {${stone}: `), "the sling's shot breaks walls")
+assert(JSON.parse(read('Assets/Resources/PrototypeNightCharacters.json')).models.some(m => m.id === 'shot_' + stone), 'its stone has no model, so it draws as a box')
 
 // The player is given exactly these movement keys.
 const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
