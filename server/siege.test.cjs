@@ -1,0 +1,150 @@
+// This game's siege works, crews and stones (server/world.json towns,
+// server/rules.ts breaks), with the pinned engine's real reducers over
+// in-memory tables and this game's rules, world and tile catalog.
+// node server/siege.test.cjs ENGINE_CHECKOUT
+//   1. In two towns that begin with all that comes before it and the works
+//      themselves, a player walks from the road through its forge and
+//      up its stairs to the room above, with room to fight on both floors.
+//   2. Both train a crew there, who carry what the data gives them. When
+//      Emberhold raids, its crew walks to Tidewatch, stays a good way off, and
+//      its stones break blocks of Tidewatch's and of nobody else's. Called
+//      home it stops, and Tidewatch's workers put every block back.
+//   3. The same sling breaks blocks for a player; no bow, staff or wand does.
+'use strict'
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'network/world'), game = path.join(__dirname, '..')
+assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/siege.test.cjs ENGINE_CHECKOUT')
+const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
+const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const def = pack.towns, NAMES = ['ember', 'tide'], notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-siege-'))
+const before = (() => { // how many works a town has up to and with its siege works, from the plan itself
+  const {survey} = stage(out + '/plan', pack), at = t => t.plan.works.findIndex(w => w.name === 'siege')
+  for (const seed of pack.seeds) for (const t of survey.townsOf(seed)) assert(survey.raisedAt(t, at(t))?.cubes.length, `${t.name} of ${seed} can build one`)
+  const plan = survey.townsOf(pack.seeds[0]).map(t => at(t) + 1)
+  assert.equal(plan[0], plan[1], 'after the same works'); return plan[0]
+})()
+def.start = {...def.start, gold:4000, wood:4000, built:before}; def.raid = {...def.raid, first:36_000}
+const made = stage(out + '/room', pack), {survey, SECTION, unpackBlocks, findPath, flood, steer} = made, {api, client, timer, db, rolls} = made
+function stage(dir, data) {
+  fs.mkdirSync(dir); fs.writeFileSync(dir + '/World.json', JSON.stringify(data))
+  require(path.join(world, 'stage.cjs')).stage(dir, {rules:path.join(game, lock.rules), world:dir + '/World.json', catalog:path.join(game, lock.tiles)})
+  const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => dir + '/src/' + f + '.ts'),
+    {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:dir + '/check'})
+  assert.equal(ts.getPreEmitDiagnostics(program).length, 0); program.emit()
+  const from = f => require(dir + '/check/' + f + '.js')
+  return {...require(path.join(world, 'test-module.cjs'))(dir), survey:from('survey'), ...from('masonry'), ...from('nav')}
+}
+
+// ---- A room with one player, and the towns' works, stones and losses as they come ----
+const room = 'alpha', id = {name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }}
+let clock = 1_000_000n, ticks = 0, dice = 2463534242, a = client(id)
+const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
+const town = n => db.town.key.find(room + '/' + n), body = f => db.npcBody.key.find(f.key)
+const works = n => [...db.townWork.iter()].filter(w => w.town === room + '/' + n).sort((p, q) => p.index - q.index)
+const work = (n, name) => works(n).find(w => w.name === name)
+const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && db.npc.key.find(f.key)?.health && (!unit || f.unit === n + '-' + unit))
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
+const state = n => { const all = new Map(); for (const s of db.townBlocks.iter()) if (s.work.split('/')[1] === n) all.set(s.key, s.state); return all }
+const lost = (was, now) => { let n = 0; for (const [k, s] of was) { const t = now.get(k); if (t !== s) for (let i = 0; i < s.length; i++) n += parseInt(t[i], 36) < parseInt(s[i], 36) } return n }
+const stones = new Map(), broke = {ember:0, tide:0}, hits = []  // hits: how far the nearest of Emberhold's raiding crew was from each block of Tidewatch's as it was hit
+function run(seconds, look = () => {}, people = true) {
+  for (let i = 0; i < Math.round(seconds * 20); i++) {
+    clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
+    a.timestamp.microsSinceUnixEpoch = clock
+    const camp = db.campClock.roomId.find(room); if (people && camp && ++ticks % 2 === 0) { api.campTurn(timer(clock), {clock:camp}); look() }
+    const attack = db.attackClock.roomId.find(room); if (attack) api.attackTurn(timer(clock), {clock:attack})
+    for (const p of db.projectile.iter()) if (p.kind === 'stone') stones.set(p.id, {speed:Math.round(Math.hypot(p.vx, p.vy, p.vz)), gravity:p.gravity, ...stones.get(p.id), by:stones.get(p.id)?.by ?? db.shotBy.id.find(p.id)?.who})
+    const shot = db.shotClock.roomId.find(room); if (!shot) continue
+    const was = NAMES.map(state), flying = db.projectile.count(); api.shotTurn(timer(clock), {clock:shot})
+    if (!flying) continue
+    NAMES.forEach((n, k) => {
+      const now = state(n); if (!lost(was[k], now)) return
+      broke[n] += lost(was[k], now); if (n !== 'tide') return
+      for (const [key, s] of was[k]) if (now.get(key) !== s) for (let i = 0; i < s.length; i++) if (parseInt(now.get(key)[i], 36) < parseInt(s[i], 36)) {
+        const row = db.townBlocks.key.find(key), q = unpackBlocks(db.townPlan.key.find(row.work).blocks)[row.section * SECTION + i]
+        hits.push({key, off:Math.min(...folk('ember', 'crew').filter(f => f.raid).map(f => Math.hypot(q.x - body(f).x, q.z - body(f).z)))})
+      }
+    })
+  }
+}
+const until = (done, seconds, what, look) => { let s = 0; for (; s < seconds && !done(); s++) run(1, look); assert(done(), what + ' within ' + seconds + ' s'); return s }
+a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'host'})
+const seed = survey.seedFor(room, 0), sites = survey.townsOf(seed)
+until(() => NAMES.every(n => work(n, 'siege')?.finished), 120, 'both siege works stand')
+
+// ---- 2. Crews ----
+const trained = until(() => NAMES.every(n => folk(n, 'crew').length), 900, 'a crew trained in each', () => {
+  // A full house has no bed for one: a fighter goes, as fallen ones do, so the town pays for somebody else.
+  if (ticks % 600 === 0) for (const n of NAMES) if (!folk(n, 'crew').length) { const f = folk(n, 'fighter')[0]; if (f) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+})
+for (const n of NAMES) for (const f of folk(n, 'crew')) assert.deepEqual(carried(f), Object.fromEntries(Object.entries(def.towns.find(t => t.name === n).units.find(u => u.creature === f.unit).gear[0]).sort()))
+assert.equal(stones.size, 0, 'nobody shells anything at home')
+const whole = state('tide')
+db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n})
+const from = clock
+const breach = () => [...state('tide')].reduce((n, [k, s]) => !whole.has(k) ? n : n + [...s].filter((c, i) => c === '0' && whole.get(k)[i] !== '0').length, 0)
+until(() => broke.tide >= 6 && breach(), 400, "blocks of what stood in Tidewatch are broken, one right out", () => {})
+const own = () => [...stones.values()].filter(p => p.by?.startsWith(`npc:${room}/town:ember`)).length // Tidewatch's crews lob theirs at the raiders
+const took = Number((clock - from) / 1_000_000n), mine = own(); assert(mine, 'by its own stones'); assert.equal(broke.ember, 0, 'and none of its own is touched')
+const gone = breach()
+const nearest = Math.min(...hits.filter(h => whole.has(h.key)).map(h => h.off)); // a wall somebody puts up right before it goes down first
+ assert(nearest > 8, 'its crew keeps its distance: ' + nearest)
+// Home again; Tidewatch's workers put back what it lost.
+db.town.key.update({...town('ember'), raidUntil:clock, raidAt:clock + 36_000_000_000n}); run(4)
+const hit = broke.tide, holes = lost(whole, state('tide'))
+assert(holes, 'there are holes to fill')
+const mended = until(() => !lost(whole, state('tide')), 900, 'every block is back', () => { if (town('tide').gold < 500 || town('tide').wood < 500) db.town.key.update({...town('tide'), gold:4000, wood:4000}) })
+assert.equal(broke.tide, hit, 'and nobody breaks more of it meanwhile')
+notes.push(`crews trained after ${trained} s; ${broke.tide} blocks of Tidewatch's hit by ${mine} stones, ${gone} of them right out, ${took} s into a raid, from ${nearest.toFixed(1)} cells off or more, and ${holes} mended in ${mended} s`)
+
+// ---- 1. Inside, with a player's own input ----
+const {site, plan} = sites[0], works0 = work('ember', 'siege'), front = plan.works[works0.index].front, door = {x:site.x + front.x, z:site.z + front.z, y:site.base}
+api.leave(a); db.lastTile.identity.update({...db.lastTile.identity.find(id), x:door.x, z:door.z, feet:door.y, feetSeed:BigInt(db.room.roomId.find(room).seedIndex)})
+a = client(id); a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'resume'})
+for (const f of [...db.folk.iter()]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) // the walk is the subject; nobody in the way
+run(.3); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 36_000_000_000n})
+const me = () => db.motion.identity.find(id), at = () => ({x:Math.round(me().x), z:Math.round(me().z), y:me().y})
+const scene = () => { const s = api.inside.sceneOf({...timer(clock), timestamp:{microsSinceUnixEpoch:clock}}, room, true); return {columns:s.columns, solid:s.solid} }
+function walkTo(goal, why) {
+  for (let tries = 0; tries < 4; tries++) {
+    const way = findPath(scene(), at(), [goal]); assert(way, why + ': no way there from ' + JSON.stringify(at()))
+    for (let i = 0, n = 0; i < way.length && n < way.length * 12 + 200; n++) {
+      const go = steer(me(), way, i); i = go.at; if (i >= way.length) return
+      api.stepIntent(a, {sequence:me().sequence + 1, mx:go.mx, mz:go.mz, act:go.act}); run(.05, () => {}, false)
+    }
+  }
+  assert.fail(why + ': stuck at ' + JSON.stringify(at()))
+}
+{
+  const all = unpackBlocks(db.townPlan.key.find(works0.key).blocks), xs = all.map(q => q.x), zs = all.map(q => q.z), up = site.base + def.tilesets.town.storeyHeight
+  const open = flood(scene(), at(), {inside:(x, z) => Math.abs(x - door.x) < 30 && Math.abs(z - door.z) < 30}).filter(c => c.x > Math.min(...xs) && c.x < Math.max(...xs) && c.z > Math.min(...zs) && c.z < Math.max(...zs))
+  const below = open.filter(c => c.y < site.base + 1).length, above = open.filter(c => c.y >= up && c.y < up + def.tilesets.town.storeyHeight).length
+  assert(below > 40 && above > 40, `room to fight in: ${below} cells below, ${above} above`)
+  const forge = JSON.parse(db.townPlan.key.find(works0.key).spots).find(s => s.name.includes('forge')); assert(forge, 'a forge')
+  walkTo(forge, 'forge')
+  const far = open.filter(c => c.y >= up && c.y < up + 1).sort((p, q) => Math.hypot(q.x - me().x, q.z - me().z) - Math.hypot(p.x - me().x, p.z - me().z))[0]
+  walkTo(far, 'upstairs'); assert(at().y >= up, 'up there')
+  walkTo(door, 'out again'); notes.push(`a player walked its forge and upper room (${below} open cells below, ${above} above)`)
+}
+
+// ---- 3. The same sling, and everything else that shoots, from a player at its front wall ----
+{
+  const wall = unpackBlocks(db.townPlan.key.find(works0.key).blocks).map(q => ({...q, d:Math.hypot(q.x - door.x, q.z - door.z)})).filter(q => q.d > 2.5 && q.y >= site.base + 1 && q.y < site.base + 3).sort((p, q) => p.d - q.d)[0]
+  const count = {}
+  for (const def of ['bow', 'longbow', 'staff', 'wand', 'sling']) {
+    const it = db.item.insert({id:0n, roomId:room, def, owner:'', slot:'', scope:room, x:at().x, z:at().z}); api.pickUp(a, {itemId:it.id})
+    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); api.setDrawn(a, {drawn:true}); run(7, () => {}, false)
+    const was = broke.ember, had = db.projectile.count(), dx = wall.x - me().x, dy = wall.y - me().y - 1, dz = wall.z - me().z, l = Math.hypot(dx, dy, dz) * 1.001
+    api.shootIntent(a, {sequence:db.player.identity.find(id).actionSeq + 1, ax:Math.round(dx / l * 1e6), ay:Math.round(dy / l * 1e6), az:Math.round(dz / l * 1e6)})
+    assert.equal(db.projectile.count(), had + 1, def + ' shoots'); run(3, () => {}, false); count[def] = broke.ember - was; api.dropItem(a, {itemId:it.id})
+  }
+  assert(count.sling > 0, 'a stone breaks a wall'); delete count.sling
+  assert(Object.values(count).every(n => !n), 'and nothing else does: ' + JSON.stringify(count))
+  const theirs = [...stones.values()][0], my = [...stones.values()].at(-1); assert.deepEqual([my.speed, my.gravity], [theirs.speed, theirs.gravity], 'the same stone as a crew sends')
+  notes.push("a player's sling breaks a wall with the same stone, no bow, staff or wand does")
+}
+fs.rmSync(out, {recursive:true, force:true})
+console.log(notes.join('; ')); console.log('PASS siege')

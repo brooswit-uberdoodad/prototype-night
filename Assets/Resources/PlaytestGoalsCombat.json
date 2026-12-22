@@ -1,0 +1,230 @@
+{
+  "format": 1,
+  "milestone": "melee-combat",
+  "version": 2,
+  "title": "Prototype Night: melee combat",
+  "goals": [
+    {
+      "id": "sword-contact",
+      "title": "Hit the creature with the sword",
+      "kind": "event",
+      "event": "combat.swing",
+      "where": [
+        {
+          "key": "weapon",
+          "value": "sword"
+        },
+        {
+          "key": "result",
+          "value": "contact"
+        }
+      ],
+      "prompt": "Pick up a sword just north of the start (E), put it in Kit 1 (I), press 1 to draw it and click the game to capture the mouse. Walk up to the creature and click: a green line reads Contact: sword hit 1.",
+      "evidence": [
+        "weapon",
+        "result",
+        "side",
+        "hits",
+        "arc"
+      ]
+    },
+    {
+      "id": "swing-miss",
+      "title": "Swing at nothing and see it miss",
+      "kind": "event",
+      "event": "combat.swing",
+      "where": [
+        {
+          "key": "result",
+          "value": "miss"
+        }
+      ],
+      "prompt": "With the sword drawn, turn away from the creature and click. A gray line reads Miss, so you can tell it from a hit.",
+      "evidence": [
+        "weapon",
+        "result",
+        "side",
+        "hits",
+        "arc"
+      ]
+    },
+    {
+      "id": "wall-stop",
+      "title": "Swing into a wall",
+      "kind": "event",
+      "event": "combat.swing",
+      "where": [
+        {
+          "key": "result",
+          "value": "wall"
+        }
+      ],
+      "prompt": "Stand right next to a wall with the sword drawn and swing across it. An orange line reads Wall: the blade stopped on it.",
+      "evidence": [
+        "weapon",
+        "result",
+        "side",
+        "hits",
+        "arc"
+      ]
+    },
+    {
+      "id": "tap-hold-alternate",
+      "title": "Tap swings once; holding keeps swinging, alternating",
+      "kind": "observation",
+      "prompt": "With the sword drawn, tap left click once: one wind-up, one quick cut, then nothing more. Now hold left click while switching between A and D: it keeps swinging as soon as each recovery ends, and the cuts keep alternating right to left and left to right whichever way you strafe. Let go: only the attack already started finishes, and no new one begins. Does the other player see the same sides?"
+    },
+    {
+      "id": "shield-raised",
+      "title": "Raise the shield",
+      "kind": "event",
+      "event": "combat.block",
+      "where": [
+        {
+          "key": "item",
+          "value": "shield"
+        }
+      ],
+      "prompt": "Put a shield in Kit 1's off hand (I), draw the kit and hold the right mouse button. A blue Shield up line stays on screen while you hold it. Does your character look guarded to another player?",
+      "evidence": [
+        "item"
+      ]
+    },
+    {
+      "id": "shield-bash",
+      "title": "Shield bash the creature",
+      "kind": "event",
+      "event": "combat.bash",
+      "where": [
+        {
+          "key": "kind",
+          "value": "shield"
+        }
+      ],
+      "prompt": "Hold the right mouse button to raise the shield, walk up to the creature and press B. The line reads Shield bash, then what the creature did, or no reaction.",
+      "evidence": [
+        "kind",
+        "state"
+      ]
+    },
+    {
+      "id": "kick",
+      "title": "Kick the creature back",
+      "kind": "event",
+      "event": "combat.bash",
+      "where": [
+        {
+          "key": "kind",
+          "value": "kick"
+        }
+      ],
+      "prompt": "Without the shield raised, walk up to the creature and press B. You kick; the line reads Kick: creature shoved, and it slides back a little.",
+      "evidence": [
+        "kind",
+        "state"
+      ]
+    },
+    {
+      "id": "reaction-flinch",
+      "title": "Make the creature flinch",
+      "kind": "event",
+      "event": "combat.reaction",
+      "where": [
+        {
+          "key": "role",
+          "value": "dealt"
+        },
+        {
+          "key": "state",
+          "value": "flinch"
+        }
+      ],
+      "prompt": "Keep hitting the creature. Some hits make it flinch; the line names it.",
+      "evidence": [
+        "target",
+        "state",
+        "cause"
+      ]
+    },
+    {
+      "id": "reaction-stagger",
+      "title": "Make the creature stagger",
+      "kind": "event",
+      "event": "combat.reaction",
+      "where": [
+        {
+          "key": "role",
+          "value": "dealt"
+        },
+        {
+          "key": "state",
+          "value": "stagger"
+        }
+      ],
+      "prompt": "Some hits make it stagger for a moment. A kick or the mace makes this likelier.",
+      "evidence": [
+        "target",
+        "state",
+        "cause"
+      ]
+    },
+    {
+      "id": "reaction-knockdown",
+      "title": "Knock the creature down",
+      "kind": "event",
+      "event": "combat.reaction",
+      "where": [
+        {
+          "key": "role",
+          "value": "dealt"
+        },
+        {
+          "key": "state",
+          "value": "knockdown"
+        }
+      ],
+      "prompt": "A rare hit knocks it down. Low health makes every hit likelier to knock it down.",
+      "evidence": [
+        "target",
+        "state",
+        "cause"
+      ]
+    },
+    {
+      "id": "axe-pierce",
+      "title": "Axes pass through targets; the battle axe sweeps wider",
+      "kind": "observation",
+      "prompt": "With two players and the creature close together, swing the hand axe: it goes through the first target and hits the second, and the line says hit 2. Swing the battle axe: the arc is wider and it can hit up to four. Swing the sword: it stops on the first target."
+    },
+    {
+      "id": "mace-impact",
+      "title": "The mace staggers more often than the sword",
+      "kind": "observation",
+      "prompt": "Hit the creature ten times with the sword, then ten with the mace. Does the mace make it flinch, stagger or fall more often, for the same damage?"
+    },
+    {
+      "id": "knocked-down",
+      "title": "Get hit and feel it",
+      "kind": "observation",
+      "prompt": "Let the creature hit you a few times. A red line says when you flinch, stagger or are knocked down. Does your view and your character on the other screen match it?"
+    },
+    {
+      "id": "tell-apart",
+      "title": "Contact, miss, wall and shield are easy to tell apart",
+      "kind": "observation",
+      "prompt": "Using the sword, the shield and an axe, could you always tell from the screen whether a swing hit, missed, stopped on a wall, or was a shield bash, without guessing?"
+    },
+    {
+      "id": "inputs",
+      "title": "Space only jumps",
+      "kind": "observation",
+      "prompt": "Space never swings, bashes or shoots: press it with each weapon drawn and you only jump. Left click swings (or shoots a bow), right click holds the shield, B bashes or kicks."
+    },
+    {
+      "id": "arrows-unlimited",
+      "title": "Arrows never run out",
+      "kind": "observation",
+      "prompt": "Draw the bow from Kit 2 and shoot thirty arrows. They never run out, and the quiver stays in its slot."
+    }
+  ]
+}

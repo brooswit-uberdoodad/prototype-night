@@ -1,0 +1,39 @@
+# After Ship deploys main to staging, check that the deployed build's online.route
+# (written by the deploy receiver from the database it really published to) names
+# the database the browser build compiles in for staging
+# (Assets/Resources/PrototypeNightRoutes.json). Read-only: no credentials, no
+# deployment or routing changes, staging only.
+name: Staging route
+
+on:
+  workflow_run:
+    workflows: [Ship]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            ci
+            Assets/Resources
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deployed online.route matches the compiled staging route
+        env:
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: node ci/browser-routes.mjs --deployed https://prototype-night-staging.brooswit.nexus/ "$COMMIT"

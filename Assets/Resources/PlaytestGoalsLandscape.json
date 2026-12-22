@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "milestone": "coast-to-summit",
+  "version": 3,
+  "title": "Prototype Night: from the beach to the snow",
+  "goals": [
+    {
+      "id": "far-land",
+      "title": "See the land past the detailed ground",
+      "kind": "event",
+      "event": "world.viewDrawn",
+      "prompt": "Start a world and look around. The sea and a snowy mountain stand far beyond the ground you can walk on right now.",
+      "evidence": [
+        "cells",
+        "tiles",
+        "seed"
+      ]
+    },
+    {
+      "id": "beach",
+      "title": "Stand on a beach",
+      "kind": "event",
+      "event": "world.biomeReached",
+      "where": [
+        {
+          "key": "biome",
+          "value": "beach"
+        }
+      ],
+      "prompt": "Walk to the sea, about 100 cells away. The sand starts just above the water.",
+      "evidence": [
+        "height",
+        "seed"
+      ]
+    },
+    {
+      "id": "wade",
+      "title": "Wade in, and stop where it gets deep",
+      "kind": "event",
+      "event": "world.biomeReached",
+      "where": [
+        {
+          "key": "biome",
+          "value": "shallows"
+        }
+      ],
+      "prompt": "Walk into the water. You can wade in up to about your waist, then the deep water stops you.",
+      "evidence": [
+        "seed"
+      ]
+    },
+    {
+      "id": "shore-line",
+      "title": "The shoreline stays put as you walk up to it",
+      "kind": "observation",
+      "prompt": "Pick a spot on the coast far away and walk to it. Does the edge of the water stay where you first saw it, with no gap or step between far and near ground?"
+    },
+    {
+      "id": "hills",
+      "title": "Climb into the foothills",
+      "kind": "event",
+      "event": "world.biomeReached",
+      "where": [
+        {
+          "key": "biome",
+          "value": "hills"
+        }
+      ],
+      "prompt": "Turn inland and walk toward the white peak. The ground rises through woods into hills.",
+      "evidence": [
+        "height",
+        "seed"
+      ]
+    },
+    {
+      "id": "snow",
+      "title": "Reach the snow",
+      "kind": "event",
+      "event": "world.biomeReached",
+      "where": [
+        {
+          "key": "biome",
+          "value": "snow"
+        }
+      ],
+      "prompt": "Keep climbing past the bare rock. If a face is too steep, go round it.",
+      "evidence": [
+        "height",
+        "seed"
+      ]
+    },
+    {
+      "id": "look-back",
+      "title": "Look back from the snow",
+      "kind": "observation",
+      "prompt": "Turn round. Can you see the coast you came from, and other peaks or islands across the water? Does anything pop, crack or flicker as you turn and walk?"
+    },
+    {
+      "id": "far-buildings",
+      "title": "See the tower and the towns from far away",
+      "kind": "observation",
+      "prompt": "Walk 80 cells or so from the start to open or high ground and look back at the tower, then along the compass to a town. A new town is small at first and grows in the view too. Can you tell a tower, a hall and a wall by their shape, do they stand on the ground, and as you walk up does the real building take over in the same place, with no gap, no double and no stutter?"
+    },
+    {
+      "id": "ruin-floor",
+      "title": "Walk through a ruin on its floor",
+      "kind": "observation",
+      "prompt": "Go into a ruin near the start. Do you walk on red tiles from the way in to every corner, with no grass coming through and nothing to step over? Press L and try the other world with a sea."
+    },
+    {
+      "id": "same-land",
+      "title": "The second player sees the same mountain",
+      "kind": "observation",
+      "prompt": "With two players in the room, stand together and describe the skyline to each other. Is the same peak in the same place?"
+    },
+    {
+      "id": "distance",
+      "title": "Change the view distance",
+      "kind": "observation",
+      "prompt": "Press O for the view readout, then - and = to pull the view in and push it out as far as 768 cells. Which distance would you play with, and does the game stay smooth at 768?"
+    },
+    {
+      "id": "old-world",
+      "title": "An older world still looks like itself",
+      "kind": "observation",
+      "prompt": "Press L until you start in a world with no sea. It has the gentle hills it always had, and nothing drawn past them."
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "milestone": "jump-and-crouch",
+  "version": 8,
+  "title": "Prototype Night: jump, crouch, sprint, mantle, climbing, ledges and the attack input",
+  "goals": [
+    {
+      "id": "jump",
+      "title": "Jump onto something one cube high, but not two",
+      "kind": "observation",
+      "prompt": "Press Space to jump. You rise a little over one cube and land. Jump onto the side of a staircase partway up, or any one-cube block. A wall two cubes high stays out of reach."
+    },
+    {
+      "id": "crouch",
+      "title": "Crouch and stand up again",
+      "kind": "observation",
+      "prompt": "Hold C. Your view drops to about half height and you move at half speed. Hold C and W together: you walk forward crouched and the browser tab stays open. You can't jump while crouched. Let go and you stand up, unless something low is over your head."
+    },
+    {
+      "id": "sprint",
+      "title": "Hold Shift to sprint",
+      "kind": "observation",
+      "prompt": "Hold Shift while you move: you go half as fast again. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump and into a wall, then with C held (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back? Is the speed right?"
+    },
+    {
+      "id": "sprint-no-attack",
+      "title": "No attacks while you sprint, or just after",
+      "kind": "observation",
+      "prompt": "Draw a sword and click while you sprint, and again the moment you let go of Shift: nothing swings, and nothing swings later by itself. About a third of a second after you let go, a new click swings as usual. Now keep the button held through a sprint: the swings start again by themselves after the same short wait. Start sprinting during a wind-up: the swing is dropped. Try the bow, B, and a raised shield, which comes down while you sprint and goes up again if you still hold it. Is the wait too short, too long or right?"
+    },
+    {
+      "id": "sprint-others",
+      "title": "The second player sees you sprint",
+      "kind": "observation",
+      "prompt": "With two players in the room, one sprints past the other and stops. Does the runner move smoothly, use the running animation, and stop where they really are?"
+    },
+    {
+      "id": "solid-others",
+      "title": "Walk into another player",
+      "kind": "observation",
+      "prompt": "With two players in the room, walk straight into each other, then at an angle, and sprint past close by. Do you stop or slide along without passing through, shaking or snapping back, and can you both still hit each other with a sword?"
+    },
+    {
+      "id": "others-see-moves",
+      "title": "The second player sees you jump and crouch",
+      "kind": "observation",
+      "prompt": "With two players in the room, take turns jumping and crouching. Does the other player's character hop and duck where they are?"
+    },
+    {
+      "id": "space-not-attack",
+      "title": "Space only jumps, and a click only attacks",
+      "kind": "observation",
+      "prompt": "Put the bow in kit 2 on the equipment screen (I) and press 2 to draw it. Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Open the equipment screen (I) or the Goals panel (G) and click around in it: nothing fires. Try the same with the sword."
+    },
+    {
+      "id": "shoot-from-view",
+      "title": "Arrows leave from where you look, jumping or crouched",
+      "kind": "observation",
+      "prompt": "Shoot the bow standing, in the middle of a jump and crouched. Does each arrow start from your view and fly where you aimed, not from the floor or above your head?"
+    },
+    {
+      "id": "mantle",
+      "title": "Mantle onto a three-cube wall, but not four",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, run at a wall three cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. A four-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
+    },
+    {
+      "id": "kit-shortcuts",
+      "title": "1 and 2 draw your real kits, F frees your hands",
+      "kind": "observation",
+      "prompt": "Put a sword in kit 1 and the bow in kit 2 (I). Press 1: the sword is drawn and shows in your hand. Press 2: the bow. Press F: it goes away and your hands are empty. With empty kits, 1 and 2 give you no weapon at all."
+    },
+    {
+      "id": "mantle-hands",
+      "title": "A drawn weapon stops a mantle",
+      "kind": "observation",
+      "prompt": "Draw a kit (1 or 2) and try the three-cube mantle: you can't climb it. Press F to holster and try again: now you can. Start a mantle and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
+    },
+    {
+      "id": "climb-tagged",
+      "title": "Climb a ladder, vines or a brick face up the tower's outside",
+      "kind": "observation",
+      "prompt": "Walk around the outside of the tower. Every stretch of outer wall has a ladder, vines and a brick face, each in its own colour. With your weapon holstered, walk into one and hold Space: you climb steadily, past three cubes, as far as the coloured face goes, and step onto the top of the wall. Inside the tower the stairs are still the way up."
+    },
+    {
+      "id": "climb-plain",
+      "title": "The plain wall beside it can't be climbed",
+      "kind": "observation",
+      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only jump and land again. Plain walls keep the three-cube jump and mantle limit."
+    },
+    {
+      "id": "climb-let-go",
+      "title": "Letting go drops you",
+      "kind": "observation",
+      "prompt": "Partway up a ladder, let go of Space: you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press 1 or 2 halfway up: nothing is drawn and you keep climbing. With a kit drawn you can't start a climb at all."
+    },
+    {
+      "id": "climb-others",
+      "title": "The second player sees you climb",
+      "kind": "observation",
+      "prompt": "With two players in the room, one climbs a ladder while the other watches from the ground. Does the climber go up the wall smoothly, without jumping around or sinking into it?"
+    },
+    {
+      "id": "ledge-catch",
+      "title": "Catch a three-cube ledge and hang, but not four",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, jump at a wall three cubes high without holding Space. As you come down your hands catch the top edge and you hang there, facing the wall. It works from any side, also jumping straight up while pressed against the wall. A four-cube wall stays out of reach."
+    },
+    {
+      "id": "ledge-pull-peek",
+      "title": "Hold Space to pull up, let go to drop back to hanging",
+      "kind": "observation",
+      "prompt": "While hanging, hold Space: you pull yourself up and can see over the edge. Let go before you reach the top: you lower back down and keep hanging. Hold Space all the way and you climb over and stand on top. Pressing Space while hanging never jumps you off."
+    },
+    {
+      "id": "ledge-drop",
+      "title": "C lets go of a ledge, and a drawn weapon can't catch one",
+      "kind": "observation",
+      "prompt": "While hanging, hold C: you let go and fall, and you don't catch the same ledge again until you land. Draw a kit (1 or 2) and jump at the wall: your hands don't catch it. Press F to holster and try again: now they do. Pressing 1 or 2 while hanging draws nothing."
+    },
+    {
+      "id": "ladder-top",
+      "title": "The top of a ladder is a ledge you climb over with Space",
+      "kind": "observation",
+      "prompt": "Climb a ladder, vines or a brick face up the tower's outside. When your hands reach the top edge, let go of Space: you hang from the edge instead of falling. Hold Space again and you climb over onto the top. Inside the tower the stairs still lead all the way up."
+    },
+    {
+      "id": "ledge-others",
+      "title": "The second player sees you hang and pull up",
+      "kind": "observation",
+      "prompt": "With two players in the room, one hangs from a ledge and pulls up while the other watches. Does the hanging character stay against the wall and rise smoothly, without jumping around or sinking into it?"
+    }
+  ]
+}

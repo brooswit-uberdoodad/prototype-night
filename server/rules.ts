@@ -1,7 +1,8 @@
 // Prototype Night's rules for the Static Void world server. Built in with
 // STATIC_VOID_RULES=/abs/path/server/rules.ts (see network/world/build.sh).
 // Kept small on purpose: one creature, a sword and a bow, enough to exercise
-// the engine's combat path. Cells are world cells: x east, z north.
+// the engine's combat path, plus a few items on the ground to pick up, wear and
+// wield. Cells are world cells: x east, z north.
 export type Cell = {x:number, z:number};
 export interface Ground { walkable(x:number, z:number):boolean }
 export type Hit = number | {health:number, cooldownMicros:bigint};
@@ -9,26 +10,17 @@ export type Hit = number | {health:number, cooldownMicros:bigint};
 export const turnMicros = 1_000_000n;
 export const initialPlayerHealth = 3;
 const creatureHealth = 3;
-const bowRange = 6;
 
-// Choice numbers the client sends with actionIntent.
-export const SWORD = 1, BOW = 2;           // pick a loadout (once)
-export const USE_SWORD = 3, USE_BOW = 4;   // switch equipment afterwards
+// Choice numbers the client sends with actionIntent. Weapons come only from
+// the player's real weapon kits (items below): the old 1 sword / 2 bow
+// loadout picks (1 to 4) are refused, so no weapon exists outside the kits and
+// F always frees the hands. 1 and 2 on the keyboard now draw kit 1 or kit 2.
+export const SWORD = 1, BOW = 2;           // retired loadout picks, refused
+export const USE_SWORD = 3, USE_BOW = 4;   // retired equipment switches, refused
 export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creature
+export const WORLD = 100;                  // move the whole room to the next seed's world
 
 const adjacent = (a:Cell, b:Cell) => Math.abs(a.x-b.x) + Math.abs(a.z-b.z) === 1;
-
-// True when a straight row or column joins a and b within range and every cell
-// between them is open ground: walls block arrows.
-export function clearShot(a:Cell, b:Cell, ground:Ground):boolean {
-  if (a.x !== b.x && a.z !== b.z) return false;
-  const distance = Math.abs(a.x-b.x) + Math.abs(a.z-b.z);
-  if (distance < 1 || distance > bowRange) return false;
-  const dx = Math.sign(b.x-a.x), dz = Math.sign(b.z-a.z);
-  for (let i = 1; i < distance; i++)
-    if (!ground.walkable(a.x+dx*i, a.z+dz*i)) return false;
-  return true;
-}
 
 // The creature waits a few cells east of the start, on the first open cell.
 export function initialEntity(origin:Cell, ground:Ground) {
@@ -57,27 +49,198 @@ export function entityStep(from:Cell, players:Cell[], ground:Ground):Cell|undefi
   return undefined;
 }
 
-export function validLoadout(choice:number) { return choice === SWORD || choice === BOW; }
-export function selectEquipment(loadout:number, choice:number) {
-  if (!loadout) return undefined;
-  if (choice === USE_SWORD) return 'sword';
-  if (choice === USE_BOW) return 'bow';
-  return undefined;
-}
-export function equipmentFor(loadout:number, _player:Cell, _entity?:Cell) {
-  return loadout === BOW ? 'bow' : loadout === SWORD ? 'sword' : '';
+// No loadout weapons: a weapon in hand is always a drawn kit, which the engine
+// counts as busy hands for mantling, ledges and climbing. kitsOnly makes the
+// engine hold to that too: it never attacks or shoots with a player's loadout
+// equipment, even one resumed from before the picks were retired.
+export const kitsOnly = true;
+export function validLoadout(_choice:number) { return false; }
+export function selectEquipment(_loadout:number, _choice:number):string|undefined { return undefined; }
+export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { return ''; }
+
+// The equipment string is item ids separated by spaces, weapon first.
+export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
+// A melee weapon: an item that swings under its own name (every one but the bows,
+// the mender's staff, the weaver's wand and the crew's sling).
+const melee = (held:string) => items[held]?.equipment === held && !(held in bows);
+
+// The old one-cell attack (actionIntent). The client swings with the melee
+// sweep (sweepHit below) instead; this stays for the engine's legacy path.
+export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {health:number}, _ground:Ground):Hit {
+  const held = weapon(player.equipment);
+  if (melee(held) && adjacent(player, entity))
+    return {health:entity.health-1, cooldownMicros:500_000n};
+  return entity.health;
 }
 
-export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {health:number}, ground:Ground):Hit {
-  if (player.equipment === 'sword' && adjacent(player, entity))
-    return {health:entity.health-1, cooldownMicros:500_000n};
-  if (player.equipment === 'bow' && clearShot(player, entity, ground))
-    return {health:entity.health-1, cooldownMicros:1_000_000n};
-  return entity.health;
+// Bows don't swing: they release an arrow the server flies (Static Void's
+// network/world/README.md, "shootIntent and projectile"). Speed and range in
+// cells, gravity in cells per second squared. pierce N passes through N
+// targets and stops at the next; solid ground and walls stop it anyway. The
+// plain bow doesn't pierce; the longbow passes through one. The staff looses a
+// mending light by the same rules: it flies straight, does no harm and gives the
+// first hurt friend it meets `mends` health, never past what they had whole
+// (network/world/README.md, "Healers"), and leaves a halo on the floor by them,
+// which takes up to `takes` of what would hurt them or a friend within `radius`
+// cells, until it fades or the healer leaves another ("Wards"). Whoever it mends goes
+// unseen by their foes for `veils.seconds`, or until they strike or shoot ("Going
+// unseen"). The wand looses an arcane bolt: slow to
+// fly and slow to follow up, it hits harder than an arrow and bursts where it
+// stops, which hurts whoever else it could have hit within `radius` cells with
+// no wall between ("Casters"), and leaves a sigil on the floor there, which hurts
+// whoever of them stays by it every so often until it fades or its caster leaves
+// another ("What a shot leaves"), and an eye over it that shows its caster's side
+// everybody within `reveals.radius` cells, unseen or not ("Seeing"). `kind` is what the client draws, and an NPC only
+// trades its weapon for one of the same kind. The siege sling lobs a heavy stone,
+// once in a long while, that breaks walls (breaks, below). PLACEHOLDER numbers for John to tune.
+type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number, mends?:number,
+  kind?:string, burst?:{radius:number, damage:number},
+  leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
+  wards?:{kind:string, radius:number, seconds:number, takes:number},
+  veils?:{kind:string, seconds:number}, reveals?:{kind:string, radius:number, seconds:number}};
+const bows: Record<string, Shot> = {
+  bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
+  longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
+  staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
+  wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
+  sling:   {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, kind:'stone', burst:{radius:1.4, damage:1}},
+};
+// What a kind of shot does to a town's walls and houses (network/world/README.md,
+// "Siege"): a siege sling's stone takes `blows` off each block within `burst`
+// cells of where it lands, anybody's from a player and only the rival's from a
+// town's crew. No other shot breaks anything. PLACEHOLDER numbers for John to tune.
+export const breaks = {stone: {blows:3, burst:0.9}};
+export function projectile(player:Cell & {equipment:string}) {
+  return bows[weapon(player.equipment)];
 }
 
 export function encounterRequest(choice:number) {
   if (choice === RECOVER) return 'recover' as const;
   if (choice === NEXT) return 'next' as const;
+  if (choice === WORLD) return 'world' as const;
   return undefined;
+}
+
+// Items (Static Void's network/world/README.md, "Items and weapon kits"). The
+// engine owns pick up, drop, slots and grip rules; this is only what exists.
+// equipment is the name the rules see while the item is drawn in the main
+// hand: each weapon's own id, so a confirmed swing names the item that swung. pierce N
+// passes through N targets and stops at the next (Pierce 0 hits one); cleave
+// widens the melee swing past the narrow front arc, 20 degrees each, without
+// more reach or more hits. impact is the Impact a drawn weapon adds to every
+// hit (raising the reaction odds, not the damage): the mace's +1. block marks
+// what can be raised to block (the shield), which turns Bash into a shield
+// bash. worth is how good an NPC thinks a weapon is when it looks for something
+// better than what it holds (Static Void's network/world/README.md, "Items":
+// it only trades up, and only between weapons that fight its own way), never a
+// stat of the item. PLACEHOLDER order for John to tune.
+type Hand = 'one' | 'versatile' | 'two' | 'off';
+type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
+type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number};
+// Melee swing timing (Static Void's network/world/README.md, "Telegraphed
+// melee"): one press winds up for windupMicros where everyone can read it,
+// the blade crosses the arc in activeMicros (a quick woosh, the same short
+// cut for every weapon class) and recoveryMicros passes before the next
+// wind-up may begin. Weight lives in the wind-up and recovery: light blades
+// are quickest, one-handed weapons in the middle, two-handed weapons slowest.
+// PLACEHOLDER numbers for John to tune; server/rules.test.mjs keeps the order.
+const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
+  ({windupMicros:BigInt(windupMs * 1000), activeMicros:BigInt(activeMs * 1000), recoveryMicros:BigInt(recoveryMs * 1000)});
+export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
+export const backpackSize = 24;
+export const items: Record<string, ItemDef> = {
+  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
+  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
+  shield:     {hand:'off', block:true},
+  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
+  // All wood, for the towns' militia: about as slow as a mace, without its Impact.
+  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380)},
+  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
+  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
+  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
+  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
+  bow:        {worth:1, hand:'two', equipment:'bow'},
+  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
+  staff:      {worth:1, hand:'two', equipment:'staff'},
+  wand:       {worth:1, hand:'two', equipment:'wand'},
+  sling:      {worth:1, hand:'two', equipment:'sling'},
+  // The quiver is a worn slot and a look, never an ammunition count: bows
+  // shoot without limit.
+  quiver_basic: {slots:['ammo']},
+  boots_leather: {slots:['feet']},
+  helmet:     {slots:['head']},
+  // What the rival towns' people wear and leave behind (server/world.json
+  // towns, each unit's gear). Looks only, like every other armour so far.
+  ember_coat:   {slots:['chest']},
+  ember_helmet: {slots:['head']},
+  tide_coat:    {slots:['chest']},
+  tide_helmet:  {slots:['head']},
+};
+
+// The melee swing (Static Void's network/world/README.md, "The front-arc
+// melee sweep"). The engine sweeps the drawn weapon's arc and finds the
+// contacts; this says who counts and what a hit does. Everything that fights
+// takes one point: the creature, hostile or neutral NPCs and other players.
+// Friendly NPCs let the blade pass. The engine's defaults stand for reach
+// (1.5 cells) and the arc (60 degrees); each weapon's swing sets its timing.
+type Victim = {kind:'creature' | 'npc' | 'player', name:string, stance:string, health:number, x:number, z:number};
+export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _ground:Ground) {
+  return target.kind === 'npc' && target.stance === 'friendly' ? undefined : 1;
+}
+
+// Telegraphed melee (Static Void's network/world/README.md, "Telegraphed
+// melee"): a press winds up the drawn weapon (its swing above), then the cut
+// lands by itself; letting go early changes nothing, and holding keeps
+// attacking as each recovery ends. The creature's counter gets its own tell
+// (0.6 s) on the shared rig before it lands, so a raised shield or a step back
+// can answer it, then a short cut and its recovery on the rig. PLACEHOLDER
+// timings for John to tune.
+// A consistent right-to-left cut; facing, Cleave and Pierce are unchanged.
+export const sweep = { fixedSide: 'rl' as const };
+
+export const counterWindupMicros = 600_000n;
+export const counterActiveMicros = 20_000n;
+export const counterRecoveryMicros = 450_000n;
+
+// Sprinting (Static Void's network/world/README.md, "Sprinting"): hold Shift
+// while moving to go this fast, in cells a second (walking is 4, the engine
+// takes up to 6.5). While sprinting, and for this long after the last of it,
+// nobody attacks, bashes, kicks or raises a shield, and a press made then is not
+// kept for later. PLACEHOLDER numbers for John to tune: both are read by the
+// server and sent to every client, so they change here and nowhere else.
+export const sprint = {speed: 6, recoveryMicros: 350_000n};
+
+// Melee blocking (Static Void's network/world/README.md, "Melee blocking"): a
+// raised shield takes a melee strike (another player's swing, the creature's
+// counter) that comes from within 60 degrees either side of where it faces,
+// with no damage and no reaction; from behind, from the side past that, or
+// lowered it lands. Arrows are never blocked. Any flinch, stagger or knockdown
+// drops the guard until the reaction ends.
+export const meleeBlockArc = 60;
+
+// Hit reactions. PLACEHOLDER odds for John to tune: the share of current
+// health a hit took, plus 0.2 per point of Impact, capped at 0.9, split into
+// half flinch, a third stagger and the rest knockdown. A kick (Impact 2) or a
+// shield bash (Impact 1) deals no damage, so only its Impact counts. The
+// engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the Bash
+// control's moves.
+type HitFacts = {ratio:number, impact:number, damage:number, health:number, cause:string, weapon:string};
+export function reactionOdds(hit:HitFacts) {
+  const p = Math.min(0.9, hit.ratio + 0.2 * hit.impact);
+  return {flinch:p / 2, stagger:p / 3, knockdown:p / 6};
+}
+
+// What lies on the ground near the start, two of the things a duel needs so a
+// second player can arm too (a sword and a shield each). Placed on the first open cells north and east of
+// the start (cells west and south sit in chunks whose neighbours aren't
+// streamed in yet), off the creature's row.
+const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield'];
+export function roomItems(origin:Cell, ground:Ground) {
+  const placed:{item:string, x:number, z:number}[] = [];
+  for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)
+    for (let x = origin.x; x <= origin.x + 6 && placed.length < groundItems.length; x++)
+      if (ground.walkable(x, z)) placed.push({item:groundItems[placed.length], x, z});
+  return placed;
 }

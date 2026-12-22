@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "milestone": "items-and-kits",
+  "version": 1,
+  "title": "Prototype Night: items and weapon kits",
+  "goals": [
+    {
+      "id": "pick-up",
+      "title": "Pick up a weapon",
+      "kind": "event",
+      "event": "items.pickedUp",
+      "prompt": "Weapons lie on the ground just north of where you start. Walk up to one and press E.",
+      "evidence": [
+        "item"
+      ]
+    },
+    {
+      "id": "equip",
+      "title": "Equip a weapon in a kit",
+      "kind": "event",
+      "event": "items.equipped",
+      "prompt": "Press I, click the weapon in your backpack, then click Main under Kit 1.",
+      "evidence": [
+        "item",
+        "slot"
+      ]
+    },
+    {
+      "id": "draw",
+      "title": "Draw your weapon",
+      "kind": "event",
+      "event": "items.drawn",
+      "prompt": "Close the screen and press F. Press F again to holster it.",
+      "evidence": [
+        "item",
+        "kit",
+        "twoHanded"
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Hit with a drawn weapon",
+      "kind": "observation",
+      "prompt": "With a weapon drawn, press Space next to the creature (or in line with it, with the bow). Did the creature take the hit?"
+    },
+    {
+      "id": "drop",
+      "title": "Drop a weapon",
+      "kind": "event",
+      "event": "items.dropped",
+      "prompt": "Press X to drop the weapon in your active kit, or use Drop on the equipment screen.",
+      "evidence": [
+        "item"
+      ]
+    },
+    {
+      "id": "taken",
+      "title": "Another player picks up what you dropped",
+      "kind": "event",
+      "event": "items.takenByOther",
+      "prompt": "With a second player in the room, drop a weapon and have them pick it up with E.",
+      "evidence": [
+        "item"
+      ]
+    },
+    {
+      "id": "held-looks-right",
+      "title": "Drawn weapons show in hand for you and the other player",
+      "kind": "observation",
+      "prompt": "Draw a weapon: is it in your view, and in the other player's hand on their screen? Holstered, is it on your back for them?"
+    },
+    {
+      "id": "kits-feel-right",
+      "title": "Two kits, draw and swap make sense",
+      "kind": "observation",
+      "prompt": "Put a sword and shield in Kit 1 and the bow in Kit 2 (quiver in the Quiver slot). Swap with Q: does it stay holstered until you press F?"
+    }
+  ]
+}

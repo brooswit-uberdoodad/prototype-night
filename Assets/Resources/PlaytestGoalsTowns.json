@@ -1,0 +1,280 @@
+{
+  "format": 1,
+  "milestone": "rival-towns",
+  "version": 13,
+  "title": "Prototype Night: the rival towns",
+  "goals": [
+    {
+      "id": "ember",
+      "title": "Walk into Emberhold",
+      "kind": "event",
+      "event": "town.reached",
+      "where": [
+        {
+          "key": "town",
+          "value": "ember"
+        }
+      ],
+      "prompt": "Turn until the red mark is in the middle of the compass and follow it. It is a long walk on purpose.",
+      "evidence": [
+        "label",
+        "seed"
+      ]
+    },
+    {
+      "id": "paths",
+      "title": "A path joins the buildings",
+      "kind": "observation",
+      "prompt": "Do paths run from the Great hall to the door of every building that stands or is going up?"
+    },
+    {
+      "id": "raise",
+      "title": "Watch workers raise five blocks",
+      "kind": "event",
+      "event": "town.block",
+      "where": [
+        {
+          "key": "change",
+          "value": "placed"
+        }
+      ],
+      "prompt": "Stay by a building that is going up. Each worker walks to the site, swings, and one block appears.",
+      "evidence": [
+        "town",
+        "work",
+        "block",
+        "townGoldBefore",
+        "townGold",
+        "townWoodBefore",
+        "townWood"
+      ],
+      "count": 5
+    },
+    {
+      "id": "gather",
+      "title": "Workers fetch what they spend",
+      "kind": "observation",
+      "prompt": "Follow a worker. Does it chop a tree or work the gold mine, and carry the load back to the hall on foot?"
+    },
+    {
+      "id": "break",
+      "title": "Break a block out of a building",
+      "kind": "event",
+      "event": "town.block",
+      "where": [
+        {
+          "key": "change",
+          "value": "destroyed"
+        }
+      ],
+      "prompt": "Strike one block of a wall with a melee weapon until it goes. The hole is real: you can see and walk through a big enough one.",
+      "evidence": [
+        "town",
+        "work",
+        "block"
+      ]
+    },
+    {
+      "id": "mend",
+      "title": "Watch a worker put it back",
+      "kind": "event",
+      "event": "town.block",
+      "where": [
+        {
+          "key": "change",
+          "value": "restored"
+        }
+      ],
+      "prompt": "Wait near the hole. A worker comes back and restores the same block. One block costs one gold or one wood.",
+      "evidence": [
+        "town",
+        "work",
+        "block"
+      ]
+    },
+    {
+      "id": "inside",
+      "title": "Move and fight inside the Great hall",
+      "kind": "observation",
+      "prompt": "Go in by the door and swing a weapon around the rooms. Is there room for a fight, with nothing you pass through or get stuck on?"
+    },
+    {
+      "id": "town-floor",
+      "title": "Walk on boards in a town building",
+      "kind": "observation",
+      "prompt": "In the hall, a farmstead and one that is still going up, look down. Is there a floor from the door to every wall, easy to tell from the path and the grass, with none of the ground showing through? It comes with the building: workers don't lay it, it costs nothing, and your blows don't break it."
+    },
+    {
+      "id": "make-way",
+      "title": "Meet people in a doorway",
+      "kind": "observation",
+      "prompt": "Stand in the Great hall's door while workers carry their loads home. They can't walk through you or each other. Do they wait a moment, go round by another door or get on with something else, and come through once you step aside, with nobody stuck for good?"
+    },
+    {
+      "id": "upstairs",
+      "title": "Reach the hall's second floor",
+      "kind": "observation",
+      "prompt": "Take the stairs, straight or spiral, whichever this hall has. Can you walk all the way up, look round, and come back out?"
+    },
+    {
+      "id": "mill",
+      "title": "Look round the Sawmill",
+      "kind": "observation",
+      "prompt": "A new town raises it after the second farm, 10 to 15 minutes in; one that has grown already raises it next, with a path to its door. Do workers carry wood inside and put it down among the log piles? Is there room to fight between the saw benches?"
+    },
+    {
+      "id": "smithy",
+      "title": "See the Smithy arm a soldier",
+      "kind": "observation",
+      "prompt": "The Smithy follows the Sawmill, 15 to 20 minutes into a new town. Wait by the anvil: does a katana or a longbow appear there, and does a soldier walk in, take it and leave the old weapon behind? You can take it first."
+    },
+    {
+      "id": "stable",
+      "title": "Look round the Stable",
+      "kind": "observation",
+      "prompt": "It follows the Smithy, 17 to 23 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
+    },
+    {
+      "id": "riders",
+      "title": "Meet a rider",
+      "kind": "observation",
+      "prompt": "Riders come out of the Stable soon after it stands: a Cinderstrider in Emberhold, a Heronrider in Tidewatch. Do they outrun the soldiers on foot, and do your blows and arrows land on the whole of rider and mount?"
+    },
+    {
+      "id": "watchtower",
+      "title": "Climb the Watchtower",
+      "kind": "observation",
+      "prompt": "It follows the Stable, 21 to 26 minutes into a new town, just inside the front gate. Can you climb the stairs to the open top, and do up to two archers stand there and shoot at raiders and beasts below?"
+    },
+    {
+      "id": "chapel",
+      "title": "Look round the Chapel",
+      "kind": "observation",
+      "prompt": "It is the largest building after the hall and follows the Watchtower, 28 to 45 minutes into a new town; one that has a Watchtower already raises it next, with a path to its door. Can you walk between the benches to the altar, fight there, look into the ward beside it, and take the stairs, straight or spiral, to the room above?"
+    },
+    {
+      "id": "healer",
+      "title": "See a healer mend somebody",
+      "kind": "observation",
+      "prompt": "A healer comes out of the Chapel soon after it stands: a Hearthmender in Emberhold, a Tidemender in Tidewatch. Does it walk to a hurt soldier or worker of its own town and send a green light with a bright cross that opens into a ring where it lands? Pick up the staff of one that fell and shoot it: does your light look the same, and nothing like an arrow? It mends nobody yet when a player sends it, because a player has no town."
+    },
+    {
+      "id": "spire",
+      "title": "Climb the Sigil spire",
+      "kind": "observation",
+      "prompt": "It follows the first stretch of town wall and its gate, about an hour into a new town; one that already has that much wall raises it next, with a path to its door. Can you walk through the stillroom, up to the library and on up to the study, by stairs, straight or spiral, and fight on each floor? A few towns that grew tight have no room for one."
+    },
+    {
+      "id": "caster",
+      "title": "See a caster's bolt burst",
+      "kind": "observation",
+      "prompt": "A caster comes out of the Sigil spire soon after it stands: a Cinderweaver in Emberhold, a Brineweaver in Tidewatch. Do they wait in the study, come down for a raid, and throw a violet bolt that bursts where it lands? Does a wall stop it? Pick up the wand of one that fell and shoot it: is it the same bolt, and nothing like an arrow or a healer's light?"
+    },
+    {
+      "id": "siegeworks",
+      "title": "Walk through the Siege works",
+      "kind": "observation",
+      "prompt": "It follows the Sigil spire, more than an hour into a new town; one that already has a spire raises it next, with a path to its door. Can you walk in to the forge, fight there, and take the stairs to the room above? A few towns that grew tight have no room for one."
+    },
+    {
+      "id": "breach",
+      "title": "See a stone break into a town",
+      "kind": "observation",
+      "prompt": "A crew comes out of the Siege works soon after it stands: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, do they stay well back and lob stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Pick up the sling of one that fell and shoot at a wall: can you make a hole and walk through it? Anybody standing close to where a stone lands is hurt."
+    },
+    {
+      "id": "called",
+      "title": "See a caster call up a creature",
+      "kind": "observation",
+      "prompt": "When a Cinderweaver or Brineweaver has a foe in sight, does a Cinderling or Tidewight rise beside them, fight for them, and go again within half a minute?"
+    },
+    {
+      "id": "raised",
+      "title": "See a healer raise the fallen",
+      "kind": "observation",
+      "prompt": "When somebody has just fallen near a Hearthmender or Tidemender and a foe is close, does a gaunt Charhusk or Saltshade get up right there, fight for the healer's town, and go again within half a minute?"
+    },
+    {
+      "id": "unseen",
+      "title": "Lose sight of somebody mended",
+      "kind": "observation",
+      "prompt": "Land a killing blow on one of a town's people so that the town turns on you, then hurt another without killing them. When a healer's light reaches them, a pale column closes over the spot: are they gone from your sight for about five seconds, or until they strike at you, and then back where they really are? Can your blows still find them? Someone the town has no quarrel with should see them all along."
+    },
+    {
+      "id": "seeing",
+      "title": "See a caster find who is about",
+      "kind": "observation",
+      "prompt": "Where a Cinderweaver's or Brineweaver's bolt lands, does a small amber gem turn over the sigil for about five seconds, and do that town's soldiers come from further off for whoever is near it? A wand you pick up leaves the same one, and shows you people by it that a healer has hidden."
+    },
+    {
+      "id": "tree",
+      "title": "Chop down a tree",
+      "kind": "event",
+      "event": "town.treeFelled",
+      "prompt": "Strike a tree in one of the forests near a town until it falls.",
+      "evidence": [
+        "x",
+        "z"
+      ]
+    },
+    {
+      "id": "stump",
+      "title": "Jump its stump",
+      "kind": "observation",
+      "prompt": "Is there a stump where the tree stood? It should stop you when you walk at it, and one jump should clear it."
+    },
+    {
+      "id": "gate",
+      "title": "Go through the town gate and up on the wall",
+      "kind": "observation",
+      "prompt": "A new town starts its wall after the Chapel, 30 to 45 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
+    },
+    {
+      "id": "wallwatch",
+      "title": "See archers up on the town wall",
+      "kind": "observation",
+      "prompt": "Once a gate stands and the Watchtower has its two archers, others go up on the wall: one over each gate first, then on other pieces with a way up. Do they climb it by stairs, a spiral or a ladder like you would, stand at the outer edge, shoot at what the town fights outside, and come down to go along with a raid?"
+    },
+    {
+      "id": "raid",
+      "title": "See a raid",
+      "kind": "observation",
+      "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the other town and fight, and leave you alone unless you land a killing blow?"
+    },
+    {
+      "id": "forgiven",
+      "title": "Be forgiven",
+      "kind": "observation",
+      "prompt": "Land a killing blow on one of a town's people, get away, and hit nobody and nothing of theirs for two minutes. Do they leave you be after that? Each more you kill doubles the wait, up to 16 minutes. Does two minutes feel right?"
+    },
+    {
+      "id": "tide",
+      "title": "Walk into Tidewatch",
+      "kind": "event",
+      "event": "town.reached",
+      "where": [
+        {
+          "key": "town",
+          "value": "tide"
+        }
+      ],
+      "prompt": "Follow the blue mark on the compass.",
+      "evidence": [
+        "label",
+        "seed"
+      ]
+    },
+    {
+      "id": "unwatched",
+      "title": "It grew while nobody was near",
+      "kind": "observation",
+      "prompt": "Did the second town already have buildings and soldiers when you first arrived?"
+    },
+    {
+      "id": "two-players",
+      "title": "Two players see the same town",
+      "kind": "observation",
+      "prompt": "With two players at the same building, break a block and watch it come back. Do you both see the same block go and return, and the same gold and wood in the notice?"
+    }
+  ]
+}

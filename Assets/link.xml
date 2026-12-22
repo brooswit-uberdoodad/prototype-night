@@ -10,5 +10,11 @@
     <type fullname="UnityEngine.BoxCollider" preserve="all" />
     <type fullname="UnityEngine.CharacterController" preserve="all" />
   </assembly>
+  <assembly fullname="Brooswit.StaticVoid.Runtime">
+    <!-- PrototypeNightPointerLock reads whether the goals panel is open. -->
+    <type fullname="StaticVoid.PlaytestGoals" preserve="fields" />
+  </assembly>
   <shader fullname="Static Void/Flat Color" preserve="all" />
+  <shader fullname="Prototype Night/Ground" preserve="all" />
+  <shader fullname="Prototype Night/Landmarks" preserve="all" />
 </linker>
