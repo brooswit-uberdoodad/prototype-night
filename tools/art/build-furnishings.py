@@ -284,36 +284,91 @@ b(26,29,39,49,-21,-18,'wood'); b(27,30,49,55,-17,-14,'wood')
 b(28,30,55,60,-13,-10,'dark'); b(28,29,12,56,-10,-9,'cream')
 # --- The chapel. Shared by both towns, so in colours that are neither's. ---
 P.update(marble=0xb9b0a0, veil=0x7fb8a4, glow=0xc8f4dc, water=0x5f9fb4, wax=0xefe3c4)
-# Altar: a stepped stone block under a cloth that hangs over both long sides.
-# Two stand side by side, so it runs full width.
-b=model(748); b(-32,32,0,6,-26,26,'stone'); b(-30,30,6,48,-20,20,'marble'); b(-32,32,48,56,-25,25,'marble')
-b(-32,32,56,58,-14,14,'cream'); b(-24,24,24,56,-27,-25,'cream'); b(-24,24,24,56,25,27,'cream')
-for z in (-28,27):
-    b(-24,24,24,28,z,z+1,'brass'); b(-3,3,32,50,z,z+1,'veil'); b(-6,6,35,47,z,z+1,'veil'); b(-9,9,38,44,z,z+1,'veil')
-for x in (-22,14):
-    b(x,x+8,10,40,-22,-20,'stone'); b(x,x+8,10,40,20,22,'stone')
-b(-12,2,58,61,-8,8,'dark'); b(-11,1,61,63,-7,7,'cream'); b(12,20,58,60,-4,4,'brass'); b(14,18,60,64,-2,2,'veil')
-# Pew: plank seat, tall back behind it and a book ledge. It faces +z.
+# Altar: paired carved sandstone supports, recessed panels and embroidered cloth.
+# The slab retains its full-width join when two altars are placed beside each other.
+P.update(ivory=0xe3d4b5, verdigris=0x44796c, page=0xd6c6a2, ink=0x645247)
+b=model(748)
+b(-32,32,0,6,-26,26,'stone'); b(-30,30,6,10,-24,24,'marble')
+for x in (-25,17):
+    b(x,x+8,14,44,-18,18,'stone'); b(x-2,x+10,10,14,-20,20,'marble')
+    b(x-1,x+9,39,45,-21,21,'marble')
+    for zz in (-19,18): b(x+2,x+6,19,35,zz,zz+1,'brass')
+b(-30,30,44,48,-23,23,'stone'); b(-32,32,48,56,-25,25,'marble')
+b(-32,32,56,58,-14,14,'ivory')
+for zz in (-27,25):
+    b(-24,24,24,56,zz,zz+2,'cream')
+    for x in (-23,21): b(x,x+2,26,55,zz-1 if zz<0 else zz+2,zz if zz<0 else zz+3,'brass')
+    zz=zz-1 if zz<0 else zz+2
+    b(-19,19,24,27,zz,zz+1,'brass')
+    for x,y in [(0,40),(-6,37),(6,37),(0,34)]:
+        b(x-2,x+2,y,y+4,zz,zz+1,'veil')
+    b(-3,3,29,32,zz,zz+1,'verdigris')
+# Two tiny reliquary plates and a book, not a generic cube.
+b(-14,2,58,60,-8,8,'dark')
+for x in (-13,-5): b(x,x+7,60,62,-7,7,'page')
+b(-6,-5,62,63,-6,6,'brass')
+b(11,21,58,60,-5,5,'brass'); b(13,19,60,62,-3,3,'verdigris'); b(15,17,62,64,-1,1,'glow')
+# Pew: open underframe, tapered carved end posts, slats and separate cushion.
 b=model(749)
-for x in (-32,26): b(x,x+6,0,60,-24,-16,'dark'); b(x,x+6,0,34,-16,20,'oak'); b(x,x+6,34,38,-16,22,'pale')
-b(-26,26,22,28,-16,16,'wood'); b(-26,26,28,30,-14,14,'veil'); b(-26,26,12,18,-20,-17,'dark')
-for n,y in enumerate((30,40,50)): b(-26,26,y,y+9,-22,-18,('oak','wood','oak')[n])
-b(-32,32,60,64,-26,-14,'pale'); b(-26,26,38,41,-28,-22,'pale'); b(-14,-6,41,48,-27,-24,'ember'); b(6,13,41,47,-27,-24,'tide')
+for x in (-32,26):
+    b(x,x+6,0,11,-24,24,'dark'); b(x+1,x+5,11,34,-16,20,'oak')
+    b(x,x+6,34,38,-16,22,'pale'); b(x,x+6,38,56,-24,-16,'oak')
+    b(x+1,x+5,46,55,-15,-14,'brass')
+    b(x,x+6,56,60,-26,-14,'dark')
+b(-26,26,22,28,-16,16,'wood')
+for x in (-24,-8,8): b(x,x+15,28,30,-14,14,'veil')
+b(-26,26,12,18,-20,-17,'dark')
+for y in (31,42,53): b(-26,26,y,y+6,-22,-18,'oak')
+for x in (-18,0,18): b(x-2,x+2,30,58,-20,-17,'pale')
+b(-32,32,60,64,-26,-14,'pale'); b(-26,26,38,41,-28,-22,'pale')
+for x,h,c in [(-15,48,'ember'),(9,47,'tide')]:
+    b(x-4,x+4,41,h,-27,-24,c); b(x-3,x+3,h,h+1,-26,-25,'page')
 b(-26,26,4,9,20,28,'dark')
-# Lectern: foot, turned post, sloped desk in steps and an open book.
-b=model(750); b(-26,26,0,5,-26,26,'dark'); b(-14,14,5,9,-14,14,'oak'); b(-5,5,9,42,-5,5,'wood'); b(-8,8,18,23,-8,8,'oak'); b(-9,9,38,44,-9,9,'dark')
-b(-27,27,44,49,-24,22,'oak'); b(-25,25,49,53,-12,20,'oak'); b(-23,23,53,57,0,18,'oak'); b(-27,27,49,53,-26,-22,'pale')
-b(-18,-1,57,60,2,16,'cream'); b(1,18,57,60,2,16,'cream'); b(-1,1,57,59,2,16,'ember'); b(-18,-1,53,56,-10,0,'cream'); b(1,18,53,56,-10,0,'cream')
-b(20,24,53,63,-6,-2,'wax')
-# Candle stand: three-legged iron stem, a ring of brass cups, wax cut at different heights.
-b=model(751); b(-24,24,0,4,-5,5,'iron'); b(-5,5,0,5,-24,24,'iron'); b(-3,3,5,42,-3,3,'iron'); b(-6,6,20,24,-6,6,'brass'); b(-27,27,40,44,-4,4,'brass'); b(-4,4,39,43,-27,27,'brass')
-for n,(x,z) in enumerate([(-23,0),(23,0),(0,-23),(0,23),(0,0)]):
-    h=(56,53,57,54,59)[n]
-    b(x-4,x+4,44,46,z-4,z+4,'dark'); b(x-2,x+2,46,h,z-2,z+2,'wax'); b(x-1,x+1,h,h+4,z-1,z+1,'gold')
-# Font: an eight-sided stone bowl of still water on a stem, with a folded cloth on the rim.
-b=model(752); b(-24,24,0,6,-24,24,'stone'); b(-17,17,6,11,-17,17,'marble'); b(-10,10,11,34,-10,10,'stone'); b(-13,13,20,24,-13,13,'marble')
-b(-22,22,34,40,-22,22,'marble'); b(-28,28,40,58,-20,-14,'marble'); b(-28,28,40,58,14,20,'marble'); b(-28,-20,40,58,-14,14,'marble'); b(20,28,40,58,-14,14,'marble')
-b(-20,20,40,58,-27,-20,'marble'); b(-20,20,40,58,20,27,'marble'); b(-20,20,40,53,-14,14,'water'); b(-9,3,53,54,-6,2,'glow')
+# Lectern: turned carved post and stepped writing surface, split parchment leaves and ink.
+b=model(750)
+b(-26,26,0,5,-26,26,'dark'); b(-16,16,5,9,-16,16,'oak')
+for y,a in [(9,10),(13,8),(18,6),(31,8),(35,11),(40,9)]: b(-a,a,y,y+4,-a,a,'oak')
+b(-5,5,10,43,-5,5,'wood')
+for x in (-5,3): b(x,x+2,19,31,6,7,'brass')
+b(-27,27,44,49,-24,22,'oak'); b(-25,25,49,53,-12,20,'wood'); b(-23,23,53,57,0,18,'oak')
+b(-27,27,49,53,-26,-22,'pale')
+for x in (-18,1):
+    b(x,x+17,53,55,-10,0,'page'); b(x,x+17,57,59,2,16,'cream')
+    for zz in (4,8,12): b(x+2,x+13,59,60,zz,zz+1,'ink')
+b(-1,1,57,59,2,16,'ember')
+b(20,24,53,58,-6,-2,'iron'); b(21,23,58,60,-5,-3,'brass')
+b(22,23,60,63,-5,-4,'wax')
+# Candle stand: sculpted brass socket and split wrought-metal branches.
+b=model(751)
+b(-24,24,0,4,-5,5,'iron'); b(-5,5,0,5,-24,24,'iron')
+b(-5,5,5,12,-5,5,'brass'); b(-3,3,12,42,-3,3,'iron')
+for y in (16,28,38): b(-5,5,y,y+3,-5,5,'brass')
+for sign in (-1,1):
+    for i in range(4):
+        x=sign*(5+i*5); y=30+i*3
+        b(x-3,x+3,y,y+4,-3,3,'iron')
+        b(-3,3,y,y+4,x-3,x+3,'iron')
+for x,z,h in [(-23,0,56),(23,0,53),(0,-23,57),(0,23,54),(0,0,59)]:
+    b(x-5,x+5,42,45,z-5,z+5,'brass'); b(x-3,x+3,45,47,z-3,z+3,'iron')
+    b(x-2,x+2,47,h,z-2,z+2,'wax')
+    b(x-1,x+1,h,h+2,z-1,z+1,'fire')
+    b(x-1,x+1,h+2,h+4,z-1,z+1,'gold')
+    b(x+2,x+3,47,min(h,51),z,z+1,'wax')
+# Font: octagonal hollow basin with inset water, stepped rim, embossed tiles.
+b=model(752)
+b(-24,24,0,6,-24,24,'stone'); b(-18,18,6,11,-18,18,'marble')
+b(-10,10,11,34,-10,10,'stone'); b(-13,13,20,24,-13,13,'marble')
+for x,z in [(-10,0),(10,0),(0,-10),(0,10)]: b(x-2,x+2,25,32,z-2,z+2,'brass')
+b(-22,22,34,40,-22,22,'marble')
+for z in (-20,14): b(-28,28,40,58,z,z+6,'stone')
+for x in (-28,20): b(x,x+8,40,58,-14,14,'marble')
+for z in (-27,20): b(-20,20,40,58,z,z+7,'marble')
+# Rim tops and corner medallions.
+for z in (-27,23): b(-20,20,58,60,z,z+4,'ivory')
+for x in (-28,24): b(x,x+4,58,60,-20,20,'ivory')
+for x in (-23,19):
+    for z in (-19,15): b(x,x+4,55,59,z,z+4,'brass')
+b(-20,20,40,53,-14,14,'water'); b(-11,3,53,54,-7,-6,'glow'); b(1,13,53,54,5,6,'glow')
 b(12,24,58,61,-10,8,'cream'); b(14,22,61,62,-8,6,'veil')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
