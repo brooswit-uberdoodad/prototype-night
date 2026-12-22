@@ -74,7 +74,12 @@ namespace PrototypeNight
             // Attack is the left mouse button, and only once the game has the
             // pointer; Space is the engine's jump and never attacks.
             bool captured = PrototypeNightPointerLock.Captured;
-            if (PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))
+            // Sprinting, or just after it (server/rules.ts sprint), the server
+            // refuses every attack and keeps none for later, so nothing is sent
+            // or numbered: a press then does nothing, and one held through it
+            // waits for the next click.
+            bool winded = session.Winded;
+            if (!winded && PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))
             {
                 if (Ranged) Shoot(); else Swing();
             }
@@ -82,17 +87,18 @@ namespace PrototypeNight
             // letting go stops the next. The loop ends, dropping anything
             // buffered, when the pointer or focus goes, the player goes down
             // or the weapon in hand changes.
-            HoldMelee(captured);
+            if (winded) LoseAttack(); else HoldMelee(captured);
             // The shield is up while the right button is held (and a shield is
             // drawn), facing where the camera looks: it takes a melee strike from
             // within 60 degrees of that (meleeBlockArc in server/rules.ts). The
             // server lowers it by itself on a holster, a swap or a flinch,
             // stagger or knockdown; HoldGuard keeps the facing current and
             // raises it again once the reaction is over if the button is still
-            // held, and lowers it once on release.
+            // held, and lowers it once on release. Sprinting lowers it too, and
+            // it goes up again after the recovery.
             bool guard = PrototypeNightControls.Blocks(Input.GetKey(PrototypeNightControls.Block), captured) && ShieldDrawn;
             session.HoldGuard(guard, View.forward);
-            if (PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured)) Bash();
+            if (!winded && PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured)) Bash();
             if (Input.GetKeyDown(KeyCode.R)) Send(Recover);
             if (Input.GetKeyDown(KeyCode.N)) Send(Next);
             // The server moves everyone in the room to the next seed's world.
@@ -402,9 +408,10 @@ namespace PrototypeNight
                 packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
                 $"Walk up to gear and press {pick} to pick it up.";
             if (captured && me.health > 0 && !showControls)
-                text += $"\nWASD move  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
+                text += $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
             if (showControls)
-                text += $"\n\nWASD moves  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches" +
+                text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches" +
+                    "\nNo attacks or guard while sprinting or just after." +
                     $"\nHold Space + forward to climb with hands free." +
                     $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +
                     "\nRight mouse guards with a shield  •  B bashes or kicks" +

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace PrototypeNight
 {
     // Which input does what. Movement and fighting never share an input: Space
-    // jumps and C crouches (the engine's StaticVoidFirstPerson reads them),
+    // jumps, C crouches and Shift sprints (the engine's StaticVoidFirstPerson reads them),
     // Attack, the left mouse button, shoots or swings (a press commits one
     // melee attack; held, it keeps attacking; PrototypeNightMeleeInput), Block, the right mouse
     // button, holds a shield up, and B is the Bash control (a shield bash
@@ -27,12 +27,16 @@ namespace PrototypeNight
         public const KeyCode CrouchAlt = KeyCode.C;
         public const string CrouchKeys = "Ctrl or C";
 #endif
+        // Held while moving. How fast, and how long after it nobody can attack,
+        // is the server's (server/rules.ts sprint).
+        public const KeyCode Sprint = KeyCode.LeftShift;
+        public const KeyCode SprintAlt = KeyCode.RightShift;
         public const KeyCode Attack = KeyCode.Mouse0;
         public const KeyCode Block = KeyCode.Mouse1;
         public const KeyCode Bash = KeyCode.B;
 
         /// The movement keys: none of them ever attacks.
-        public static readonly KeyCode[] Movement = { Jump, Crouch, CrouchAlt };
+        public static readonly KeyCode[] Movement = { Jump, Crouch, CrouchAlt, Sprint, SprintAlt };
 
         /// Whether this frame attacks: the Attack input went down while the
         /// pointer was already captured. Nothing else, Space included, attacks.

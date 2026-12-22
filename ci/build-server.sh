@@ -31,6 +31,8 @@ node "$game/server/legacy-resume.test.cjs" "$work/engine"
 node "$game/server/combat.test.cjs" "$work/engine"
 # A raised shield against front, rear and lowered strikes, reactions and arrows.
 node "$game/server/guard.test.cjs" "$work/engine"
+# Sprinting with these rules: how fast, and nothing attacks during it or just after.
+node "$game/server/sprint.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 node "$game/server/climb.test.cjs" "$work/engine"
 # The rival towns: where they stand on every seed, both growing and raiding with nobody near, on foot in their
