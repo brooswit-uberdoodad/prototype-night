@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 2,
+  "version": 3,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -117,6 +117,18 @@
       "prompt": "The Smithy follows the Sawmill, 15 to 20 minutes into a new town. Wait by the anvil: does a katana or a longbow appear there, and does a soldier walk in, take it and leave the old weapon behind? You can take it first."
     },
     {
+      "id": "stable",
+      "title": "Look round the Stable",
+      "kind": "observation",
+      "prompt": "It follows the Smithy, 17 to 23 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
+    },
+    {
+      "id": "riders",
+      "title": "Meet a rider",
+      "kind": "observation",
+      "prompt": "Riders come out of the Stable soon after it stands: a Cinderstrider in Emberhold, a Heronrider in Tidewatch. Do they outrun the soldiers on foot, and do your blows and arrows land on the whole of rider and mount?"
+    },
+    {
       "id": "tree",
       "title": "Chop down a tree",
       "kind": "event",
@@ -137,7 +149,7 @@
       "id": "gate",
       "title": "Go through the town gate and up on the wall",
       "kind": "observation",
-      "prompt": "A new town starts its wall after the Smithy, 15 to 20 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
+      "prompt": "A new town starts its wall after the Stable, 20 to 25 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
     },
     {
       "id": "raid",

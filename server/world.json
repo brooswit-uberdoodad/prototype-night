@@ -939,6 +939,10 @@
      "O": {"id": 722, "tall": 2},
      "W": {"id": 723},
      "A": {"id": 724},
+     "U": {"id": 725},
+     "D": {"id": 726},
+     "E": {"id": 727},
+     "J": {"id": 728},
      "a": {"id": 703},
      "b": {"id": 703, "y": 1, "under": 700},
      "c": {"id": 703, "y": 2, "under": 700},
@@ -1097,6 +1101,22 @@
       "room": "forge"
      },
      {
+      "name": "stalls",
+      "group": "stable",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".U..U.", ".D..D.", ".U..U.", ".EDDE.", "......"],
+      "rotate": true,
+      "room": "stalls"
+     },
+     {
+      "name": "tack-room",
+      "group": "stable",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".J..E.", ".J..B.", ".C..J.", ".EJJT.", "......"],
+      "rotate": true,
+      "room": "tack"
+     },
+     {
       "name": "stair-foot",
       "group": "stair",
       "sockets": ["open|solid", "open|solid", "open|door", "open|solid"],
@@ -1242,6 +1262,16 @@
     "levels": [{"groups": ["room", "smith"], "frame": "house", "rooms": ["forge", "armory"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
+   "stable": {
+    "tileset": "town",
+    "width": 3,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room", "stable"], "frame": "house", "rooms": ["stalls", "tack"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
    "farm": {
     "tileset": "town",
     "width": 2,
@@ -1330,7 +1360,11 @@
    "720": {"wood": 1, "hits": 3},
    "722": {"wood": 1, "hits": 3},
    "723": {"wood": 1, "hits": 3},
-   "724": {"gold": 1, "hits": 5}
+   "724": {"gold": 1, "hits": 5},
+   "725": {"wood": 1, "hits": 3},
+   "726": {"wood": 1, "hits": 3},
+   "727": {"wood": 1, "hits": 3},
+   "728": {"wood": 1, "hits": 3}
   },
   "size": 20,
   "distance": {"min": 145, "max": 185},
@@ -1349,10 +1383,14 @@
      {"item": "katana", "cost": {"gold": 60, "wood": 10}, "seconds": 20},
      {"item": "longbow", "cost": {"gold": 20, "wood": 40}, "seconds": 20}
     ]
-   }
+   },
+   "stable": {"structure": "stable", "label": "Stable", "needs": ["mill"]}
   },
-  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
-  "former": [["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]],
+  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+  "former": [
+   ["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]
+  ],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
   "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
   "wood": {"trees": [20], "stump": 721, "each": 150, "radius": 32},
@@ -1417,6 +1455,20 @@
       "pace": 0.8,
       "rest": 1.2,
       "scavenge": 12
+     },
+     {
+      "creature": "ember-rider",
+      "label": "Cinderstrider",
+      "role": "soldier",
+      "at": "stable",
+      "cost": {"gold": 160, "wood": 20},
+      "seconds": 18,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "head": "ember_helmet", "chest": "ember_coat"}],
+      "health": 7,
+      "pace": 0.8,
+      "rest": 1.2,
+      "rides": {"pace": 1.5, "tall": 2.4}
      }
     ]
    },
@@ -1476,6 +1528,20 @@
       "pace": 0.8,
       "rest": 1.2,
       "scavenge": 12
+     },
+     {
+      "creature": "tide-rider",
+      "label": "Heronrider",
+      "role": "soldier",
+      "at": "stable",
+      "cost": {"gold": 160, "wood": 20},
+      "seconds": 18,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "head": "tide_helmet", "chest": "tide_coat"}],
+      "health": 7,
+      "pace": 0.8,
+      "rest": 1.2,
+      "rides": {"pace": 1.5, "tall": 2.4}
      }
     ]
    }

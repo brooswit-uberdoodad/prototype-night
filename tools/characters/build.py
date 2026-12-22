@@ -17,6 +17,7 @@ from pathlib import Path
 
 from art_pass import refine
 from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
+from riders import rider_art, rider_clips, rider_joints, rider_states
 from workers import worker_art, worker_rig
 
 V = 1 / 16  # world units per voxel
@@ -331,6 +332,15 @@ for camp in CAMP_PALETTES:
     models.extend(art)
     workers[camp] = worker_rig(humanoid, camp, parts)
 
+# A rider and the two-legged beast under it, as one character on that skeleton.
+riders = {}
+for camp in CAMP_PALETTES:
+    art, parts = rider_art(camp, Model)
+    models.extend(art)
+    seat = {slot: model for slot, model in BODY_MODELS.items() if not slot.startswith(('leg.', 'foot.'))}
+    riders[camp] = character_rig(f'{camp}_rider', joints=rider_joints(humanoid, v), models={**seat, **parts})
+    riders[camp]['states'] = rider_states(riders[camp]['states'])
+
 # The creature: shorter legs, longer arms, a forward hunch, its own hide, and a
 # deeper torso, so its back sockets and quiver sit half a voxel further back.
 creature = character_rig('creature', joints={
@@ -626,6 +636,7 @@ clips = [
          track('forearm.l', [0, .07, .3, 1.0], [VIEW_BOW_L[0], (VIEW_BOW_L[0][0] + 4, VIEW_BOW_L[0][1], VIEW_BOW_L[0][2]), VIEW_BOW_L[0], VIEW_BOW_L[0]],
                [VIEW_BOW_L[1], (VIEW_BOW_L[1][0], VIEW_BOW_L[1][1], VIEW_BOW_L[1][2] + .02), VIEW_BOW_L[1], VIEW_BOW_L[1]])),
 ]
+clips += rider_clips(clip, track)
 
 # ---------------------------------------------------------------- items and kinds
 items = [
@@ -680,8 +691,8 @@ npc_kinds = [
     {'kind': 'npc:bandit', 'rig': 'humanoid', 'worn': ['boots_leather'], 'mainHand': 'handaxe', 'drawn': True},
 ]
 # The rival towns' people (server/world.json towns): workers with a hand axe,
-# fighters in faction helmets with a sword, archers bareheaded with a bow, all
-# in their town's coat.
+# fighters in faction helmets with a sword, archers bareheaded with a bow,
+# riders with a mace and no boots of their own to lose, all in their town's coat.
 for camp in CAMP_PALETTES:
     npc_kinds += [
         {'kind': f'npc:{camp}-worker', 'rig': workers[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
@@ -690,10 +701,12 @@ for camp in CAMP_PALETTES:
          'mainHand': 'sword', 'drawn': True},
         {'kind': f'npc:{camp}-archer', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather', 'quiver_basic'],
          'mainHand': 'bow', 'grip': 2, 'drawn': True},
+        {'kind': f'npc:{camp}-rider', 'rig': riders[camp]['id'], 'worn': [f'{camp}_coat', f'{camp}_helmet'],
+         'mainHand': 'mace', 'drawn': True},
     ]
 kinds += npc_kinds
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values()],
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 

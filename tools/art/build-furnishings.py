@@ -134,6 +134,42 @@ b(-17,29,56,59,-10,10,'steel'); b(-23,-18,56,58,-7,7,'steel')
 b(21,25,59,60,-3,1,'soot'); b(-1,18,59,62,-5,-2,'pale'); b(-9,-1,59,64,-8,2,'soot'); b(-10,-9,60,63,-7,1,'steel')
 # Two blacksmith tongs laid on the stump shelf.
 b(17,22,29,31,13,21,'iron'); b(18,20,31,33,15,20,'steel'); b(8,17,29,31,14,16,'iron')
+# Stall side, as deep as the cube it blocks: four square posts with brass caps,
+# three rails along either face, boarded below, with hay piled between.
+b=model(725)
+for x in (-31,23):
+    for z in (-32,24): b(x,x+8,0,58,z,z+8,'dark'); b(x-1 if x<0 else x,x+8 if x<0 else x+9,58,63,z,z+8,'brass')
+for x in (-29,25):
+    for y in (20,34,48): b(x,x+4,y,y+8,-24,24,'pale' if y==48 else 'oak')
+    b(x+1,x+3,0,16,-24,24,'wood')
+for z in (-30,26): b(-23,23,46,54,z,z+4,'oak')
+b(-24,24,0,24,-22,22,'grain'); b(-18,14,24,31,-16,17,'gold')
+# Trough on legs: staves, iron straps, water to one side and grain to the other.
+b=model(726)
+for z in (-26,18):
+    for x in (-24,16): b(x,x+8,0,14,z,z+8,'dark')
+b(-26,26,14,20,-30,30,'oak')
+b(-28,-22,18,42,-31,31,'oak'); b(22,28,18,42,-31,31,'oak')
+for z in (-31,25): b(-22,22,20,41,z,z+6,'pale')
+b(-22,22,20,38,-3,3,'pale')
+b(-22,22,20,34,-25,-3,'tidelight'); b(-22,22,20,36,3,25,'grain'); b(-12,10,36,39,8,20,'grain')
+for z in (-18,12): b(-29,29,24,28,z,z+4,'iron')
+# A rack over it, with hay pulled down between the bars.
+for z in (-30,24): b(-4,4,41,62,z,z+6,'dark')
+b(-5,5,56,61,-24,24,'pale'); b(-3,3,48,56,-17,14,'gold')
+# Hay: two bales crossed one on the other, bound with cord, loose stalks around.
+b=model(727)
+b(-30,30,0,30,-22,22,'grain'); b(-20,20,30,58,-29,29,'gold')
+for x in (-17,13): b(x,x+4,1,31,-23,23,'bark')
+for z in (-17,13): b(-21,21,31,59,z,z+4,'bark')
+b(-31,-8,0,4,22,30,'gold'); b(6,28,0,3,-31,-22,'gold'); b(-6,9,58,62,-8,6,'grain'); b(8,14,58,61,-24,-18,'cream')
+# Saddle on a stand: crossed feet, a padded seat, girth and bridle hung in front.
+b=model(728)
+for z in (-20,14): b(-27,27,0,5,z,z+6,'dark'); b(-4,4,5,34,z,z+6,'oak')
+b(-6,6,34,40,-28,28,'oak'); b(-15,15,40,46,-20,20,'cream'); b(-12,12,46,52,-17,17,'bark')
+b(-9,9,52,60,-17,-11,'wood'); b(-5,5,52,62,12,17,'wood')
+for x in (-18,15): b(x,x+3,18,44,-9,7,'bark'); b(x-1,x+4,12,18,-6,4,'brass')
+b(-2,2,14,34,24,26,'bark'); b(-6,6,10,14,23,27,'brass')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]
