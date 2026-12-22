@@ -30,8 +30,8 @@ Staging has a third room for checks, beside alpha and beta in the same build and
 - Each tab is its own player, with its own gear and saved place, apart from the ones you play the game with. A second player opens the address in a new tab or window; a duplicated tab would copy the first one's player. Closing the tab gives up that player.
 - Ten minutes after the last player left, the room deletes its own rows and nothing else. Whoever opens it next gets a new one.
 - Alpha and beta can't be reached from it or changed by it. It does share the server's processor time with them.
-- Only staging has it. The game's own world pack, `server/world.json`, leaves it out, so the server that production, the desktop apps and the stand-alone downloads run refuses it. `ci/build-server.sh` makes a second module with the room, `staging/bundle.js` in the same build, from `server/staging-world.cjs`. Until Ship's staging job deploys that one, staging refuses the room too.
-- Only staging's pages ask for it (`playtest` in `Assets/Resources/PrototypeNightRoutes.json`, checked by `ci/browser-routes.mjs`). `node server/playtest.test.cjs ENGINE_CHECKOUT` checks both modules with this game's data.
+- Only staging has it, and every server runs the same module. `playtest` in `server/world.json` names the databases with the room, by their public identity: staging's, `prototype-night-ci-staging`, which each deploy prints. The server asks SpacetimeDB which database it runs in and refuses the room in any other: production, the desktop apps, the stand-alone downloads. If staging's database is ever deleted and made anew it gets a new identity, and no playtest room until the list has it.
+- Only staging's pages ask for it (`playtest` in `Assets/Resources/PrototypeNightRoutes.json`, checked by `ci/browser-routes.mjs`). `node server/playtest.test.cjs ENGINE_CHECKOUT` checks the module as staging and as the others, with this game's data.
 
 ## Playing
 
