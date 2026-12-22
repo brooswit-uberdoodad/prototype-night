@@ -138,6 +138,8 @@ const town = name => db.town.key.find(room + '/' + name)
 const works = name => [...db.townWork.iter()].filter(w => w.town === room + '/' + name).sort((p, q) => p.index - q.index)
 const folk = name => [...db.folk.iter()].filter(f => f.town === room + '/' + name && db.npc.key.find(f.key)?.health)
 const unitOf = f => { const t = def.towns.find(t => f.town === room + '/' + t.name); return [...t.units, ...t.called].find(u => u.creature === f.unit) }
+const learnt = name => def.towns.find(t => t.name === name).studies.filter(s => db.training.key.find(room + '/' + name + '/study/' + s.name)?.unit === 'known:' + s.name)
+const wholeOf = f => unitOf(f).health + learnt(f.town.split('/')[1]).reduce((n, s) => n + (s.units.includes(f.unit) ? s.health ?? 0 : 0), 0)
 const carried = key => [...db.item.iter()].filter(i => i.owner === 'npc:' + key)
 const setOf = key => text(Object.fromEntries(carried(key).map(i => [i.slot, i.def]).sort()))
 const sorted = g => text(Object.fromEntries(Object.entries(g).sort()))
@@ -166,10 +168,12 @@ function books() {
       spent[name].gold += price.gold; spent[name].wood += price.wood; spent[name].blocks++
     }
   }
-  for (const t of db.training.iter()) if (!t.unit.startsWith('called:') && !trained.has(t.key + t.until)) { // whoever is called costs nothing
-    trained.add(t.key + t.until)
-    const name = t.town.split('/')[1], {cost} = def.towns.find(d => d.name === name).units.find(u => u.creature === t.unit)
-    spent[name].gold += cost.gold ?? 0; spent[name].wood += cost.wood ?? 0; spent[name].people++
+  for (const t of db.training.iter()) {
+    const study = /^(study|known):/.test(t.unit), row = t.key + (study ? '' : t.until)
+    if (t.unit.startsWith('called:') || trained.has(row)) continue // whoever is called costs nothing
+    trained.add(row)
+    const name = t.town.split('/')[1], d = def.towns.find(d => d.name === name), {cost} = study ? d.studies.find(o => o.name === t.unit.slice(6)) : d.units.find(u => u.creature === t.unit)
+    spent[name].gold += cost.gold ?? 0; spent[name].wood += cost.wood ?? 0; if (!study) spent[name].people++
   }
   const now = new Map([...db.folk.iter()].map(f => [f.key, f]))
   for (const [key, f] of had) if (!now.has(key)) { const n = f.town.split('/')[1]; fellWith[n].gold += f.gold; fellWith[n].wood += f.wood }
@@ -303,13 +307,16 @@ function trades() {
     const healer = waits(); assert(healer, 'a healer waits in the ward'); mended.from = {...body(healer.key)}
     a = visit(a, door.x, door.z, base)
     const hurt = folk('ember').filter(f => f.unit === 'ember-fighter').map(f => f.key).find(k => Math.hypot(body(k).x - ward.x, body(k).z - ward.z) > 8); assert(hurt, 'a fighter somewhere else')
-    const whole = unitOf(folk('ember').find(f => f.key === hurt)).health; db.npc.key.update({...db.npc.key.find(hurt), health:1}); let last = {...body(healer.key)}
+    const whole = wholeOf(folk('ember').find(f => f.key === hurt)); db.npc.key.update({...db.npc.key.find(hurt), health:1}); let last = {...body(healer.key)}
     for (let s = 0; s < 90 && db.npc.key.find(hurt).health < whole; s++) run(1, () => {
       trades(); const {x, z} = body(healer.key); assert(Math.hypot(x - last.x, z - last.z) < 1, 'it goes on foot'); last = {x, z}
       for (const p of db.projectile.iter()) if (p.kind === 'mend') { assert(db.shotBy.id.find(p.id).who.startsWith('npc:' + room + '/town:ember'), 'by one of its own'); mended.shots.set(p.id, {...p}) }
     })
     assert.equal(db.npc.key.find(hurt).health, whole, 'the hurt fighter is whole again'); assert(mended.shots.size >= whole - 1, 'one health a shot')
-    assert(!folk('tide').some(f => db.npc.key.find(f.key).health > unitOf(f).health)) }
+    assert(!folk('tide').some(f => db.npc.key.find(f.key).health > wholeOf(f)))
+    // By now the smithy has taught its people both of its plates, the sawmill and the stable theirs, and they are the better for it.
+    const knows = learnt('ember').map(s => s.name); for (const s of ['plate', 'shafts', 'tack', 'plate-two']) assert(knows.includes(s), 'Emberhold has not learnt ' + s + ': ' + knows)
+    assert.equal(whole, 6); assert(folk('ember').some(f => f.unit === 'ember-fighter' && db.npc.key.find(f.key).health === 6), 'fighters in both plates') }
   // A caster waits in the study two floors up until Emberhold raids, then goes down and along on foot and hurts one of Tidewatch's with their own bolts: see part 5.
   { const arcane = works('ember').find(w => w.name === 'arcane'), study = roomOf(arcane, 'study'), body = key => db.npcBody.key.find(key), up = 2 * def.tilesets.town.storeyHeight
     const waits = () => folk('ember').find(f => f.unit === 'ember-caster' && Math.hypot(body(f.key).x - study.x, body(f.key).z - study.z) < 4 && Math.abs(body(f.key).y - study.y) < 1)

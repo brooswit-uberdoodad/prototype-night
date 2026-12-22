@@ -1781,6 +1781,15 @@
       "rest": 1.4,
       "stays": 30
      }
+    ],
+    "studies": [
+     {"name": "plate", "label": "Slag plate", "at": "smith", "cost": {"gold": 200, "wood": 40}, "seconds": 40, "units": ["ember-fighter", "ember-archer", "ember-crew"], "health": 1},
+     {"name": "shafts", "label": "Scorched shafts", "at": "mill", "cost": {"gold": 120, "wood": 120}, "seconds": 40, "units": ["ember-archer"], "rest": 0.3},
+     {"name": "tack", "label": "Hot bridles", "at": "stable", "cost": {"gold": 200, "wood": 60}, "seconds": 45, "units": ["ember-rider"], "pace": 0.15},
+     {"name": "vigil", "label": "Long embers", "at": "temple", "cost": {"gold": 180, "wood": 40}, "seconds": 45, "units": ["ember-healer"], "rest": 0.4},
+     {"name": "plate-two", "label": "Twice-fired plate", "at": "smith", "after": "plate", "cost": {"gold": 400, "wood": 80}, "seconds": 60, "units": ["ember-fighter", "ember-rider"], "health": 1},
+     {"name": "focus", "label": "Steady flame", "at": "arcane", "cost": {"gold": 300, "wood": 60}, "seconds": 60, "units": ["ember-caster", "ember-called"], "rest": 0.3},
+     {"name": "winch", "label": "Oiled winches", "at": "siege", "cost": {"gold": 250, "wood": 150}, "seconds": 60, "units": ["ember-crew"], "rest": 0.3}
     ]
    },
    {
@@ -1906,6 +1915,15 @@
       "rest": 1.4,
       "stays": 30
      }
+    ],
+    "studies": [
+     {"name": "plate", "label": "Shell plate", "at": "smith", "cost": {"gold": 200, "wood": 40}, "seconds": 40, "units": ["tide-fighter", "tide-archer", "tide-crew"], "health": 1},
+     {"name": "shafts", "label": "Gull fletching", "at": "mill", "cost": {"gold": 120, "wood": 120}, "seconds": 40, "units": ["tide-archer"], "rest": 0.3},
+     {"name": "tack", "label": "Reed bridles", "at": "stable", "cost": {"gold": 200, "wood": 60}, "seconds": 45, "units": ["tide-rider"], "pace": 0.15},
+     {"name": "vigil", "label": "Long tides", "at": "temple", "cost": {"gold": 180, "wood": 40}, "seconds": 45, "units": ["tide-healer"], "rest": 0.4},
+     {"name": "plate-two", "label": "Pearled plate", "at": "smith", "after": "plate", "cost": {"gold": 400, "wood": 80}, "seconds": 60, "units": ["tide-fighter", "tide-rider"], "health": 1},
+     {"name": "focus", "label": "Still water", "at": "arcane", "cost": {"gold": 300, "wood": 60}, "seconds": 60, "units": ["tide-caster", "tide-called"], "rest": 0.3},
+     {"name": "winch", "label": "Eelskin winches", "at": "siege", "cost": {"gold": 250, "wood": 150}, "seconds": 60, "units": ["tide-crew"], "rest": 0.3}
     ]
    }
   ]
