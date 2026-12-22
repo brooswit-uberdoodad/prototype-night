@@ -42,24 +42,9 @@ const blockOf = p => db.block.identity.find(p.sender)
 const hitOf = p => db.hitState.key.find('player:' + p.sender.toHexString())
 let clock = 0n
 const later = (micros = 2_000_000n) => { clock += micros; for (const p of [a, b, c]) p.timestamp.microsSinceUnixEpoch = clock }
-function goTo(p, x, z) {
-  // Toward the target, stepping round whatever stands in the way, never
-  // straight back to the cell just left.
-  let last
-  for (let i = 0; i < 300 && (me(p).x !== x || me(p).z !== z); i++) {
-    later(100_000n)
-    const dx = Math.sign(x - me(p).x), dz = Math.sign(z - me(p).z)
-    const toward = [[dx, 0], [0, dz]].filter(([mx, mz]) => mx || mz)
-    const round = [[0, 1], [0, -1], [1, 0], [-1, 0]].filter(m => !toward.some(t => t[0] === m[0] && t[1] === m[1]))
-    const from = me(p).x + ',' + me(p).z
-    for (const [mx, mz] of [...toward, ...round]) {
-      if (last === (me(p).x + mx) + ',' + (me(p).z + mz)) continue
-      try { api.moveIntent(p, {dx:mx, dy:mz}); break } catch (e) { if (!/Blocked/.test(e.message)) throw e }
-    }
-    last = from
-  }
-  assert.deepEqual([me(p).x, me(p).z], [x, z], 'walked to ' + x + ',' + z)
-}
+// Cell by cell, round what stands in the way: walls, the creature and the other players.
+const go = require(path.join(world, 'fixtures/go.cjs'))
+const goTo = (p, x, z) => go({api, me, tick:() => later(100_000n)}, p, x, z)
 function arm(p, def, slot = 'kit0.mainHand') {
   const it = [...db.item.iter()].find(i => i.def === def && i.owner === '')
   assert(it, 'a ' + def + ' lies on the ground')
@@ -88,12 +73,12 @@ const swing = (p, face) => {
 const heal = p => db.player.identity.update({...me(p), health:rules.initialPlayerHealth})
 
 api.joinRoom(a, {roomId:'alpha', intent:'host'})
-api.joinRoom(b, {roomId:'alpha', intent:'join'})
-api.joinRoom(c, {roomId:'alpha', intent:'join'})
-
-// A with a sword, B with a sword and a shield, C with a bow.
+// A with a sword, B with a sword and a shield, C with a bow. Each joins once the
+// one before has theirs, or somebody could be standing where it lies.
 arm(a, 'sword'); api.setDrawn(a, {drawn:true})
+api.joinRoom(b, {roomId:'alpha', intent:'join'})
 arm(b, 'sword'); arm(b, 'shield', 'kit0.offHand'); api.setDrawn(b, {drawn:true})
+api.joinRoom(c, {roomId:'alpha', intent:'join'})
 arm(c, 'bow'); api.setDrawn(c, {drawn:true})
 
 // Arrows are never blocked: C shoots the creature from the start while B
@@ -176,5 +161,24 @@ for (const [r, state] of [[0.25, 'flinch'], [0.1, 'stagger'], [0.01, 'knockdown'
   guard(b, south, false)
 }
 
+// As near as two can get: characters are solid, so A walks up to B until B stops
+// them, and guarding is the same there. From the front into the shield is
+// blocked; from behind, and with the shield lowered, it lands.
+const spot = p => db.motion.identity.find(p.sender)
+later(3_000_000n); heal(b); goTo(b, bx, bz); goTo(a, bx, bz - 1); guard(b, south)
+const held = {x:spot(b).x, z:spot(b).z}
+for (let i = 0; i < 30; i++) { later(50_000n); api.stepIntent(a, {sequence:spot(a).sequence + 1, mx:0, mz:1000, act:0}) }
+const gap = spot(b).z - spot(a).z
+assert(gap >= 0.6 - 1 / 64 && gap < 0.7, 'A stands right against B, in front: ' + gap)
+assert.deepEqual({x:spot(b).x, z:spot(b).z}, held, 'and B is not pushed')
+const blocks = blockOf(b).seq
+row = swing(a, north)
+assert.equal(row.hits, 1, 'touching, the blade met the shield')
+assert.deepEqual([me(b).health, blockOf(b).seq, stance(b).blocking], [rules.initialPlayerHealth, blocks + 1, true], 'touching, the shield takes a strike from the front')
+guard(b, north); swing(a, north)
+assert.deepEqual([me(b).health, blockOf(b).seq], [rules.initialPlayerHealth - 1, blocks + 1], 'touching, a strike from behind lands')
+later(3_000_000n); guard(b, south, false); swing(a, north)
+assert.deepEqual([me(b).health, blockOf(b).seq], [rules.initialPlayerHealth - 2, blocks + 1], 'touching, a strike with the shield lowered lands')
+
 console.log('PASS guard: a front strike into a raised shield deals nothing, rolls nothing and keeps the guard, one block per strike; ' +
-  'from behind or lowered it lands; flinch, stagger and knockdown drop the guard and refuse it until recovery; arrows are never blocked; the one-argument setBlocking of older builds still raises and lowers, with no facing')
+  'from behind or lowered it lands; flinch, stagger and knockdown drop the guard and refuse it until recovery; arrows are never blocked; the one-argument setBlocking of older builds still raises and lowers, with no facing; the same standing right against each other')
