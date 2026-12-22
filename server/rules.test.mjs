@@ -70,13 +70,16 @@ assert(staff.speed < bow.speed, 'its light is slow enough to watch, where an arr
 const wand = r.projectile({x:0, z:0, equipment:'wand'})
 assert(wand.kind === 'arcane' && wand.mends === undefined && wand.damage > bow.damage && wand.speed < bow.speed && wand.cooldownMicros > bow.cooldownMicros)
 assert(wand.burst.radius > 0 && wand.burst.radius <= 6 && Number.isInteger(wand.burst.damage) && wand.burst.damage >= 1 && wand.burst.damage < wand.damage, 'the burst is less than the bolt')
+const {leaves} = wand
+assert(leaves.kind !== wand.kind && leaves.damage >= 1 && leaves.damage < wand.damage && leaves.every >= 1 && leaves.every <= leaves.seconds && leaves.seconds <= 30 && leaves.radius <= 6, 'the sigil it leaves hurts less than the bolt, with time to step out')
+for (const equipment of ['bow', 'longbow', 'staff', 'sling']) assert.equal(r.projectile({x:0, z:0, equipment}).leaves, undefined, `the ${equipment} leaves nothing`)
 for (const equipment of ['bow', 'longbow', 'staff']) assert.equal(r.projectile({x:0, z:0, equipment}).burst, undefined, `the ${equipment} doesn't burst`)
 // The siege sling alone breaks blocks, by the kind of its shot.
 const sling = r.projectile({x:0, z:0, equipment:'sling'}), shots = ['bow', 'longbow', 'staff', 'wand', 'sling'].map(equipment => r.projectile({x:0, z:0, equipment}))
 assert(sling.speed ** 2 / sling.gravity >= sling.range * .9, 'a stone can be thrown nearly as far as its range')
 assert(shots.every(s => s === sling || s.cooldownMicros < sling.cooldownMicros), 'and is the slowest to follow up')
 assert.deepEqual(Object.keys(r.breaks), [sling.kind]); assert.deepEqual(shots.filter(s => s.kind in r.breaks), [sling])
-console.log('PASS sword reach, bows shoot, the longbow pierces one, the staff mends, the wand bursts, the sling breaks walls')
+console.log('PASS sword reach, bows shoot, the longbow pierces one, the staff mends, the wand bursts and leaves a sigil, the sling breaks walls')
 
 // Placement and movement stay on open ground.
 assert.deepEqual(r.initialEntity({x:0, z:0}, ground), creature(4, 0), 'skips the wall east of the start')
