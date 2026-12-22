@@ -53,13 +53,14 @@ assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(Proto
   'the attack is the attack input with the pointer state')
 for (const call of ['Shoot()', 'Swing()', 'Bash()'])
   assert.equal(encounter.split(call).length - 1, 2, `${call} is reached only from its input`)
-// Sprinting, or just after it, no attack is sent or numbered, and a held one ends.
+// Sprinting, or just after it, no attack is sent or numbered; a melee button
+// still down when it is over swings on (sprint-check.sh runs it).
 assert(encounter.includes('bool winded = session.Winded;'), 'the fight asks the engine whether a sprint is over')
-assert(encounter.includes('if (!winded && PrototypeNightControls.Attacks('), 'a press while sprinting still attacks')
-assert(encounter.includes('if (winded) LoseAttack(); else HoldMelee(captured);'), 'a held attack goes on through a sprint')
+assert(encounter.includes('if (!Ranged) Swing(); else if (!winded) Shoot();'), 'a press while sprinting still shoots')
+assert(encounter.includes('HoldMelee(captured, winded);'), 'the melee input is not told of a sprint')
 assert(encounter.includes('if (!winded && PrototypeNightControls.Bashes('), 'a bash while sprinting is still sent')
 assert(/WASD moves  •  Shift sprints/.test(encounter) && /WASD move  •  Shift sprints/.test(encounter), 'the HUD names the sprint key')
-assert.match(encounter, /if \(Ranged\) Shoot\(\); else Swing\(\);/)
+assert.match(encounter, /if \(!Ranged\) Swing\(\); else if \(!winded\) Shoot\(\);/)
 // Telegraphed melee, one press: the press commits one attack (a wind-up
 // everyone sees, then the fast cut lands by itself), holding keeps attacking,
 // and letting go stops the next one; PrototypeNightMeleeInput decides, and
@@ -73,7 +74,7 @@ assert(!/session\.SendReleaseAttack\(/.test(encounter), 'letting go no longer re
 assert(!/GetKeyUp\(PrototypeNightControls\.Attack\)/.test(encounter), 'the swing never waits for the button to come up')
 assert(encounter.includes('var act = melee.Frame(Time.unscaledTime, swingPressed, Input.GetKey(PrototypeNightControls.Attack), captured, focused,'),
   'every frame hands the press, the held button and the pointer state to the melee input')
-assert(encounter.includes('me.health > 0, Ranged ? null : Wielded, seq, phase);'), 'a bow or nothing drawn never repeats a swing')
+assert(encounter.includes('me.health > 0, Ranged ? null : Wielded, seq, phase, winded);'), 'a bow or nothing drawn never repeats a swing')
 assert.equal(encounter.split('melee.Frame(').length - 1, 1, 'one place runs the melee input')
 assert.match(encounter, /private void Swing\(\)\s*\{\s*if \(Wielded == null\) return;\s*swingPressed = true;\s*\}/, 'a press only marks the press')
 assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[^}]*LoseAttack\(\);\s*return;/, 'opening a panel ends the loop')
@@ -232,7 +233,7 @@ for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'sho
 assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
-assert(movement.version >= 6, 'the combined movement list (crouch on C, mantle, climbing, ledge hang, sprint) has a new version')
+assert(movement.version >= 7, 'the combined movement list (crouch on C, mantle, climbing, ledge hang, sprint) has a new version')
 for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(doc), 'docs still offer Ctrl in the browser')
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.

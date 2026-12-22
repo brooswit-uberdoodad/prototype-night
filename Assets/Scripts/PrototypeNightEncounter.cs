@@ -76,18 +76,19 @@ namespace PrototypeNight
             bool captured = PrototypeNightPointerLock.Captured;
             // Sprinting, or just after it (server/rules.ts sprint), the server
             // refuses every attack and keeps none for later, so nothing is sent
-            // or numbered: a press then does nothing, and one held through it
-            // waits for the next click.
+            // or numbered: a press let go before it is over does nothing, then
+            // or later. A melee button still down as it ends swings on; a bow
+            // needs a new click.
             bool winded = session.Winded;
-            if (!winded && PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))
+            if (PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))
             {
-                if (Ranged) Shoot(); else Swing();
+                if (!Ranged) Swing(); else if (!winded) Shoot();
             }
             // A melee press commits one attack; holding keeps attacking and
             // letting go stops the next. The loop ends, dropping anything
             // buffered, when the pointer or focus goes, the player goes down
-            // or the weapon in hand changes.
-            if (winded) LoseAttack(); else HoldMelee(captured);
+            // or the weapon in hand changes; a sprint only pauses it.
+            HoldMelee(captured, winded);
             // The shield is up while the right button is held (and a shield is
             // drawn), facing where the camera looks: it takes a melee strike from
             // within 60 degrees of that (meleeBlockArc in server/rules.ts). The
@@ -144,11 +145,11 @@ namespace PrototypeNight
 
         // Every frame: the press above, the held button and this player's own
         // attack row (PrototypeNightMeleeInput decides what to send).
-        private void HoldMelee(bool captured)
+        private void HoldMelee(bool captured, bool winded)
         {
             OwnAttack(out var seq, out var phase);
             var act = melee.Frame(Time.unscaledTime, swingPressed, Input.GetKey(PrototypeNightControls.Attack), captured, focused,
-                me.health > 0, Ranged ? null : Wielded, seq, phase);
+                me.health > 0, Ranged ? null : Wielded, seq, phase, winded);
             swingPressed = false;
             SendMelee(act);
         }

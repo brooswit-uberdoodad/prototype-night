@@ -4,7 +4,9 @@
 // the exact next action number and refuses attacks while the player sprints
 // and for the recovery after it. A held click, a bow shot, a bash and a guard
 // must send nothing and use up no number meanwhile, and the first press after
-// it must carry the server's next number and be taken. 50 ms each way, 60
+// it must carry the server's next number and be taken. A melee button still
+// down as the recovery ends swings on by itself; one let go, or lost to a
+// panel, the pointer, focus, a death or another weapon, doesn't. 50 ms each way, 60
 // frames a second. Run with tools/controls/sprint-check.sh ENGINE_CHECKOUT.
 using System;
 using System.Collections.Generic;
@@ -41,7 +43,9 @@ static class SprintCheck
         readonly StaticVoidFirstPerson player = new StaticVoidFirstPerson();
         readonly PrototypeNightEncounter encounter;
         readonly bool walksFirst;
-        readonly string weapon;
+        string weapon;
+        uint health = 100;
+        bool blocking;
         sealed class Msg { public float at; public Action act; }
         readonly List<Msg> up = new List<Msg>(), down = new List<Msg>();
         int read = sent_count();
@@ -78,13 +82,13 @@ static class SprintCheck
         void Snapshot(uint acked)
         {
             JsonUtility.Next = new StaticVoidRoomSnapshot { roomId = session.roomId, players = new[] {
-                new StaticVoidPlayerState { identity = "me", roomId = session.roomId, health = 100, actionSeq = acked } } };
+                new StaticVoidPlayerState { identity = "me", roomId = session.roomId, health = health, actionSeq = acked } } };
             session.StaticVoidSession_OnSnapshot("");
         }
-        void Items(bool blocking) => session.ApplyItems(new StaticVoidItemsFrame { roomId = session.roomId,
+        void Items(bool blocking) { this.blocking = blocking; session.ApplyItems(new StaticVoidItemsFrame { roomId = session.roomId,
             items = new[] { new StaticVoidItemState { id = "1", def = weapon, owner = "me", slot = "kit0.mainHand" },
                 new StaticVoidItemState { id = "2", def = "shield", owner = "me", slot = "kit0.offHand" } },
-            stances = new[] { new StaticVoidStanceState { identity = "me", roomId = session.roomId, drawn = true, blocking = blocking } } });
+            stances = new[] { new StaticVoidStanceState { identity = "me", roomId = session.roomId, drawn = true, blocking = blocking } } }); }
         void Row(double x, double z, uint sequence) => session.ApplyMotion(new StaticVoidMotionFrame { roomId = session.roomId,
             rows = new[] { new StaticVoidMotionState { identity = "me", roomId = session.roomId, x = x, z = z, sequence = sequence } } });
         void Attack(uint seq, string phase) => session.ApplyAttacks(new StaticVoidAttackFrame { roomId = session.roomId,
@@ -159,6 +163,10 @@ static class SprintCheck
         public void Run(float seconds) { for (int n = (int)Math.Round(seconds / Frame); n > 0; n--) Step(); }
         public void Press(KeyCode key) { Input.held.Add(key); Input.down.Add(key); }
         public void Release(KeyCode key) { Input.held.Remove(key); }
+        /// What takes a held attack away, and gives it back.
+        public void Draw(string other) { weapon = other; Items(blocking); }
+        public void Health(uint now) { health = now; Snapshot(Acked); }
+        public void Focus(bool on) => typeof(PrototypeNightEncounter).GetMethod("OnApplicationFocus", Hidden).Invoke(encounter, new object[] { on });
         public void Tap(KeyCode key) { Press(key); Run(Frame * 2); Release(key); Run(Frame); }
         /// Frame by frame until the recovery is over here; how long that took.
         public float Recover() { float from = Time.time; while (Winded && Time.time < from + 5) Run(Frame); return Time.time - from; }
@@ -178,6 +186,19 @@ static class SprintCheck
         Expect(g.Refused == 0 && g.Stray == 0, what + ": none refused (" + g.Refused + "), none out of order (" + g.Stray + ")");
     }
 
+    // A button still down as the recovery ends: one press by itself, with the
+    // server's next number, taken at once, and it lands.
+    static void Resumes(Game g, int sent, string what)
+    {
+        int strikes = g.Strikes;
+        uint next = g.NextNumber;
+        g.Run(.12f);
+        Expect(g.Sent.Count == sent + 1 && g.Sent[sent].Key == WindUp && g.Sent[sent].Value == next,
+            what + ": swings on by itself once, with the server's next number, " + next + " (sent " + (g.Sent.Count - sent) + ")");
+        g.Run(.3f);
+        Expect(g.Strikes == strikes + 1 && g.Refused == 0 && g.Stray == 0, what + ": and it lands");
+    }
+
     static void Cases(bool walksFirst)
     {
         string order = walksFirst ? " [walks, then attacks]" : " [attacks, then walks]";
@@ -187,7 +208,8 @@ static class SprintCheck
         plain.Press(Click); plain.Run(2.5f); plain.Release(Click); plain.Run(1);
         Expect(plain.Strikes >= 4 && plain.Refused == 0 && plain.Stray == 0 && !plain.Winded, "no sprint: a held click keeps swinging" + order + " (" + plain.Strikes + ")");
 
-        // A click held from before the sprint, through it and the recovery.
+        // A click held from before the sprint, through it and the recovery: it
+        // swings on by itself, from the server's next number.
         var held = new Game("sword", walksFirst);
         held.Press(Click); held.Run(1.1f);
         Expect(held.Strikes >= 1, "held click: it was swinging" + order);
@@ -198,12 +220,86 @@ static class SprintCheck
         held.Release(Shift);
         float took = held.Recover();
         Expect(took > .3f && took < .5f, "held click: the recovery is about .35 s" + order + " (" + took + ")");
-        held.Run(1.5f);
-        Expect(held.Sent.Count == sent && held.Strikes == strikes, "held click: nothing sent or swung while sprinting, recovering, or after it with the same click" + order + " (" + (held.Sent.Count - sent) + ")");
-        held.Release(Click); held.Run(.05f);
-        First(held, Click, WindUp, "held click" + order);
-        held.Run(1);
-        Expect(held.Strikes == strikes + 1, "held click: the new click swings once" + order);
+        Expect(held.Sent.Count <= sent + 1 && held.Strikes == strikes, "held click: nothing swung while sprinting or recovering" + order);
+        Resumes(held, sent, "held click" + order);
+        int swings = held.Strikes;
+        held.Run(2);
+        Expect(held.Strikes >= swings + 3 && held.Refused == 0 && held.Stray == 0, "held click: and it keeps swinging" + order + " (" + (held.Strikes - swings) + ")");
+        held.Release(Click); held.Run(.8f); strikes = held.Strikes; held.Run(1);
+        Expect(held.Strikes == strikes, "held click: letting go stops it" + order);
+
+        // Clicked during the sprint, or during the recovery, and never let go.
+        foreach (bool recovering in new[] { false, true })
+        {
+            string what = "clicked while " + (recovering ? "recovering" : "sprinting") + " and still held" + order;
+            var g = new Game("sword", walksFirst);
+            g.Press(Shift); g.Run(.4f);
+            if (recovering) { g.Release(Shift); g.Run(.15f); }
+            g.Press(Click); g.Run(.05f); g.Release(Shift);
+            Expect(g.Winded && g.Sent.Count == 0, what + ": nothing sent yet");
+            g.Recover();
+            Resumes(g, 0, what);
+        }
+
+        // Let go just before the recovery ends: nothing, then or later. So does
+        // one that is down again only as a tap.
+        foreach (bool tapped in new[] { false, true })
+        {
+            string what = "a held click let go during the recovery" + (tapped ? ", then tapped" : "") + order;
+            var g = new Game("sword", walksFirst);
+            g.Press(Click); g.Run(1.1f); g.Press(Shift); g.Run(.5f);
+            int before = g.Sent.Count, landed = g.Strikes;
+            g.Release(Shift); g.Run(.15f); g.Release(Click); g.Run(.05f);
+            if (tapped) g.Tap(Click);
+            Expect(g.Winded, what + ": still recovering");
+            g.Recover(); g.Run(1);
+            Expect(g.Sent.Count == before && g.Strikes == landed, what + ": nothing sent or swung" + " (" + (g.Sent.Count - before) + ")");
+            First(g, Click, WindUp, what);
+        }
+
+        // A bow, wand or sling shoots once a click: holding one through it
+        // shoots nothing.
+        foreach (var bow in new[] { "bow", "longbow", "staff", "wand", "sling" })
+        {
+            var g = new Game(bow, walksFirst);
+            g.Press(Click); g.Run(.3f); g.Press(Shift); g.Run(.4f);
+            Expect(g.Count(Shoot) == 1, "held " + bow + ": one shot" + order);
+            g.Release(Shift); g.Run(.1f); g.Recover(); g.Run(1.5f);
+            Expect(g.Sent.Count == 1, "held " + bow + ": no other shot after the recovery" + order + " (" + g.Sent.Count + ")");
+            g.Release(Click); g.Run(.05f);
+            First(g, Click, Shoot, "held " + bow + order);
+        }
+
+        // The same losses that end a held attack end one waiting out a sprint,
+        // though the button never comes up, and whether or not it is over
+        // before the recovery is. Only a new click swings again.
+        var losses = new[] {
+            new { name = "focus", lose = (Action<Game>)(g => g.Focus(false)), back = (Action<Game>)(g => g.Focus(true)) },
+            new { name = "the pointer", lose = (Action<Game>)(g => PrototypeNightPointerLock.Captured = false), back = (Action<Game>)(g => PrototypeNightPointerLock.Captured = true) },
+            new { name = "a panel", lose = (Action<Game>)(g => PrototypeNightPointerLock.PanelOpen = true), back = (Action<Game>)(g => PrototypeNightPointerLock.PanelOpen = false) },
+            new { name = "a death", lose = (Action<Game>)(g => g.Health(0)), back = (Action<Game>)(g => g.Health(100)) },
+            new { name = "another kit", lose = (Action<Game>)(g => g.Draw("axe")), back = (Action<Game>)(g => { }) },
+            new { name = "another kit and back", lose = (Action<Game>)(g => g.Draw("axe")), back = (Action<Game>)(g => g.Draw("sword")) },
+            new { name = "a bow", lose = (Action<Game>)(g => g.Draw("bow")), back = (Action<Game>)(g => g.Draw("sword")) } };
+        foreach (var loss in losses)
+            foreach (bool sprinting in new[] { true, false })
+                foreach (bool brief in new[] { true, false })
+                {
+                    string what = "held, then " + loss.name + " while " + (sprinting ? "sprinting" : "recovering") + (brief ? ", briefly" : ", past the end") + order;
+                    var g = new Game("sword", walksFirst);
+                    g.Press(Click); g.Run(1.1f); g.Press(Shift); g.Run(.4f);
+                    if (!sprinting) { g.Release(Shift); g.Run(.12f); }
+                    int before = g.Sent.Count;
+                    loss.lose(g); g.Run(.05f);
+                    Expect(g.Winded, what + ": before it is over");
+                    if (brief) loss.back(g);
+                    g.Release(Shift); g.Run(.02f); g.Recover(); g.Run(.3f);
+                    if (!brief) loss.back(g);
+                    g.Run(1);
+                    Expect(g.Sent.Count == before, what + ": nothing sent though still held (" + (g.Sent.Count - before) + ")");
+                    g.Release(Click); g.Run(.05f);
+                    First(g, Click, WindUp, what);
+                }
 
         // Each press during the sprint and during the recovery, many times over
         // and one held at its end, then the first real one.
@@ -225,7 +321,9 @@ static class SprintCheck
             // The key is up: the last sprinting tick may still be on its way.
             for (int i = 0; i < 3; i++) { g.Tap(way.key); g.Run(.03f); }
             Expect(g.Winded, what + ": still recovering");
-            g.Press(way.key); g.Recover(); g.Run(.3f); g.Release(way.key); g.Run(.05f);
+            // A melee click held past the end swings on (above); the others don't.
+            if (way.kind == WindUp) { g.Tap(way.key); g.Recover(); g.Run(.3f); }
+            else { g.Press(way.key); g.Recover(); g.Run(.3f); g.Release(way.key); g.Run(.05f); }
             Expect(g.Sent.Count == before, what + ": nothing sent or numbered from the sprint to the recovery's end (" + (g.Sent.Count - before) + ")");
             First(g, way.key, way.kind, what);
 
@@ -276,7 +374,7 @@ static class SprintCheck
         Cases(true);
         Cases(false);
         if (failures > 0) return 1;
-        Console.WriteLine("Sprint checks passed: a held click, a bow, a wand and a bash send nothing and use up no number while sprinting or recovering, and the first press after it is the server's next number and is taken.");
+        Console.WriteLine("Sprint checks passed: a held click, a bow, a wand and a bash send nothing and use up no number while sprinting or recovering, and the first press after it is the server's next number and is taken. A melee button still held as the recovery ends swings on; one let go or lost doesn't.");
         return 0;
     }
 }
