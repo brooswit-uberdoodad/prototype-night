@@ -66,6 +66,26 @@ def rider_art(faction, Model):
         b('A', 2, 2, 31, 31, 5, 5)
         for z in (-7, -4, 4):
             b('A', 0, 0, 21, 21, z, z)              # a ridge, where nobody sits
+        # Obsidian carapace plates and ember vents, sculpted rather than painted stripes.
+        for z in (-8, -5, -2, 1, 4, 7):
+            b('C', 3, 4, 17, 18, z, z+1)
+            b('7', 4, 4, 18, 18, z, z)
+            b('9', 3, 3, 16, 16, z+1, z+1)
+        for z,y in [(-14,19),(-12,20),(-10,21),(-8,22),(-6,22)]:
+            b('C',0,1,y-1,y,z,z)
+            b('A',0,0,y,y,z,z)
+        # Thick neck scales and hooked cheek plates; nostrils and a slit eye.
+        for y,z in [(20,7),(22,8),(24,9),(26,10)]:
+            b('7',2,2,y,y+1,z-1,z)
+            b('C',2,3,y,y,z,z+1)
+        b('C',0,2,28,28,12,13)
+        b('7',2,3,28,28,10,11)
+        b('k',2,2,25,26,12,13)
+        b('A',1,1,25,25,13,13)
+        b('C',0,1,26,27,14,14)
+        b('r',2,2,27,27,11,11)
+        b('A',2,2,30,31,6,6)
+        b('A',3,3,29,30,7,7)
     else:
         b('9', 0, 2, 13, 13, -6, 6)
         b('7', 0, 3, 14, 19, -8, 7)
@@ -84,6 +104,26 @@ def rider_art(faction, Model):
         b('r', 1, 1, 30, 30, 9, 9)
         b('A', 0, 0, 28, 29, 11, 14)                # bill
         b('k', 0, 0, 28, 28, 13, 14)
+        # Layered flight feathers swept over the flank, with a pale leading edge.
+        for i in range(5):
+            z=-10+i*3
+            b('C',3,4,15+i//2,17+i//2,z,z+1)
+            b('c',4,4,17+i//2,18+i//2,z+1,z+1)
+            b('7',3,3,19,19,z+1,z+2)
+        # A tapered feather fan extends from the rump rather than a reptile tail.
+        for z,x,y in [(-15,0,17),(-14,1,17),(-13,2,18),(-12,3,18)]:
+            b('C',0,x,y,y+1,z,z)
+            b('7',x,x,y+1,y+1,z,z)
+        # Long bill, eye stripe and separate backward crest feathers.
+        b('c',1,1,29,30,7,9)
+        b('r',1,1,30,30,9,9)
+        b('A',0,1,29,29,11,12)
+        b('A',0,0,29,29,13,14)
+        b('C',0,0,31,32,4,5)
+        b('C',1,1,30,31,2,4)
+        b('7',1,1,29,29,5,6)
+        for y,z in [(20,9),(23,10),(26,9)]:
+            b('c',1,1,y,y,z-1,z)
     # Saddle cloth, girth, saddle and the rider's own legs, the same on both.
     b('Q', 0, 3, 20, 20, -5, 4)
     b('Q', 4, 4, 15, 20, -5, 4)
@@ -100,6 +140,17 @@ def rider_art(faction, Model):
     b('b', 5, 7, 11, 12, 6, 7)
     b('B', 5, 7, 10, 10, 2, 7)
     b('g', 5, 7, 10, 10, 4, 4)                      # stirrup
+    # Saddle blanket seam and leather buckle. Kept clear of moving shins.
+    for z in (-5,4):
+        b('g',4,4,15,19,z,z)
+    if faction == 'ember':
+        b('g',4,4,18,18,-4,-3)
+        b('g',4,4,17,17,-3,-2)
+    else:
+        b('g',4,4,16,16,-4,-2)
+        b('g',4,4,17,17,-3,-3)
+    b('L',5,5,15,17,4,4)
+    b('g',7,7,12,12,5,6)
     # Reins from the bit to just in front of the rider's left hand.
     b('L', 2, 2, 24, 24, 3, 6)
     pair('body', body, 'leg.upper')
@@ -112,6 +163,16 @@ def rider_art(faction, Model):
         thick = 1 if y < 3 else 2 if y < 6 else 3
         x0, x1 = (1, 2) if y < 6 else (0, 3)
         shin.fill(shade if y < 4 else main, x0, x1, y, y, max(0, z - (thick > 2)), min(7, z + thick))
+    for y in range(2,10,2):
+        z=1+round(y*3/9)
+        if faction == 'ember':
+            shin.fill('7',2,2,y,y,z,z+1)
+        else:
+            shin.fill('A',2,2,y,y,z,z)
+    if faction == 'ember':
+        shin.fill('C',0,0,7,9,4,5)
+    else:
+        shin.fill('A',1,1,3,5,3,3)
     pair('shin', shin, 'leg.lower')
     foot = Model(f'{faction}_mount_foot_r', 5, 8, 11, [2.5, 7, 3])
     for y in range(8):
@@ -123,6 +184,10 @@ def rider_art(faction, Model):
         foot.fill('A' if faction == 'ember' else 'k', x, x, 0, 0, 8, 9 if x != 2 else 10)
     foot.fill('.', 1, 1, 0, 1, 7, 7).fill('.', 3, 3, 0, 1, 7, 7)
     foot.fill('A' if faction == 'ember' else 'k', 2, 2, 0, 0, 2, 3)
+    # Toes retain existing length but now have articulated knuckles and claw tips.
+    for x in (0,2,4):
+        foot.fill('7' if faction=='ember' else 'c',x,x,1,1,6,7)
+        foot.fill('A' if faction=='ember' else 'k',x,x,0,0,8,8)
     pair('foot', foot, 'foot')
     return made, parts
 
