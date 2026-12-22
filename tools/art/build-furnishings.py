@@ -206,7 +206,7 @@ b(-10,10,52,54,-8,8,'wood')
 # Open sides, riveted rim, charred logs and asymmetrical voxel flame tongues.
 b=model(729)
 # Three staggered masonry courses, with inset chisel lines.
-b(-25,25,0,5,-25,25,'stone'); b(-20,20,5,9,-20,20,'soot')
+b(-29,29,0,5,-29,29,'stone'); b(-20,20,5,9,-20,20,'soot')
 b(-13,13,9,24,-13,13,'stone'); b(-17,17,24,29,-17,17,'iron')
 for x in (-10,7):
     for z in (-14,13): b(x,x+3,12,22,z,z+1,'soot')
@@ -258,13 +258,13 @@ for x in (-19,15):
     for z in (-19,15): b(x,x+4,3,37,z,z+4,'dark')
 # Barrel bulge and iron bands with stepped corners.
 for y in (7,27):
-    for z in (-25,22): b(-19,19,y,y+4,z,z+3,'iron')
-    for x in (-25,22): b(x,x+3,y,y+4,-19,19,'iron')
+    for z in (-27,22): b(-19,19,y,y+4,z,z+5,'iron')
+    for x in (-27,22): b(x,x+5,y,y+4,-19,19,'iron')
     for x in (-24,18):
         for z in (-24,18): b(x,x+6,y-1,y+5,z,z+6,'soot')
     for x in (-12,10):
-        b(x,x+2,y+1,y+3,25,26,'brass')
-        b(25,26,y+1,y+3,x,x+2,'brass')
+        b(x,x+2,y+1,y+3,27,28,'brass')
+        b(27,28,y+1,y+3,x,x+2,'brass')
 # Rim around actual open center, dark shaft bed lower inside.
 for z in (-22,18): b(-18,18,36,40,z,z+4,'dark')
 for x in (-22,18): b(x,x+4,36,40,-18,18,'dark')
