@@ -282,6 +282,39 @@ b(28,30,5,13,-13,-10,'dark'); b(27,30,13,20,-17,-14,'wood')
 b(26,29,20,32,-21,-18,'wood'); b(26,29,32,39,-21,-18,'linen')
 b(26,29,39,49,-21,-18,'wood'); b(27,30,49,55,-17,-14,'wood')
 b(28,30,55,60,-13,-10,'dark'); b(28,29,12,56,-10,-9,'cream')
+# --- The chapel. Shared by both towns, so in colours that are neither's. ---
+P.update(marble=0xb9b0a0, veil=0x7fb8a4, glow=0xc8f4dc, water=0x5f9fb4, wax=0xefe3c4)
+# Altar: a stepped stone block under a cloth that hangs over both long sides.
+# Two stand side by side, so it runs full width.
+b=model(748); b(-32,32,0,6,-26,26,'stone'); b(-30,30,6,48,-20,20,'marble'); b(-32,32,48,56,-25,25,'marble')
+b(-32,32,56,58,-14,14,'cream'); b(-24,24,24,56,-27,-25,'cream'); b(-24,24,24,56,25,27,'cream')
+for z in (-28,27):
+    b(-24,24,24,28,z,z+1,'brass'); b(-3,3,32,50,z,z+1,'veil'); b(-6,6,35,47,z,z+1,'veil'); b(-9,9,38,44,z,z+1,'veil')
+for x in (-22,14):
+    b(x,x+8,10,40,-22,-20,'stone'); b(x,x+8,10,40,20,22,'stone')
+b(-12,2,58,61,-8,8,'dark'); b(-11,1,61,63,-7,7,'cream'); b(12,20,58,60,-4,4,'brass'); b(14,18,60,64,-2,2,'veil')
+# Pew: plank seat, tall back behind it and a book ledge. It faces +z.
+b=model(749)
+for x in (-32,26): b(x,x+6,0,60,-24,-16,'dark'); b(x,x+6,0,34,-16,20,'oak'); b(x,x+6,34,38,-16,22,'pale')
+b(-26,26,22,28,-16,16,'wood'); b(-26,26,28,30,-14,14,'veil'); b(-26,26,12,18,-20,-17,'dark')
+for n,y in enumerate((30,40,50)): b(-26,26,y,y+9,-22,-18,('oak','wood','oak')[n])
+b(-32,32,60,64,-26,-14,'pale'); b(-26,26,38,41,-28,-22,'pale'); b(-14,-6,41,48,-27,-24,'ember'); b(6,13,41,47,-27,-24,'tide')
+b(-26,26,4,9,20,28,'dark')
+# Lectern: foot, turned post, sloped desk in steps and an open book.
+b=model(750); b(-26,26,0,5,-26,26,'dark'); b(-14,14,5,9,-14,14,'oak'); b(-5,5,9,42,-5,5,'wood'); b(-8,8,18,23,-8,8,'oak'); b(-9,9,38,44,-9,9,'dark')
+b(-27,27,44,49,-24,22,'oak'); b(-25,25,49,53,-12,20,'oak'); b(-23,23,53,57,0,18,'oak'); b(-27,27,49,53,-26,-22,'pale')
+b(-18,-1,57,60,2,16,'cream'); b(1,18,57,60,2,16,'cream'); b(-1,1,57,59,2,16,'ember'); b(-18,-1,53,56,-10,0,'cream'); b(1,18,53,56,-10,0,'cream')
+b(20,24,53,63,-6,-2,'wax')
+# Candle stand: three-legged iron stem, a ring of brass cups, wax cut at different heights.
+b=model(751); b(-24,24,0,4,-5,5,'iron'); b(-5,5,0,5,-24,24,'iron'); b(-3,3,5,42,-3,3,'iron'); b(-6,6,20,24,-6,6,'brass'); b(-27,27,40,44,-4,4,'brass'); b(-4,4,39,43,-27,27,'brass')
+for n,(x,z) in enumerate([(-23,0),(23,0),(0,-23),(0,23),(0,0)]):
+    h=(56,53,57,54,59)[n]
+    b(x-4,x+4,44,46,z-4,z+4,'dark'); b(x-2,x+2,46,h,z-2,z+2,'wax'); b(x-1,x+1,h,h+4,z-1,z+1,'gold')
+# Font: an eight-sided stone bowl of still water on a stem, with a folded cloth on the rim.
+b=model(752); b(-24,24,0,6,-24,24,'stone'); b(-17,17,6,11,-17,17,'marble'); b(-10,10,11,34,-10,10,'stone'); b(-13,13,20,24,-13,13,'marble')
+b(-22,22,34,40,-22,22,'marble'); b(-28,28,40,58,-20,-14,'marble'); b(-28,28,40,58,14,20,'marble'); b(-28,-20,40,58,-14,14,'marble'); b(20,28,40,58,-14,14,'marble')
+b(-20,20,40,58,-27,-20,'marble'); b(-20,20,40,58,20,27,'marble'); b(-20,20,40,53,-14,14,'water'); b(-9,3,53,54,-6,2,'glow')
+b(12,24,58,61,-10,8,'cream'); b(14,22,61,62,-8,6,'veil')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]

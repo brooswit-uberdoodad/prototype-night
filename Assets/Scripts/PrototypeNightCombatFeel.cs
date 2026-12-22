@@ -54,8 +54,9 @@ namespace PrototypeNight
             if (feel == null) feel = session.gameObject.AddComponent<PrototypeNightCombatFeel>();
             feel.session = session;
             feel.Watch();
-            // The swing's crescent projectile draws as this game's swipe.
-            StaticVoidShots.CreateShotFor = feel.CreateCrescent;
+            // The swing's crescent projectile draws as this game's swipe, and a
+            // shot that mends as its own light.
+            StaticVoidShots.CreateShotFor = feel.CreateShot;
             StaticVoidShots.MinimumLaunchSeconds = .16f;
             if (session.GetComponent<PrototypeNightBowString>() == null)
                 session.gameObject.AddComponent<PrototypeNightBowString>().session = session;
@@ -525,8 +526,12 @@ namespace PrototypeNight
         // A close smear sits this far under the eyes, so it shows in view.
         const float CloseSmearBelowEye = .12f;
 
-        // StaticVoidShots.CreateShotFor: a melee crescent draws as this
-        // game's swipe; anything else keeps the engine's look.
+        // StaticVoidShots.CreateShotFor: a shot that mends draws as a light of
+        // its own, whoever sent it, and a melee crescent as this game's swipe;
+        // anything else keeps the engine's look.
+        public GameObject CreateShot(StaticVoidShotState row) =>
+            row.kind == PrototypeNightMendShot.Kind ? PrototypeNightMendShot.Create() : CreateCrescent(row);
+
         public GameObject CreateCrescent(StaticVoidShotState row)
         {
             if (row.kind != StaticVoidCrescentView.Kind || this == null) return null;
@@ -828,7 +833,7 @@ namespace PrototypeNight
         void OnDestroy()
         {
             trails.Clear();
-            if (StaticVoidShots.CreateShotFor == (Func<StaticVoidShotState, GameObject>)CreateCrescent) StaticVoidShots.CreateShotFor = null;
+            if (StaticVoidShots.CreateShotFor == (Func<StaticVoidShotState, GameObject>)CreateShot) StaticVoidShots.CreateShotFor = null;
         }
     }
 }

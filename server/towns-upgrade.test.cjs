@@ -106,7 +106,10 @@ for (const t of [...old.db.town.iter()]) {
   old.db.town.key.update({...t, wood:0})
   const lost = [...old.db.folk.iter()].find(f => f.town === t.key && f.unit.endsWith('-archer')); if (lost) old.db.npc.key.update({...old.db.npc.key.find(lost.key), health:0})
 }
-run(old, 180, () => [...old.db.training.iter()].length && [...old.db.felling.iter()].some(f => f.left > 0))
+// And between two blows, with no arrow in the air: a rider struck as the game changes falls in either game.
+const still = () => !old.db.attackClock.roomId.find('alpha') && !old.db.shotClock.roomId.find('alpha')
+run(old, 180, () => [...old.db.training.iter()].length && [...old.db.felling.iter()].some(f => f.left > 0) && still())
+assert(still(), 'a moment with nobody in the middle of a blow')
 const names = old.pack.towns.towns.map(t => t.name), farm = [...old.db.townWork.iter()].find(w => w.town === 'alpha/ember' && w.name === 'farm' && w.finished && !w.missing && !w.hurt)
 {
   const {key, state} = old.db.townBlocks.key.find(farm.key + '/0'), high = old.unpackBlocks(old.db.townPlan.key.find(farm.key).blocks).slice(0, state.length)

@@ -114,7 +114,9 @@ assert.match(feel, /float visualAge = t.launched \? now - t.smearShownAt : 0;/)
 // The swipe is the swing's crescent projectile (Static Void sweep.ts), drawn
 // from its own row where the server has it, and the only swipe: nothing is
 // drawn from the swing row.
-assert.match(feel, /StaticVoidShots\.CreateShotFor = feel\.CreateCrescent;/, 'the crescent projectile draws as the swipe')
+assert.match(feel, /StaticVoidShots\.CreateShotFor = feel\.CreateShot;/, 'the game draws its own shots')
+assert.match(feel, /CreateShot\(StaticVoidShotState row\) =>\s*row\.kind == PrototypeNightMendShot\.Kind \? PrototypeNightMendShot\.Create\(\) : CreateCrescent\(row\);/,
+  'a shot that mends draws as its own light, by its kind and not by who sent it, and the crescent as the swipe')
 assert.match(feel, /row\.kind != StaticVoidCrescentView\.Kind/, 'only melee crescents draw as the swipe')
 assert(!/DrawTrail/.test(feel), 'a second swipe is still drawn from the swing row')
 assert.match(feel, /float radius = new Vector2\(offset\.x, offset\.z\)\.magnitude;/, 'the swipe sits where the crescent has flown')
@@ -134,6 +136,17 @@ const swipeShader = read('Assets/Shaders/PrototypeNightSwipe.shader')
 assert.match(swipeShader, /Cull Off[\s\S]*ZWrite Off[\s\S]*Blend SrcAlpha OneMinusSrcAlpha/)
 const swipeGuid = read('Assets/Shaders/PrototypeNightSwipe.shader.meta').match(/guid: ([a-f0-9]+)/)?.[1]
 assert(swipeGuid && read('Assets/Resources/PrototypeNightSwipe.mat').includes(swipeGuid), 'the game ships the shader in a referenced material')
+
+// A mending staff shoots like a bow, and its shot never looks like an arrow
+// (tools/controls/mend-check.sh checks the shape): the client's shooters are
+// the server's, and the kind it draws is the engine's name for one that mends.
+const mendShot = read('Assets/Scripts/PrototypeNightMendShot.cs')
+const shooters = encounter.match(/string\[\] Bows = \{ ([^}]*) \}/)[1].match(/\w+/g)
+assert.deepEqual(shooters, [...rules.match(/const bows[^=]*= \{([\s\S]*?)\n\};/)[1].matchAll(/^ {2}(\w+):/gm)].map(m => m[1]), 'the client shoots with other items than the server')
+assert.match(mendShot, /const string Kind = "mend";/)
+assert(!/\bowner\b|\bsession\b/.test(mendShot.replace(/\/\/.*$/gm, '')), 'a mending shot looks different by who sent it')
+assert.match(mendShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the light needs the unlit see-through material')
+assert(!/staff/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff has no string and no nocked arrow')
 
 // The player is given exactly these movement keys.
 const bootstrap = read('Assets/Scripts/PrototypeNightBootstrap.cs')
