@@ -112,14 +112,20 @@ for (let m = 0; m < 45 && !parted(); m++) {
   run(old, 60, parted)
 }
 assert(parted(), 'both towns have grown on by the former order: ' + [...old.db.town.iter()].map(t => `${t.name} ${t.next} of ${parts[t.key]}`).join(', '))
-// Short of wood and of a soldier each, so that somebody is at a tree and in training when the game is changed.
-for (const t of [...old.db.town.iter()]) {
-  old.db.town.key.update({...t, wood:0})
-  const lost = [...old.db.folk.iter()].find(f => f.town === t.key && f.unit.endsWith('-archer')); if (lost) old.db.npc.key.update({...old.db.npc.key.find(lost.key), health:0})
+// Short of wood and of a soldier each, so that somebody is at a tree and in training when the game is changed. And
+// between two blows, with no arrow in the air: a rider struck as the game changes falls in either game. Nor is
+// anybody's time as one called, or as one who can still be raised, about to run out. Once more where a long fight
+// leaves no such moment.
+const still = () => !old.db.attackClock.roomId.find('alpha') && !old.db.shotClock.roomId.find('alpha') &&
+  ![...old.db.training.iter()].some(r => /^(called|fell):/.test(r.unit) && r.until < clock + 1_000_000n)
+const ready = () => [...old.db.training.iter()].some(r => !r.unit.includes(':')) && [...old.db.felling.iter()].some(f => f.left > 0) && still()
+for (let i = 0; i < 6 && !ready(); i++) {
+  for (const t of [...old.db.town.iter()]) {
+    old.db.town.key.update({...t, wood:0})
+    const lost = [...old.db.folk.iter()].find(f => f.town === t.key && f.unit.endsWith('-archer')); if (lost) old.db.npc.key.update({...old.db.npc.key.find(lost.key), health:0})
+  }
+  run(old, 180, ready)
 }
-// And between two blows, with no arrow in the air: a rider struck as the game changes falls in either game.
-const still = () => !old.db.attackClock.roomId.find('alpha') && !old.db.shotClock.roomId.find('alpha')
-run(old, 180, () => [...old.db.training.iter()].length && [...old.db.felling.iter()].some(f => f.left > 0) && still())
 assert(still(), 'a moment with nobody in the middle of a blow')
 const names = old.pack.towns.towns.map(t => t.name), farm = [...old.db.townWork.iter()].find(w => w.town === 'alpha/ember' && w.name === 'farm' && w.finished && !w.missing && !w.hurt)
 {

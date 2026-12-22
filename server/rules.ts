@@ -82,23 +82,27 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // first hurt friend it meets `mends` health, never past what they had whole
 // (network/world/README.md, "Healers"), and leaves a halo on the floor by them,
 // which takes up to `takes` of what would hurt them or a friend within `radius`
-// cells, until it fades or the healer leaves another ("Wards"). The wand looses an arcane bolt: slow to
+// cells, until it fades or the healer leaves another ("Wards"). Whoever it mends goes
+// unseen by their foes for `veils.seconds`, or until they strike or shoot ("Going
+// unseen"). The wand looses an arcane bolt: slow to
 // fly and slow to follow up, it hits harder than an arrow and bursts where it
 // stops, which hurts whoever else it could have hit within `radius` cells with
 // no wall between ("Casters"), and leaves a sigil on the floor there, which hurts
 // whoever of them stays by it every so often until it fades or its caster leaves
-// another ("What a shot leaves"). `kind` is what the client draws, and an NPC only
+// another ("What a shot leaves"), and an eye over it that shows its caster's side
+// everybody within `reveals.radius` cells, unseen or not ("Seeing"). `kind` is what the client draws, and an NPC only
 // trades its weapon for one of the same kind. The siege sling lobs a heavy stone,
 // once in a long while, that breaks walls (breaks, below). PLACEHOLDER numbers for John to tune.
 type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number},
   leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
-  wards?:{kind:string, radius:number, seconds:number, takes:number}};
+  wards?:{kind:string, radius:number, seconds:number, takes:number},
+  veils?:{kind:string, seconds:number}, reveals?:{kind:string, radius:number, seconds:number}};
 const bows: Record<string, Shot> = {
   bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
   longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
-  staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}},
-  wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}},
+  staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
+  wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
   sling:   {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, kind:'stone', burst:{radius:1.4, damage:1}},
 };
 // What a kind of shot does to a town's walls and houses (network/world/README.md,
