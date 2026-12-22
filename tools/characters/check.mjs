@@ -259,8 +259,17 @@ const view = rigs.get(kinds.get('viewmodel').rig)
 assert(view.bones.some(b => b.name === view.swingBone), 'the viewmodel sweeps one of its own bones')
 // The block clip poses only the arms, so a raised shield never stops the legs.
 for (const t of clips.get(stateOf('player', 'block').clip).tracks) assert(/^(arm|forearm|hand)\./.test(t.bone), `block poses ${t.bone}`)
-// Every item a hand can hold shows in the hand: a sword, axe, mace and shield look different.
-const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'shield', 'bow', 'longbow', 'staff', 'wand', 'sling']
+// Every item a hand can hold shows in the hand: a sword, axe, mace, club and shield look different.
+const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'club', 'shield', 'bow', 'longbow', 'staff', 'wand', 'sling']
 for (const id of held) assert(items.get(id)?.held, `${id} has no held model`)
+// The militia's club is all wood: nothing on it is drawn in a metal's colour.
+assert(!/[mMiIJU]/.test(models.get('club').layers.join('')), 'metal on the wooden club')
+// Each town's defenders have a look of their own before the towns train them:
+// militia with a club in cloth, guards with a sword, a shield and a helmet.
+for (const town of worldPack.towns.towns) {
+  const militia = kinds.get(`npc:${town.name}-militia`), guard = kinds.get(`npc:${town.name}-guard`)
+  assert(militia?.mainHand === 'club' && !militia.offHand && !militia.worn.includes(`${town.name}_helmet`), `${town.name}'s militia`)
+  assert(guard?.mainHand === 'sword' && guard.offHand === 'shield' && guard.worn.includes(`${town.name}_helmet`), `${town.name}'s guards`)
+}
 assert.equal(new Set(held.map(id => items.get(id).held)).size, held.length, 'two held items share a model')
 console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)

@@ -171,6 +171,12 @@ battleaxe.fill('I', y0=16, y1=18, z0=4, z1=4)
 mace = add(Model('mace', 3, 12, 3, [1.5, 1, 1.5]))
 mace.fill('w', x0=1, x1=1, y1=7, z0=1, z1=1).fill('I', y0=8, y1=11).fill('i', x0=1, x1=1, y0=8, y1=11)
 mace.fill('i', y0=9, y1=10, x0=1, x1=1).fill('.', x0=0, x1=0, y0=11, y1=11, z0=0, z1=0).fill('.', x0=2, x1=2, y0=11, y1=11, z0=2, z1=2)
+# The militia's club: one piece of wood that thickens to a blunt, knotted head.
+# PLACEHOLDER look; no metal anywhere on it.
+club = add(Model('club', 3, 13, 3, [1.5, 1, 1.5]))
+club.fill('L', x0=1, x1=1, y1=3, z0=1, z1=1).fill('W', x0=1, x1=1, y0=4, y1=12, z0=1, z1=1)
+club.fill('w', x0=1, x1=1, y0=6, y1=11, z0=0, z1=2).fill('w', x0=0, x1=2, y0=7, y1=11, z0=1, z1=1)
+club.fill('W', x0=0, x1=0, y0=9, y1=9, z0=1, z1=1).fill('W', x0=1, x1=1, y0=10, y1=10, z0=2, z1=2)
 # The shield faces forward from the off hand: the grip socket turns +y to
 # point ahead, so the board spans x and z and its face is the high y.
 shield = add(Model('shield', 10, 2, 12, [5, 0, 6]))
@@ -802,6 +808,7 @@ items = [
     {'id': 'handaxe', 'held': 'handaxe', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     {'id': 'battleaxe', 'held': 'battleaxe', 'grip': 2, 'holster': 'back'},
     {'id': 'mace', 'held': 'mace', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
+    {'id': 'club', 'held': 'club', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     # Carried low in the off hand until block raises it.
     {'id': 'shield', 'held': 'shield', 'grip': 1, 'socket': 'shield.r', 'offSocket': 'shield.l', 'holster': 'back', 'holsterOff': 'back',
      'offPose': 'shieldRest'},
@@ -868,6 +875,12 @@ for camp in CAMP_PALETTES:
          'mainHand': 'wand', 'grip': 2, 'drawn': True},
         {'kind': f'npc:{camp}-crew', 'rig': crews[camp]['id'], 'worn': [f'{camp}_helmet', f'{camp}_coat', 'boots_leather'],
          'mainHand': 'sling', 'grip': 2, 'drawn': True},
+        # The town's own defenders: militia in cloth with a wooden club, guards
+        # in a helmet with a sword and a shield.
+        {'kind': f'npc:{camp}-militia', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
+         'mainHand': 'club', 'drawn': True},
+        {'kind': f'npc:{camp}-guard', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
+         'mainHand': 'sword', 'offHand': 'shield', 'drawn': True},
     ]
 kinds += npc_kinds
 

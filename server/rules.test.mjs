@@ -16,7 +16,7 @@ assert.equal(r.primaryAction({x:0, z:0, equipment:'sword'}, creature(2, 0), grou
 // flies, so walls and range are the engine's to check.
 for (const equipment of ['bow', 'staff', 'wand', 'sling']) assert.equal(r.primaryAction({x:0, z:0, equipment}, creature(1, 0), ground), 3)
 // Each melee weapon swings under its own name, so a confirmed swing says which one.
-for (const id of ['sword', 'knife', 'mace', 'handaxe', 'battleaxe', 'greatsword', 'katana']) {
+for (const id of ['sword', 'knife', 'mace', 'club', 'handaxe', 'battleaxe', 'greatsword', 'katana']) {
   assert.equal(r.items[id].equipment, id, `the ${id} swings as ${id}`)
   assert.deepEqual(r.primaryAction({x:0, z:0, equipment:id}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n}, `the ${id} hits`)
 }
@@ -25,7 +25,7 @@ assert.equal(r.items.katana.twoHandedEquipment, 'katana')
 // in the wind-up and recovery: light blades quickest, one-handed weapons in
 // the middle, two-handed weapons slowest. The cut itself stays a quick woosh
 // (at most 150 ms) and shorter than either side of it.
-const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace'], heavy = ['greatsword', 'battleaxe']
+const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace', 'club'], heavy = ['greatsword', 'battleaxe']
 const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'staff', 'wand', 'sling'].includes(d.equipment)).map(([id]) => id)
 assert.deepEqual([...swinging].sort(), [...light, ...oneHanded, ...heavy].sort(), 'every swing-capable weapon is classed')
 const ms = v => Number(v) / 1000
