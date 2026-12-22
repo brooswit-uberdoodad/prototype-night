@@ -154,6 +154,9 @@ export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _gr
 // (0.6 s) on the shared rig before it lands, so a raised shield or a step back
 // can answer it, then a short cut and its recovery on the rig. PLACEHOLDER
 // timings for John to tune.
+// A consistent right-to-left cut; facing, Cleave and Pierce are unchanged.
+export const sweep = { fixedSide: 'rl' as const };
+
 export const counterWindupMicros = 600_000n;
 export const counterActiveMicros = 20_000n;
 export const counterRecoveryMicros = 450_000n;

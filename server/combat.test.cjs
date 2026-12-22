@@ -146,7 +146,7 @@ assert(!s0 || s0.hits === 0, 'empty hands hit nothing')
 assert.equal(creature().health, 3)
 
 // The ground sword in kit 1, holstered: still nothing. Drawn: it hits, and
-// swings alternate right to left, then left to right.
+// swings consistently cut right to left.
 arm('sword')
 face()
 swing()
@@ -174,13 +174,12 @@ assert.equal(db.attack.key.find('creature:alpha').phase, 'strike', 'then it stri
 assert.equal(me().health, unhurt - 1, 'and the strike lands')
 face()
 const second = swing()
-assert.notEqual(second.side, first.side, 'swings alternate sides')
-assert.deepEqual([first.side, second.side].sort(), ['lr', 'rl'])
-// Movement never picks the side: cuts keep alternating while strafing left,
+assert.deepEqual([first.side, second.side], ['rl','rl'], 'both swings cut right to left')
+// Movement never picks the side: cuts stay right to left while strafing left,
 // right or switching between them.
 face()
 const strafed = [-1, -1, 1, 1, -1, 0, 1].map(strafe => swing(strafe, west).side)
-for (let i = 1; i < strafed.length; i++) assert.notEqual(strafed[i], strafed[i - 1], `cuts alternate while strafing (${strafed})`)
+for (const side of strafed) assert.equal(side, 'rl', 'fixed cut while strafing')
 face()
 swing()
 assert.equal(seen.at(-1).impact, 0, 'a sword carries no Impact')
@@ -287,6 +286,7 @@ const near = (got, want, what) => assert(got >= want - 10_000n && got <= want + 
 wield('sword'); face(); tick()
 const tapSeq = swingRow().seq, pressedAt = clock
 press(); api.releaseAttack(a, {...west, strafe:0})
+assert.equal(mine().side, 'rl', 'the wind-up telegraphs the fixed cut direction')
 land(150_000n)
 assert.equal(swingRow().seq, tapSeq, 'no strike before the wind-up has run')
 land(100_000n)
@@ -301,7 +301,7 @@ tick()
 const held = hold(2_060_000n)
 assert.equal(held.strikes.length, 4, `held repeat: four strikes in 2.06 s (got ${held.strikes.length})`)
 for (let i = 1; i < held.strikes.length; i++) near(held.strikes[i] - held.strikes[i - 1], cycle(sword), 'held repeat spacing')
-for (let i = 1; i < held.sides.length; i++) assert.notEqual(held.sides[i], held.sides[i - 1], 'held repeats alternate sides')
+for (const side of held.sides) assert.equal(side, 'rl', 'held repeats keep the cut direction')
 assert(mine().phase === 'release' && mine().startsAt > clock, 'the next repeat waits out the recovery, nothing piled up behind it')
 // Letting go in the recovery drops the waiting repeat: nothing more swings.
 const stoppedAt = swingRow().seq
@@ -317,12 +317,12 @@ letGo()
 land(1_500_000n)
 assert.equal(swingRow().seq, committed + 1, 'release mid wind-up: the committed attack lands, and only it')
 
-// Holding while strafing left, right and back again: the cuts stay alternating.
+// Holding while strafing left, right and back again: the cut direction stays fixed.
 tick()
 const strafing = hold(2_500_000n, [-1, 1, 1, -1, -1, 1])
 letGo(); land(1_500_000n)
 assert(strafing.sides.length >= 4, 'held while strafing: still repeats')
-for (let i = 1; i < strafing.sides.length; i++) assert.notEqual(strafing.sides[i], strafing.sides[i - 1], `held while strafing: cuts alternate (${strafing.sides})`)
+for (const side of strafing.sides) assert.equal(side, 'rl', 'held while strafing: fixed cut')
 
 // The battle axe winds up and recovers longer: 1.02 s between held cuts.
 const shield = [...db.item.iter()].find(i => i.slot === 'kit0.offHand' && i.owner !== '')
@@ -356,8 +356,8 @@ face()
 swing()
 assert.equal(creature().health, 3, 'a holstered kit swings nothing')
 
-console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once and alternates sides, ' +
+console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once and uses the fixed cut, ' +
   'also while strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
   'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
-  'holding repeats 550 ms apart with no backlog and alternating cuts while strafing; letting go stops the next attack and completes a committed one; ' +
+  'holding repeats 550 ms apart with no backlog and fixed cuts while strafing; letting go stops the next attack and completes a committed one; ' +
   'the battle axe repeats 1.02 s apart; a cancel drops a buffered press; holstering lowers the shield')
