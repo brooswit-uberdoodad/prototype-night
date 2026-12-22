@@ -93,24 +93,47 @@ for x,z in [(-30,0),(30,0),(0,-30),(0,30)]:
     else: b(x-6,x+6,0,9,min(z-2,0),max(z+2,0),'bark')
 for x in (-14,0,14):
     b(x-2,x+2,12,53,25,27,'dark'); b(x-2,x+2,10,48,-27,-25,'dark')
-# Log pile: nine sawn logs in three rows, bark sides and pale ends.
+# Timber yard: stepped, irregular pile; dark bark, growth rings and exposed heartwood.
 b=model(722)
-for r in range(3):
-    for x in (-21,0,21):
-        y=r*21; n=30-(x//21+r)%2*3
-        b(x-10,x+10,y+3,y+18,-n,n,'bark'); b(x-7,x+7,y,y+21,-n,n,'bark'); b(x-5,x+5,y+5,y+16,-n-2,n+2,'pale')
-# Saw bench: a log on trestles under an upright frame saw.
+for x,y,rx,ry,z0,z1,bark in [(-21,10,10,10,-28,28,'bark'),(0,10,10,10,-29,29,'dark'),(21,10,10,10,-26,26,'bark'),(-12,30,11,10,-26,29,'dark'),(12,30,11,10,-29,25,'bark'),(0,52,12,12,-27,28,'bark')]:
+    b(x-rx,x+rx,y-ry+3,y+ry-3,z0,z1,bark)
+    b(x-rx+3,x+rx-3,y-ry,y+ry,z0,z1,bark)
+    b(x-rx+4,x+rx-4,y-ry+4,y+ry-4,z0-1,z1+1,'wood')
+    b(x-rx+5,x+rx-5,y-ry+5,y+ry-5,z0-2,z1+2,'pale')
+    b(x-3,x+3,y-3,y+3,z0-3,z1+3,'grain')
+# Saw bench: sturdy trestles, squared timber, tension frame and a visible toothed blade.
 b=model(723)
-for z in (-26,18):
-    b(-30,30,28,35,z,z+8,'oak')
-    for x in (-27,20): b(x,x+7,0,28,z+1,z+7,'dark')
-b(-9,9,35,50,-30,30,'bark'); b(-6,6,32,53,-30,30,'bark'); b(-5,5,37,48,-32,32,'pale')
-for x in (-32,26): b(x,x+6,0,64,-5,5,'oak')
-b(-26,26,57,63,-4,4,'oak'); b(-26,26,6,11,-4,4,'oak'); b(-22,22,53,57,-1,1,'steel'); b(-22,-18,11,53,-1,1,'steel'); b(18,22,11,53,-1,1,'steel')
-# Anvil on its stump: horn, heel, waist and a hammer left on the face.
-b=model(724); b(-26,26,0,28,-19,19,'bark'); b(-19,19,0,28,-26,26,'bark'); b(-22,22,0,29,-22,22,'wood'); b(-27,27,10,15,-20,20,'iron'); b(-20,20,10,15,-27,27,'iron')
-b(-16,16,29,35,-12,12,'soot'); b(-10,10,35,45,-7,7,'soot'); b(-20,18,45,57,-11,11,'iron'); b(-32,-20,49,56,-6,6,'iron'); b(18,28,48,56,-9,9,'iron'); b(-19,17,57,59,-10,10,'steel')
-b(-2,13,59,62,-2,2,'pale'); b(-9,-2,59,64,-5,5,'soot')
+for z in (-27,19):
+    b(-31,31,27,35,z,z+8,'oak')
+    for x in (-28,21):
+        b(x,x+7,0,27,z+1,z+7,'dark')
+        b(x+1,x+6,8,12,z,z+8,'iron')
+b(-27,27,16,21,-3,3,'dark')
+b(-11,11,35,48,-30,30,'bark'); b(-8,8,34,49,-30,30,'bark')
+b(-7,7,37,46,-32,32,'pale'); b(-3,3,39,44,-31,31,'grain')
+# The blade is suspended across the timber, with dark frame and bright tooth edges.
+for x in (-32,25): b(x,x+7,0,64,-5,5,'oak')
+b(-25,25,57,63,-4,4,'dark'); b(-24,24,7,12,-4,4,'dark')
+for x in (-29,28):
+    b(x-2,x+2,48,54,-6,6,'iron'); b(x-1,x+1,50,52,-7,7,'brass')
+b(-24,24,51,55,-1,1,'steel'); b(-23,23,50,51,-2,2,'iron')
+for x in (-21,-15,-9,-3,3,9,15,21): b(x-1,x+2,48,50,-1,1,'steel')
+# A loose offcut and shavings beneath the bench clarify its purpose.
+b(12,24,0,4,7,15,'pale'); b(14,27,0,2,18,22,'wood'); b(-20,-12,0,3,-16,-10,'pale')
+# Smithy: stepped horn and heel, polished striking face, iron-strapped oak stand.
+b=model(724)
+b(-26,26,0,28,-19,19,'bark'); b(-19,19,0,28,-26,26,'bark'); b(-22,22,1,29,-22,22,'wood')
+b(-27,27,10,15,-20,20,'iron'); b(-20,20,10,15,-27,27,'iron')
+for x in (-16,16): b(x-2,x+2,11,14,20,21,'brass')
+b(-17,17,29,34,-13,13,'soot'); b(-13,13,34,39,-10,10,'iron'); b(-9,9,39,45,-7,7,'soot')
+b(-17,19,45,56,-12,12,'iron')
+# Broad heel, tapering three-part horn.
+b(19,30,49,56,-10,10,'iron'); b(-24,-17,47,56,-9,9,'iron'); b(-29,-24,49,55,-6,6,'iron'); b(-32,-29,51,54,-3,3,'iron')
+b(-17,29,56,59,-10,10,'steel'); b(-23,-18,56,58,-7,7,'steel')
+# Square hardy hole and a hammer laid across the anvil face.
+b(21,25,59,60,-3,1,'soot'); b(-1,18,59,62,-5,-2,'pale'); b(-9,-1,59,64,-8,2,'soot'); b(-10,-9,60,63,-7,1,'steel')
+# Two blacksmith tongs laid on the stump shelf.
+b(17,22,29,31,13,21,'iron'); b(18,20,31,33,15,20,'steel'); b(8,17,29,31,14,16,'iron')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]
