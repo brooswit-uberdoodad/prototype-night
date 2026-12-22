@@ -183,18 +183,30 @@ arrow.fill('u', x0=0, x1=2, y0=1, y1=1, z0=0, z1=2)         # fletching, flat
 arrow.fill('u', x0=1, x1=1, y0=0, y1=2, z0=0, z1=2)         # and upright
 arrow.fill('I', x0=1, x1=1, y0=1, y1=1, z0=10, z1=11)       # iron head
 
-# The menders' staff: a long pale haft with an iron foot and a wrapped middle
-# where the hand holds it, crowned by a gold crescent open at the top around a
-# green stone, so nothing about it reads as a bow. No shot model: the game
-# draws its light (PrototypeNightMendShot).
+# The menders' staff: held and dropped model, a carved ash haft, bronze
+# collars and three-dimensional open crown cradling a faceted verdigris stone.
+# Keep the original pivot and 7x30x3 envelope so grips stay unchanged.
 staff = add(Model('staff', 7, 30, 3, [3.5, 13, 1.5]))
-staff.fill('w', x0=3, x1=3, y0=1, y1=22, z0=1, z1=1).fill('I', x0=3, x1=3, y0=0, y1=1, z0=1, z1=1)
-staff.fill('L', x0=3, x1=3, y0=11, y1=15, z0=1, z1=1)
-staff.fill('g', x0=2, x1=4, y0=22, y1=22, z0=1, z1=1)            # collar
-for x, y0, y1 in ((2, 23, 23), (1, 23, 24), (0, 24, 27), (1, 27, 28)):
-    staff.fill('g', x0=x, x1=x, y0=y0, y1=y1, z0=1, z1=1).fill('g', x0=6 - x, x1=6 - x, y0=y0, y1=y1, z0=1, z1=1)
-staff.fill('c', x0=2, x1=4, y0=25, y1=27, z0=1, z1=1).fill('c', x0=3, x1=3, y0=25, y1=27).fill('C', x0=3, x1=3, y0=26, y1=26)
-staff.dye = {'c': '#5fe39a', 'C': '#c9ffdc'}                      # the stone
+staff.fill('w', x0=3,x1=3,y0=1,y1=22,z0=1,z1=1)
+staff.fill('I',x0=3,x1=3,y0=0,y1=2,z0=1,z1=1)
+for y in (3,9,16,21):
+    staff.fill('g',x0=2,x1=4,y0=y,y1=y,z0=1,z1=1)
+    staff.fill('g',x0=3,x1=3,y0=y,y1=y)
+for y in range(10,16):
+    staff.fill('L' if y%2 else 'l',x0=3,x1=3,y0=y,y1=y,z0=1,z1=1)
+staff.fill('W',x0=3,x1=3,y0=17,y1=20,z0=1,z1=1)
+staff.fill('g',x0=2,x1=4,y0=22,y1=23,z0=1,z1=1)
+for x,y0,y1 in ((1,23,24),(0,24,27),(1,28,29)):
+    staff.fill('g',x0=x,x1=x,y0=y0,y1=y1,z0=1,z1=1)
+    staff.fill('g',x0=6-x,x1=6-x,y0=y0,y1=y1,z0=1,z1=1)
+for z in (0,2):
+    for x in (1,5): staff.fill('I',x0=x,x1=x,y0=25,y1=26,z0=z,z1=z)
+    staff.fill('g',x0=3,x1=3,y0=23,y1=24,z0=z,z1=z)
+staff.fill('c',x0=3,x1=3,y0=24,y1=28,z0=1,z1=1)
+staff.fill('c',x0=2,x1=4,y0=25,y1=27,z0=1,z1=1)
+staff.fill('c',x0=3,x1=3,y0=26,y1=27)
+staff.fill('C',x0=3,x1=3,y0=26,y1=26,z0=2,z1=2)
+staff.dye = {'c':'#4fbfa0','C':'#d5ffdf','g':'#d8ab67','I':'#434d57','w':'#a67349','W':'#715037','L':'#503938','l':'#79544b'}
 
 # Creature: hunched, broad, horned; clawed feet the boots replace.
 c_head = add(Model('creature_head', 8, 7, 8, [4, 0, 4]).fill('c').fill('C', y0=0, y1=1))
