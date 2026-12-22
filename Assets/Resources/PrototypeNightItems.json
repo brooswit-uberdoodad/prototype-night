@@ -25,7 +25,11 @@
     {"id": "longbow", "name": "Longbow", "color": "#5e3f22", "length": 1.6, "width": 0.05},
     {"id": "quiver_basic", "name": "Quiver", "color": "#5b3a1e", "length": 0.6, "width": 0.12},
     {"id": "boots_leather", "name": "Leather boots", "color": "#3d2b1f", "length": 0.35, "width": 0.14},
-    {"id": "helmet", "name": "Helmet", "color": "#7d858c", "length": 0.3, "width": 0.15}
+    {"id": "helmet", "name": "Helmet", "color": "#7d858c", "length": 0.3, "width": 0.15},
+    {"id": "ember_coat", "name": "Ember coat", "color": "#c24a2e", "length": 0.6, "width": 0.3},
+    {"id": "ember_helmet", "name": "Ember helmet", "color": "#a13a2b", "length": 0.3, "width": 0.15},
+    {"id": "tide_coat", "name": "Tide coat", "color": "#2f68cc", "length": 0.6, "width": 0.3},
+    {"id": "tide_helmet", "name": "Tide helmet", "color": "#2a55a8", "length": 0.3, "width": 0.15}
   ],
   "keys": []
 }
