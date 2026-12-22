@@ -40,6 +40,8 @@ node "$game/server/climb.test.cjs" "$work/engine"
 node "$game/server/towns.test.cjs" "$work/engine"
 # The siege works on foot, and its crews breaking into the rival, whose workers mend it.
 node "$game/server/siege.test.cjs" "$work/engine"
+# The militia yard and guardhouse: what their people cost and carry, and how they hold the town, none of them marching.
+node "$game/server/defenders.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
 # Ground floors in the tower, the ruins and the towns: every cell, level and easy to see, and towns saved without them keep all they have.
