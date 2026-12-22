@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 from art_pass import refine
+from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
 
 V = 1 / 16  # world units per voxel
 
@@ -201,20 +202,15 @@ add(c_foot_r.mirror('creature_foot_l'))
 
 refine(models, PALETTE, Model)
 
-# Rival camps: the adventurer's own coat and helmet in each camp's dye, the
-# colours of its tents and banners (tools/art/build-props.py). Cloth, its shade,
-# its stitching and its folds; then the helmet's plate, its shades and its shine.
-CAMP_DYES = {
-    'ember': {'t': '#c24a2e', 'T': '#8a2c2a', '4': '#f08a4a', '5': '#5c1f24',
-              'i': '#c24a2e', 'J': '#a13a2b', 'I': '#6a2527', 'm': '#f08a4a', 'U': '#fff1ac'},
-    'tide': {'t': '#2f68cc', 'T': '#25407f', '4': '#7fb2f2', '5': '#182a58',
-             'i': '#2f68cc', 'J': '#2a55a8', 'I': '#1d3468', 'm': '#7fb2f2', 'U': '#fff1ac'},
-}
+# Rival equipment uses the same rig and asset IDs, but each faction's kit
+# has its own cut. Drops and thumbnails resolve these same part meshes.
 COAT = {'torso': 'torso', 'arm.upper.l': 'upper_arm_l', 'arm.upper.r': 'upper_arm_r',
         'arm.lower.l': 'forearm_l', 'arm.lower.r': 'forearm_r'}
-for camp, dye in CAMP_DYES.items():
+for camp in CAMP_PALETTES:
     for base in [*COAT.values(), 'helm_expedition']:
-        add(next(m for m in models if m.id == base).dyed(f'{camp}_{base}', dye))
+        fitted = add(sculpt(next(m for m in models if m.id == base), camp, Model))
+        if base == 'helm_expedition':
+            add(helmet_display(fitted, Model))
 
 # ---------------------------------------------------------------- rigs
 def bone(name, parent, pivot, rest=(0, 0, 0)):
@@ -642,10 +638,13 @@ items = [
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
 ]
-for camp in CAMP_DYES:
+for camp in CAMP_PALETTES:
     items += [
         {'id': f'{camp}_coat', 'parts': [{'part': part, 'model': f'{camp}_{base}'} for part, base in COAT.items()]},
-        {'id': f'{camp}_helmet', 'parts': [{'part': 'head', 'model': f'{camp}_helm_expedition'}]},
+        # ItemDisplay uses the standalone mesh first; the head-slot swap still
+        # uses a fitted head. Server rules never put this item in a hand.
+        {'id': f'{camp}_helmet', 'held': f'{camp}_helm_expedition_display',
+         'parts': [{'part': 'head', 'model': f'{camp}_helm_expedition'}]},
     ]
 
 kinds = [
@@ -671,9 +670,9 @@ npc_kinds = [
     {'kind': 'npc:scavenger', 'rig': 'creature', 'mainHand': 'knife', 'drawn': True},
     {'kind': 'npc:bandit', 'rig': 'humanoid', 'worn': ['boots_leather'], 'mainHand': 'handaxe', 'drawn': True},
 ]
-# The rival camps' members (server/world.json camps): fighters in a dyed helmet
+# The rival camps' members (server/world.json camps): fighters in faction helmets
 # with a sword, archers bareheaded with a bow, both in their camp's coat.
-for camp in CAMP_DYES:
+for camp in CAMP_PALETTES:
     npc_kinds += [
         {'kind': f'npc:{camp}-fighter', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'drawn': True},

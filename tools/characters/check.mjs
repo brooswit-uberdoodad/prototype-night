@@ -83,6 +83,28 @@ for (const item of items.values()) {
   if (item.held) model(item.held)
   for (const s of [item.socket, item.offSocket, item.holster, item.holsterOff]) assert(!s || socketNames.has(s), `${item.id} socket ${s}`)
 }
+// Ignore colour: faction gear must read as a different cut even in silhouette.
+const silhouette = id => {
+  const out = new Set()
+  const mesh = models.get(id)
+  assert(mesh, `missing faction mesh ${id}`)
+  mesh.layers.forEach((layer, y) => layer.split('/').forEach((row, z) => {
+    Array.from(row).forEach((ch, x) => {
+      if (ch !== '.') out.add(`${x - mesh.pivot[0]},${y - mesh.pivot[1]},${z - mesh.pivot[2]}`)
+    })
+  }))
+  return out
+}
+for (const piece of ['torso', 'helm_expedition']) {
+  const ember = silhouette(`ember_${piece}`), tide = silhouette(`tide_${piece}`)
+  assert([...ember].some(v => !tide.has(v)) && [...tide].some(v => !ember.has(v)), `${piece} is a palette swap`)
+}
+for (const faction of ['ember', 'tide']) {
+  const helmet = items.get(`${faction}_helmet`)
+  assert.notEqual(helmet.held, helmet.parts[0].model, 'standalone helmet must not use the fitted head')
+  const shell = models.get(helmet.held)
+  assert(shell.layers.every(layer => !/[sS123ehV]/.test(layer)), 'standalone helmet contains face voxels')
+}
 for (const k of kinds.values()) {
   assert(rigs.has(k.rig), `kind ${k.kind} rig ${k.rig}`)
   for (const id of [...(k.worn ?? []), k.mainHand, k.offHand]) assert(!id || items.has(id), `kind ${k.kind} item ${id}`)

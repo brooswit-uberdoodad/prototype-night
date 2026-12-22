@@ -1253,33 +1253,36 @@
    "pivot": [
     4.5,
     0,
-    2.5
+    3.5
    ],
    "palette": [
     "1=#f4c291",
-    "4=#f08a4a",
-    "5=#5c1f24",
+    "4=#e97348",
+    "5=#51333b",
     "6=#aa7354",
-    "J=#a13a2b",
+    "I=#392638",
+    "J=#65343e",
     "L=#47363a",
     "O=#e7ce87",
     "S=#ad6d57",
-    "T=#8a2c2a",
-    "g=#d8a764",
+    "T=#74302d",
+    "g=#ca8a52",
+    "i=#65343e",
     "l=#80583f",
+    "m=#f3c078",
     "s=#dca580",
-    "t=#c24a2e"
+    "t=#ab4435"
    ],
    "layers": [
-    ".LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL.",
-    ".6LLLLL6./.lllllll./.lllllll./.lllllll./.6LlgOL6.",
-    ".444tt4T./.ttttttt./.ttttttt./.ttttttt./.6lTt44t.",
-    ".4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l6t4tt.",
-    ".44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4L64t4.",
-    ".4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l6tt.",
-    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J.",
-    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJSstJJ.",
-    "..44T44../tttttttt4/tttttttt4/4tttttttt/..s1s4T.."
+    "........./.LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL./.........",
+    "........./.6LLLLL6./.lllllll./.lllllll./.lllllll./.6LlgOL6./.........",
+    "........./.444tt4T./.ttttttt./.ttttttt./.ttttttt./.6lTt44t./.........",
+    "........./.4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l6t4tt./..giIig..",
+    "........./.44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4L64t4./.giiIiig.",
+    "........./.4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l6tt./.giiIiig.",
+    "........./.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J./..gimig..",
+    "..IIIII../.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJSstJJ./..giIig..",
+    "........./..44T44../tttttttt4/tttttttt4/4tttttttt/..s1s4T../........."
    ]
   },
   {
@@ -1290,17 +1293,19 @@
     1.5
    ],
    "palette": [
-    "4=#f08a4a",
-    "5=#5c1f24",
-    "T=#8a2c2a",
-    "t=#c24a2e"
+    "4=#e97348",
+    "5=#51333b",
+    "T=#74302d",
+    "g=#ca8a52",
+    "i=#65343e",
+    "t=#ab4435"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/tt4",
-    "t4t/ttt/tTt",
-    "t4t/ttt/4tt",
-    "t4t/ttt/T4T"
+    "t4t/ttt/gTt",
+    "t4t/ttt/itt",
+    "t4t/ttt/i4T"
    ]
   },
   {
@@ -1311,17 +1316,19 @@
     1.5
    ],
    "palette": [
-    "4=#f08a4a",
-    "5=#5c1f24",
-    "T=#8a2c2a",
-    "t=#c24a2e"
+    "4=#e97348",
+    "5=#51333b",
+    "T=#74302d",
+    "g=#ca8a52",
+    "i=#65343e",
+    "t=#ab4435"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/4tt",
-    "t4t/ttt/tTt",
-    "t4t/ttt/tt4",
-    "t4t/ttt/T4T"
+    "t4t/ttt/tTg",
+    "t4t/ttt/tti",
+    "t4t/ttt/T4i"
    ]
   },
   {
@@ -1332,19 +1339,20 @@
     1.5
    ],
    "palette": [
-    "5=#5c1f24",
+    "5=#51333b",
     "6=#aa7354",
     "L=#47363a",
     "O=#e7ce87",
-    "T=#8a2c2a",
+    "T=#74302d",
     "b=#925639",
+    "g=#ca8a52",
     "l=#80583f",
     "s=#dca580"
    ],
    "layers": [
     "sss/sss/lOL",
     "sss/sss/b6b",
-    "sss/sss/L6L",
+    "sss/sss/ggg",
     "TTT/TTT/5T5"
    ]
   },
@@ -1356,53 +1364,86 @@
     1.5
    ],
    "palette": [
-    "5=#5c1f24",
+    "5=#51333b",
     "6=#aa7354",
     "L=#47363a",
     "O=#e7ce87",
-    "T=#8a2c2a",
+    "T=#74302d",
     "b=#925639",
+    "g=#ca8a52",
     "l=#80583f",
     "s=#dca580"
    ],
    "layers": [
     "sss/sss/LOl",
     "sss/sss/b6b",
-    "sss/sss/L6L",
+    "sss/sss/ggg",
     "TTT/TTT/5T5"
    ]
   },
   {
    "id": "ember_helm_expedition",
    "pivot": [
-    3.5,
+    4.5,
     0,
-    3.5
+    4.5
    ],
    "palette": [
     "1=#f4c291",
     "2=#cc886e",
     "6=#aa7354",
-    "I=#6a2527",
-    "J=#a13a2b",
+    "I=#392638",
+    "J=#65343e",
     "O=#e7ce87",
     "S=#ad6d57",
-    "U=#fff1ac",
+    "U=#c0d5bd",
     "V=#332c3c",
     "e=#212431",
+    "g=#ca8a52",
     "h=#3d2a32",
-    "i=#c24a2e",
-    "m=#f08a4a",
+    "i=#65343e",
+    "m=#f3c078",
     "s=#dca580"
    ],
    "layers": [
-    "VVhhhhV/VhhhhhV/hsssssh/SsssssS/SsssssS/SsssssS/SSSSSSS",
-    "VVhhhhV/hhhhhhh/hsssssh/2sssss2/sssssss/SsssssS/SS2s2SS",
-    "VVhhhhV/hhhhhhh/hsssssh/IsssssI/IsssssI/IsssssI/Is2s2sI",
-    "VVhhhhV/hhhhhhh/hhhhhhh/IsssssI/IsssssI/IsssssI/Ise1esI",
-    "JJiJiiJ/ihhhhhi/ihhhhhi/IsssssI/IsssssI/IsssssI/I6IOI6I",
-    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/iUmOmUi",
-    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/IiUmUiI"
+    "........./.VVhhhhV./.VhhhhhV./.hsssssh./.SsssssS./.SsssssS./.SsssssS./.SSSSSSS.",
+    "........./.VVhhhhV./.hhhhhhh./.hsssssh./.2sssss2./.sssssss./.SsssssS./.SS2s2SS.",
+    "........./.VVhhhhV./.hhhhhhh./.hsssssh./.IsssssI./.IsssssI./.IsssssI./.Is2s2sI.",
+    "........./.VVhhhhV./.hhhhhhh./.hhhhhhh./.IsssssI./.IsssssI./.IsssssI./.Ise1esI.",
+    "........./.JJiJiiJ./.ihhhhhi./.ihhhhhi./.IsssssI./.IsssssI./.IsssssI./.g6IOI6g.",
+    "........./.JJiJiiJ./.iiJiiJi./.iJiiJii./.JiiJiiJ./.iiJiiJi./.iJiiJii./.igggggi.",
+    "........./.JJiJiiJ./.iiIIIJi./.iJIIIii./.JiIIIiJ./.iiIIIJi./.iJIIIii./.IiUmUiI.",
+    "........./........./...iii.../...iii.../...iii.../...iii.../...iii.../.........",
+    "........./........./........./....g..../....g..../....m..../........./........."
+   ]
+  },
+  {
+   "id": "ember_helm_expedition_display",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "6=#aa7354",
+    "I=#392638",
+    "J=#65343e",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "g=#ca8a52",
+    "i=#65343e",
+    "m=#f3c078"
+   ],
+   "layers": [
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./.JJiJiiJ./.i.....i./.i.....i./.I.....I./.I.....I./.I.....I./.g6IOI6g.",
+    "........./.JJiJiiJ./.iiJiiJi./.iJiiJii./.JiiJiiJ./.iiJiiJi./.iJiiJii./.igggggi.",
+    "........./.JJiJiiJ./.iiIIIJi./.iJIIIii./.JiIIIiJ./.iiIIIJi./.iJIIIii./.IiUmUiI.",
+    "........./........./...iii.../...iii.../...iii.../...iii.../...iii.../.........",
+    "........./........./........./....g..../....g..../....m..../........./........."
    ]
   },
   {
@@ -1410,33 +1451,33 @@
    "pivot": [
     4.5,
     0,
-    2.5
+    3.5
    ],
    "palette": [
     "1=#f4c291",
-    "4=#7fb2f2",
-    "5=#182a58",
+    "4=#689fb5",
     "6=#aa7354",
-    "J=#2a55a8",
+    "J=#3d6276",
     "L=#47363a",
     "O=#e7ce87",
-    "S=#ad6d57",
-    "T=#25407f",
-    "g=#d8a764",
+    "T=#233d64",
+    "g=#74a99f",
+    "i=#3d6276",
     "l=#80583f",
+    "m=#b1ddd0",
     "s=#dca580",
-    "t=#2f68cc"
+    "t=#396795"
    ],
    "layers": [
-    ".LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL.",
-    ".6LLLLL6./.lllllll./.lllllll./.lllllll./.6LlgOL6.",
-    ".444tt4T./.ttttttt./.ttttttt./.ttttttt./.6lTt44t.",
-    ".4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l6t4tt.",
-    ".44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4L64t4.",
-    ".4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l6tt.",
-    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J.",
-    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJSstJJ.",
-    "..44T44../tttttttt4/tttttttt4/4tttttttt/..s1s4T.."
+    "........./.LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL./.........",
+    "........./.6LLLLL6./.lllllll./.lllllll./.lllllll./.6LlgOL6./.........",
+    "........./.444tt4T./.ttttttt./.ttttttt./.ttttttt./.6lTt44t./.........",
+    "........./.4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l6t4tt./.........",
+    "...ggg.../.44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4L64g4./.........",
+    "..iiiii../.4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444lgtt./.........",
+    ".iiiiiii./.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J66gl6J./.........",
+    ".iiiiiii./.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJgstJJ./.........",
+    "..iiiii../..44T44../tttttttt4/tttttttt4/4tttttttt/..m1s4T../...iii..."
    ]
   },
   {
@@ -1447,17 +1488,19 @@
     1.5
    ],
    "palette": [
-    "4=#7fb2f2",
-    "5=#182a58",
-    "T=#25407f",
-    "t=#2f68cc"
+    "4=#689fb5",
+    "5=#26344e",
+    "T=#233d64",
+    "g=#74a99f",
+    "i=#3d6276",
+    "t=#396795"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/tt4",
-    "t4t/ttt/tTt",
-    "t4t/ttt/4tt",
-    "t4t/ttt/T4T"
+    "i4t/ttt/tTt",
+    "i4t/ttt/4tt",
+    "g4t/ttt/T4T"
    ]
   },
   {
@@ -1468,17 +1511,19 @@
     1.5
    ],
    "palette": [
-    "4=#7fb2f2",
-    "5=#182a58",
-    "T=#25407f",
-    "t=#2f68cc"
+    "4=#689fb5",
+    "5=#26344e",
+    "T=#233d64",
+    "g=#74a99f",
+    "i=#3d6276",
+    "t=#396795"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/4tt",
-    "t4t/ttt/tTt",
-    "t4t/ttt/tt4",
-    "t4t/ttt/T4T"
+    "t4i/ttt/tTt",
+    "t4i/ttt/tt4",
+    "t4g/ttt/T4T"
    ]
   },
   {
@@ -1489,19 +1534,20 @@
     1.5
    ],
    "palette": [
-    "5=#182a58",
+    "5=#26344e",
     "6=#aa7354",
     "L=#47363a",
     "O=#e7ce87",
-    "T=#25407f",
+    "T=#233d64",
     "b=#925639",
+    "i=#3d6276",
     "l=#80583f",
     "s=#dca580"
    ],
    "layers": [
     "sss/sss/lOL",
     "sss/sss/b6b",
-    "sss/sss/L6L",
+    "sss/sss/iii",
     "TTT/TTT/5T5"
    ]
   },
@@ -1513,53 +1559,86 @@
     1.5
    ],
    "palette": [
-    "5=#182a58",
+    "5=#26344e",
     "6=#aa7354",
     "L=#47363a",
     "O=#e7ce87",
-    "T=#25407f",
+    "T=#233d64",
     "b=#925639",
+    "i=#3d6276",
     "l=#80583f",
     "s=#dca580"
    ],
    "layers": [
     "sss/sss/LOl",
     "sss/sss/b6b",
-    "sss/sss/L6L",
+    "sss/sss/iii",
     "TTT/TTT/5T5"
    ]
   },
   {
    "id": "tide_helm_expedition",
    "pivot": [
-    3.5,
+    4.5,
     0,
-    3.5
+    4.5
    ],
    "palette": [
     "1=#f4c291",
     "2=#cc886e",
     "6=#aa7354",
-    "I=#1d3468",
-    "J=#2a55a8",
+    "I=#25394f",
+    "J=#3d6276",
     "O=#e7ce87",
     "S=#ad6d57",
-    "U=#fff1ac",
+    "U=#c0d5bd",
     "V=#332c3c",
     "e=#212431",
+    "g=#74a99f",
     "h=#3d2a32",
-    "i=#2f68cc",
-    "m=#7fb2f2",
+    "i=#3d6276",
+    "m=#b1ddd0",
     "s=#dca580"
    ],
    "layers": [
-    "VVhhhhV/VhhhhhV/hsssssh/SsssssS/SsssssS/SsssssS/SSSSSSS",
-    "VVhhhhV/hhhhhhh/hsssssh/2sssss2/sssssss/SsssssS/SS2s2SS",
-    "VVhhhhV/hhhhhhh/hsssssh/IsssssI/IsssssI/IsssssI/Is2s2sI",
-    "VVhhhhV/hhhhhhh/hhhhhhh/IsssssI/IsssssI/IsssssI/Ise1esI",
-    "JJiJiiJ/ihhhhhi/ihhhhhi/IsssssI/IsssssI/IsssssI/I6IOI6I",
-    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/iUmOmUi",
-    "JJiJiiJ/iiJiiJi/iJiiJii/JiiJiiJ/iiJiiJi/iJiiJii/IiUmUiI"
+    "........./.VVhhhhV./.VhhhhhV./.hsssssh./.SsssssS./.SsssssS./.SsssssS./.SSSSSSS.",
+    "........./.VVhhhhV./.hhhhhhh./.hsssssh./.2sssss2./.sssssss./.SsssssS./.SS2s2SS.",
+    "........./.VVhhhhV./.hhhhhhh./.hsssssh./.IsssssI./.IsssssI./.IsssssI./.Is2s2sI.",
+    "........./.VVhhhhV./.hhhhhhh./.hhhhhhh./.IsssssI./.IsssssI./.IsssssI./.Ise1esI.",
+    "........./.JJiJiiJ./.ihhhhhi./.ihhhhhi./.IsssssI./.IsssssI./.IsssssI./.I6IOI6I.",
+    "........./iiiiiiiii/giiiiiiig/giiiiiiig/giiiiiiig/giiiiiiig/.iJiiJii./.iUmmmUi.",
+    ".IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.iJiiJii./.IiUmUiI.",
+    "..iiiii../..iiiii../..iiiii../..iiiii../..iiiii../........./........./.........",
+    "........./...III.../...III.../...III.../........./........./........./........."
+   ]
+  },
+  {
+   "id": "tide_helm_expedition_display",
+   "pivot": [
+    4.5,
+    0,
+    4.5
+   ],
+   "palette": [
+    "6=#aa7354",
+    "I=#25394f",
+    "J=#3d6276",
+    "O=#e7ce87",
+    "U=#c0d5bd",
+    "g=#74a99f",
+    "i=#3d6276",
+    "m=#b1ddd0"
+   ],
+   "layers": [
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./........./........./........./.........",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./........./........./........./.I.....I./.I.....I./.I.....I./.I.....I.",
+    "........./.JJiJiiJ./.i.....i./.i.....i./.I.....I./.I.....I./.I.....I./.I6IOI6I.",
+    "........./iiiiiiiii/giiiiiiig/giiiiiiig/giiiiiiig/giiiiiiig/.iJiiJii./.iUmmmUi.",
+    ".IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.IIIIIII./.iJiiJii./.IiUmUiI.",
+    "..iiiii../..iiiii../..iiiii../..iiiii../..iiiii../........./........./.........",
+    "........./...III.../...III.../...III.../........./........./........./........."
    ]
   }
  ],
@@ -5965,6 +6044,7 @@
   },
   {
    "id": "ember_helmet",
+   "held": "ember_helm_expedition_display",
    "parts": [
     {
      "part": "head",
@@ -5999,6 +6079,7 @@
   },
   {
    "id": "tide_helmet",
+   "held": "tide_helm_expedition_display",
    "parts": [
     {
      "part": "head",
