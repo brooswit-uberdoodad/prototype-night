@@ -144,6 +144,15 @@ for x in (-29,25):
     b(x+1,x+3,0,16,-24,24,'wood')
 for z in (-30,26): b(-23,23,46,54,z,z+4,'oak')
 b(-24,24,0,24,-22,22,'grain'); b(-18,14,24,31,-16,17,'gold')
+# Grain striping on the stall boards, exterior hardware, scattered bedding.
+for x in (-30,29):
+    for z in (-18,-4,10):
+        b(x,x+1,2,15,z,z+2,'pale')
+for x in (-32,31):
+    for z in (-28,28):
+        b(x,x+1,27,33,z,z+3,'iron')
+for x,z in [(-14,-21),(3,17),(18,-9),(-20,10)]:
+    b(x,x+7,31,33,z,z+3,'cream')
 # Trough on legs: staves, iron straps, water to one side and grain to the other.
 b=model(726)
 for z in (-26,18):
@@ -157,12 +166,29 @@ for z in (-18,12): b(-29,29,24,28,z,z+4,'iron')
 # A rack over it, with hay pulled down between the bars.
 for z in (-30,24): b(-4,4,41,62,z,z+6,'dark')
 b(-5,5,56,61,-24,24,'pale'); b(-3,3,48,56,-17,14,'gold')
+# Distinct wet and dry compartments, rim caps, riveted bands and reed-like hay.
+for x in (-29,28):
+    b(x,x+1,42,44,-30,30,'dark')
+    for z in (-17,13):
+        b(x,x+1,29,31,z,z+2,'brass')
+for x,z in [(-16,-19),(9,-12),(-5,-7)]:
+    b(x,x+8,34,35,z,z+2,'cream')
+for x,z in [(-17,9),(2,19),(13,6)]:
+    b(x,x+5,37,38,z,z+2,'gold')
 # Hay: two bales crossed one on the other, bound with cord, loose stalks around.
 b=model(727)
 b(-30,30,0,30,-22,22,'grain'); b(-20,20,30,58,-29,29,'gold')
 for x in (-17,13): b(x,x+4,1,31,-23,23,'bark')
 for z in (-17,13): b(-21,21,31,59,z,z+4,'bark')
 b(-31,-8,0,4,22,30,'gold'); b(6,28,0,3,-31,-22,'gold'); b(-6,9,58,62,-8,6,'grain'); b(8,14,58,61,-24,-18,'cream')
+# Frayed straw ends and compressed face texture, contrasting cord knots.
+for x,y,z in [(-29,17,-22),(-18,3,22),(8,22,-22),(22,5,22)]:
+    b(x,x+6,y,y+2,z-2,z+2,'gold')
+for z in (-26,-13,5,19):
+    b(-21,-20,44,47,z,z+6,'grain')
+    b(20,21,35,37,z,z+5,'cream')
+for x,z in [(-16,-18),(14,15)]:
+    b(x,x+3,32,34,z,z+3,'linen')
 # Saddle on a stand: crossed feet, a padded seat, girth and bridle hung in front.
 b=model(728)
 for z in (-20,14): b(-27,27,0,5,z,z+6,'dark'); b(-4,4,5,34,z,z+6,'oak')
@@ -170,6 +196,12 @@ b(-6,6,34,40,-28,28,'oak'); b(-15,15,40,46,-20,20,'cream'); b(-12,12,46,52,-17,1
 b(-9,9,52,60,-17,-11,'wood'); b(-5,5,52,62,12,17,'wood')
 for x in (-18,15): b(x,x+3,18,44,-9,7,'bark'); b(x-1,x+4,12,18,-6,4,'brass')
 b(-2,2,14,34,24,26,'bark'); b(-6,6,10,14,23,27,'brass')
+# Broad stepped saddle skirts, raised padding and brass stirrups.
+for x in (-24,20):
+    b(x,x+4,34,45,-14,15,'wood')
+    b(x-1,x+5,32,34,-10,8,'bark')
+    b(x-1,x+5,42,44,-10,-7,'brass')
+b(-10,10,52,54,-8,8,'wood')
 # Reject different-colour coplanar overlap at the game validator tolerance.
 for i, boxes in D.items():
     def limits(a):return [[a['x']-a['width']/2,a['x']+a['width']/2],[a['base'],a['base']+a['height']],[a['z']-a['depth']/2,a['z']+a['depth']/2]]
