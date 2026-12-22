@@ -137,8 +137,8 @@ export const items: Record<string, ItemDef> = {
   quiver_basic: {slots:['ammo']},
   boots_leather: {slots:['feet']},
   helmet:     {slots:['head']},
-  // What the rival camps' members wear and leave behind (server/world.json
-  // camps, each wave's gear). Looks only, like every other armour so far.
+  // What the rival towns' people wear and leave behind (server/world.json
+  // towns, each unit's gear). Looks only, like every other armour so far.
   ember_coat:   {slots:['chest']},
   ember_helmet: {slots:['head']},
   tide_coat:    {slots:['chest']},

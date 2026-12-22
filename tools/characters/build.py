@@ -670,10 +670,13 @@ npc_kinds = [
     {'kind': 'npc:scavenger', 'rig': 'creature', 'mainHand': 'knife', 'drawn': True},
     {'kind': 'npc:bandit', 'rig': 'humanoid', 'worn': ['boots_leather'], 'mainHand': 'handaxe', 'drawn': True},
 ]
-# The rival camps' members (server/world.json camps): fighters in faction helmets
-# with a sword, archers bareheaded with a bow, both in their camp's coat.
+# The rival towns' people (server/world.json towns): workers with a hand axe,
+# fighters in faction helmets with a sword, archers bareheaded with a bow, all
+# in their town's coat.
 for camp in CAMP_PALETTES:
     npc_kinds += [
+        {'kind': f'npc:{camp}-worker', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
+         'mainHand': 'handaxe', 'drawn': True},
         {'kind': f'npc:{camp}-fighter', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'drawn': True},
         {'kind': f'npc:{camp}-archer', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather', 'quiver_basic'],

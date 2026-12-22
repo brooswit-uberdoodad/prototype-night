@@ -166,6 +166,9 @@ console.log('PASS sweep targets and placeholder reaction odds')
 const goals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsItems.json', import.meta.url)))
 assert.equal(goals.milestone, 'items-and-kits')
 assert.equal(JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url))).milestone, 'climbable-tower')
+// A town's land is a tower to the engine too, so the tower goals name the tower.
+for (const goal of JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url))).goals.filter(g => /^world\.(region|storey)/.test(g.event ?? '')))
+  assert(goal.where?.some(w => w.key === 'region' && w.value === 'tower'), `${goal.id} would tick in a town`)
 const confirmed = ['items.pickedUp', 'items.equipped', 'items.drawn', 'items.dropped', 'items.takenByOther']
 for (const goal of goals.goals)
   if (goal.kind === 'event') assert(confirmed.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing confirms`)
@@ -193,10 +196,10 @@ assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) &&
   'the goal asks for a tap, a hold while switching strafe, then letting go')
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
-// Tower stays the default list; Combat, Movement and Landscape are picked under the open panel, never in its place.
+// Tower stays the default list; Combat, Movement, Landscape and Towns are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -223,6 +226,15 @@ for (const g of landscape.goals.filter(g => g.kind === 'event')) {
   for (const w of g.where ?? []) assert(w.key === 'biome' && ['shallows', 'beach', 'hills', 'snow'].includes(w.value), `${g.id} waits on ${w.key} ${w.value}`)
 }
 assert.deepEqual(pack.seeds, [...pack.terrain.profile.seeds, 1337, 2718, 31415, 8086], 'the coast worlds come first and the four old worlds are still played')
+// The towns goals tick on events the town notice raises, for towns and changes there are.
+const townGoals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsTowns.json', import.meta.url)))
+const notice = readFileSync(new URL('../Assets/Scripts/PrototypeNightTowns.cs', import.meta.url), 'utf8')
+const raises = new Map([...notice.matchAll(/PlaytestEvents\.Raise\("([\w.]+)"([\s\S]*?)\);/g)].map(m => [m[1], [...m[2].matchAll(/\("(\w+)",/g)].map(f => f[1])]))
+for (const g of townGoals.goals.filter(g => g.kind === 'event')) {
+  assert(raises.has(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
+  for (const key of [...(g.where ?? []).map(w => w.key), ...(g.evidence ?? [])]) assert(raises.get(g.event).includes(key), `${g.id} needs ${key}, which ${g.event} doesn't carry`)
+  for (const w of g.where ?? []) assert(w.key === 'town' ? pack.towns.towns.some(t => t.name === w.value) : w.key === 'change' && notice.includes(`"${w.value}"`), `${g.id} waits on ${w.key} ${w.value}`)
+}
 const bootstrap = readFileSync(new URL('../Assets/Scripts/PrototypeNightBootstrap.cs', import.meta.url), 'utf8')
 assert(bootstrap.includes('PrototypeNightGoalLists.Install();') && !bootstrap.includes('PlaytestGoals.Install('),
   'the game installs the goals panel through the list chooser')

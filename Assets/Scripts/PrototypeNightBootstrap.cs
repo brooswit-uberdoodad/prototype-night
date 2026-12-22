@@ -51,9 +51,11 @@ namespace PrototypeNight
             // milestone's list (Combat) picked under the open panel.
             PrototypeNightGoalLists.Install();
             // Display only: the tile pieces the engine doesn't draw, and the compass strip
-            // (with the tower while that goal is tracked).
+            // (with the rival towns, and the tower while that goal is tracked).
             PrototypeNightLandmarks.Install();
             PrototypeNightCompass.Install();
+            // A short notice near a rival town, and the Towns goal list's events.
+            PrototypeNightTowns.Install();
             // Click the game to capture the mouse; Esc or the goals panel releases it.
             PrototypeNightPointerLock.Install();
             // Ground items, the equipment screen (I) and weapon kits, from

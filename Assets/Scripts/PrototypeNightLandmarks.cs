@@ -4,14 +4,14 @@ using UnityEngine;
 
 namespace PrototypeNight
 {
-    // Draws the pieces of every streamed tile (the keep's stone walls, camps,
+    // Draws the pieces of every streamed tile (the keep's stone walls, camps, mines,
     // supplies) from the tile catalog's boxes. The engine already places their
     // colliders; until now nothing drew them, so the keep was invisible walls.
     // Display only: one mesh per chunk, made from the chunk the server sent, with
     // no colliders and no change to generation or movement.
     public sealed class PrototypeNightLandmarks : MonoBehaviour
     {
-        static Material material, masonry;
+        static Material material, masonry, timber;
         static readonly Dictionary<int, ArtBox[]> Visuals = new Dictionary<int, ArtBox[]>();
 
         [System.Serializable] sealed class ArtBox
@@ -60,6 +60,13 @@ namespace PrototypeNight
             if (material == null) return;
             LoadArt();
             if (masonry == null) masonry = Resources.Load<Material>("PrototypeNightMasonry");
+            // The towns' blocks: the same stone, and boards and plaster beside it.
+            if (timber == null && masonry != null)
+            {
+                timber = new Material(masonry) { name = "PrototypeNightTowns" };
+                timber.SetFloat("_ByColour", 1);
+            }
+            if (timber != null) world.masonry = timber;
             world.Placed += Draw;
         }
 

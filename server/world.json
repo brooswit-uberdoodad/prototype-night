@@ -911,306 +911,507 @@
      "z": 3
     }
    ]
-  },
-  {
-   "id": 13,
-   "name": "ember-tent",
-   "radius": 1,
-   "object": 206
-  },
-  {
-   "id": 14,
-   "name": "ember-banner",
-   "radius": 0,
-   "object": 207
-  },
-  {
-   "id": 15,
-   "name": "tide-tent",
-   "radius": 1,
-   "object": 208
-  },
-  {
-   "id": 16,
-   "name": "tide-banner",
-   "radius": 0,
-   "object": 209
-  },
-  {
-   "id": 31,
-   "name": "ember-camp",
-   "root": true,
-   "radius": 5,
-   "landmark": {
-    "min": 14,
-    "max": 18
-   },
-   "flatten": true,
-   "object": 205,
-   "children": [
-    {
-     "structure": "ember-tent",
-     "x": -3,
-     "z": 0,
-     "turns": 1
-    },
-    {
-     "structure": "ember-tent",
-     "x": 3,
-     "z": 0,
-     "turns": 1
-    },
-    {
-     "structure": "ember-tent",
-     "x": 0,
-     "z": 3
-    },
-    {
-     "structure": "ember-banner",
-     "x": -3,
-     "z": -3
-    },
-    {
-     "structure": "ember-banner",
-     "x": 3,
-     "z": -3
-    }
-   ]
-  },
-  {
-   "id": 32,
-   "name": "tide-camp",
-   "root": true,
-   "radius": 5,
-   "landmark": {
-    "min": 14,
-    "max": 18
-   },
-   "flatten": true,
-   "object": 205,
-   "children": [
-    {
-     "structure": "tide-tent",
-     "x": -3,
-     "z": 0,
-     "turns": 1
-    },
-    {
-     "structure": "tide-tent",
-     "x": 3,
-     "z": 0,
-     "turns": 1
-    },
-    {
-     "structure": "tide-tent",
-     "x": 0,
-     "z": 3
-    },
-    {
-     "structure": "tide-banner",
-     "x": -3,
-     "z": -3
-    },
-    {
-     "structure": "tide-banner",
-     "x": 3,
-     "z": -3
-    }
-   ]
   }
  ],
- "camps": [
-  {
-   "name": "ember",
-   "structure": "ember-camp",
-   "enemies": [
-    "tide"
-   ],
-   "muster": [
-    {
-     "x": -1,
-     "z": -2
+ "towns": {
+  "tilesets": {
+   "town": {
+    "tileSize": 6,
+    "storeyHeight": 4,
+    "floor": 702,
+    "passable": ["open", "door", "entry", "gate"],
+    "wide": ["open"],
+    "weights": {"open": 12, "door": 6},
+    "legend": {
+     "P": {"id": 706, "tall": 4},
+     "T": {"id": 710},
+     "C": {"id": 711},
+     "S": {"id": 711, "tall": 2},
+     "F": {"id": 712, "tall": 3},
+     "B": {"id": 718},
+     "R": {"id": 713, "tall": 2},
+     "K": {"id": 714},
+     "H": {"id": 715, "tall": 2},
+     "G": {"id": 719},
+     "N": {"id": 716, "tall": 3},
+     "Y": {"id": 717},
+     "Z": {"id": 720, "tall": 2},
+     "a": {"id": 703},
+     "b": {"id": 703, "y": 1, "under": 700},
+     "c": {"id": 703, "y": 2, "under": 700},
+     "d": {"id": 703, "y": 3, "under": 700},
+     "i": {"id": 703, "turns": 3},
+     "f": {"id": 702, "y": 1},
+     "j": {"id": 703, "y": 1},
+     "k": {"id": 702, "y": 2},
+     "m": {"id": 703, "y": 2, "turns": 1},
+     "n": {"id": 702, "y": 3},
+     "o": {"id": 703, "y": 3, "turns": 2},
+     "X": {"id": 700, "tall": 4},
+     "L": {"id": 704, "tall": 4},
+     "v": {"void": true}
     },
-    {
-     "x": 0,
-     "z": -2
+    "frames": {
+     "house": {
+      "solid": [[706, 706, 706, 706], [700, 701, 701, 701], [700, 701, 0, 701], [700, 701, 0, 701], [700, 701, 701, 701], [706, 706, 706, 706]],
+      "entry": [[706, 706, 706, 706], [700, 701, 701, 701], [0, 0, 0, 706], [0, 0, 0, 706], [700, 701, 701, 701], [706, 706, 706, 706]],
+      "part": [[701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701]],
+      "door": [[701, 701, 701, 701], [701, 701, 701, 701], [0, 0, 0, 701], [0, 0, 0, 701], [701, 701, 701, 701], [701, 701, 701, 701]]
+     },
+     "wall": {
+      "solid": [[700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 0, 700], [700, 700, 0, 700], [700, 700, 700, 700], [700, 700, 700, 700]],
+      "entry": [[700, 700, 700, 700], [700, 700, 700, 700], [0, 0, 0, 700], [0, 0, 0, 700], [700, 700, 700, 700], [700, 700, 700, 700]],
+      "gate": [[700, 700, 700, 700], [0, 0, 0, 700], [0, 0, 0, 700], [0, 0, 0, 700], [0, 0, 0, 700], [700, 700, 700, 700]],
+      "part": [[700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700]],
+      "door": [[700, 700, 700, 700], [700, 700, 700, 700], [0, 0, 0, 700], [0, 0, 0, 700], [700, 700, 700, 700], [700, 700, 700, 700]]
+     },
+     "walk": {"solid": [[700, 700], [700], [700, 700], [700, 700], [700], [700, 700]]}
     },
-    {
-     "x": 1,
-     "z": -2
-    }
-   ],
-   "wave": [
-    {
-     "creature": "ember-fighter",
-     "equipment": "sword",
-     "count": 2,
-     "health": 3,
-     "pace": 0.5,
-     "rest": 1.2,
-     "gear": [
-      {
-       "kit0.mainHand": "sword",
-       "head": "ember_helmet",
-       "chest": "ember_coat",
-       "feet": "boots_leather"
-      },
-      {
-       "kit0.mainHand": "sword",
-       "head": "ember_helmet",
-       "chest": "ember_coat",
-       "feet": "boots_leather"
-      },
-      {
-       "kit0.mainHand": "sword",
-       "head": "ember_helmet",
-       "chest": "ember_coat",
-       "feet": "boots_leather"
-      },
-      {
-       "kit0.mainHand": "katana",
-       "head": "ember_helmet",
-       "chest": "ember_coat",
-       "feet": "boots_leather"
-      }
-     ],
-     "scavenge": 10
-    },
-    {
-     "creature": "ember-archer",
-     "equipment": "bow",
-     "count": 1,
-     "health": 2,
-     "pace": 0.5,
-     "rest": 1.2,
-     "gear": [
-      {
-       "kit0.mainHand": "bow",
-       "chest": "ember_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      },
-      {
-       "kit0.mainHand": "bow",
-       "chest": "ember_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      },
-      {
-       "kit0.mainHand": "bow",
-       "chest": "ember_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      },
-      {
-       "kit0.mainHand": "longbow",
-       "chest": "ember_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      }
-     ],
-     "scavenge": 10
-    }
-   ],
-   "first": 4,
-   "every": 25,
-   "cap": 6
+    "tiles": [
+     {
+      "name": "floor",
+      "group": "room",
+      "sockets": ["open|door|part|solid", "open|door|part|solid", "open|door|part|solid", "open|door|part|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"],
+      "weight": 6
+     },
+     {
+      "name": "entrance",
+      "group": "room",
+      "sockets": ["open|door", "open|solid", "entry", "open|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"],
+      "weight": 1
+     },
+     {"name": "pillars", "group": "room", "sockets": ["open", "open", "open", "open"], "rows": ["......", ".P..P.", "......", "......", ".P..P.", "......"], "weight": 2},
+     {
+      "name": "crates",
+      "group": "room",
+      "sockets": ["open", "open|solid", "solid", "open"],
+      "rows": ["......", "......", "......", "......", ".S..C.", "......"],
+      "rotate": true,
+      "weight": 2
+     },
+     {
+      "name": "shelves",
+      "group": "room",
+      "sockets": ["open", "open", "solid", "open"],
+      "rows": ["......", "......", "......", "......", ".FBCF.", "......"],
+      "rotate": true,
+      "weight": 2
+     },
+     {
+      "name": "hearth",
+      "group": "room",
+      "sockets": ["open", "open|solid", "solid", "open|solid"],
+      "rows": ["......", "......", "......", "......", "..HH..", "......"],
+      "rotate": true
+     },
+     {
+      "name": "banners",
+      "group": "room",
+      "sockets": ["open", "open", "solid", "open"],
+      "rows": ["......", "......", "......", "......", ".N..N.", "......"],
+      "rotate": true
+     },
+     {
+      "name": "council",
+      "group": "room",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".N..N.", ".T..T.", ".T..T.", ".TTTT.", "......"],
+      "rotate": true,
+      "room": "council"
+     },
+     {
+      "name": "stores",
+      "group": "room",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".S..F.", ".C..F.", ".B..S.", ".SBCS.", "......"],
+      "rotate": true,
+      "room": "stores"
+     },
+     {
+      "name": "chamber",
+      "group": "room",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".F..C.", ".B..K.", ".T..K.", ".TFFK.", "......"],
+      "rotate": true,
+      "room": "chamber"
+     },
+     {
+      "name": "armory",
+      "group": "room",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".R..R.", ".R..R.", ".B..C.", ".RRRR.", "......"],
+      "rotate": true,
+      "room": "armory"
+     },
+     {
+      "name": "bunks",
+      "group": "room",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".K..K.", ".C..C.", ".K..K.", ".KCCK.", "......"],
+      "rotate": true,
+      "room": "bunks"
+     },
+     {
+      "name": "granary",
+      "group": "room",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".Z..Z.", ".Y..B.", ".B..Y.", ".ZYYZ.", "......"],
+      "rotate": true,
+      "room": "granary"
+     },
+     {
+      "name": "tools",
+      "group": "room",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".B..R.", ".Y..R.", ".C..Y.", ".CTTR.", "......"],
+      "rotate": true,
+      "room": "tools"
+     },
+     {
+      "name": "stair-foot",
+      "group": "stair",
+      "sockets": ["open|solid", "open|solid", "open|door", "open|solid"],
+      "rows": ["......", "..dd..", "..cc..", "..bb..", "..aa..", "......"],
+      "rotate": true
+     },
+     {
+      "name": "stair-head",
+      "group": "stair",
+      "sockets": ["open|door", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", "..vv..", "..vv..", "..vv..", "......", "......"],
+      "rotate": true
+     },
+     {
+      "name": "spiral-foot",
+      "group": "stair",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["nnnmkk", "nnnmkk", "ooXXkk", "..XXjj", "..ifff", "..ifff"],
+      "rotate": true
+     },
+     {
+      "name": "spiral-head",
+      "group": "stair",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["vvvvvv", "vvvvvv", "vv..vv", "....vv", "......", "......"],
+      "rotate": true
+     },
+     {
+      "name": "ladder-foot",
+      "group": "stair",
+      "sockets": ["open|solid", "open|solid", "open|door", "open|solid"],
+      "rows": ["......", "..LL..", "......", "......", "......", "......"],
+      "rotate": true
+     },
+     {
+      "name": "ladder-head",
+      "group": "stair",
+      "sockets": ["open|door", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", "......", "..vv..", "......", "......", "......"],
+      "rotate": true
+     },
+     {
+      "name": "gallery",
+      "group": "gallery",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"],
+      "weight": 6
+     },
+     {
+      "name": "gallery-stores",
+      "group": "gallery",
+      "sockets": ["solid", "open", "solid", "open"],
+      "rows": ["......", ".S..C.", "......", "......", ".C..R.", "......"],
+      "rotate": true,
+      "weight": 2
+     },
+     {
+      "name": "guardroom",
+      "group": "gallery",
+      "sockets": ["solid", "open|door", "solid", "door"],
+      "rows": ["......", ".R..B.", "......", "......", ".T..C.", "......"],
+      "rotate": true
+     },
+     {
+      "name": "passage",
+      "group": "gallery",
+      "sockets": ["open|door", "open|door|solid", "gate", "open|door|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"],
+      "rotate": true
+     },
+     {
+      "name": "walk",
+      "group": "walk",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"],
+      "weight": 6
+     },
+     {
+      "name": "lookout",
+      "group": "walk",
+      "sockets": ["solid", "open", "solid", "open"],
+      "rows": ["......", ".C..B.", "......", "......", ".B..C.", "......"],
+      "rotate": true,
+      "weight": 2
+     },
+     {
+      "name": "brazier",
+      "group": "walk",
+      "sockets": ["solid", "open", "solid", "open"],
+      "rows": ["......", ".G..G.", "......", "......", ".C....", "......"],
+      "rotate": true
+     }
+    ],
+    "links": [
+     {"kind": "stairs", "foot": "stair-foot", "head": "stair-head", "enter": 2, "leave": 0, "from": {"x": 2, "z": 0}, "to": {"x": 2, "z": 5}},
+     {"kind": "spiral", "foot": "spiral-foot", "head": "spiral-head", "enter": 3, "leave": 3, "from": {"x": 1, "z": 1}, "to": {"x": 1, "z": 1}},
+     {"kind": "spiral", "foot": "spiral-foot", "head": "spiral-head", "enter": 2, "leave": 3, "from": {"x": 1, "z": 1}, "to": {"x": 1, "z": 1}},
+     {"kind": "ladder", "foot": "ladder-foot", "head": "ladder-head", "enter": 2, "leave": 0, "from": {"x": 2, "z": 3}, "to": {"x": 2, "z": 5}}
+    ]
+   }
   },
-  {
-   "name": "tide",
-   "structure": "tide-camp",
-   "enemies": [
-    "ember"
-   ],
-   "muster": [
-    {
-     "x": -1,
-     "z": -2
-    },
-    {
-     "x": 0,
-     "z": -2
-    },
-    {
-     "x": 1,
-     "z": -2
-    }
-   ],
-   "wave": [
-    {
-     "creature": "tide-fighter",
-     "equipment": "sword",
-     "count": 2,
-     "health": 3,
-     "pace": 0.5,
-     "rest": 1.2,
-     "gear": [
-      {
-       "kit0.mainHand": "sword",
-       "head": "tide_helmet",
-       "chest": "tide_coat",
-       "feet": "boots_leather"
-      },
-      {
-       "kit0.mainHand": "sword",
-       "head": "tide_helmet",
-       "chest": "tide_coat",
-       "feet": "boots_leather"
-      },
-      {
-       "kit0.mainHand": "sword",
-       "head": "tide_helmet",
-       "chest": "tide_coat",
-       "feet": "boots_leather"
-      },
-      {
-       "kit0.mainHand": "katana",
-       "head": "tide_helmet",
-       "chest": "tide_coat",
-       "feet": "boots_leather"
-      }
-     ],
-     "scavenge": 10
-    },
-    {
-     "creature": "tide-archer",
-     "equipment": "bow",
-     "count": 1,
-     "health": 2,
-     "pace": 0.5,
-     "rest": 1.2,
-     "gear": [
-      {
-       "kit0.mainHand": "bow",
-       "chest": "tide_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      },
-      {
-       "kit0.mainHand": "bow",
-       "chest": "tide_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      },
-      {
-       "kit0.mainHand": "bow",
-       "chest": "tide_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      },
-      {
-       "kit0.mainHand": "longbow",
-       "chest": "tide_coat",
-       "feet": "boots_leather",
-       "ammo": "quiver_basic"
-      }
-     ],
-     "scavenge": 10
-    }
-   ],
-   "first": 4,
-   "every": 25,
-   "cap": 6
-  }
- ]
+  "structures": {
+   "hall": {
+    "tileset": "town",
+    "width": 4,
+    "depth": 3,
+    "border": "solid",
+    "roof": true,
+    "links": ["stairs", "spiral"],
+    "levels": [
+     {"groups": ["room", "stair"], "frame": "house", "rooms": ["council", "stores"]},
+     {"groups": ["room", "stair"], "frame": "house", "rooms": ["chamber", "council"]}
+    ],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "barracks": {
+    "tileset": "town",
+    "width": 3,
+    "depth": 3,
+    "border": "solid",
+    "roof": true,
+    "links": ["stairs", "spiral"],
+    "levels": [{"groups": ["room", "stair"], "frame": "house", "rooms": ["armory"]}, {"groups": ["room", "stair"], "frame": "house", "rooms": ["bunks"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "farm": {
+    "tileset": "town",
+    "width": 2,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room", "stair"], "frame": "house", "rooms": ["granary"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "gate": {
+    "tileset": "town",
+    "width": 4,
+    "depth": 2,
+    "border": "solid",
+    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "openings": [
+     {"level": 0, "side": 2, "at": 1, "socket": "gate", "name": "outside"},
+     {"level": 0, "side": 0, "at": 1, "socket": "gate", "name": "inside"},
+     {"level": 0, "side": 3, "at": 0, "socket": "open", "name": "gallery-west"},
+     {"level": 0, "side": 1, "at": 0, "socket": "open", "name": "gallery-east"},
+     {"level": 1, "side": 3, "at": 0, "socket": "open", "name": "walk-west"},
+     {"level": 1, "side": 1, "at": 0, "socket": "open", "name": "walk-east"}
+    ]
+   },
+   "wall": {
+    "tileset": "town",
+    "width": 4,
+    "depth": 1,
+    "border": "solid",
+    "climb": false,
+    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "openings": [
+     {"level": 0, "side": 3, "at": 0, "socket": "open", "name": "gallery-west"},
+     {"level": 0, "side": 1, "at": 0, "socket": "open", "name": "gallery-east"},
+     {"level": 1, "side": 3, "at": 0, "socket": "open", "name": "walk-west"},
+     {"level": 1, "side": 1, "at": 0, "socket": "open", "name": "walk-east"}
+    ]
+   },
+   "bastion": {
+    "tileset": "town",
+    "width": 3,
+    "depth": 2,
+    "border": "solid",
+    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "openings": [
+     {"level": 0, "side": 3, "at": 0, "socket": "open", "name": "gallery-west"},
+     {"level": 0, "side": 1, "at": 0, "socket": "open", "name": "gallery-east"},
+     {"level": 1, "side": 3, "at": 0, "socket": "open", "name": "walk-west"},
+     {"level": 1, "side": 1, "at": 0, "socket": "open", "name": "walk-east"}
+    ]
+   },
+   "corner": {
+    "tileset": "town",
+    "width": 1,
+    "depth": 1,
+    "border": "solid",
+    "climb": false,
+    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "openings": [
+     {"level": 0, "side": 0, "at": 0, "socket": "open", "name": "gallery-north"},
+     {"level": 0, "side": 1, "at": 0, "socket": "open", "name": "gallery-east"},
+     {"level": 1, "side": 0, "at": 0, "socket": "open", "name": "walk-north"},
+     {"level": 1, "side": 1, "at": 0, "socket": "open", "name": "walk-east"}
+    ]
+   }
+  },
+  "blocks": {
+   "700": {"gold": 1, "hits": 5},
+   "701": {"wood": 1, "hits": 3},
+   "702": {"wood": 1, "hits": 3},
+   "703": {"wood": 1, "hits": 3},
+   "704": {"gold": 1, "hits": 5},
+   "706": {"wood": 1, "hits": 3},
+   "707": {"gold": 1, "hits": 5},
+   "710": {"wood": 1, "hits": 3},
+   "711": {"wood": 1, "hits": 3},
+   "712": {"wood": 1, "hits": 3},
+   "713": {"wood": 1, "hits": 3},
+   "714": {"wood": 1, "hits": 3},
+   "715": {"gold": 1, "hits": 5},
+   "716": {"wood": 1, "hits": 3},
+   "717": {"wood": 1, "hits": 3},
+   "718": {"wood": 1, "hits": 3},
+   "719": {"gold": 1, "hits": 5},
+   "720": {"wood": 1, "hits": 3}
+  },
+  "size": 20,
+  "distance": {"min": 145, "max": 185},
+  "road": 707,
+  "hall": "hall",
+  "buildings": {
+   "hall": {"structure": "hall", "label": "Great hall", "food": 12},
+   "farm": {"structure": "farm", "label": "Farmstead", "food": 5},
+   "barracks": {"structure": "barracks", "label": "Muster house", "needs": ["farm"]}
+  },
+  "order": ["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+  "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
+  "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
+  "wood": {"trees": [20], "stump": 721, "each": 100, "radius": 32},
+  "gold": {"mine": 22, "each": 1000000},
+  "load": 100,
+  "bite": 20,
+  "workers": 12,
+  "raid": {"size": 5, "first": 240, "for": 300},
+  "towns": [
+   {
+    "name": "ember",
+    "label": "Emberhold",
+    "units": [
+     {
+      "creature": "ember-worker",
+      "label": "Cinderhand",
+      "role": "worker",
+      "at": "hall",
+      "cost": {"gold": 60},
+      "seconds": 8,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "ember-fighter",
+      "label": "Ashguard",
+      "role": "soldier",
+      "at": "barracks",
+      "cost": {"gold": 80},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [
+       {"kit0.mainHand": "sword", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "katana", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}
+      ],
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1,
+      "share": 2
+     },
+     {
+      "creature": "ember-archer",
+      "label": "Flarebow",
+      "role": "soldier",
+      "at": "barracks",
+      "cost": {"gold": 90, "wood": 20},
+      "seconds": 12,
+      "equipment": "bow",
+      "gear": [
+       {"kit0.mainHand": "bow", "chest": "ember_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "ember_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "ember_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "longbow", "chest": "ember_coat", "feet": "boots_leather", "ammo": "quiver_basic"}
+      ],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
+     }
+    ]
+   },
+   {
+    "name": "tide",
+    "label": "Tidewatch",
+    "paint": {"700": 730, "701": 731, "702": 732, "703": 733, "704": 734, "706": 736, "707": 737, "714": 744, "716": 746},
+    "units": [
+     {
+      "creature": "tide-worker",
+      "label": "Shorehand",
+      "role": "worker",
+      "at": "hall",
+      "cost": {"gold": 60},
+      "seconds": 8,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "tide-fighter",
+      "label": "Reefguard",
+      "role": "soldier",
+      "at": "barracks",
+      "cost": {"gold": 80},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [
+       {"kit0.mainHand": "sword", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "katana", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}
+      ],
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1,
+      "share": 2
+     },
+     {
+      "creature": "tide-archer",
+      "label": "Gullbow",
+      "role": "soldier",
+      "at": "barracks",
+      "cost": {"gold": 90, "wood": 20},
+      "seconds": 12,
+      "equipment": "bow",
+      "gear": [
+       {"kit0.mainHand": "bow", "chest": "tide_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "tide_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "tide_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "longbow", "chest": "tide_coat", "feet": "boots_leather", "ammo": "quiver_basic"}
+      ],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
+     }
+    ]
+   }
+  ]
+ }
 }
