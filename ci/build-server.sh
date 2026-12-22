@@ -40,6 +40,9 @@ node "$game/server/towns.test.cjs" "$work/engine"
 node "$game/server/siege.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
+# The playtest room: only in staging's database, by the same module as everywhere. Two testers join one
+# room there, whoever comes first, and leave every other row as it was.
+node "$game/server/playtest.test.cjs" "$work/engine"
 # The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
 node "$game/server/landscape.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
