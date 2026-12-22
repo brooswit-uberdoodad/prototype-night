@@ -14,7 +14,7 @@ assert.equal(r.primaryAction({x:0, z:0, equipment:'sword'}, creature(2, 0), grou
 
 // Bows don't swing, even next to the creature: they shoot arrows the server
 // flies, so walls and range are the engine's to check.
-assert.equal(r.primaryAction({x:0, z:0, equipment:'bow'}, creature(1, 0), ground), 3)
+for (const equipment of ['bow', 'staff']) assert.equal(r.primaryAction({x:0, z:0, equipment}, creature(1, 0), ground), 3)
 // Each melee weapon swings under its own name, so a confirmed swing says which one.
 for (const id of ['sword', 'knife', 'mace', 'handaxe', 'battleaxe', 'greatsword', 'katana']) {
   assert.equal(r.items[id].equipment, id, `the ${id} swings as ${id}`)
@@ -26,7 +26,7 @@ assert.equal(r.items.katana.twoHandedEquipment, 'katana')
 // the middle, two-handed weapons slowest. The cut itself stays a quick woosh
 // (at most 150 ms) and shorter than either side of it.
 const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace'], heavy = ['greatsword', 'battleaxe']
-const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow'].includes(d.equipment)).map(([id]) => id)
+const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'staff'].includes(d.equipment)).map(([id]) => id)
 assert.deepEqual([...swinging].sort(), [...light, ...oneHanded, ...heavy].sort(), 'every swing-capable weapon is classed')
 const ms = v => Number(v) / 1000
 for (const id of swinging) {
@@ -35,7 +35,7 @@ for (const id of swinging) {
   assert(ms(t.activeMicros) === 20, `the ${id}'s cut is quick (${ms(t.activeMicros)} ms)`)
   assert(t.activeMicros < t.windupMicros && t.activeMicros < t.recoveryMicros, `the ${id}'s weight is in its wind-up and recovery`)
 }
-for (const id of ['bow', 'longbow', 'shield']) assert.equal(r.items[id].swing, undefined, `the ${id} doesn't swing`)
+for (const id of ['bow', 'longbow', 'staff', 'shield']) assert.equal(r.items[id].swing, undefined, `the ${id} doesn't swing`)
 const longest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.windupMicros)))
 const shortest = ids => Math.min(...ids.map(id => ms(r.items[id].swing.windupMicros)))
 assert(longest(light) < shortest(oneHanded), 'light blades wind up quicker than one-handed weapons')
@@ -54,13 +54,18 @@ assert.equal(r.projectile({x:0, z:0, equipment:'bow boots_leather'}), bow, 'boot
 assert.equal(r.projectile({x:0, z:0, equipment:'sword'}), undefined, 'swords don\'t shoot')
 assert.equal(r.projectile({x:0, z:0, equipment:''}), undefined)
 // Within what the engine flies (arrow.ts MAX_SPEED, MAX_RANGE, MAX_PIERCE, MAX_GRAVITY).
-for (const equipment of ['bow', 'longbow']) {
+for (const equipment of ['bow', 'longbow', 'staff']) {
   const s = r.projectile({x:0, z:0, equipment})
   assert(s.speed <= 120 && s.range <= 64 && (s.pierce ?? 0) <= 15 && s.gravity <= 100, equipment)
   assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
   assert.equal(r.items[equipment].pierce ?? 0, s.pierce ?? 0, `item data and the shot agree on ${equipment} Pierce`)
 }
-console.log('PASS sword reach, bows shoot, the longbow pierces one')
+// The staff shoots by the same rules, straight, and mends where a bow hurts.
+const staff = r.projectile({x:0, z:0, equipment:'staff'})
+assert(Number.isInteger(staff.mends) && staff.mends > 0 && staff.damage === 0 && staff.gravity === 0)
+for (const equipment of ['bow', 'longbow']) assert.equal(r.projectile({x:0, z:0, equipment}).mends, undefined, `the ${equipment} mends nobody`)
+assert(staff.speed < bow.speed, 'its light is slow enough to watch, where an arrow is quick')
+console.log('PASS sword reach, bows shoot, the longbow pierces one, the staff mends')
 
 // Placement and movement stay on open ground.
 assert.deepEqual(r.initialEntity({x:0, z:0}, ground), creature(4, 0), 'skips the wall east of the start')

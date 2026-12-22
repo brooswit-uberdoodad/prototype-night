@@ -945,6 +945,11 @@
      "J": {"id": 728},
      "V": {"id": 729},
      "Q": {"id": 747},
+     "e": {"id": 748},
+     "p": {"id": 749},
+     "l": {"id": 750},
+     "g": {"id": 751},
+     "h": {"id": 752},
      "a": {"id": 703},
      "b": {"id": 703, "y": 1, "under": 700},
      "c": {"id": 703, "y": 2, "under": 700},
@@ -974,7 +979,13 @@
       "part": [[700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700], [700, 700, 700, 700]],
       "door": [[700, 700, 700, 700], [700, 700, 700, 700], [0, 0, 0, 700], [0, 0, 0, 700], [700, 700, 700, 700], [700, 700, 700, 700]]
      },
-     "walk": {"solid": [[700, 700], [700], [700, 700], [700, 700], [700], [700, 700]]}
+     "walk": {"solid": [[700, 700], [700], [700, 700], [700, 700], [700], [700, 700]]},
+     "chapel": {
+      "solid": [[706, 706, 706, 706], [700, 700, 0, 700], [700, 700, 700, 701], [700, 700, 700, 701], [700, 700, 0, 700], [706, 706, 706, 706]],
+      "entry": [[706, 706, 706, 706], [700, 700, 700, 700], [0, 0, 0, 706], [0, 0, 0, 706], [700, 700, 700, 700], [706, 706, 706, 706]],
+      "part": [[701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701]],
+      "door": [[701, 701, 701, 701], [701, 701, 701, 701], [0, 0, 0, 701], [0, 0, 0, 701], [701, 701, 701, 701], [701, 701, 701, 701]]
+     }
     },
     "tiles": [
      {
@@ -1218,6 +1229,88 @@
       "rows": ["......", ".V..Q.", "......", "......", ".C..N.", "......"],
       "rotate": true,
       "room": "lookout"
+     },
+     {
+      "name": "bare-floor",
+      "group": "bare",
+      "sockets": ["open|door|part|solid", "open|door|part|solid", "open|door|part|solid", "open|door|part|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"],
+      "weight": 1
+     },
+     {
+      "name": "bare-entrance",
+      "group": "bare",
+      "sockets": ["open|door", "open|solid", "entry", "open|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"],
+      "weight": 1
+     },
+     {
+      "name": "altar",
+      "group": "temple",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".p..p.", ".p..p.", "......", ".geeg.", "......"],
+      "rotate": true,
+      "room": "altar"
+     },
+     {
+      "name": "ward",
+      "group": "temple",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".K..K.", ".h..g.", ".K..K.", ".KFhK.", "......"],
+      "rotate": true,
+      "room": "ward"
+     },
+     {
+      "name": "pews",
+      "group": "temple",
+      "sockets": ["open", "part|solid", "open", "part|solid"],
+      "rows": ["......", ".p..p.", ".p..p.", ".p..p.", ".p..p.", "......"],
+      "rotate": true,
+      "weight": 6
+     },
+     {
+      "name": "side-pews",
+      "group": "temple",
+      "sockets": ["open", "open", "open", "open"],
+      "rows": ["......", ".p..p.", "......", "......", ".p..p.", "......"],
+      "rotate": true
+     },
+     {
+      "name": "candles",
+      "group": "temple",
+      "sockets": ["open", "open", "open", "open"],
+      "rows": ["......", ".g..g.", "......", "......", ".g..g.", "......"],
+      "weight": 2
+     },
+     {
+      "name": "font",
+      "group": "temple",
+      "sockets": ["open", "open|solid", "solid", "open|solid"],
+      "rows": ["......", "......", "......", "......", ".ghhg.", "......"],
+      "rotate": true
+     },
+     {
+      "name": "scriptorium",
+      "group": "scripts",
+      "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
+      "rows": ["......", ".F..l.", ".F..l.", ".g..F.", ".FllF.", "......"],
+      "rotate": true,
+      "room": "scriptorium"
+     },
+     {
+      "name": "lecterns",
+      "group": "scripts",
+      "sockets": ["open", "open|solid", "solid", "open|solid"],
+      "rows": ["......", "......", "......", "......", ".lFFl.", "......"],
+      "rotate": true,
+      "weight": 3
+     },
+     {
+      "name": "reading",
+      "group": "scripts",
+      "sockets": ["open", "open", "open", "open"],
+      "rows": ["......", ".l..g.", "......", "......", ".g..l.", "......"],
+      "rotate": true
      }
     ],
     "links": [
@@ -1292,6 +1385,19 @@
      {"groups": ["room", "stair"], "frame": "house", "rooms": ["armory"]},
      {"groups": ["room", "stair"], "frame": "house"},
      {"groups": ["walk", "stair", "watch"], "frame": "walk", "rooms": ["lookout"]}
+    ],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
+   "temple": {
+    "tileset": "town",
+    "width": 4,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": ["stairs", "spiral"],
+    "levels": [
+     {"groups": ["temple", "bare", "stair"], "frame": "chapel", "rooms": ["altar", "ward"]},
+     {"groups": ["bare", "scripts", "stair"], "frame": "chapel", "rooms": ["scriptorium"]}
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
@@ -1389,7 +1495,12 @@
    "727": {"wood": 1, "hits": 3},
    "728": {"wood": 1, "hits": 3},
    "729": {"gold": 1, "hits": 5},
-   "747": {"wood": 1, "hits": 3}
+   "747": {"wood": 1, "hits": 3},
+   "748": {"gold": 1, "hits": 5},
+   "749": {"wood": 1, "hits": 3},
+   "750": {"wood": 1, "hits": 3},
+   "751": {"gold": 1, "hits": 5},
+   "752": {"gold": 1, "hits": 5}
   },
   "size": 20,
   "distance": {"min": 145, "max": 185},
@@ -1410,13 +1521,15 @@
     ]
    },
    "stable": {"structure": "stable", "label": "Stable", "needs": ["mill"]},
-   "tower": {"structure": "tower", "label": "Watchtower", "needs": ["smith"], "watch": 2}
+   "tower": {"structure": "tower", "label": "Watchtower", "needs": ["smith"], "watch": 2},
+   "temple": {"structure": "temple", "label": "Chapel", "needs": ["mill"]}
   },
-  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+  "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
   "former": [
    ["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
-   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+   ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]
   ],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
   "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
@@ -1496,6 +1609,19 @@
       "pace": 0.8,
       "rest": 1.2,
       "rides": {"pace": 1.5, "tall": 2.4}
+     },
+     {
+      "creature": "ember-healer",
+      "label": "Hearthmender",
+      "role": "healer",
+      "at": "temple",
+      "cost": {"gold": 140, "wood": 20},
+      "seconds": 16,
+      "equipment": "staff",
+      "gear": [{"kit0.mainHand": "staff", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ]
    },
@@ -1569,6 +1695,19 @@
       "pace": 0.8,
       "rest": 1.2,
       "rides": {"pace": 1.5, "tall": 2.4}
+     },
+     {
+      "creature": "tide-healer",
+      "label": "Tidemender",
+      "role": "healer",
+      "at": "temple",
+      "cost": {"gold": 140, "wood": 20},
+      "seconds": 16,
+      "equipment": "staff",
+      "gear": [{"kit0.mainHand": "staff", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ]
    }

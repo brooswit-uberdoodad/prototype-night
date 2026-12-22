@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 4,
+  "version": 5,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -135,6 +135,18 @@
       "prompt": "It follows the Stable, 21 to 26 minutes into a new town, just inside the front gate. Can you climb the stairs to the open top, and do up to two archers stand there and shoot at raiders and beasts below?"
     },
     {
+      "id": "chapel",
+      "title": "Look round the Chapel",
+      "kind": "observation",
+      "prompt": "It is the largest building after the hall and follows the Watchtower, 28 to 45 minutes into a new town; one that has a Watchtower already raises it next, with a path to its door. Can you walk between the benches to the altar, fight there, look into the ward beside it, and take the stairs, straight or spiral, to the room above?"
+    },
+    {
+      "id": "healer",
+      "title": "See a healer mend somebody",
+      "kind": "observation",
+      "prompt": "A healer comes out of the Chapel soon after it stands: a Hearthmender in Emberhold, a Tidemender in Tidewatch. Does it walk to a hurt soldier or worker of its own town and send a green light with a bright cross that opens into a ring where it lands? Pick up the staff of one that fell and shoot it: does your light look the same, and nothing like an arrow? It mends nobody yet when a player sends it, because a player has no town."
+    },
+    {
       "id": "tree",
       "title": "Chop down a tree",
       "kind": "event",
@@ -155,7 +167,7 @@
       "id": "gate",
       "title": "Go through the town gate and up on the wall",
       "kind": "observation",
-      "prompt": "A new town starts its wall after the Watchtower, 25 to 30 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
+      "prompt": "A new town starts its wall after the Chapel, 30 to 45 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
     },
     {
       "id": "raid",

@@ -13,11 +13,13 @@
 //   3. A player walks from the road into a finished hall, up its stairs to a
 //      room on the second floor and out again, with a player's own input.
 //   4. The gate and the wall by it: through on foot, and up to the wall walk.
-//   5. The sawmill, the smithy, the stable and the watchtower: once they stand, workers put their wood down
+//   5. The sawmill, the smithy, the stable, the watchtower and the chapel: once they stand, workers put their wood down
 //      in the mill, archers can be trained, and the smith makes a piece the town
 //      pays for that one of its own soldiers walks in and takes; a player can
-//      walk round inside all four, riders come from the stable, and archers keep
-//      watch from the top of the tower.
+//      walk round inside all five, riders come from the stable, archers keep
+//      watch from the top of the tower, and a healer trained at the chapel waits
+//      in its ward, walks to somebody hurt and mends them with a shot of their
+//      own, the same shot a player sends with a staff.
 //   6. A town's own soldiers trade up: a fighter and an archer walk to better
 //      gear, take it, fight with it and leave the piece it replaced, once, for a
 //      player to pick up. A second sword like theirs moves nobody.
@@ -175,6 +177,7 @@ const meet = () => {
     known.add(f.key); kitted.add(f.unit)
     assert(unitOf(f).gear.map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
     if (f.unit.endsWith('-archer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'mill' && w.finished), 'bowyers need the sawmill')
+    if (f.unit.endsWith('-healer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'temple' && w.finished), 'healers come from the chapel')
     if (f.unit.endsWith('-rider')) assert(works(f.town.split('/')[1]).some(w => w.name === 'stable' && w.finished), 'riders come from the stable')
   }
 }
@@ -248,7 +251,8 @@ const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({..
 }
 
 // ---- 4. The gate ----
-// What happens at the mill, the smithy, the stable and the tower meanwhile, for part 5.
+// What happens at the mill, the smithy, the stable, the tower and the chapel meanwhile, for part 5.
+const mended = {shots:new Map()}
 const trade = {loads:0, made:new Map(), taken:new Set(), watch:new Set()}, held = key => carried(key).find(i => i.slot === 'kit0.mainHand')
 const roomOf = (w, name) => JSON.parse(db.townPlan.key.find(w.key).spots).find(s => s.name.includes(name))
 let wooden = new Map(), pieces = new Set([...db.item.iter()].map(i => i.id))
@@ -270,18 +274,33 @@ function trades() {
 }
 {
   // Its people finish it, with all it takes in stock and no war on, so fast. On
-  // the way the sawmill, the smithy, the stable and the watchtower go up (part 5 goes in); wood is short from
+  // the way the sawmill, the smithy, the stable, the watchtower and the chapel go up (part 5 goes in); wood is short from
   // when the mill stands until the first load is brought to it.
-  // A soldier falls every now and then once it does, so there is food for an archer, and for a rider once the stable stands.
-  for (let m = 0; m < 50 && !(kitted.has('ember-archer') && kitted.has('ember-rider') && trade.watch.size && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
+  // A soldier falls every now and then once it does, so there is food for an archer, and for a rider once the stable
+  // stands and a healer once the chapel does.
+  for (let m = 0; m < 60 && !(kitted.has('ember-archer') && kitted.has('ember-rider') && kitted.has('ember-healer') && trade.watch.size && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
     const milled = works('ember').some(w => w.name === 'mill' && w.finished), short = milled && !trade.loads
-    const wanted = milled && !kitted.has('ember-archer') || works('ember').some(w => w.name === 'stable' && w.finished) && !kitted.has('ember-rider')
+    const wanted = milled && !kitted.has('ember-archer') || [['stable', 'rider'], ['temple', 'healer']].some(([at, unit]) => works('ember').some(w => w.name === at && w.finished) && !kitted.has('ember-' + unit))
     const old = wanted && folk('ember').find(f => f.unit === 'ember-fighter')
     if (old) db.npc.key.update({...db.npc.key.find(old.key), health:0})
     for (const n of NAMES) db.town.key.update({...town(n), gold:5000, wood:short ? 0 : 5000, warGold:1000, warWood:1000, raidAt:clock + 3_600_000_000n, raidUntil:0n})
     run(30, trades)
   }
   const gate = works('ember').find(w => w.name === 'ring' && w.finished); assert(gate, 'the first gate stands')
+  // One healer waits in the ward until somebody is hurt, goes to them on foot and mends them: see part 5.
+  { const temple = works('ember').find(w => w.name === 'temple'), ward = roomOf(temple, 'ward'), body = key => db.npcBody.key.find(key)
+    const waits = () => folk('ember').find(f => f.unit === 'ember-healer' && Math.hypot(body(f.key).x - ward.x, body(f.key).z - ward.z) < 4 && Math.abs(body(f.key).y - ward.y) < 1)
+    for (let s = 0; s < 120 && !waits(); s++) run(1, trades)
+    const healer = waits(); assert(healer, 'a healer waits in the ward'); mended.from = {...body(healer.key)}
+    a = visit(a, door.x, door.z, base)
+    const hurt = folk('ember').filter(f => f.unit === 'ember-fighter').map(f => f.key).find(k => Math.hypot(body(k).x - ward.x, body(k).z - ward.z) > 8); assert(hurt, 'a fighter somewhere else')
+    const whole = unitOf(folk('ember').find(f => f.key === hurt)).health; db.npc.key.update({...db.npc.key.find(hurt), health:1}); let last = {...body(healer.key)}
+    for (let s = 0; s < 90 && db.npc.key.find(hurt).health < whole; s++) run(1, () => {
+      trades(); const {x, z} = body(healer.key); assert(Math.hypot(x - last.x, z - last.z) < 1, 'it goes on foot'); last = {x, z}
+      for (const p of db.projectile.iter()) if (p.kind === 'mend') { assert(db.shotBy.id.find(p.id).who.startsWith('npc:' + room + '/town:ember'), 'by one of its own'); mended.shots.set(p.id, {...p}) }
+    })
+    assert.equal(db.npc.key.find(hurt).health, whole, 'the hurt fighter is whole again'); assert(mended.shots.size >= whole - 1, 'one health a shot')
+    assert(!folk('tide').some(f => db.npc.key.find(f.key).health > unitOf(f).health)) }
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
     .find(g => blocksOf(gate.key).some(q => Math.abs(q.x - (g.in.x + g.out.x) / 2) < 8 && Math.abs(q.z - (g.in.z + g.out.z) / 2) < 8))
@@ -294,10 +313,10 @@ function trades() {
   notes.push(`through the gate, and up to its wall walk (${top.length} cells) by ${[...new Set(way.map(l => l.move))].join(' and ')}`)
 }
 
-// ---- 5. The sawmill, the smithy, the stable and the watchtower ----
+// ---- 5. The sawmill, the smithy, the stable, the watchtower and the chapel ----
 {
-  const forges = def.buildings.smith.forges, mill = works('ember').find(w => w.name === 'mill'), smith = works('ember').find(w => w.name === 'smith'), stable = works('ember').find(w => w.name === 'stable'), tower = works('ember').find(w => w.name === 'tower')
-  assert(mill?.finished && smith?.finished && stable?.finished && tower?.finished, 'all four stand')
+  const forges = def.buildings.smith.forges, mill = works('ember').find(w => w.name === 'mill'), smith = works('ember').find(w => w.name === 'smith'), stable = works('ember').find(w => w.name === 'stable'), tower = works('ember').find(w => w.name === 'tower'), temple = works('ember').find(w => w.name === 'temple')
+  assert(mill?.finished && smith?.finished && stable?.finished && tower?.finished && temple?.finished, 'all five stand')
   assert(trade.loads > 0, 'wood is put down in the mill')
   assert(kitted.has('ember-archer'), 'archers train once the mill stands')
   assert(kitted.has('ember-rider'), 'and riders once the stable does')
@@ -305,7 +324,7 @@ function trades() {
   assert(trade.taken.size, 'and one of its own soldiers comes in and takes it up')
   assert(trade.watch.size, 'an archer keeps watch from the top of the tower')
   const sizes = []
-  for (const [w, names] of [[mill, ['stores', 'saws']], [smith, ['forge', 'armory']], [stable, ['stalls', 'tack']], [tower, ['armory', 'lookout']]]) {
+  for (const [w, names] of [[mill, ['stores', 'saws']], [smith, ['forge', 'armory']], [stable, ['stalls', 'tack']], [tower, ['armory', 'lookout']], [temple, ['altar', 'ward', 'scriptorium']]]) {
     const f = sites[0].plan.works[w.index].front, step = {x:site.x + f.x, z:site.z + f.z, y:base}
     a = visit(a, step.x, step.z, base); run(0.2, () => {}, false)
     const s = scene(), open = flood({columns:s.columns, solid:s.solid}, at(a), {inside:(x, z) => Math.abs(x - step.x) < 30 && Math.abs(z - step.z) < 30}).filter(c => inside(w, c) && c.y < base + 1)
@@ -313,7 +332,15 @@ function trades() {
     for (const n of names) walkTo(a, roomOf(w, n), `the ${w.name}'s ${n}`)
     walkTo(a, step, 'out again')
   }
-  notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower; a player walked all four, to the top (${sizes.join(', ')} open cells)`)
+  // A staff on the ground, as a fallen healer's lies there: the same shot from a player, who has no side and so nobody to mend.
+  const staff = db.item.insert({id:0n, roomId:room, def:'staff', owner:'', slot:'', scope:room, x:me(a).x, z:me(a).z}); api.pickUp(a, {itemId:staff.id})
+  api.moveItem(a, {itemId:staff.id, to:'kit0.mainHand'}); api.setDrawn(a, {drawn:true}); run(1, () => {}, false)
+  const had = new Set([...db.projectile.iter()].map(p => p.id)); api.shootIntent(a, {sequence:me(a).actionSeq + 1, ax:0, ay:500_000, az:-866_025})
+  const mine = [...db.projectile.iter()].find(p => !had.has(p.id)), theirs = [...mended.shots.values()][0], speed = p => Math.round(Math.hypot(p.vx, p.vy, p.vz))
+  assert(mine, "a player's staff shoots"); assert.deepEqual([mine.kind, speed(mine), mine.gravity], ['mend', speed(theirs), theirs.gravity], 'the same shot as a healer\'s')
+  assert.equal(text(api.projectilesInMyRoom(a)), text(api.projectilesInMyRoom(b)), 'told to both players'); run(5, () => {}, false); api.dropItem(a, {itemId:staff.id})
+  notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind, and a player's staff sends the same one`)
+  notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower; a player walked all five, up to the lookout and the chapel's scriptorium (${sizes.join(', ')} open cells)`)
 }
 
 // ---- 6. Trading up ----
@@ -357,6 +384,9 @@ let veteran
     if (!k) lay('sword', from.x, from.z)   // no better than its own, and at its feet
     return {key:cast[k].key, old, better:lay(def, spot.x, spot.z)}
   })
+  // What earlier fights left lying near the two is out of the way, so that there is one better thing for each.
+  for (const i of [...db.item.iter()]) if (!i.owner && i.roomId === room && !ends.some(e => e.better.id === i.id) && !(i.def === 'sword' && Math.hypot(i.x - db.npcBody.key.find(ends[0].key).x, i.z - db.npcBody.key.find(ends[0].key).z) < 1)
+    && ends.some(e => { const b = db.npcBody.key.find(e.key); return Math.hypot(i.x - b.x, i.z - b.z) < 30 })) db.item.id.update({...i, x:sites[0].site.x, z:sites[0].site.z})
   const last = new Map()
   for (let s = 0; s < 60 && !ends.every(e => held(e.key).id === e.better.id); s++) run(1, () => {
     kept()

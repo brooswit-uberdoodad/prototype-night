@@ -60,7 +60,8 @@ export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { ret
 
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
-// A melee weapon: an item that swings under its own name (every one but the bows).
+// A melee weapon: an item that swings under its own name (every one but the bows
+// and the mender's staff).
 const melee = (held:string) => items[held]?.equipment === held && !(held in bows);
 
 // The old one-cell attack (actionIntent). The client swings with the melee
@@ -76,11 +77,15 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // network/world/README.md, "shootIntent and projectile"). Speed and range in
 // cells, gravity in cells per second squared. pierce N passes through N
 // targets and stops at the next; solid ground and walls stop it anyway. The
-// plain bow doesn't pierce; the longbow passes through one.
-type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number};
+// plain bow doesn't pierce; the longbow passes through one. The staff looses a
+// mending light by the same rules: it flies straight, does no harm and gives the
+// first hurt friend it meets `mends` health, never past what they had whole
+// (network/world/README.md, "Healers"). PLACEHOLDER numbers for John to tune.
+type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number, mends?:number};
 const bows: Record<string, Shot> = {
   bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
   longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
+  staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1},
 };
 export function projectile(player:Cell & {equipment:string}) {
   return bows[weapon(player.equipment)];
@@ -132,6 +137,7 @@ export const items: Record<string, ItemDef> = {
   katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
   bow:        {worth:1, hand:'two', equipment:'bow'},
   longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
+  staff:      {worth:1, hand:'two', equipment:'staff'},
   // The quiver is a worn slot and a look, never an ammunition count: bows
   // shoot without limit.
   quiver_basic: {slots:['ammo']},

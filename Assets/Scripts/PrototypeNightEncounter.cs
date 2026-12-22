@@ -197,8 +197,9 @@ namespace PrototypeNight
         Transform View => Camera.main != null ? Camera.main.transform : transform;
 
         // What the server attacks with: the drawn kit's main-hand item, or
-        // nothing. Item ids and attack names agree for the bows.
-        static readonly string[] Bows = { "bow", "longbow" };
+        // nothing. Item ids and attack names agree for the bows and the staff,
+        // which shoots too: its shot mends.
+        static readonly string[] Bows = { "bow", "longbow", "staff" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
         {

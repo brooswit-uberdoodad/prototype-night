@@ -183,6 +183,19 @@ arrow.fill('u', x0=0, x1=2, y0=1, y1=1, z0=0, z1=2)         # fletching, flat
 arrow.fill('u', x0=1, x1=1, y0=0, y1=2, z0=0, z1=2)         # and upright
 arrow.fill('I', x0=1, x1=1, y0=1, y1=1, z0=10, z1=11)       # iron head
 
+# The menders' staff: a long pale haft with an iron foot and a wrapped middle
+# where the hand holds it, crowned by a gold crescent open at the top around a
+# green stone, so nothing about it reads as a bow. No shot model: the game
+# draws its light (PrototypeNightMendShot).
+staff = add(Model('staff', 7, 30, 3, [3.5, 13, 1.5]))
+staff.fill('w', x0=3, x1=3, y0=1, y1=22, z0=1, z1=1).fill('I', x0=3, x1=3, y0=0, y1=1, z0=1, z1=1)
+staff.fill('L', x0=3, x1=3, y0=11, y1=15, z0=1, z1=1)
+staff.fill('g', x0=2, x1=4, y0=22, y1=22, z0=1, z1=1)            # collar
+for x, y0, y1 in ((2, 23, 23), (1, 23, 24), (0, 24, 27), (1, 27, 28)):
+    staff.fill('g', x0=x, x1=x, y0=y0, y1=y1, z0=1, z1=1).fill('g', x0=6 - x, x1=6 - x, y0=y0, y1=y1, z0=1, z1=1)
+staff.fill('c', x0=2, x1=4, y0=25, y1=27, z0=1, z1=1).fill('c', x0=3, x1=3, y0=25, y1=27).fill('C', x0=3, x1=3, y0=26, y1=26)
+staff.dye = {'c': '#5fe39a', 'C': '#c9ffdc'}                      # the stone
+
 # Creature: hunched, broad, horned; clawed feet the boots replace.
 c_head = add(Model('creature_head', 8, 7, 8, [4, 0, 4]).fill('c').fill('C', y0=0, y1=1))
 c_head.fill('r', x0=1, x1=2, y0=4, y1=4, z0=7, z1=7).fill('r', x0=5, x1=6, y0=4, y1=4, z0=7, z1=7)
@@ -657,6 +670,9 @@ items = [
     # Held up and drawn, ready to release.
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    # The menders' staff, held out like a bow in the same hand; the other draws
+    # the light from it.
+    {'id': 'staff', 'held': 'staff', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
 ]
 for camp in CAMP_PALETTES:
     items += [
@@ -692,7 +708,8 @@ npc_kinds = [
 ]
 # The rival towns' people (server/world.json towns): workers with a hand axe,
 # fighters in faction helmets with a sword, archers bareheaded with a bow,
-# riders with a mace and no boots of their own to lose, all in their town's coat.
+# riders with a mace and no boots of their own to lose, menders bareheaded with a
+# staff, all in their town's coat.
 for camp in CAMP_PALETTES:
     npc_kinds += [
         {'kind': f'npc:{camp}-worker', 'rig': workers[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
@@ -703,6 +720,8 @@ for camp in CAMP_PALETTES:
          'mainHand': 'bow', 'grip': 2, 'drawn': True},
         {'kind': f'npc:{camp}-rider', 'rig': riders[camp]['id'], 'worn': [f'{camp}_coat', f'{camp}_helmet'],
          'mainHand': 'mace', 'drawn': True},
+        {'kind': f'npc:{camp}-healer', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
+         'mainHand': 'staff', 'grip': 2, 'drawn': True},
     ]
 kinds += npc_kinds
 
