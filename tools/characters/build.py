@@ -183,23 +183,52 @@ arrow.fill('u', x0=0, x1=2, y0=1, y1=1, z0=0, z1=2)         # fletching, flat
 arrow.fill('u', x0=1, x1=1, y0=0, y1=2, z0=0, z1=2)         # and upright
 arrow.fill('I', x0=1, x1=1, y0=1, y1=1, z0=10, z1=11)       # iron head
 
-# A siege crew's stone: a rough ball, its darker side down.
+# Fantasy siege artwork: chipped slate with pale and copper mineral seams,
+# asymmetrical facets instead of a two-tone ball. Same envelope and pivot.
 stone = add(Model('shot_stone', 7, 7, 7, [3.5, 3.5, 3.5]))
+stone.dye = {'I':'#4d5059','i':'#87959c','r':'#b3beb7','g':'#c08f54','J':'#696d77','w':'#a9a092'}
 for y in range(7):
     for z in range(7):
         for x in range(7):
-            if (x-3)**2 + (y-3)**2 + (z-3)**2 <= 11: stone.grid[y][z][x] = 'I' if y < 3 or (x*5 + y*3 + z*7) % 11 == 0 else 'i'
-stone.dye = {'i':'#a39c90','I':'#7d766c'}
+            dx,dy,dz=x-3,y-3,z-3
+            if dx*dx + dy*dy + dz*dz <= 12 and abs(dx)+abs(dy)+abs(dz) <= 5:
+                c = 'I' if dy<0 else 'J' if dy==0 else 'i'
+                if z+x-y==3: c='w'
+                if x==2 and z==4 and y>=2: c='g'
+                if y>=4 and (x+2*z+y)%4==0: c='r'
+                stone.grid[y][z][x]=c
 
-# The crews' siege sling: a thick ash pole, bound at the grip and shod with iron,
-# with a leather cradle at its head and a stone in it. PLACEHOLDER look.
+# Stylized prop art, not a physical mechanism: aged walnut, chipped bronze
+# ornament, blue-grey fantasy stone in a crescent-shaped leather cradle.
+# Preserve model id, pivot, dimensions and item/pose data.
 sling = add(Model('sling', 9, 30, 5, [4.5, 13, 2.5]))
-sling.fill('w', x0=4, x1=4, y0=1, y1=23, z0=2, z1=2).fill('w', x0=3, x1=5, y0=14, y1=22, z0=2, z1=2)
-sling.fill('I', x0=3, x1=5, y0=0, y1=2, z0=1, z1=3).fill('L', x0=3, x1=5, y0=8, y1=13, z0=2, z1=2)
-sling.fill('I', x0=3, x1=5, y0=21, y1=22, z0=1, z1=3).fill('l', x0=2, x1=6, y0=23, y1=23, z0=1, z1=3)
-sling.fill('l', x0=1, x1=1, y0=24, y1=27, z0=1, z1=3).fill('l', x0=7, x1=7, y0=24, y1=27, z0=1, z1=3)
-sling.fill('r', x0=2, x1=6, y0=24, y1=28, z0=1, z1=3).fill('r', x0=3, x1=5, y0=24, y1=29, z0=1, z1=3).fill('r', x0=3, x1=5, y0=25, y1=27)
-sling.dye = {'r':'#a39c90'}
+sling.dye = {'W':'#503127','w':'#86553b','l':'#bd8751','L':'#352931',
+             'g':'#c3a06a','G':'#80613d','I':'#535a65','i':'#8997a3',
+             'r':'#8e9fa2','J':'#5a7076','m':'#c7dacf','q':'#63403b'}
+for y in range(1,23):
+    for x in range(3,6):
+        for z in range(1,4):
+            if abs(x-4)+abs(z-2)<=1:
+                sling.grid[y][z][x]='W' if x==3 or z==1 else 'l' if (y+x+2*z)%7==0 else 'w'
+sling.fill('I',3,5,0,2,1,3).fill('g',3,5,2,2,1,3)
+for y in range(8,15):
+    sling.fill('L',3,5,y,y,1,3)
+    sling.fill('q',3,5,y,y,4,4)
+    sling.fill('l',3+(y%3),3+(y%3),y,y,4,4)
+for y in (7,15,20,22):
+    sling.fill('G',2,6,y,y,1,3).fill('g',3,5,y,y,4,4)
+# Swept crescent head; stepped edges, a gap surrounding the faceted gem.
+for y,wid in ((22,2),(23,3),(24,4),(25,4),(26,4),(27,3),(28,2)):
+    for side in (-1,1):
+        x=4+wid*side
+        sling.fill('q',x,x,y,y,1,3).fill('l',x,x,y,y,4,4)
+        if y in (23,25,27): sling.fill('g',x,x,y,y,0,0)
+for y in range(24,30):
+    for z in range(5):
+        for x in range(2,7):
+            if (x-4)**2+(y-26.5)**2+(z-2)**2<=7:
+                sling.grid[y][z][x]='J' if z<2 or y<26 else 'm' if (x+z+y)%4==0 else 'r'
+sling.fill('G',3,5,23,23,1,3).fill('g',4,4,23,23,4,4)
 
 # The menders' staff: held and dropped model, a carved ash haft, bronze
 # collars and three-dimensional open crown cradling a faceted verdigris stone.
@@ -395,6 +424,53 @@ for camp in CAMP_PALETTES:
     art, parts = worker_art({m.id:m for m in models}, camp, Model)
     models.extend(art)
     workers[camp] = worker_rig(humanoid, camp, parts)
+
+# Siege crews: two distinct silhouettes below the identical equipped faction
+# coat and helmet. Joints, sockets, animation clips and equipment are unchanged.
+from copy import deepcopy
+crews = {}
+for camp in CAMP_PALETTES:
+    rig = deepcopy(humanoid)
+    rig['id'] = camp + '_crew'
+    by_model = {m.id:m for m in models}
+    for component in rig['parts']:
+        slot = component['name']
+        if not slot.startswith(('leg.upper.', 'leg.lower.', 'hand.')):
+            continue
+        original = by_model[component['model']]
+        # One extra forward voxel for knee pads and a thigh pocket, never
+        # moving the original bone attachment or the equipped gear.
+        extra = 1 if slot.startswith('leg.') else 0
+        m = Model(camp+'_crew_'+original.id, original.w, original.h, original.d+extra, original.pivot[:])
+        for y, layer in enumerate(original.grid):
+            for z, row in enumerate(layer):
+                m.grid[y][z] = row[:]
+        m.dye = dict(original.dye)
+        m.dye.update({'p':'#684536' if camp=='ember' else '#435c69',
+                      'P':'#3e2b2b' if camp=='ember' else '#293f4c',
+                      'G':'#b38752' if camp=='ember' else '#a0b7b9',
+                      'g':'#e0bb79' if camp=='ember' else '#c8d2cb',
+                      'L':'#40302e' if camp=='ember' else '#2f4548',
+                      'l':'#956a48' if camp=='ember' else '#71868a'})
+        if slot.startswith('leg.lower.'):
+            m.fill('L',0,3,1,1,0,3).fill('G',1,2,3,4,3,3)
+            m.fill('g',1,1,4,4,3,3)
+            if camp=='ember':
+                m.fill('L',0,3,3,4,4,4).fill('G',1,2,3,4,4,4).fill('g',1,1,4,4,4,4)
+            else:
+                m.fill('l',1,2,2,4,4,4).fill('G',1,2,3,3,4,4)
+            if camp=='tide':
+                m.fill('l',0,3,2,2,0,3).fill('G',0,3,0,0,0,3)
+        elif slot.startswith('leg.upper.'):
+            x = 0 if slot.endswith('.l') else 3
+            m.fill('L',x,x,1,4,1,3).fill('l',x,x,2,3,2,3).fill('G',x,x,4,4,3,3)
+            if slot.endswith('.l') == (camp=='ember'):
+                m.fill('L',1,3,2,4,4,4).fill('l',1,3,3,4,4,4).fill('G',2,2,4,4,4,4)
+        else:
+            m.fill('L',0,2,0,0,0,2).fill('l',0,2,1,1,0,2).fill('G',1,1,1,1,2,2)
+        add(m)
+        component['model'] = m.id
+    crews[camp]=rig
 
 # A rider and the two-legged beast under it, as one character on that skeleton.
 riders = {}
@@ -779,12 +855,12 @@ for camp in CAMP_PALETTES:
          'mainHand': 'staff', 'grip': 2, 'drawn': True},
         {'kind': f'npc:{camp}-caster', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
          'mainHand': 'wand', 'grip': 2, 'drawn': True},
-        {'kind': f'npc:{camp}-crew', 'rig': 'humanoid', 'worn': [f'{camp}_helmet', f'{camp}_coat', 'boots_leather'],
+        {'kind': f'npc:{camp}-crew', 'rig': crews[camp]['id'], 'worn': [f'{camp}_helmet', f'{camp}_coat', 'boots_leather'],
          'mainHand': 'sling', 'grip': 2, 'drawn': True},
     ]
 kinds += npc_kinds
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values()],
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 
