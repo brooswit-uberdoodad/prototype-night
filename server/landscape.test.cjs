@@ -4,7 +4,7 @@
 // node server/landscape.test.cjs ENGINE_CHECKOUT
 // The checkout is the engine commit staging/static-void-package.lock.json
 // locks, with network/world/node_modules (ci/engine.sh). On both worlds:
-//   1. the tower and the camps stand on dry, level ground, and trees and
+//   1. the tower and both towns stand on dry, level ground, and trees and
 //      shrubs only where they grow;
 //   2. a player walks from the start down to the water and up to the snow
 //      with nine chunks loaded, while all of their distant view stays there;
@@ -65,8 +65,8 @@ survey.rooms.forEach((room, r) => {
     }
   }
   assert(trees > 20, `seed ${seed}: plants grow`)
-  assert.equal(survey.campSites(seed).length, pack.camps.length)
-  for (const s of survey.campSites(seed)) for (const m of s.muster) assert(land(m.x, m.z).height > DRY, `seed ${seed}: ${s.camp.name} musters on dry ground`)
+  assert.equal(survey.townsOf(seed).length, pack.towns.towns.length)
+  for (const {name, site} of survey.townsOf(seed)) assert(site.base > DRY, `seed ${seed}: ${name} stands on dry ground`)
 
   // ---- 2. From the water to the snow ----
   const ann = client(id('a' + r)), bob = client(id('b' + r))

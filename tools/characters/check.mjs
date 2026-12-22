@@ -119,23 +119,24 @@ const worldPack = JSON.parse(readFileSync(new URL('../../server/world.json', imp
 assert(kinds.has('npc'), 'default npc kind')
 for (const [list, spawns] of Object.entries(worldPack.spawnLists ?? {}))
   for (const entry of spawns.entries ?? []) assert(kinds.has(`npc:${entry.creature}`), `spawn list ${list} creature ${entry.creature} has no npc kind`)
-// Rival camps: every member a wave sends out has a kind, dressed so that no two
-// camps share a coat, and holds the weapon the server fights with.
+// Rival towns: everyone a town trains has a kind, dressed so that no two towns
+// share a coat, and holds the weapon the server fights with.
 const coats = new Map()
-for (const camp of worldPack.camps ?? []) for (const unit of camp.wave) {
+assert.equal(worldPack.towns.towns.length, 2, 'two rival towns')
+for (const town of worldPack.towns.towns) for (const unit of town.units) {
   const kind = kinds.get(`npc:${unit.creature}`)
-  assert(kind, `camp ${camp.name} sends out ${unit.creature}, which has no npc kind`)
+  assert(kind, `${town.name} trains ${unit.creature}, which has no npc kind`)
   assert.equal(kind.mainHand, unit.equipment, `${unit.creature} shows the weapon it fights with`)
   const coat = kind.worn.flatMap(id => items.get(id).parts).find(p => p.part === 'torso')?.model
-  assert(coat, `${unit.creature} wears no coat of its camp's`)
-  assert((coats.get(coat) ?? camp.name) === camp.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
-  coats.set(coat, camp.name)
+  assert(coat, `${unit.creature} wears no coat of its town's`)
+  assert((coats.get(coat) ?? town.name) === town.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
+  coats.set(coat, town.name)
   // What it really carries (gear, sets of slot: item) is drawn from these same
   // items, on it and on the ground after it falls; the kind is the usual set.
   assert(unit.gear?.length, `${unit.creature} carries real gear`)
   for (const set of unit.gear) {
     for (const id of Object.values(set)) assert(items.has(id), `${unit.creature} carries ${id}, which has no art`)
-    assert(Object.values(set).includes(`${camp.name}_coat`), `every ${unit.creature} wears its camp's coat`)
+    assert(Object.values(set).includes(`${town.name}_coat`), `every ${unit.creature} wears its town's coat`)
   }
   assert.deepEqual(Object.values(unit.gear[0]).sort(), [...kind.worn, kind.mainHand].sort(), `${unit.creature}'s first set is how its kind looks`)
 }

@@ -14,7 +14,7 @@ P = {
     'canvas':'#a58a74','tentshade':'#756979','tentlight':'#d5b69a','thread':'#e4c79b',
     'brick':'#836879','brickshade':'#5b4e68','mortar':'#48465c',
     'signal':'#4e7481','signalshade':'#344d64','tilemarble':'#a4aaa0',
-    # Rival camps' dyes: the same colours as their members' coats (tools/characters/build.py).
+    # Ember's and Tide's dyes: the same colours as their people's coats (tools/characters/build.py).
     'ember':'#c24a2e','embershade':'#8a2c2a','emberlight':'#f08a4a',
     'tide':'#2f68cc','tideshade':'#25407f','tidelight':'#7fb2f2',
 }
@@ -64,6 +64,24 @@ for x,z,w,y,h in ((-.29,.05,.73,-.48,.54),(.25,-.17,.67,-.56,.67),(.02,.34,.72,-
 for x,y,z in ((-.43,.16,.37),(.28,.11,.31),(.11,.42,.30),(-.27,.29,-.42)):
     put('brick',.10,.10,y,.10,x,z)
     put('flame',.05,.05,y+.03,.05,x-.02,z+.04)
+
+# A town's gold mine (server/world.json towns.gold.mine): a broken mound with a
+# timbered mouth on every side, so whoever comes finds it open, and veins that
+# catch the eye from the road.
+put=prop(22,'gold mine')
+put('joint',2.96,2.96,-1,2.30)
+for y,w,d,x,z,col in ((-1,3,2.5,0,.1,'dark'),(-1,2.5,3,.1,0,'dark'),(.55,2.62,2.70,-.05,.04,'stone'),(1.24,2.70,2.40,.04,-.05,'dark'),(1.75,2.05,2.10,-.12,.08,'stone'),(2.22,1.30,1.45,.10,-.06,'light')):
+    put(col,w,d,y,.72 if y>0 else 1.60,x,z)
+for x,z,h in ((-1.18,1.16,.72),(1.20,-1.12,.86),(1.12,1.20,.46),(-1.16,-1.20,.58)): put('stone',.58,.60,-.99,1+h,x,z)
+for side in (-1,1):
+    for a,b in ((0,side),(side,0)):
+        across=lambda n,t,y,h,off=0,out=1.44,col='wooddark': put(col,*((n,t) if a==0 else (t,n)),y,h,a*out+(off if a==0 else 0),b*out+(0 if a==0 else off))
+        across(.92,.14,-1,1.98,col='bark')
+        across(.17,.24,-1,2.10,-.52); across(.17,.24,-1,2.10,.52)
+        across(1.40,.26,1.04,.20,col='wood')
+        across(.16,.10,.10,.20,.92,1.49,'amber'); across(.11,.10,.62,.13,-.86,1.49,'flame'); across(.20,.12,-.16,.14,-.96,1.47,'amber')
+put('moss',.62,.44,2.40,.12,-.52,.34)
+for x,z,y in ((.42,.30,2.94),(-.18,-.46,2.90),(-.80,.62,2.42)): put('amber',.20,.18,y,.13,x,z)
 
 put=prop(30,'wayfarer wreck')
 put('bark',5.86,1.96,-1,.55)
@@ -154,7 +172,8 @@ put('amber',.23,.21,-.30,.92)
 put('core',.13,.12,-.32,.58)
 put('amber',.10,.11,.48,.21,.03,.02)
 
-# Rival camps: the expedition tent in each camp's dye, and a tall banner that
+# From before the towns, when Ember and Tide were camps (no world places these
+# now): the expedition tent in each camp's dye, and a tall banner that
 # shows over the tents from every side: ember's striped upright, tide's across, so
 # they differ by more than colour.
 def banner(id_, name, cloth, shade, light):

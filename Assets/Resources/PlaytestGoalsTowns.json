@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "milestone": "rival-towns",
+  "version": 1,
+  "title": "Prototype Night: the rival towns",
+  "goals": [
+    {
+      "id": "ember",
+      "title": "Walk into Emberhold",
+      "kind": "event",
+      "event": "town.reached",
+      "where": [
+        {
+          "key": "town",
+          "value": "ember"
+        }
+      ],
+      "prompt": "Turn until the red mark is in the middle of the compass and follow it. It is a long walk on purpose.",
+      "evidence": [
+        "label",
+        "seed"
+      ]
+    },
+    {
+      "id": "paths",
+      "title": "A path joins the buildings",
+      "kind": "observation",
+      "prompt": "Do paths run from the Great hall to the door of every building that stands or is going up?"
+    },
+    {
+      "id": "raise",
+      "title": "Watch workers raise five blocks",
+      "kind": "event",
+      "event": "town.block",
+      "where": [
+        {
+          "key": "change",
+          "value": "placed"
+        }
+      ],
+      "prompt": "Stay by a building that is going up. Each worker walks to the site, swings, and one block appears.",
+      "evidence": [
+        "town",
+        "work",
+        "block",
+        "goldBefore",
+        "gold",
+        "woodBefore",
+        "wood"
+      ],
+      "count": 5
+    },
+    {
+      "id": "gather",
+      "title": "Workers fetch what they spend",
+      "kind": "observation",
+      "prompt": "Follow a worker. Does it chop a tree or work the gold mine, and carry the load back to the hall on foot?"
+    },
+    {
+      "id": "break",
+      "title": "Break a block out of a building",
+      "kind": "event",
+      "event": "town.block",
+      "where": [
+        {
+          "key": "change",
+          "value": "destroyed"
+        }
+      ],
+      "prompt": "Strike one block of a wall with a melee weapon until it goes. The hole is real: you can see and walk through a big enough one.",
+      "evidence": [
+        "town",
+        "work",
+        "block"
+      ]
+    },
+    {
+      "id": "mend",
+      "title": "Watch a worker put it back",
+      "kind": "event",
+      "event": "town.block",
+      "where": [
+        {
+          "key": "change",
+          "value": "restored"
+        }
+      ],
+      "prompt": "Wait near the hole. A worker comes back and restores the same block. One block costs one gold or one wood.",
+      "evidence": [
+        "town",
+        "work",
+        "block",
+        "goldBefore",
+        "gold",
+        "woodBefore",
+        "wood"
+      ]
+    },
+    {
+      "id": "inside",
+      "title": "Move and fight inside the Great hall",
+      "kind": "observation",
+      "prompt": "Go in by the door and swing a weapon around the rooms. Is there room for a fight, with nothing you pass through or get stuck on?"
+    },
+    {
+      "id": "upstairs",
+      "title": "Reach the hall's second floor",
+      "kind": "observation",
+      "prompt": "Take the stairs, straight or spiral, whichever this hall has. Can you walk all the way up, look round, and come back out?"
+    },
+    {
+      "id": "tree",
+      "title": "Chop down a tree",
+      "kind": "event",
+      "event": "town.treeFelled",
+      "prompt": "Strike a tree in one of the forests near a town until it falls.",
+      "evidence": [
+        "x",
+        "z"
+      ]
+    },
+    {
+      "id": "stump",
+      "title": "Jump its stump",
+      "kind": "observation",
+      "prompt": "Is there a stump where the tree stood? It should stop you when you walk at it, and one jump should clear it."
+    },
+    {
+      "id": "gate",
+      "title": "Go through the town gate and up on the wall",
+      "kind": "observation",
+      "prompt": "A town starts its wall after its second farm, about 15 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
+    },
+    {
+      "id": "raid",
+      "title": "See a raid",
+      "kind": "observation",
+      "prompt": "From about 10 minutes in, soldiers set out for the other town. Do they walk there and fight, and leave you alone unless you land a killing blow?"
+    },
+    {
+      "id": "tide",
+      "title": "Walk into Tidewatch",
+      "kind": "event",
+      "event": "town.reached",
+      "where": [
+        {
+          "key": "town",
+          "value": "tide"
+        }
+      ],
+      "prompt": "Follow the blue mark on the compass.",
+      "evidence": [
+        "label",
+        "seed"
+      ]
+    },
+    {
+      "id": "unwatched",
+      "title": "It grew while nobody was near",
+      "kind": "observation",
+      "prompt": "Did the second town already have buildings and soldiers when you first arrived?"
+    },
+    {
+      "id": "two-players",
+      "title": "Two players see the same town",
+      "kind": "observation",
+      "prompt": "With two players at the same building, break a block and watch it come back. Do you both see the same block go and return, and the same gold and wood in the notice?"
+    }
+  ]
+}

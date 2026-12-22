@@ -35,6 +35,10 @@
         {
           "key": "kind",
           "value": "tower"
+        },
+        {
+          "key": "region",
+          "value": "tower"
         }
       ],
       "prompt": "Go through the gap in the outer wall into the ground floor.",
@@ -54,6 +58,10 @@
         {
           "key": "storey",
           "value": "2"
+        },
+        {
+          "key": "region",
+          "value": "tower"
         }
       ],
       "prompt": "Find a staircase in the ground floor's maze and walk up it. No jumping is needed.",
@@ -73,6 +81,10 @@
         {
           "key": "top",
           "value": "true"
+        },
+        {
+          "key": "region",
+          "value": "tower"
         }
       ],
       "prompt": "Keep finding the next staircase on each floor until there is none left.",

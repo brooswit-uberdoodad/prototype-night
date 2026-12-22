@@ -51,7 +51,7 @@ for (let index = 0; index < world.seeds.length; index++) {
   for (let cz = -2; cz <= 1; cz++) for (let cx = -2; cx <= 1; cx++)
     chunks.set(cx + ':' + cz, survey.materialize('alpha', seed, cx, cz))
   const of = (x, z) => chunks.get(Math.floor(x / survey.size) + ':' + Math.floor(z / survey.size))
-  const r = [...chunks.values()].flatMap(c => survey.towersOf(c).regions)[0]
+  const r = [...chunks.values()].flatMap(c => survey.towersOf(c).regions).find(r => r.name === tower.name) // a town's land is a region too
   assert(r, 'seed ' + index + ' streams the tower')
   const inTower = (x, z) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ
   const columns = (x, z) => {

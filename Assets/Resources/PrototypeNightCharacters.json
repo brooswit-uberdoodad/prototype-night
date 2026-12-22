@@ -6170,6 +6170,16 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-worker",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
    "kind": "npc:ember-fighter",
    "rig": "humanoid",
    "worn": [
@@ -6190,6 +6200,16 @@
    ],
    "mainHand": "bow",
    "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-worker",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "handaxe",
    "drawn": true
   },
   {
