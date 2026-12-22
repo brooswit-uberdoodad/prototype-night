@@ -35,18 +35,15 @@ program.emit()
 const {api, client, timer, db, survey} = require(path.join(world, 'test-module.cjs'))(out)
 const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
 const {size} = survey, coasts = pack.terrain.profile.seeds
-// The playtest room is on alpha's ground (server/playtest.test.cjs).
-const rooms = survey.rooms.filter(r => r !== 'playtest')
-assert.equal(survey.seedFor('playtest', 0), coasts[0])
 const TREE = 20, SHRUB = 21, DRY = 0.5
-assert.equal(coasts.length, rooms.length, 'a coast world for each room')
+assert.equal(coasts.length, survey.rooms.length, 'a coast world for each room')
 
 let now = 1_000_000n
 const id = name => ({name, isEqual(o) { return o === this }, toHexString() { return 'c0a57' + name }})
 const call = (who, name, args = {}) => { who.timestamp.microsSinceUnixEpoch = now; return api[name](who, args) }
 
 const notes = []
-rooms.forEach((room, r) => {
+survey.rooms.forEach((room, r) => {
   const seed = survey.seedFor(room, 0)
   assert.equal(seed, coasts[r], room + ' starts on a coast world')
   const land = (x, z) => survey.landAt(seed, x, z)

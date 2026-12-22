@@ -2,7 +2,10 @@
 # CI entry: build Prototype Night's world server module with the locked Static
 # Void commit and the game's data: rules (server/rules.ts), world pack
 # (server/world.json) and tile catalog (Assets/Resources/PrototypeNightTiles.json).
-# Writes OUT/bundle.js and OUT/client/ (the client generated with it, for ci/build-web.sh).
+# Writes OUT/bundle.js and OUT/client/ (the client generated with it, for ci/build-web.sh),
+# and OUT/staging/bundle.js: the same module with the playtest room, for staging only
+# (server/staging-world.cjs). OUT/bundle.js, which refuses that room, is what the
+# desktop apps, the stand-alone servers and production run.
 # Needs node, bwrap and SPACETIMEDB_283 (the SpacetimeDB 2.8.3 CLI and standalone folder).
 set -euo pipefail
 out=$(realpath -m "${1:?usage: ci/build-server.sh OUT_DIR}")
@@ -40,13 +43,21 @@ node "$game/server/towns.test.cjs" "$work/engine"
 node "$game/server/siege.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
-# The playtest room: two testers join one room, whoever comes first, and leave every other row as it was.
+# The playtest room: with staging's pack, two testers join one room, whoever comes first, and leave every
+# other row as it was; with the game's own pack the reducers refuse it.
 node "$game/server/playtest.test.cjs" "$work/engine"
 # The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
 node "$game/server/landscape.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"
-STATIC_VOID_RULES="$rules" STATIC_VOID_WORLD="$world" STATIC_VOID_CATALOG="$catalog" bash "$work/engine/network/world/build.sh" "$work/world"
-rm -rf "$out"; mkdir -p "$out"
+node "$game/server/staging-world.cjs" "$work/staging-world.json"
+build() { STATIC_VOID_RULES="$rules" STATIC_VOID_WORLD="$1" STATIC_VOID_CATALOG="$catalog" bash "$work/engine/network/world/build.sh" "$2"; }
+build "$world" "$work/world"
+build "$work/staging-world.json" "$work/staging"
+# One web build talks to both, and they differ in the world pack alone.
+diff -r "$work/world/client" "$work/staging/client"
+! cmp -s "$work/world/dist/bundle.js" "$work/staging/dist/bundle.js" || { echo "Staging's module has no playtest room" >&2; exit 1; }
+rm -rf "$out"; mkdir -p "$out/staging"
 cp "$work/world/dist/bundle.js" "$out/bundle.js"
+cp "$work/staging/dist/bundle.js" "$out/staging/bundle.js"
 cp -R "$work/world/client" "$out/client"
-echo "Server module: $out/bundle.js"
+echo "Server module: $out/bundle.js, and staging's: $out/staging/bundle.js"

@@ -1,12 +1,16 @@
-// The playtest room (?online=playtest, staging's pages only) with this game's
-// rules, world and tile catalog, and the pinned engine's real reducers over
-// in-memory tables. The engine's own playtest.test.cjs has the full set of cases.
+// The playtest room (?online=playtest, staging only) with this game's rules,
+// world and tile catalog, and the pinned engine's real reducers over in-memory
+// tables. It builds both of this game's server modules: the one with the game's
+// own pack, which must refuse the room, and staging's (server/staging-world.cjs). The engine's own playtest.test.cjs has the full set of cases.
 // node server/playtest.test.cjs ENGINE_CHECKOUT
 //   While somebody plays in alpha and somebody else is away with gear and a
 //   place, two testers open the room at the same moment, either first, asking
 //   to host or to join. Both are in one room on the coast world, each a player of their own, neither resets
 //   the other, one item goes to one of them, and once they are gone every row
 //   of the database is what it was.
+//   The other module turns every way of opening the room down, whoever asks and
+//   whether they are already in a room, writes nothing, and starts alpha and
+//   beta on the same ground as staging's does.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -15,12 +19,18 @@ const path = require('node:path')
 const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'network/world'), game = path.join(__dirname, '..')
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/playtest.test.cjs ENGINE_CHECKOUT')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
-const ts = require(path.join(world, 'node_modules/typescript')), out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-playtest-'))
-require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
-const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
-  {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
-assert.equal(ts.getPreEmitDiagnostics(program).length, 0); program.emit()
-const {api, client, timer, db, survey} = require(path.join(world, 'test-module.cjs'))(out)
+const ts = require(path.join(world, 'node_modules/typescript')), made = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-playtest-'))
+// One server module's code and tables, staged from a world pack as the build does.
+function module_(name, pack) {
+  const out = path.join(made, name); fs.mkdirSync(out)
+  require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:pack, catalog:path.join(game, lock.tiles)})
+  const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
+    {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
+  assert.equal(ts.getPreEmitDiagnostics(program).length, 0); program.emit()
+  return require(path.join(world, 'test-module.cjs'))(out)
+}
+require('./staging-world.cjs').write(path.join(made, 'staging.json'))
+const {api, client, timer, db, survey} = module_('staging', path.join(made, 'staging.json'))
 
 const SECOND = 1_000_000n, MINUTE = 60n * SECOND, ids = {}, here = new Set()
 let clock = 1000n * SECOND, ticks = 0
@@ -74,5 +84,15 @@ for (const intent of ['host', 'join', 'resume']) assert.throws(() => open('B', '
 leave(P); for (const roomId of ['alpha', 'beta']) assert.throws(() => open('P', roomId, 'join'), /Unavailable/)
 leave(Q); later(10n * MINUTE + 1n); beat(); api.playtestTurn(timer(clock), {clock:db.playtestClock.roomId.find('playtest')})
 assert.deepEqual(rows(), before, 'and nothing of it is left')
-fs.rmSync(out, {recursive:true, force:true})
-console.log(`PASS playtest room: two testers in one room whoever comes first, on seed ${seed}, with their own gear; ${Object.values(before).flat().length} other rows unchanged after it`)
+
+// The game's own pack: what production, the desktop apps and the stand-alone servers run.
+const plain = module_('plain', path.join(game, lock.world)), all = () => text(Object.fromEntries(Object.entries(plain.db).map(([name, t]) => [name, [...t.iter()]])))
+assert.deepEqual(plain.survey.rooms, ['alpha', 'beta']); assert.deepEqual(survey.rooms, ['alpha', 'beta', 'playtest'])
+for (const room of ['alpha', 'beta']) for (let n = 0; n < pack.seeds.length; n++) assert.equal(plain.survey.seedFor(room, n), survey.seedFor(room, n), 'both start a room on the same ground')
+const ask = (name, roomId, intent) => { const p = plain.client({name, isEqual(o) { return o === this }, toHexString() { return 'c0ffee' + name }}); p.timestamp.microsSinceUnixEpoch = clock; plain.api.joinRoom(p, {roomId, intent}); return p }
+const refused = name => { const was = all(); for (const intent of ['host', 'join', 'resume']) assert.throws(() => ask(name, 'playtest', intent), /Invalid survey/); assert.equal(all(), was, 'a refusal writes nothing') }
+refused('S'); const host = ask('H', 'alpha', 'host'), other = ask('J', 'beta', 'host'); refused('S')
+for (const p of [host, other]) for (const intent of ['host', 'join', 'resume']) { const was = all(); assert.throws(() => plain.api.joinRoom(p, {roomId:'playtest', intent})); assert.equal(all(), was) }
+assert.equal(plain.db.playtestClock.count(), 0); assert.deepEqual([...plain.db.explorer.iter()].map(p => p.roomId).sort(), ['alpha', 'beta'])
+fs.rmSync(made, {recursive:true, force:true})
+console.log(`PASS playtest room: two testers in one room whoever comes first, on seed ${seed}, with their own gear; ${Object.values(before).flat().length} other rows unchanged after it. The game's own pack refuses the room.`)
