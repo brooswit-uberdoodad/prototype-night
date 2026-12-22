@@ -154,6 +154,24 @@ const shape = rig => JSON.stringify({
 const world = [...kinds.values()].filter(k => k.kind !== 'viewmodel').map(k => rigs.get(k.rig))
 for (const rig of world) assert.equal(shape(rig), shape(world[0]), `${rig.id} drifts from the base rig`)
 
+// Worker silhouettes may change, but never their skeleton, sockets, clip
+// contract or existing equipped item IDs. Their default visuals do not act as
+// inventory items; real helmets/boots still override them.
+const human = rigs.get('humanoid')
+for (const name of ['ember', 'tide']) {
+  const k = kinds.get('npc:'+name+'-worker')
+  const rig = rigs.get(k.rig)
+  assert.deepEqual(rig.bones, human.bones)
+  assert.deepEqual(rig.sockets, human.sockets)
+  assert.deepEqual(rig.states, human.states)
+  assert.equal(rig.parts.find(p=>p.name==='head').model, name+'_worker_head')
+  const head = models.get(name+'_worker_head')
+  assert.equal(head.layers.length, 9)
+  assert.equal(head.pivot[0]-1,models.get('head').pivot[0])
+  assert.equal(head.pivot[2]-1,models.get('head').pivot[2])
+}
+assert.notDeepEqual(models.get('ember_worker_head').layers, models.get('tide_worker_head').layers, 'distinct worker silhouettes')
+
 // The shield is a plate with a +Y face. In camera space the forearm is pitched
 // forward; its shield-only grip must counter that so the plate faces +Z.
 for (const side of ['r', 'l']) {

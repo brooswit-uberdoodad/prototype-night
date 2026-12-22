@@ -17,6 +17,7 @@ from pathlib import Path
 
 from art_pass import refine
 from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
+from workers import worker_art, worker_rig
 
 V = 1 / 16  # world units per voxel
 
@@ -321,6 +322,14 @@ humanoid = character_rig('humanoid', joints={
     'leg.l': v(-2.5, 0, 0), 'shin.l': v(0, -6, 0), 'foot.l': v(0, -6, 0),
     'leg.r': v(2.5, 0, 0), 'shin.r': v(0, -6, 0), 'foot.r': v(0, -6, 0),
 }, models=limbs('', BODY_MODELS))
+
+# Civilian body-part variants on the exact humanoid skeleton, joint positions,
+# sockets and animation clips. Equipment still replaces these parts normally.
+workers = {}
+for camp in CAMP_PALETTES:
+    art, parts = worker_art({m.id:m for m in models}, camp, Model)
+    models.extend(art)
+    workers[camp] = worker_rig(humanoid, camp, parts)
 
 # The creature: shorter legs, longer arms, a forward hunch, its own hide, and a
 # deeper torso, so its back sockets and quiver sit half a voxel further back.
@@ -675,7 +684,7 @@ npc_kinds = [
 # in their town's coat.
 for camp in CAMP_PALETTES:
     npc_kinds += [
-        {'kind': f'npc:{camp}-worker', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
+        {'kind': f'npc:{camp}-worker', 'rig': workers[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
          'mainHand': 'handaxe', 'drawn': True},
         {'kind': f'npc:{camp}-fighter', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'drawn': True},
@@ -684,7 +693,7 @@ for camp in CAMP_PALETTES:
     ]
 kinds += npc_kinds
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel],
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 
