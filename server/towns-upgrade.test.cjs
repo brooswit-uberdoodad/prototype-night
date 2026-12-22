@@ -49,6 +49,7 @@ const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   t.order = t.former.pop()
   for (const n of fresh) delete t.buildings[n]
   for (const o of t.towns) {
+    delete o.studies // it had nothing to learn either
     o.units = o.units.filter(u => had.has(u.at))
     for (const u of o.units) if (u.needs) u.needs = u.needs.filter(n => had.has(n))
   }
@@ -162,6 +163,7 @@ for (const n of names) {
   if (works(n)[start[n].works - 1].name === 'road' && !fresh.includes(then[0])) then.shift()
   assert.deepEqual(then.slice(0, fresh.length), fresh, n + ' builds what is new next')
   assert(town(n).born > start[n].born, n + ' goes on training')
+  assert([...db.training.iter()].some(r => r.town === 'alpha/' + n && r.unit.startsWith('known:')), n + ' has learnt something')
   const taken = new Set(blueprints.filter(p => p.key.startsWith('alpha/' + n + '/')).flatMap(p => now.unpackBlocks(p.blocks).map(q => [q.x, q.y, q.z].join())))
   for (const w of works(n).slice(start[n].works)) if (w.name !== 'ring') for (const q of now.unpackBlocks(db.townPlan.key.find(w.key).blocks)) assert(!taken.has([q.x, q.y, q.z].join()), `${n}'s ${w.name} stands where nothing was`)
 }
