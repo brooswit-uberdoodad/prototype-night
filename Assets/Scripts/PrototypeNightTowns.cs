@@ -17,7 +17,8 @@ namespace PrototypeNight
 
         StaticVoidRoomSession session;
         StreamedWorld world;
-        // The stock each town had before this frame, to say what a block cost.
+        // The stock each town had before this frame. Everything that happened in the
+        // frame shares the two: they are the whole town's, never one block's price.
         readonly Dictionary<string, (int gold, int wood)> stock = new Dictionary<string, (int, int)>();
         // Blocks seen knocked out, so that putting one back reads as a restore.
         readonly HashSet<(string work, int block)> gone = new HashSet<(string, int)>();
@@ -84,7 +85,7 @@ namespace PrototypeNight
                 if (town == null) continue;
                 var was = stock.TryGetValue(town.name, out var before) ? before : (town.gold, town.wood);
                 PlaytestEvents.Raise("town.block", ("change", Word(c)), ("town", town.name), ("work", c.Work.Name),
-                    ("block", c.Block), ("goldBefore", was.gold), ("gold", town.gold), ("woodBefore", was.wood), ("wood", town.wood));
+                    ("block", c.Block), ("townGoldBefore", was.gold), ("townGold", town.gold), ("townWoodBefore", was.wood), ("townWood", town.wood));
             }
             changes.Clear();
             stock.Clear();

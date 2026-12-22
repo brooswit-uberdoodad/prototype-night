@@ -1,0 +1,131 @@
+// A town that has grown under the game as it was before this one goes on under
+// this one: it keeps every block, worker, stock, training and stump, and builds
+// what is new next (server/world.json towns.former).
+// node server/towns-upgrade.test.cjs ENGINE_CHECKOUT [OLD_ENGINE OLD_GAME]
+// ENGINE_CHECKOUT is the engine commit staging/static-void-package.lock.json
+// locks, with network/world/node_modules (ci/engine.sh). The game before is this
+// one's data with the last former order and without the buildings that order
+// lacks; or, with OLD_ENGINE and OLD_GAME, checkouts of the two as they were
+// published, a real update from one to the other.
+//   1. Wherever a town of any seed stood in the former order when the game
+//      changed, up to the last piece of its wall, it has room for all that is
+//      new, and what it had stays where it was.
+//   2. A room of the former game, twelve minutes old, with a stump, a tree half
+//      chopped, a block knocked out and people in training, is loaded into this
+//      one. The first looks change nothing in it but the note of which order the
+//      town was begun by. Then it goes on: it mends, trains, and raises the new
+//      buildings on ground where nothing was, and the old blueprints stay.
+'use strict'
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const [, , engine = '', oldEngine = engine, oldGame] = process.argv, game = path.join(__dirname, '..')
+assert(fs.existsSync(path.join(engine, 'network/world/test-module.cjs')), 'usage: node server/towns-upgrade.test.cjs ENGINE_CHECKOUT [OLD_ENGINE OLD_GAME]')
+const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
+const ts = require(path.resolve(engine, 'network/world/node_modules/typescript')), made = []
+
+function build(engine, game, change) {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-upgrade-')), world = path.resolve(engine, 'network/world')
+  made.push(out)
+  let file = path.join(game, lock.world)
+  const pack = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (change) { change(pack.towns); file = out + '/World.json'; fs.writeFileSync(file, JSON.stringify(pack)) }
+  require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:file, catalog:path.join(game, lock.tiles)})
+  const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
+    {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
+  assert.equal(ts.getPreEmitDiagnostics(program).length, 0)
+  program.emit()
+  const on = tables => require(path.join(world, 'test-module.cjs'))(out, tables)
+  return {pack, on, ...on(), unpackBlocks:require(out + '/check/masonry.js').unpackBlocks}
+}
+const next = build(engine, game), def = next.pack.towns, last = def.former.length - 1, had = new Set(def.former[last])
+const fresh = Object.keys(def.buildings).filter(n => !had.has(n)), notes = []
+assert(fresh.length, 'this game has buildings the one before had not')
+const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
+  t.order = t.former.pop()
+  for (const n of fresh) delete t.buildings[n]
+  for (const o of t.towns) for (const u of o.units) if (u.needs) u.needs = u.needs.filter(n => had.has(n))
+})
+assert.deepEqual(old.pack.towns.order, def.former[last], 'the order the game had is written down')
+
+// ---- 1. Room for it ----
+const place = w => ({name:w.name, structure:w.structure, seed:w.seed, tx:w.tx, tz:w.tz, turns:w.turns, cells:w.cells})
+let cuts = 0
+for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf(seed).entries()) {
+  const was = old.survey.townsOf(seed)[i].plan.works
+  for (let until = 1; until <= was.length; until++, cuts++) {
+    const {works} = next.survey.townSince(seed, today, [{order:last, until}]).plan
+    assert.deepEqual(works.slice(0, until).map(place), was.slice(0, until).map(place), `seed ${seed}: ${today.name} after ${until} works lies as it did`)
+    for (const n of fresh) assert(works.slice(until).some(w => w.name === n), `seed ${seed}: ${today.name} after ${until} works has room for its ${n}`)
+  }
+}
+notes.push(`room for ${fresh.join(' and ')} in ${cuts} of ${cuts} towns stopped anywhere on ${next.pack.seeds.length} seeds`)
+
+// ---- 2. A grown room ----
+let clock = 1_000_000n, ticks = 0, dice = 2463534242
+const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
+function run(m, seconds, until = () => false) {
+  for (let i = 0; i < seconds * 20; i++) {
+    clock += 50_000n
+    while (m.rolls.length < 64) m.rolls.push(roll())
+    const camp = m.db.campClock.roomId.find('alpha'); if (camp && ++ticks % 2 === 0) { m.api.campTurn(m.timer(clock), {clock:camp}); if (until()) return }
+    for (const [table, turn] of [['attackClock', 'attackTurn'], ['shotClock', 'shotTurn']]) { const row = m.db[table].roomId.find('alpha'); if (row) m.api[turn](m.timer(clock), {clock:row}) }
+  }
+}
+const host = old.client({name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }})
+host.timestamp.microsSinceUnixEpoch = clock
+old.api.joinRoom(host, {roomId:'alpha', intent:'host'})
+run(old, 12 * 60)
+// Short of wood and of a soldier each, so that somebody is at a tree and in training when the game is changed.
+for (const t of [...old.db.town.iter()]) {
+  old.db.town.key.update({...t, wood:0})
+  const lost = [...old.db.folk.iter()].find(f => f.town === t.key && f.unit.endsWith('-archer')); if (lost) old.db.npc.key.update({...old.db.npc.key.find(lost.key), health:0})
+}
+run(old, 180, () => [...old.db.training.iter()].length && [...old.db.felling.iter()].some(f => f.left > 0))
+const names = old.pack.towns.towns.map(t => t.name), farm = [...old.db.townWork.iter()].find(w => w.town === 'alpha/ember' && w.name === 'farm' && w.finished && !w.missing && !w.hurt)
+{
+  const {key, state} = old.db.townBlocks.key.find(farm.key + '/0'), high = old.unpackBlocks(old.db.townPlan.key.find(farm.key).blocks).slice(0, state.length)
+  const hole = high.map((q, i) => [q.y, i]).sort((p, q) => q[0] - p[0])[0][1]
+  old.db.townBlocks.key.update({...old.db.townBlocks.key.find(key), state:state.slice(0, hole) + '0' + state.slice(hole + 1)})
+  old.db.townWork.key.update({...farm, missing:1, stamp:farm.stamp + 1n})
+}
+const now = {...next, ...next.on(old.db)} // the new game on the tables the old one leaves, as an update does
+const copy = v => typeof v === 'object' && v !== null && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v
+const text = (m, table) => JSON.stringify([...m.db[table].iter()].sort((p, q) => String(p.key ?? p.id) < String(q.key ?? q.id) ? -1 : 1), (_, x) => typeof x === 'bigint' ? x + 'n' : x)
+const {db} = now, town = n => db.town.key.find('alpha/' + n), works = n => [...db.townWork.iter()].filter(w => w.town === 'alpha/' + n).sort((p, q) => p.index - q.index)
+const people = n => [...db.folk.iter()].filter(f => f.town === 'alpha/' + n).length
+const start = Object.fromEntries(names.map(n => [n, {works:town(n).next, people:people(n), born:town(n).born}]))
+const stumps = [...db.felling.iter()].filter(f => !f.left).length, training = [...db.training.iter()].length
+for (const n of names) assert(start[n].works > 6 && start[n].people > 8, `${n} has grown: ${start[n].works} works, ${start[n].people} people`)
+assert(stumps && training && [...db.felling.iter()].some(f => f.left), 'trees are down, one is half chopped, and somebody is in training')
+
+// Looks at the room, with nobody's turn come yet.
+const TABLES = ['town', 'townWork', 'townPlan', 'townSite', 'townBlocks', 'felling', 'training', 'folk', 'npc', 'npcBody', 'item']
+const turns = new Map([...db.folk.iter(), ...db.town.iter()].map(r => [r.key, r.nextAt]))
+for (const t of ['folk', 'town']) for (const r of [...db[t].iter()]) db[t].key.update({...r, nextAt:clock + 60_000_000n})
+const plain = t => t === 'town' ? text(now, t).replace(/("plan":"\d+:\d+)[^"]*"/g, '$1"') : text(now, t), was = TABLES.map(plain)
+run(now, 0.5)
+TABLES.forEach((t, i) => assert(plain(t) === was[i], 'the update leaves every row of ' + t + ' as it was'))
+for (const n of names) assert.match(town(n).plan, new RegExp(`:${last}@${start[n].works}$`), n + ' is known to be begun by the former order')
+
+// And on they go. What they earn is topped up, to see both buildings within the time there is.
+for (const t of ['folk', 'town']) for (const r of [...db[t].iter()]) db[t].key.update({...r, nextAt:turns.get(r.key)})
+const blueprints = [...db.townPlan.iter()].map(copy), finished = new Set([...db.townWork.iter()].filter(w => w.finished).map(w => w.key)), stood = n => fresh.every(f => works(n).some(w => w.name === f && w.finished))
+const fund = () => { for (const n of names) db.town.key.update({...town(n), gold:Math.max(town(n).gold, 1500), wood:Math.max(town(n).wood, 1500)}) }, mended = () => !db.townWork.key.find(farm.key).missing
+fund(); run(now, 180, mended)
+assert(mended() && db.townWork.key.find(farm.key).finished, 'the hole is mended')
+for (let m = 0; m < 30 && !names.every(stood); m++) { fund(); run(now, 60, () => names.every(stood)) }
+for (const n of names) {
+  assert(stood(n), `${n} raises its ${fresh.join(' and ')}: ` + works(n).map(w => w.name + ' ' + w.missing + '/' + w.total).join(', '))
+  assert.deepEqual(works(n).slice(start[n].works).map(w => w.name).filter(w => w !== 'road').slice(0, fresh.length), fresh, n + ' builds what is new next')
+  assert(town(n).born > start[n].born, n + ' goes on training')
+  const taken = new Set(blueprints.filter(p => p.key.startsWith('alpha/' + n + '/')).flatMap(p => now.unpackBlocks(p.blocks).map(q => [q.x, q.y, q.z].join())))
+  for (const w of works(n).slice(start[n].works)) if (w.name !== 'ring') for (const q of now.unpackBlocks(db.townPlan.key.find(w.key).blocks)) assert(!taken.has([q.x, q.y, q.z].join()), `${n}'s ${w.name} stands where nothing was`)
+}
+for (const p of blueprints) assert.equal(db.townPlan.key.find(p.key)?.blocks, p.blocks, 'the blueprint of ' + p.key + ' is the one it was built from')
+for (const k of finished) assert(db.townWork.key.find(k).finished)
+assert([...db.felling.iter()].filter(f => !f.left).length >= stumps, 'every stump is still there')
+notes.push(names.map(n => `${n} kept ${start[n].works} works and ${start[n].people} people, then raised its ${fresh.join(' and ')}`).join('; '))
+for (const out of made) fs.rmSync(out, {recursive:true, force:true})
+console.log('towns upgrade: ' + notes.join('; '))

@@ -36,6 +36,8 @@ node "$game/server/climb.test.cjs" "$work/engine"
 # The rival towns: where they stand on every seed, both growing and raiding with nobody near, on foot in their
 # halls, gates and wall walks, a player's grudge and what the fallen leave, and rooms from before them.
 node "$game/server/towns.test.cjs" "$work/engine"
+# A town grown under the game as it was keeps all it has and builds what is new next.
+node "$game/server/towns-upgrade.test.cjs" "$work/engine"
 # The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
 node "$game/server/landscape.test.cjs" "$work/engine"
 : "${SPACETIMEDB_283:?folder with the SpacetimeDB 2.8.3 CLI and standalone}"

@@ -1352,6 +1352,7 @@
    }
   },
   "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "ring", "farm", "ring", "ring", "farm", "ring", "farm"],
+  "former": [["hall", "farm", "barracks", "farm", "ring", "farm", "ring", "ring", "farm", "ring", "farm"]],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"]},
   "start": {"gold": 900, "wood": 900, "built": 4, "workers": 10},
   "wood": {"trees": [20], "stump": 721, "each": 150, "radius": 32},

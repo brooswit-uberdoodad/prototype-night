@@ -43,10 +43,10 @@
         "town",
         "work",
         "block",
-        "goldBefore",
-        "gold",
-        "woodBefore",
-        "wood"
+        "townGoldBefore",
+        "townGold",
+        "townWoodBefore",
+        "townWood"
       ],
       "count": 5
     },
@@ -89,11 +89,7 @@
       "evidence": [
         "town",
         "work",
-        "block",
-        "goldBefore",
-        "gold",
-        "woodBefore",
-        "wood"
+        "block"
       ]
     },
     {
@@ -112,13 +108,13 @@
       "id": "mill",
       "title": "Look round the Sawmill",
       "kind": "observation",
-      "prompt": "It goes up after the second farm, 10 to 15 minutes in. Do workers carry wood inside and put it down among the log piles? Is there room to fight between the saw benches?"
+      "prompt": "A new town raises it after the second farm, 10 to 15 minutes in; one that has grown already raises it next, with a path to its door. Do workers carry wood inside and put it down among the log piles? Is there room to fight between the saw benches?"
     },
     {
       "id": "smithy",
       "title": "See the Smithy arm a soldier",
       "kind": "observation",
-      "prompt": "The Smithy follows the Sawmill, 15 to 20 minutes in. Wait by the anvil: does a katana or a longbow appear there, and does a soldier walk in, take it and leave the old weapon behind? You can take it first."
+      "prompt": "The Smithy follows the Sawmill, 15 to 20 minutes into a new town. Wait by the anvil: does a katana or a longbow appear there, and does a soldier walk in, take it and leave the old weapon behind? You can take it first."
     },
     {
       "id": "tree",
@@ -141,7 +137,7 @@
       "id": "gate",
       "title": "Go through the town gate and up on the wall",
       "kind": "observation",
-      "prompt": "A town starts its wall after the Smithy, 15 to 20 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
+      "prompt": "A new town starts its wall after the Smithy, 15 to 20 minutes in. Does a path run through the gate, and can you climb from inside the wall to the walk on top?"
     },
     {
       "id": "raid",
