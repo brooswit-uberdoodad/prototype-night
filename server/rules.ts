@@ -225,11 +225,11 @@ export const skills = {sprint: 1, wallrun: 3};
 export const sprint = {recoveryMicros: 350_000n, turnRate: 15};
 
 // Wallrunning (Static Void's network/world/README.md, "Wallrunning"): in the air
-// beside a wall with jump held and nothing drawn, a player rises under half
+// beside a wall with Shift held and nothing drawn, a player rises under half
 // gravity and falls slowly, for as many seconds as its wallrun skill (above),
 // until it stands on the ground again. The engine's own damper (.2) stands.
 //
-// walljump: let go of jump during it while moving away from the wall, with more
+// walljump: let go of Shift during it while moving away from the wall, with more
 // than a second left, and a second of it goes on a leap: at up cells a second
 // (an ordinary jump's is 7.5) and straight out from the wall at out cells a
 // second (walking is 4, the engine takes up to 6.5) for push seconds. grace is
