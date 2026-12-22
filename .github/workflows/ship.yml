@@ -2,6 +2,8 @@
 # release. Publishing a stable GitHub release on a commit that passed staging
 # deploys that exact build to production and attaches the desktop apps and
 # stand-alone servers to the release. Pull requests only build.
+# Staging never goes back: a build older than the live one deploys nothing and
+# its run fails as "Superseded, not staged", so it can't be released.
 # The work itself lives in Static Void's reusable workflow, pinned to a
 # reviewed commit (keep engine-ref the same).
 name: Ship
@@ -19,7 +21,7 @@ jobs:
       actions: read
       # Only the staging job uses it: Tailscale's federated identity, no secret.
       id-token: write
-    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@683532d7d06da0ef47e82f5339f74b8873f2183b
+    uses: brooswit-uberdoodad/static-void/.github/workflows/game.yml@c4870585af8e406f479530ae691cf971b1408c3f
     with:
       title: Prototype Night
       slug: prototype-night
@@ -36,10 +38,12 @@ jobs:
       staging-tailscale-tag: tag:prototype-night-ci
       # Staging has no public route to this build yet: check on the server.
       staging-check: private
+      # Inside the staging lock: only the live build or a descendant deploys.
+      staging-guard: true
       production-host: prototype-night.brooswit.nexus
       # Deploy-free two-player browser smoke; the first label names the database.
       smoke-host: prototype-night-smoke.test
-      engine-ref: 683532d7d06da0ef47e82f5339f74b8873f2183b
+      engine-ref: c4870585af8e406f479530ae691cf971b1408c3f
       deploy: ${{ github.event_name != 'pull_request' }}
     # Each secret is named (never `secrets: inherit`); its value comes from the
     # environment of the job that uses it: Unity credentials from unity-build
