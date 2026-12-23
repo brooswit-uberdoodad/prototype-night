@@ -207,9 +207,12 @@ export const counterRecoveryMicros = 450_000n;
 // skills"). An NPC's are its own: skills on its unit in world.json, which none
 // has, so theirs are all 0. sprint is added to the most times its walking speed
 // a character sprints at (2 without), acceleration gets it there sooner, juke
-// makes a turn cost it less (each 0 here), and wallrun is the seconds it has
-// beside a wall. PLACEHOLDERS for John to tune.
-export const skills = {sprint: 1, wallrun: 3};
+// makes a turn cost it less (each 0 here), wallrun is the seconds it has beside a
+// wall, and feather the seconds it has of falling slower in the air: Space held
+// halves gravity on the way up and down, beside a wall or not, hands free or not,
+// and landing gives the time back. Each has its own time, and together they halve
+// it twice on the way up a wall. PLACEHOLDERS for John to tune.
+export const skills = {sprint: 1, wallrun: 3, feather: 3};
 
 // Sprinting (Static Void's network/world/README.md, "Sprinting"): hold Shift
 // while moving. It starts at 1.5 times the walking speed of 4 cells a second and
