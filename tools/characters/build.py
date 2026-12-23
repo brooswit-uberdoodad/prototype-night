@@ -23,6 +23,7 @@ from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
 from folk import folk_art, folk_rig
 from looks import cut, dyes, finish
 from raised import raised_art
+from ridables import catapult_art, catapult_clips, catapult_rig, steed_rig
 from riders import rider_art, rider_clips, rider_joints, rider_states
 from rogues import rogue_art, rogue_rig
 from workers import worker_art, worker_rig
@@ -527,12 +528,13 @@ for camp in CAMP_PALETTES:
         defenders[camp,role] = defender_rig(humanoid, camp, role, parts)
 
 # A rider and the two-legged beast under it, as one character on that skeleton.
-riders = {}
+riders, riders_models = {}, {}
 for camp in CAMP_PALETTES:
     art, parts = rider_art(camp, Model)
     models.extend(map(finish, art))
     seat = {slot: model for slot, model in BODY_MODELS.items() if not slot.startswith(('leg.', 'foot.'))}
-    riders[camp] = character_rig(f'{camp}_rider', joints=rider_joints(humanoid, v), models={**seat, **parts})
+    riders_models[camp] = {**seat, **parts}
+    riders[camp] = character_rig(f'{camp}_rider', joints=rider_joints(humanoid, v), models=riders_models[camp])
     riders[camp]['states'] = rider_states(riders[camp]['states'])
 
 # The creature: shorter legs, longer arms, a forward hunch, its own hide, and a
@@ -832,6 +834,7 @@ clips = [
                [VIEW_BOW_L[1], (VIEW_BOW_L[1][0], VIEW_BOW_L[1][1], VIEW_BOW_L[1][2] + .02), VIEW_BOW_L[1], VIEW_BOW_L[1]])),
 ]
 clips += rider_clips(clip, track)
+clips += catapult_clips(clip, track)
 
 # ---------------------------------------------------------------- items and kinds
 items = [
@@ -895,8 +898,8 @@ npc_kinds = [
 ]
 # The rival towns' people (server/world.json towns): workers with a hand axe,
 # fighters in faction helmets with a sword, archers bareheaded with a bow,
-# riders with a mace and no boots of their own to lose, menders bareheaded with a
-# staff, weavers with a wand and siege crews in a helmet with a sling, all in their town's coat.
+# riders with a mace, menders bareheaded with a
+# staff, weavers with a wand and the catapults' pilots in a helmet with a hand axe, all in their town's coat.
 for camp in CAMP_PALETTES:
     npc_kinds += [
         {'kind': f'npc:{camp}-worker', 'rig': workers[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
@@ -912,7 +915,7 @@ for camp in CAMP_PALETTES:
         {'kind': f'npc:{camp}-caster', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather'],
          'mainHand': 'wand', 'grip': 2, 'drawn': True},
         {'kind': f'npc:{camp}-crew', 'rig': crews[camp]['id'], 'worn': [f'{camp}_helmet', f'{camp}_coat', 'boots_leather'],
-         'mainHand': 'sling', 'grip': 2, 'drawn': True},
+         'mainHand': 'handaxe', 'drawn': True},
         # The town's own defenders: militia in cloth with a wooden club, guards
         # in a helmet with a sword and a shield.
         {'kind': f'npc:{camp}-militia', 'rig': defenders[camp,'militia']['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
@@ -953,7 +956,22 @@ for camp in CAMP_PALETTES:
     kinds.append({'kind': f'npc:{camp}-rogue', 'rig': rogues[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
                   'mainHand': 'knife', 'offHand': 'knife', 'drawn': True})
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *folk.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values(), *rogues.values()],
+# What they ride, with nobody up (ridables.py). A town's rider on its own beast is
+# the pair's rig from above; on foot, off it, a person of the town's.
+steeds = {}
+for camp in CAMP_PALETTES:
+    art, parts = rider_art(camp, Model, ridden=False)
+    models.extend(map(finish, art))
+    steeds[camp] = steed_rig(camp, humanoid, v, parts, character_rig, riders_models[camp])
+    kinds.append({'kind': f'ridable:{camp}-steed', 'rig': steeds[camp]['id']})
+    pair = next(k for k in kinds if k['kind'] == f'npc:{camp}-rider')
+    kinds.append({**pair, 'kind': f'npc:{camp}-rider+{camp}-steed'})
+    pair['rig'] = workers[camp]['id']
+models.extend(map(finish, catapult_art(Model)))
+catapult = catapult_rig(v, bone, part)
+kinds.append({'kind': 'ridable:catapult', 'rig': catapult['id']})
+
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *folk.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values(), *rogues.values(), *steeds.values(), catapult],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 

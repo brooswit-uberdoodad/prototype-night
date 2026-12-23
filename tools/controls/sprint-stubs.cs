@@ -39,6 +39,7 @@ namespace UnityEngine
         public void SetParent(Transform t, bool b) { }
         public Vector3 TransformPoint(Vector3 v) => v;
         public Vector3 InverseTransformDirection(Vector3 v) => v;
+        public Vector3 InverseTransformPoint(Vector3 v) => v;
     }
     // The view never turns here, and there is no wall for it to lean away from.
     public struct Quaternion
@@ -81,7 +82,7 @@ namespace UnityEngine
         }
     }
     public static class Time { public static float time, unscaledTime, deltaTime; }
-    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, L, N, R, Alpha1, Alpha2 }
+    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, L, N, R, T, Alpha1, Alpha2 }
     public static class Input
     {
         public static float vertical;
@@ -149,7 +150,16 @@ namespace StaticVoid
         public bool HasSlopes => false;
         public WalkGrade Slope(int x, int z) => default(WalkGrade);
     }
-    public static class PlaytestEvents { public static void Raise(string name, params (string key, object value)[] fields) { } }
+    // What the game told the goals, for ride-check.cs.
+    public static class PlaytestEvents
+    {
+        public static readonly System.Collections.Generic.List<string> Told = new System.Collections.Generic.List<string>();
+        public static void Raise(string name, params (string key, object value)[] fields)
+        {
+            foreach (var f in fields) name += " " + f.key + "=" + f.value;
+            Told.Add(name);
+        }
+    }
     public class ItemNames { public string Name(string id) => id; }
     public class StaticVoidInventory { public ItemNames catalog = new ItemNames(); public UnityEngine.KeyCode KeyFor(string action) => UnityEngine.KeyCode.None; }
 }

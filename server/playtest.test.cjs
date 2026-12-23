@@ -12,6 +12,9 @@
 //   first, asking to host or to join. Both are in one room on the coast world,
 //   each a player of their own, neither resets the other, one item goes to one
 //   of them, and once they are gone every row of the database is what it was.
+//   Only there does a catapult nobody paid for stand by each town's front gate:
+//   a tester gets on one, drives it, sends one stone once its arm has wound
+//   down, and gets off.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -95,11 +98,26 @@ for (const [first, second] of [['P', 'Q'], ['Q', 'P']]) for (const x of ['host',
 }
 const seed = survey.seedFor('playtest', 0), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
 assert(pack.terrain.profile.seeds.includes(seed), 'it opens on a coast world, where O and P time the distant land')
-const P = open('P', 'playtest', 'join'), Q = open('Q', 'playtest', 'join'), one = lay(P, 'battleaxe')
+let P = open('P', 'playtest', 'join'); const Q = open('Q', 'playtest', 'join'), one = lay(P, 'battleaxe')
 db.player.identity.update({...me(Q), x:me(P).x, z:me(P).z}); if (db.motion.identity.find(Q.sender)) db.motion.identity.update({...db.motion.identity.find(P.sender), identity:Q.sender})
 for (const p of [P, Q]) api.pickUp(p, {itemId:one}); assert.deepEqual([gear(P), gear(Q)], [['battleaxe'], []], 'one item goes to one of them')
 const next = lay(P, 'handaxe'); api.pickUp(Q, {itemId:next}); assert.deepEqual(gear(Q), ['handaxe'], 'from the same spot, the next goes to the other')
-run(120, 'playtest'); assert([...db.folk.iter()].some(f => f.roomId === 'playtest'), 'its own towns are at work'); kept(before)
+run(120, 'playtest')
+{
+  const all = () => [...db.ridable.iter()].filter(r => r.placed >= 0), free = () => db.ridable.key.find('playtest/placed/0/ember'), body = () => db.motion.identity.find(P.sender), seq = () => me(P).actionSeq + 1
+  assert(all().length === pack.towns.towns.length && all().every(r => r.roomId === 'playtest' && r.kind === 'catapult' && r.health && !r.keeper && !r.home), 'one by each gate, whole and free, and none anywhere else')
+  // Come back a step from it, as anybody who left there does.
+  leave(P); db.lastTile.identity.update({...db.lastTile.identity.find(P.sender), x:Math.round(free().x) + 1, z:Math.round(free().z), feet:0, feetSeed:BigInt(db.room.roomId.find('playtest').seedIndex)})
+  P = open('P', 'playtest', 'resume')
+  const items = db.item.count(); run(.2, 'playtest'); api.mountIntent(P, {sequence:seq(), ridable:free().key}); assert(free().rider, 'a tester gets on')
+  const from = {...body()}, moved = () => Math.hypot(body().x - from.x, body().z - from.z)
+  for (const [mx, mz] of [[1000, 0], [0, 1000], [-1000, 0], [0, -1000]]) for (let i = 0; i < 20 && moved() < 2; i++) { api.stepIntent(P, {sequence:body().sequence + 1, mx, mz, act:0}); run(.05, 'playtest') }
+  assert(moved() >= 1, 'it goes where they steer: ' + moved())
+  const stones = () => [...db.projectile.iter()].filter(p => p.kind === 'stone').length
+  api.shootIntent(P, {sequence:seq(), ax:0, ay:700_000, az:714_143}); run(.6, 'playtest'); assert.equal(stones(), 0, 'its arm winds down first'); run(.9, 'playtest'); assert.equal(stones(), 1, 'then one stone flies')
+  api.dismountIntent(P, {sequence:seq()}); assert(!free().rider && free().health, 'it stays when they get off'); assert.equal(db.item.count(), items, 'and nothing changed hands')
+}
+assert([...db.folk.iter()].some(f => f.roomId === 'playtest'), 'its own towns are at work'); kept(before)
 for (const intent of ['host', 'join', 'resume']) assert.throws(() => open('B', 'playtest', intent), /Unavailable/)
 leave(P); for (const roomId of ['alpha', 'beta']) assert.throws(() => open('P', roomId, 'join'), /Unavailable/)
 leave(Q); later(10n * MINUTE + 1n); beat(); api.playtestTurn(timer(clock), {clock:db.playtestClock.roomId.find('playtest')})
