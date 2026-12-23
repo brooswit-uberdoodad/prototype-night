@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 19,
-  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, leaps off them, movement sounds, falls and the attack input",
+  "version": 20,
+  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -186,15 +186,15 @@
     },
     {
       "id": "ledge-pull-peek",
-      "title": "Hold Space to pull up, let go to drop back to hanging",
+      "title": "Hold Space to get up from a ledge, let go to drop back to hanging",
       "kind": "observation",
-      "prompt": "While hanging, hold Space: you pull yourself up and can see over the edge. Let go before you reach the top: you lower back down and keep hanging. Hold Space all the way and you climb over and stand on top. Pressing Space while hanging never jumps you off."
+      "prompt": "Hang from the top of a wall, look at it and hold Space with W: you jump up off the block below the edge, pull yourself over and stand on top. Let go of Space before you reach the top: you come down and catch the edge again. Tap Space without W: you only jump up beside the wall and catch the edge on the way down. From an edge with nothing solid right under it, such as a floor that sticks out, holding Space pulls you up slowly instead, and letting go lowers you back down."
     },
     {
       "id": "ledge-drop",
       "title": "C lets go of a ledge, and a drawn weapon can't catch one",
       "kind": "observation",
-      "prompt": "While hanging, hold C: you let go and fall, and you don't catch the same ledge again until you land. Draw a kit (1 or 2) and jump at the wall: your hands don't catch it. Press F to holster and try again: now they do. Pressing 1 or 2 while hanging draws nothing."
+      "prompt": "While hanging, press C: you let go and fall, and you don't catch that same ledge again until you have caught another or landed. Draw a kit (1 or 2) and jump at the wall: your hands don't catch it. Press F to holster and try again: now they do. Pressing 1 or 2 while hanging draws nothing."
     },
     {
       "id": "duck-drop",
@@ -204,9 +204,33 @@
     },
     {
       "id": "ledge-leap",
-      "title": "Turn your back to a ledge and press Space to leap off it",
+      "title": "Press Space on a ledge to leap the way you look",
       "kind": "observation",
-      "prompt": "Hang from the top of a wall three cubes high. Turn around, so you look away from the wall, and press Space: you leap straight out from it. Hang again, face the wall and press Space: you pull up as before. From an edge with nothing solid right under the block you hold, such as a floor that sticks out, Space pulls you up whichever way you look. C still lets go. Does it do what you expect when you look along the wall?"
+      "prompt": "Hang from the top of a wall at least three cubes high and press Space each time you look another way. Away from the wall: you leap straight out. Along the wall, to the left or right: you leap that way beside it. At the wall, or up: you jump up. Each needs a solid block right under the one you hold. Is it always the leap you meant, and are the directions easy to tell apart?"
+    },
+    {
+      "id": "ledge-forward",
+      "title": "Leap forward from under an open floor edge",
+      "kind": "observation",
+      "prompt": "Hang from the edge of a floor or a wide roof with nothing above it and nothing solid under it, so you look in under the floor. Press Space with W while you look forward: you leap forward, in under the floor. Hold Space without W, or from before you catch it: you pull up as usual."
+    },
+    {
+      "id": "ledge-chain",
+      "title": "Drop from one ledge and catch the next one down",
+      "kind": "observation",
+      "prompt": "Find a wall with one ledge below another, such as a building with a floor that sticks out. Hang from the upper one and press C: you fall and your hands catch the next ledge down by themselves. Try it while sliding down a wall with Shift, too. Keep pressing C to go down a ledge at a time. Press C once you are in the air and keep it held: you pass them all. Do you ever catch the same ledge again, or one you didn't expect?"
+    },
+    {
+      "id": "ledge-shimmy",
+      "title": "Go along a ledge and round its corners",
+      "kind": "observation",
+      "prompt": "Hang from a ledge and hold A or D: you go along it hand over hand, and round the corners, outside ones and inside ones, with the view turning along. You stop where the ledge ends or something is in the way. Do your hands stay on the edge, does the turn at a corner feel smooth, and is the speed too slow, too fast or right?"
+    },
+    {
+      "id": "ledge-reset",
+      "title": "A ledge gives back what landing does",
+      "kind": "observation",
+      "prompt": "Jump beside a tall wall and use up your 3 seconds of Shift or Space, then catch a ledge: you have all of both again, and your leaps. Fall a long way and catch a ledge just above the ground, then drop: only the last bit counts as your fall. While hanging you still can't crouch. Can you get up anywhere with it that you shouldn't?"
     },
     {
       "id": "ladder-top",

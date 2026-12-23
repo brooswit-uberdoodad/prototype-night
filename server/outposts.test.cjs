@@ -3,10 +3,13 @@
 // node server/outposts.test.cjs ENGINE_CHECKOUT
 //   1. Every town on every seed has a place for one, by the engine's choice: as far out as the data lets it be
 //      and no nearer to any hall or other outpost, and for a shorter walk to gold or wood, or a foothold.
+//      Round most of them there is room for something more of the town's, on a road that leads on from their own.
 //      Every one of them stands by itself under this game's block strengths, with its feet on uneven ground.
 //   2. The towns that begin with all that comes before one build it, block by block and paid for, with no road
 //      there; a road follows. Workers, militia and a guard of theirs have their jobs at it, and gold or wood is
-//      put down inside. A player walks in from its road, with room to stand.
+//      put down inside. Then towns go on from there: a road out of the outpost's and a building at its end,
+//      near it, of the same town. Not every place has room for one, so half of the towns will do. A player
+//      walks into the outpost from its road, with room to stand.
 //   3. A town saved before there were any keeps every work, block, person and all it owns when they come.
 'use strict'
 const assert = require('node:assert/strict')
@@ -30,9 +33,9 @@ function stage(dir, data) {
 
 // ---- 1. A place for one, everywhere, that stands ----
 const from = stage(out + '/plan', pack), {townsOf, spanOf} = from('survey'), {blockOf} = from('towns'), {Support} = from('support')
-const {chooseOutpost, landFor, surveyed, groundAt} = from('country'), {ranged} = from('outposts')
+const {chooseLot, chooseOutpost, hallAt, landFor, lotsBox, outpostsOf, raiseLot, roadAt, roadOn, surveyed, groundAt, withOutposts} = from('country'), {ranged} = from('outposts')
 const middle = t => ({x:t.site.x + t.site.size / 2, z:t.site.z + t.site.size / 2}), why = {trips:0, foothold:0}
-let blocks = 0, saved = []
+let blocks = 0, saved = [], roomy = 0, seen = 0
 for (const seed of pack.seeds) {
   const all = townsOf(seed), posts = all.map(t => ({faction:t.name, ...middle(t), door:{x:t.site.x + t.plan.muster.x, z:t.site.z + t.plan.muster.z}, hall:true, stands:true}))
   for (const t of all) {
@@ -45,7 +48,14 @@ for (const seed of pack.seeds) {
     assert(off(row, middle(t)) <= rule.far, what + ' is in reach')
     for (const p of posts) assert(off(row, p) >= rule.apart, `${what} keeps its distance from ${p.faction}`)
     posts.push({faction:t.name, x:row.x, z:row.z, door:{x:row.doorX, z:row.doorZ}, stands:true})
-    why[site.why]++; saved.push(...Object.values(site.saves)); blocks += raised.cubes.length
+    why[site.why]++; seen++; saved.push(...Object.values(site.saves)); blocks += raised.cubes.length
+    // Room for something of the town's round it, on a road that goes on from its own, wherever the ground lets it.
+    const road = roadOn('alpha', seed, t, row), laid = {[hallAt(0)]:raised.cubes, [roadAt(0)]:road?.cubes}, wide = withOutposts(t, [row], i => laid[i]), [o] = outpostsOf(wide)
+    if (road) {
+      for (let at = 0; at >= 0;) at = surveyed('alpha', seed, lotsBox(o), at, 1000)
+      const lot = rule.grows.order.map(name => chooseLot('alpha', seed, wide, all.map(q => q === t ? wide : q), o, name)).find(l => l)
+      if (lot) { assert(raiseLot('alpha', seed, wide, lot), lot.name + ' goes up there'); roomy++ }
+    }
     // Held up by what is under and beside it, from the ground there.
     const low = new Map(), columns = new Map(), key = (x, z) => x + ',' + z
     for (const c of raised.cubes) low.set(key(c.x, c.z), Math.min(low.get(key(c.x, c.z)) ?? c.y, c.y))
@@ -56,12 +66,13 @@ for (const seed of pack.seeds) {
     assert.equal(bad.length, 0, `${what}: ${bad.length} blocks would not stand, the first ${bad[0]?.id} at height ${bad[0]?.lo - row.base}`)
   }
 }
-notes.push(`every town on ${pack.seeds.length} seeds has a place, ${why.trips} for trips up to ${Math.round(Math.max(...saved))} cells shorter and ${why.foothold} for a foothold, ${blocks} blocks that all stand`)
+assert(roomy >= seen * 3 / 4, `room to grow round ${roomy} of ${seen}`)
+notes.push(`every town on ${pack.seeds.length} seeds has a place, ${why.trips} for trips up to ${Math.round(Math.max(...saved))} cells shorter and ${why.foothold} for a foothold, ${blocks} blocks that all stand, and room to grow round ${roomy} of ${seen}`)
 
 // ---- 2 and 3. A room saved by the game without them, which this one goes on with ----
 const NAMES = def.towns.map(t => t.name), room = 'alpha', id = {name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }}
-const {hallAt, roadAt, unpackWay} = from('country'), {unpackBlocks} = from('masonry')
-const data = copy(pack), first = townsOf(pack.seeds[0]).map(t => Math.max(...['yard', 'guardhouse'].map(p => t.plan.works.findIndex(w => w.name === p))) + 1)
+const {unpackWay} = from('country'), {unpackBlocks} = from('masonry')
+const data = copy(pack), homes4 = townsOf(pack.seeds[0]), first = homes4.map(t => Math.max(...['yard', 'guardhouse'].map(p => t.plan.works.findIndex(w => w.name === p))) + 1)
 data.towns.start = {...def.start, gold:4000, wood:4000, metal:1000, food:1000, built:Math.max(rule.after, ...first)}; data.towns.raid = {...def.raid, first:36_000}
 const past = copy(data); delete past.towns.outposts
 const open = (dir, data, tables) => { const from = stage(out + '/' + dir, data); return {...from('nav'), ...require(path.join(world, 'test-module.cjs'))(out + '/' + dir, tables)} }
@@ -102,6 +113,7 @@ const watch = () => {
     had.set(f.key, now)
   }
 }
+const lots = n => [...db.lot.iter()].filter(l => l.town === room + '/' + n), grown = (n, l) => work(n, hallAt(l.n))?.finished && !work(n, hallAt(l.n)).missing && work(n, roadAt(l.n))?.finished
 // Every bed is taken and every job filled by then. A few soldiers fall, as they do in a raid, and others come out for them.
 const fell = () => { for (const n of NAMES) for (const f of [...db.folk.iter()].filter(f => f.town === room + '/' + n && role(f) === 'soldier').slice(0, 6)) if (db.npc.key.find(f.key)) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 const built = until(() => NAMES.every(n => work(n, hallAt(0))?.finished), 3000, 'an outpost each', watch); fell()
@@ -112,11 +124,19 @@ for (const n of NAMES) {
   const o = post(n), [road] = unpackBlocks(db.townPlan.key.find(key(n, roadAt(0))).blocks)
   assert(off2(road, {x:o.doorX, z:o.doorZ}) < 12, 'its road goes out from its door'); assert.deepEqual(unpackWay(o.way).at(-1), {x:o.doorX, z:o.doorZ})
 }
+// ---- And the town goes on from there ----
+const on = until(() => NAMES.filter(n => lots(n).some(l => grown(n, l))).length * 2 >= NAMES.length, 2400, 'a building by the outposts of half', watch), roadOf = (n, i) => unpackBlocks(db.townPlan.key.find(key(n, roadAt(i))).blocks)
+for (const n of NAMES) for (const l of lots(n).filter(l => grown(n, l))) {
+  const o = [...db.outpost.iter()].find(o => o.town === l.town && o.n === l.post), way = unpackWay(l.way), hall = middle(homes4.find(t => t.name === n))
+  assert(rule.grows.order.includes(l.name) && off2(l, o) <= rule.grows.near && off2(l, hall) > def.size * 3, `${n}'s ${l.name} is by its outpost, and not at home`)
+  const before = [{x:o.doorX, z:o.doorZ}, ...roadOf(n, l.post), ...lots(n).filter(q => q.post === l.post && q.n < l.n).flatMap(q => unpackWay(q.way))]
+  assert(before.some(c => off2(c, way[0]) < 1), `the road to ${n}'s ${l.name} goes out from the outpost's`); assert.deepEqual(way.at(-1), {x:l.doorX, z:l.doorZ})
+}
 assert.equal(db.townFall.count(), 0, 'and nothing of it fell')
 for (const p of was.plans) { const now = db.townPlan.key.find(p.key); assert(now && now.blocks === p.blocks && now.full === p.full, p.key + ' is laid as it was') }
 for (const b of was.blocks) assert(db.townBlocks.key.find(b.key), b.key + ' is still there')
 for (const s of was.stumps) assert(db.felling.key.find(s.key)?.left <= s.left, 'no felled tree is back')
-notes.push(`a saved room kept all it had, and ${by} s on all of them have one with ${wants[NAMES[0]].join(', ')}, a road from it, and ${NAMES.map(n => put[n]).join(' and ')} loads put down in it`)
+notes.push(`a saved room kept all it had, and ${by} s on all of them have one with ${wants[NAMES[0]].join(', ')}, a road from it, and ${NAMES.map(n => put[n]).join(' and ')} loads put down in it; ${on} s later ${NAMES.map(n => [n, lots(n).filter(l => grown(n, l)).map(l => l.name).join(' and ')]).filter(q => q[1]).map(q => q.join("'s ")).join(', ')} at the end of roads from them`)
 
 // ---- A player walks in from its road ----
 for (const f of [...db.folk.iter()]) { const npc = db.npc.key.find(f.key); if (npc) db.npc.key.update({...npc, health:0}) } // nobody in the way
