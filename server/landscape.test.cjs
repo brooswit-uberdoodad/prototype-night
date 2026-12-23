@@ -6,7 +6,7 @@
 // locks, with network/world/node_modules (ci/engine.sh). On both worlds:
 //   1. the tower and the towns stand on dry, level ground, a town's levelled
 //      for it, and trees and shrubs only where they grow;
-//   2. a player walks from the start down to the water and up to the snow
+//   2. a player walks from the tower down to the water and up to the snow
 //      with nine chunks loaded, while all of their distant view stays there,
 //      going round ground too steep to stand on (terrain.steep), which they
 //      try to walk up on the way and can't;
@@ -78,8 +78,12 @@ rooms.forEach((room, r) => {
   for (const {name, site} of survey.townsOf(seed)) assert(site.base > DRY, `seed ${seed}: ${name} stands on dry ground`)
 
   // ---- 2. From the water to the snow ----
-  const ann = client(id('a' + r)), bob = client(id('b' + r))
-  call(ann, 'joinRoom', {roomId:room, intent:'host'})
+  // Players come in at a town; the walk begins by the tower.
+  const early = client(id('a' + r)), bob = client(id('b' + r))
+  call(early, 'joinRoom', {roomId:room, intent:'host'}); call(early, 'leave')
+  db.lastTile.identity.update({...db.lastTile.identity.find(early.sender), x:0, z:0, feet:0, feetSeed:BigInt(seed)})
+  const ann = client(early.sender)
+  call(ann, 'joinRoom', {roomId:room, intent:'resume'})
   const tick = () => { const clock = db.farClock.roomId.find(room); if (clock) api.farTurn(timer(now), {clock}); return !!clock }
   const view = who => api.viewDistance(who)[0]
   for (let i = 0; tick(); i++) assert(i < 60, 'the first view is made')
@@ -87,7 +91,7 @@ rooms.forEach((room, r) => {
   const at = () => db.motion.identity.find(ann.sender)
   let solid = new Map(), window = '', chunks = 0, sequence = 0, inputs = 0
   const open = (x, z) => {
-    // Whoever stands there is in the way too: the creature by the start, the people round a fire.
+    // Whoever stands there is in the way too: the creature by the tower, the people round a fire.
     for (const b of [db.entity.roomId.find(room), ...[...db.npc.iter()].filter(n => n.roomId === room)])
       if (b?.health && Math.max(Math.abs(b.x - x), Math.abs(b.z - z)) < 2) return false
     const p = db.chunk.key.find(room + ':' + Math.floor(x / size) + ':' + Math.floor(z / size))
@@ -191,7 +195,7 @@ rooms.forEach((room, r) => {
   const theirs = new Map(api.distantLand(bob).map(t => [t.key, t.payload]))
   const shared = api.distantLand(ann).filter(t => theirs.has(t.key))
   assert(shared.length > 0 && shared.every(t => theirs.get(t.key) === t.payload), `seed ${seed}: both players hold the same distant land`)
-  notes.push(`${seed}: ${low.height.toFixed(2)} to ${high.height.toFixed(1)} in ${inputs} steps, ${trees} plants near the start, ${tried} banks nobody gets up`)
+  notes.push(`${seed}: ${low.height.toFixed(2)} to ${high.height.toFixed(1)} in ${inputs} steps, ${trees} plants near the tower, ${tried} banks nobody gets up`)
   call(bob, 'leave'); call(ann, 'leave')
 })
 

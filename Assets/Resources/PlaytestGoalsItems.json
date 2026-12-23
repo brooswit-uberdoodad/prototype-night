@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "items-and-kits",
-  "version": 1,
+  "version": 2,
   "title": "Prototype Night: items and weapon kits",
   "goals": [
     {
@@ -9,7 +9,7 @@
       "title": "Pick up a weapon",
       "kind": "event",
       "event": "items.pickedUp",
-      "prompt": "Weapons lie on the ground just north of where you start. Walk up to one and press E.",
+      "prompt": "Weapons lie on the ground just north of where the first player in the room came in. Walk up to one and press E. Soldiers of the town nearby take a better one if they see it, so be quick.",
       "evidence": [
         "item"
       ]

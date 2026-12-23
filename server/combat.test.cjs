@@ -136,7 +136,15 @@ function arm(def, slot = 'kit0.mainHand') {
   goTo(back.x, back.z)
 }
 
+// Players come in at a town, and the room's weapons lie there. This one goes to
+// the creature by the tower, and all that lies there with them, laid out alike.
 api.joinRoom(a, {roomId:'alpha', intent:'host'})
+const {x:townX, z:townZ} = me()
+api.leave(a)
+db.lastTile.identity.update({...db.lastTile.identity.find(A), x:0, z:0, feet:0, feetSeed:0n})
+for (const it of [...db.item.iter()].filter(i => !i.owner)) db.item.id.update({...it, x:it.x - townX, z:it.z - townZ})
+api.joinRoom(a, {roomId:'alpha', intent:'resume'})
+assert.deepEqual([me().x, me().z], [0, 0], 'by the tower')
 fresh = me().health
 
 // Empty hands swing nothing.

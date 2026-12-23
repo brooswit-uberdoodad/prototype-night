@@ -72,13 +72,24 @@ const swing = (p, face) => {
 }
 const heal = p => db.player.identity.update({...me(p), health:rules.initialPlayerHealth})
 
-api.joinRoom(a, {roomId:'alpha', intent:'host'})
+// Players come in at a town, and the room's weapons lie there. These go to the
+// creature by the tower, and all that lies there with the first, laid out alike.
+const join = (p, intent) => {
+  api.joinRoom(p, {roomId:'alpha', intent})
+  const from = {x:me(p).x, z:me(p).z}
+  api.leave(p)
+  db.lastTile.identity.update({...db.lastTile.identity.find(p.sender), x:0, z:0, feet:0, feetSeed:0n})
+  if (intent === 'host') for (const it of [...db.item.iter()].filter(i => !i.owner)) db.item.id.update({...it, x:it.x - from.x, z:it.z - from.z})
+  api.joinRoom(p, {roomId:'alpha', intent:'resume'})
+  assert(Math.hypot(me(p).x, me(p).z) < 6, 'by the tower')
+}
+join(a, 'host')
 // A with a sword, B with a sword and a shield, C with a bow. Each joins once the
 // one before has theirs, or somebody could be standing where it lies.
 arm(a, 'sword'); api.setDrawn(a, {drawn:true})
-api.joinRoom(b, {roomId:'alpha', intent:'join'})
+join(b, 'join')
 arm(b, 'sword'); arm(b, 'shield', 'kit0.offHand'); api.setDrawn(b, {drawn:true})
-api.joinRoom(c, {roomId:'alpha', intent:'join'})
+join(c, 'join')
 arm(c, 'bow'); api.setDrawn(c, {drawn:true})
 
 // Arrows are never blocked: C shoots the creature from the start while B

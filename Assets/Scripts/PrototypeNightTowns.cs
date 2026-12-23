@@ -125,7 +125,8 @@ namespace PrototypeNight
             return best;
         }
 
-        /// The notice's two lines under the town's name.
+        /// The notice's lines under the town's name: what it does, what it has, and,
+        /// where the server keeps scores, what it makes of this player.
         public static string Notice(StaticVoidTown t)
         {
             string work = t.building.Length > 0 ? $"Raising: {t.building}" :
@@ -134,8 +135,12 @@ namespace PrototypeNight
             if (t.building.Length == 0 && t.missing + t.hurt > 0) work = $"Repairs to make: {t.missing + t.hurt}";
             else if (t.hurt > 0) work += $"  •  {t.hurt} damaged";
             return work + $"\nGold {t.gold}  •  Wood {t.wood}  •  {Many(t.workers, "worker")}, {Many(t.soldiers, "soldier")}" +
-                (t.away > 0 ? $" ({t.away} out raiding)" : "");
+                (t.away > 0 ? $" ({t.away} out raiding)" : "") + (t.Scored ? "\n" + Standing(t) : "");
         }
+
+        /// The score in words. Below 0 the town is after them, and it climbs back by itself.
+        public static string Standing(StaticVoidTown t) => $"You here: {PrototypeNightCompass.Score(t)}  \u2022  " +
+            (t.Hostile ? "they are after you" : t.score > 0 ? "they think well of you" : "they leave you alone");
 
         static string Many(int n, string what) => n + " " + what + (n == 1 ? "" : "s");
 
