@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "com.brooswit.staticvoid": "https://github.com/brooswit-uberdoodad/static-void.git?path=/Packages/com.brooswit.staticvoid#2cae73c7cf6fb870defbdb97d2c8c8d150ef61fb",
+    "com.brooswit.staticvoid": "https://github.com/brooswit-uberdoodad/static-void.git?path=/Packages/com.brooswit.staticvoid#95dd6920da22f258d8fc95d952344abbb55e2d60",
     "com.unity.modules.ai": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
