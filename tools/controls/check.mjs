@@ -244,7 +244,7 @@ assert.equal(movement.milestone, 'jump-and-crouch')
 const towerIds = new Set(tower.goals.map(g => g.id))
 for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'shoot-from-view', 'mantle', 'kit-shortcuts', 'mantle-hands',
   'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others', 'sprint', 'sprint-build-up', 'sprint-turn', 'sprint-no-attack', 'sprint-others', 'wallrun', 'wallrun-hands', 'wallrun-lean', 'walljump',
-  'hear-steps', 'hear-landings', 'hear-ledges', 'hear-others']) {
+  'hear-steps', 'hear-landings', 'hear-walls', 'hear-ledges', 'hear-others']) {
   assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
   assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
 }

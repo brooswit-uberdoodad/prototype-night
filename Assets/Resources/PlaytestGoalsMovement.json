@@ -179,6 +179,12 @@
       "prompt": "Walk down a stair or a one-cube step: that is only a footstep. Then jump on the spot, off a two-cube wall and off something much higher. Each is one landing, louder the faster you came down, and heavy after a long fall. Is any landing silent, doubled or out of proportion?"
     },
     {
+      "id": "hear-walls",
+      "title": "Steps along a wall you run on, a scrape down one you slide on",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, jump beside a long tall wall, hold Shift and run along it: footsteps follow the wall as they do the ground. Then jump up beside it, hold Shift and let the direction keys go: as you come down there are no steps but a low scrape, which goes on as long as you slide and stops at once when you land, leap, let go of Shift or draw a weapon. Speed up and slow down along the wall: does it change over cleanly, without flickering between the two? Is the scrape too loud, or is there a gap as it repeats?"
+    },
+    {
       "id": "hear-ledges",
       "title": "Hands on a ledge, and a short breath once you are up",
       "kind": "observation",
