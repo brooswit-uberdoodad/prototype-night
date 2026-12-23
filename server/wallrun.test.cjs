@@ -90,7 +90,8 @@ const stand = () => {
   const x = wall, z = r.maxZ + 1
   api.stepIntent(p, {sequence:++sequence, mx:0, mz:0, act:0})
   db.motion.identity.update({...at(), x, z, y:0, vy:0, crouch:false, grip:0})
-  db.player.identity.update({...db.player.identity.find(p.sender), x, z})
+  // Whole again: a long fall down the wall hurts (server/fall.test.cjs).
+  db.player.identity.update({...db.player.identity.find(p.sender), x, z, health:3})
   for (const {key, cx, cz} of survey.windowFor({roomId:'alpha', x, z}))
     if (!db.chunk.key.find(key)) db.chunk.insert({key, roomId:'alpha', payload:survey.materialize('alpha', seed, cx, cz)})
   for (let i = 0; i < 10; i++) tick(0)
