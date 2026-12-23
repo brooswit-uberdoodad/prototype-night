@@ -40,7 +40,7 @@ node "$game/server/fall.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 node "$game/server/climb.test.cjs" "$work/engine"
 # The rival towns: where they stand on every seed, both growing and raiding with nobody near, on foot in their
-# halls, gates and wall walks, a player's grudge and what the fallen leave, and rooms from before them.
+# halls, gates and wall walks, the scores they keep of a player and what the fallen leave, and rooms from before them.
 node "$game/server/towns.test.cjs" "$work/engine"
 # The siege works on foot, and its crews breaking into the rival, whose workers mend it.
 node "$game/server/siege.test.cjs" "$work/engine"

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "climbable-tower",
-  "version": 4,
+  "version": 5,
   "title": "Prototype Night: seeded climbable tower",
   "goals": [
     {
@@ -19,7 +19,7 @@
           "value": "tower"
         }
       ],
-      "prompt": "The tower stands 20 to 24 cells from the start; the compass points to it. Walk up to it and find its door.",
+      "prompt": "The tower is a long walk from the towns. The gray Tower mark on the compass shows the way to the open ground it stands by; near it a yellow mark points to the tower itself. Walk up to it and find its door.",
       "evidence": [
         "region",
         "distance",
