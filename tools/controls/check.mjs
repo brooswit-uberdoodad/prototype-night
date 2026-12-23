@@ -233,7 +233,7 @@ for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'sho
 assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
-assert(movement.version >= 13, 'the combined movement list (crouch on C, mantle, climbing, ledge hang, sprint, wallrun with free hands and a leaning view, walljump) has a new version')
+assert(movement.version >= 14, 'the combined movement list (crouch on C, mantle, climbing, ledge hang, sprint, wallrun with free hands and a leaning view, walljump) has a new version')
 for (const id of ['wallrun', 'walljump']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
 for (const id of ['wallrun', 'wallrun-hands', 'walljump']) {
   const {title, prompt} = movement.goals.find(g => g.id === id)

@@ -106,17 +106,29 @@ function pace(degrees = 0, act = SPRINT) {
 }
 const about = (a, b) => Math.abs(a - b) < .02
 const ticks = Math.round(SECONDS / TICK_SECONDS)
-const full = () => { let last; for (let i = 0; i <= ticks; i++) last = pace(); return last }
+// Long enough to be back at full speed from the slowest a turn leaves.
+const full = () => { for (let i = 0; i < 2 * ticks; i++) pace(); assert(about(pace(), TOP), 'back at full speed') }
 assert(about(pace(), START), 'it starts at 1.5')
 for (let i = 1; i <= ticks; i++) { const now = pace(), want = START + (TOP - START) * i / ticks; assert(about(now, want), `tick ${i}: ${now}, not ${want}`) }
 assert(about(pace(), TOP), 'and stays at 3 times the walk')
 const gain = (TOP - START) / ticks, cost = degrees => degrees / (turnRate * TICK_SECONDS)
-// Input comes in thousandths, so a degree is asked for as a hair less.
-const degree = Math.atan2(17, 1000) * 180 / Math.PI, slowed = pace(1)
-assert(about(slowed, TOP + gain - cost(degree)), `a degree in a tick costs ${cost(1).toFixed(2)}: ${slowed}`)
-assert(about(pace(), slowed + gain), 'and it builds up again')
+// What John asked for after trying it: half a walk for 45 degrees, one for 90
+// and two for turning right round, less the tick's own build-up.
+for (const [degrees, off] of [[45, .5], [90, 1], [180, 2]]) {
+  assert(near(cost(degrees), off), `${degrees} degrees cost ${cost(degrees)}, not ${off}`)
+  const slowed = pace(degrees)
+  assert(about(slowed, TOP + gain - off), `${degrees} degrees in a tick leave ${slowed}`)
+  assert(about(pace(), slowed + gain), 'and it builds up again')
+  full()
+}
+// The same corner over half a second costs as much, less what it builds up.
+for (let i = 0; i < 9; i++) pace(9)
+assert(about(pace(9), TOP + 10 * gain - 1), 'a corner costs the same a little at a time')
 full()
-assert(about(pace(90), .5), 'a sharp turn takes it to half a walk and no lower')
+// Steering gently costs a full sprint nothing: 30 degrees a second, for a second.
+for (let i = 0; i < 20; i++) { const now = pace(1.5); assert(about(now, TOP), `steering gently: ${now}`) }
+pace(180)
+assert(about(pace(180), .5), 'turning right round twice takes it to half a walk and no lower')
 assert(about(pace(180), .5), 'and so does the next')
 full()
 assert(about(pace(0, 0), 1), 'letting go walks')
@@ -169,4 +181,4 @@ for (const weapon of ['sword', 'bow', 'kick']) {
   }
 }
 
-console.log(`PASS sprint: ${START * walk.SPEED} cells a second building up to ${TOP * walk.SPEED} in ${SECONDS} s against ${walk.SPEED} walking, a degree a tick costing ${cost(1).toFixed(2)} of a walk and never under half of one; sword, bow, kick and shield refused during it and for ${Number(recoveryMicros) / 1e6} s after, none starting later, each working once it is over; a wind-up is dropped and the shield lowered as it starts`)
+console.log(`PASS sprint: ${START * walk.SPEED} cells a second building up to ${TOP * walk.SPEED} in ${SECONDS} s against ${walk.SPEED} walking, a turn costing ${cost(45)} of a walk for 45 degrees, ${cost(90)} for 90 and ${cost(180)} for 180, never under half of one, and gentle steering nothing; sword, bow, kick and shield refused during it and for ${Number(recoveryMicros) / 1e6} s after, none starting later, each working once it is over; a wind-up is dropped and the shield lowered as it starts`)
