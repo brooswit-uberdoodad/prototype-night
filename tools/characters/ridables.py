@@ -124,6 +124,67 @@ def catapult_art(Model):
 
     drum = model('drum', 6, 4, 4, [3, 2, 2]).fill('u', 1, 4).fill('k', 2, 2).fill('k', 4, 4)
     drum.fill('I', 0, 0, 1, 2, 0, 3).fill('I', 0, 0, 0, 3, 1, 2).fill('I', 5, 5, 1, 2, 0, 3).fill('I', 5, 5, 0, 3, 1, 2)
+    # Original voxel-art finish: aged oak, cool forged-metal edging, and an
+    # ochre enamel sun crest. These are surface colors only; model silhouettes,
+    # every occupied voxel, attachment, and animation remain unchanged.
+    accents = {'w': '#a4774a', 'W': '#59412e', 'p': '#90613d', 'i': '#a9b4ba',
+               'I': '#444b54', 'g': '#d9ac57', 'm': '#b8c2c6', 'M': '#62707b',
+               'q': '#47372b', 'f': '#764437', 'F': '#a95a3f', 's': '#b0a494',
+               'S': '#6b625b', 'T': '#8c6c55', 'P': '#c39664'}
+    for mesh in made:
+        mesh.dye.update(accents)
+        for y, layer in enumerate(mesh.grid):
+            for z, row in enumerate(layer):
+                for x, ch in enumerate(row):
+                    if ch not in ('w', 'W', 'p', 'c', 'C', 'I', 'i'):
+                        continue
+                    # Irregular but deterministic grain and weathering, not a
+                    # noisy checkerboard. Recolor existing solid pixels only.
+                    key = (x * 11 + y * 7 + z * 3) % 23
+                    if ch in ('w', 'p') and key in (0, 1):
+                        row[x] = 'P'
+                    elif ch in ('w', 'p') and key == 8:
+                        row[x] = 'T'
+                    elif ch == 'I' and key in (0, 3):
+                        row[x] = 'M'
+                    elif ch in ('c', 'C') and key in (0, 4, 9):
+                        row[x] = 's' if ch == 'c' else 'S'
+    # Painted heraldic shield: a blocky sun with a dark enamel ground. It
+    # reads at gameplay distance and remains on the existing outer surface.
+    icon = (
+        '..fff..', '.ffgff.', 'ffgggff', 'fgggggf', 'ffgggff', '.ffgff.', '..fff..',
+    )
+    for row, pixels in enumerate(icon):
+        for col, ch in enumerate(pixels):
+            x, y, z = col + 9, 16 + row, 21
+            if ch != '.' and frame.grid[y][z][x] != '.':
+                frame.grid[y][z][x] = ch
+    # A thin bright edge over the painted central panel and dark board seams.
+    for y in range(11, 24):
+        for x in (8, 15):
+            if frame.grid[y][21][x] in ('w', 'p', 'W', 'P', 'T'):
+                frame.grid[y][21][x] = 'q'
+    for z in (1, 5, 11, 16, 22, 26):
+        for x in (2, 3, 20, 21):
+            if frame.grid[6][z][x] != '.':
+                frame.grid[6][z][x] = 'm'
+    # Decorative wheel-face inlay: bright radial marks break up the dark
+    # painted surface. The original voxel occupancy and pivot do not change.
+    for y in range(wheel.h):
+        for z in range(wheel.d):
+            dy, dz = y - 3.5, z - 3.5
+            radius = (dy * dy + dz * dz) ** .5
+            for x in range(wheel.w):
+                if wheel.grid[y][z][x] == '.':
+                    continue
+                if radius > 3.4:
+                    wheel.grid[y][z][x] = 'm' if (y + z) % 4 == 0 else 'M'
+                elif radius < 1.5:
+                    wheel.grid[y][z][x] = 'g' if (y + z) % 2 == 0 else 'i'
+                elif min(abs(dy), abs(dz), abs(abs(dy) - abs(dz))) < .6:
+                    wheel.grid[y][z][x] = 'P'
+                else:
+                    wheel.grid[y][z][x] = 'q'
     return made
 
 
