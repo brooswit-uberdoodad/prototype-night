@@ -362,7 +362,8 @@ function trades() {
   // A soldier falls every now and then once it does, so there is food for an archer, and for a rider once the stable
   // stands, a healer once the chapel does and a caster once the spire does.
   const lay = () => { for (const n of NAMES) for (const resource of ['stone', 'metal', 'gems']) { const key = `${room}/${n}/stock/${resource}`, row = db.townStock.key.find(key); if (row) db.townStock.key.update({...row, amount:5000, war:1000}); else db.townStock.insert({key, roomId:room, town:`${room}/${n}`, resource, amount:5000, war:1000}) } }
-  for (let m = 0; m < 80 && !(['archer', 'rider', 'healer', 'caster'].every(u => kitted.has('ember-' + u)) && trade.watch.size && trade.wall.size && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
+  // The town's outposts are built by the same people, so the spire stands some minutes later than without them.
+  for (let m = 0; m < 110 && !(['archer', 'rider', 'healer', 'caster'].every(u => kitted.has('ember-' + u)) && trade.watch.size && trade.wall.size && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
     const milled = works('ember').some(w => w.name === 'mill' && w.finished), short = milled && !trade.loads
     const wanted = milled && !kitted.has('ember-archer') || [['stable', 'rider'], ['temple', 'healer'], ['arcane', 'caster']].some(([at, unit]) => works('ember').some(w => w.name === at && w.finished) && !kitted.has('ember-' + unit))
     const old = wanted && folk('ember').find(f => f.unit === 'ember-fighter')
@@ -492,9 +493,10 @@ let veteran, foe
     for (; s < 180 && still < 5; s++) { const was = cast.map(at); clear(); run(1); still = cast.every((f, i) => home(f) && Math.hypot(at(f).x - was[i].x, at(f).z - was[i].z) < .1) ? still + 1 : 0 }
     assert(still === 5, 'both are home: ' + cast.map(f => [at(f).x - site.x, at(f).z - site.z].map(Math.round)).join(' and '))
     notes.push(`the two of ${foe} who trade up were home after ${s} s`) }
-  // One player comes by to watch; the other stays far off.
-  { const at = db.npcBody.key.find(cast[0].key); a = visit(a, Math.round(at.x), Math.round(at.z), at.y); run(1) }
   const g = () => { const s = scene(); return {columns:s.columns, solid:s.solid} }
+  // One player comes by to watch, not in anybody's way: who stands in a nook of a house has one way out. The other stays far off.
+  { const at = db.npcBody.key.find(cast[0].key), {x, z, y} = flood(g(), {x:Math.round(at.x), z:Math.round(at.z), y:at.y}, {inside:(x, z) => Math.hypot(x - at.x, z - at.z) < 13}).filter(n => Math.abs(n.y - at.y) < .1).at(-1)
+    a = visit(a, x, z, y); run(1) }
   // Nothing is made, and nothing goes but the oldest gear of the fallen, which
   // the engine clears when more than 40 pieces lie about.
   const all = new Map([...db.item.iter()].map(i => [i.id, i])), kept = () => {
@@ -537,7 +539,8 @@ let veteran, foe
   assert.equal(text(api.itemsInMyRoom(a)), text(api.itemsInMyRoom(b)), 'both players are told the same')
   // It fights with what it took up.
   { const at = db.npcBody.key.find(ends[0].key); let cut = false
-    db.npc.key.update({...db.npc.key.find(rival.key), x:at.x + 1, z:at.z, health:50}); db.npcBody.key.update({...db.npcBody.key.find(rival.key), x:at.x + 1, z:at.z, y:at.y})
+    const {x, z, y} = flood(g(), {x:Math.round(at.x), z:Math.round(at.z), y:at.y}, {inside:(x, z) => Math.hypot(x - at.x, z - at.z) < 3}).find(n => Math.abs(n.y - at.y) < .1 && Math.hypot(n.x - at.x, n.z - at.z) >= .9) // beside them may be a wall
+    db.npc.key.update({...db.npc.key.find(rival.key), x, z, health:50}); db.npcBody.key.update({...db.npcBody.key.find(rival.key), x, z, y})
     for (let s = 0; s < 15 && !cut; s++) run(1, () => { for (const c of db.crescent.iter()) if (c.weapon === 'battleaxe' && db.shotBy.id.find(c.id)?.who === 'npc:' + ends[0].key) cut = true })
     assert(cut, 'it strikes with the battle axe') }
   db.npc.key.update({...db.npc.key.find(rival.key), health:0})

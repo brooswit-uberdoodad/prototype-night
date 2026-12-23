@@ -60,6 +60,7 @@ function run(seconds, look = () => {}) {
     a.timestamp.microsSinceUnixEpoch = clock
     const camp = db.campClock.roomId.find(room); if (camp && ++ticks % 2 === 0) api.campTurn(timer(clock), {clock:camp})
     const attack = db.attackClock.roomId.find(room); if (attack) api.attackTurn(timer(clock), {clock:attack})
+    const shot = db.shotClock.roomId.find(room); if (shot) api.shotTurn(timer(clock), {clock:shot})
     look()
   }
 }
@@ -78,8 +79,10 @@ notes.push(`three Rogues trained after ${took} s`)
 
 // ---- 3. Over the wall ----
 const {site, plan} = rival, armed = new Set(def.towns.find(t => t.name === rival.name).units.filter(u => !['folk', 'worker'].includes(u.role ?? 'worker')).map(u => u.creature))
-const inside = b => b.x > site.x && b.z > site.z && b.x < site.x + site.size && b.z < site.z + site.size
 const gates = plan.gates.map(g => ({x:site.x + (g.in.x + g.out.x) / 2, z:site.z + (g.in.z + g.out.z) / 2})), togate = b => Math.min(...gates.map(g => Math.hypot(b.x - g.x, b.z - g.z)))
+// Inside is past the line the gates stand in: outside it whoever follows the wall round is still on the town's ground.
+const line = Math.min(...plan.gates.map(g => { const x = (g.in.x + g.out.x) / 2, z = (g.in.z + g.out.z) / 2; return Math.min(x, z, site.size - x, site.size - z) }))
+const inside = b => b.x > site.x + line && b.z > site.z + line && b.x < site.x + site.size - line && b.z < site.z + site.size - line
 const seen = new Map(), ways = [], find = nav.findPath; let t = 0
 // Every look at what a skill is good for that found a leap worth it, beside the way on foot between the same two places.
 nav.findPath = (ground, from, goals, how = {}) => {

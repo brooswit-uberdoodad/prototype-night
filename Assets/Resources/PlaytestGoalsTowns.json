@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 20,
+  "version": 21,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -294,6 +294,12 @@
       "title": "Bring a pair down",
       "kind": "observation",
       "prompt": "At the same pair, knock out the next stone on either side too, four in a row. Does the pair above fall by itself with the last one, and nothing else? Wait for workers: do they put the row back before the pair?"
+    },
+    {
+      "id": "outpost",
+      "title": "Visit a town's outpost",
+      "kind": "observation",
+      "prompt": "Half an hour or more into a new town, its workers raise a small hall about half a minute's walk from its Great hall, near something it needs, where no road leads. One that has grown already begins it soon. Follow workers who walk out of town to find it. Can you go in and fight there? Do workers put their loads down inside instead of walking home, do one of the militia and a guard stay by it, and does a road grow from its door?"
     },
     {
       "id": "raid",
