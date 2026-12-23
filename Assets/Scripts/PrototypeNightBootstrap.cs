@@ -71,6 +71,10 @@ namespace PrototypeNight
             // where, Resources/PrototypeNightCombatSounds.json which clips
             // (Resources/CombatSounds), how loud and how far.
             StaticVoidCombatSounds.Install(Resources.Load<TextAsset>("PrototypeNightCombatSounds"));
+            // And how every character moves: feet, takeoffs, landings, ledges
+            // and climbing, from Resources/PrototypeNightMovementSounds.json
+            // (Resources/MovementSounds).
+            StaticVoidMovementSounds.Install(Resources.Load<TextAsset>("PrototypeNightMovementSounds"));
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()

@@ -214,11 +214,12 @@ export const skills = {sprint: 1, wallrun: 3};
 // Sprinting (Static Void's network/world/README.md, "Sprinting"): hold Shift
 // while moving. It starts at 1.5 times the walking speed of 4 cells a second and
 // builds up to 3 times, in 4 seconds: 6 cells a second, then 12. A turn takes
-// degrees / (turnRate * a tick's .05 seconds) off those times, down to .5, and
-// it builds up again from there. At 1800 that is 1 for 90 degrees: .5 for 45
-// and 2 for turning right round, however many ticks the turn takes. The build-up
-// gives .01875 back every tick, so turning up to 34 degrees a second costs a
-// full sprint nothing. Twice the turnRate is half the cost (1 to 100000).
+// degrees / (turnRate * a tick's .05 seconds) off those times, but never below
+// the 1.5 it started at, and it builds up again from there. At 1800 that is 1
+// for 90 degrees: .5 for 45 and 2 for turning right round, however many ticks
+// the turn takes. The build-up gives .01875 back every tick, so turning up to 34
+// degrees a second costs a full sprint nothing. Twice the turnRate is half the
+// cost (1 to 100000).
 // While sprinting, and for recoveryMicros after the last of it, nobody attacks,
 // bashes, kicks or raises a shield, and a press made then is not kept for later.
 // PLACEHOLDER numbers for John to tune: the server reads them and sends them to
@@ -230,10 +231,12 @@ export const sprint = {recoveryMicros: 350_000n, turnRate: 1800};
 // gravity and falls slowly, for as many seconds as its wallrun skill (above),
 // until it stands on the ground again. The engine's own damper (.2) stands.
 //
-// walljump: let go of Shift during it while moving away from the wall, with more
-// than a second left, and a second of it goes on a leap: at up cells a second
-// (an ordinary jump's is 7.5) and straight out from the wall at out cells a
-// second (walking is 4, the engine takes up to 6.5) for push seconds. grace is
+// walljump: let go of Shift during it with more than a second left, and a second
+// of it goes on a leap, whichever way the player moves. Off a run (rising, or
+// going fast along the wall) it goes up, at up cells a second (an ordinary
+// jump's is 7.5), and on along the wall. Off a slide (coming down with little way
+// along it) it goes straight out from the wall, at out cells a second (walking is
+// 4, the engine takes up to 6.5) for push seconds. grace is
 // how many seconds after the last of the wallrun letting go still counts. Also
 // PLACEHOLDERS for John, the engine's own defaults spelled out; the server and
 // every client read them from here.

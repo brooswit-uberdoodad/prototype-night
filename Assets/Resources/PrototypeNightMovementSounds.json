@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "stride": 0.8,
+  "lengthen": 0.25,
+  "rung": 0.6,
+  "sounds": [
+    {"event": "step", "full": 8, "soft": 0.45, "clips": ["MovementSounds/step_1", "MovementSounds/step_2", "MovementSounds/step_3", "MovementSounds/step_4"], "volume": 0.3, "near": 2, "far": 18},
+    {"event": "wallstep", "clips": ["MovementSounds/step_1", "MovementSounds/step_2", "MovementSounds/step_3", "MovementSounds/step_4"], "volume": 0.35, "near": 2, "far": 18},
+    {"event": "climb", "clips": ["MovementSounds/climb_1", "MovementSounds/climb_2", "MovementSounds/climb_3"], "volume": 0.3, "near": 2, "far": 16},
+    {"event": "jump", "clips": ["MovementSounds/jump_1", "MovementSounds/jump_2"], "volume": 0.35, "near": 2, "far": 20},
+    {"event": "land", "full": 9, "soft": 0.3, "clips": ["MovementSounds/land_1", "MovementSounds/land_2"], "volume": 0.6, "near": 2, "far": 26},
+    {"event": "land", "from": 9, "full": 20, "soft": 0.6, "clips": ["MovementSounds/land_heavy"], "volume": 0.85, "near": 2, "far": 30},
+    {"event": "catch", "clips": ["MovementSounds/catch_1", "MovementSounds/catch_2"], "volume": 0.5, "near": 2, "far": 22},
+    {"event": "mantle", "clips": ["MovementSounds/mantle_1", "MovementSounds/mantle_2"], "volume": 0.45, "near": 2, "far": 20},
+    {"event": "slide", "clips": ["MovementSounds/slide"], "volume": 0.22, "near": 2, "far": 18}
+  ]
+}
