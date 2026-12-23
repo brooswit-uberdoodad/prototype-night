@@ -146,12 +146,29 @@ for (const event of ['swing', 'flesh', 'block', 'wall'])
 for (const s of heard.sounds) {
   assert(['swing', 'flesh', 'block', 'wall'].includes(s.event), `${s.event} is no combat sound`)
   assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event}: volume over 0 to 1, near over 0, far beyond near`)
+  clipsThere(s)
+}
+function clipsThere(s) {
   assert(s.clips.length, `${s.event} names no clip`)
   for (const clip of s.clips) {
     const found = ['wav', 'ogg', 'mp3', 'aif', 'aiff'].filter(e => existsSync(join(game, `Assets/Resources/${clip}.${e}`)))
     assert.equal(found.length, 1, `${clip} is one file under Assets/Resources`)
     assert(existsSync(join(game, `Assets/Resources/${clip}.${found[0]}.meta`)), `${clip} has its .meta`)
   }
+}
+// How everybody moves is heard the same way, from a table of its own.
+assert.match(read('Assets/Scripts/PrototypeNightBootstrap.cs'), /StaticVoidMovementSounds\.Install\(Resources\.Load<TextAsset>\("PrototypeNightMovementSounds"\)\);/)
+const moving = JSON.parse(read('Assets/Resources/PrototypeNightMovementSounds.json'))
+const movements = ['step', 'wallstep', 'climb', 'jump', 'land', 'catch', 'mantle', 'slide']
+assert.equal(moving.format, 1)
+assert(moving.stride > 0 && moving.lengthen >= 0 && moving.rung > 0, 'a stride and a hold have a length')
+for (const event of movements)
+  assert.equal(moving.sounds.filter(s => s.event === event && !s.from).length, 1, `${event} has one sound from any speed`)
+for (const s of moving.sounds) {
+  assert(movements.includes(s.event), `${s.event} is no movement`)
+  assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event}: volume over 0 to 1, near over 0, far beyond near`)
+  assert(!s.full && s.soft === undefined || s.full > (s.from ?? 0) && s.soft >= 0 && s.soft <= 1, `${s.event}: soft, 0 to 1, grows to all of it at full, beyond from`)
+  clipsThere(s)
 }
 
 assert.match(read('Assets/Scripts/PrototypeNightCrescentShot.cs'), /IStaticVoidShotView[\s\S]*feel\.DrawCrescent\(this, row, from, at, along, flying, seconds\)/)
@@ -226,16 +243,17 @@ assert.equal(tower.milestone, 'climbable-tower')
 assert.equal(movement.milestone, 'jump-and-crouch')
 const towerIds = new Set(tower.goals.map(g => g.id))
 for (const id of ['jump', 'crouch', 'others-see-moves', 'space-not-attack', 'shoot-from-view', 'mantle', 'kit-shortcuts', 'mantle-hands',
-  'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others', 'sprint', 'sprint-build-up', 'sprint-turn', 'sprint-no-attack', 'sprint-others', 'wallrun', 'wallrun-hands', 'wallrun-lean', 'walljump']) {
+  'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others', 'sprint', 'sprint-build-up', 'sprint-turn', 'sprint-no-attack', 'sprint-others', 'wallrun', 'wallrun-hands', 'wallrun-lean', 'walljump', 'wallslide', 'wall-poses',
+  'hear-steps', 'hear-landings', 'hear-walls', 'hear-ledges', 'hear-others']) {
   assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
   assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
 }
 assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
-assert(movement.version >= 14, 'the combined movement list (crouch on C, mantle, climbing, ledge hang, sprint, wallrun with free hands and a leaning view, walljump) has a new version')
-for (const id of ['wallrun', 'walljump']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
-for (const id of ['wallrun', 'wallrun-hands', 'walljump']) {
+assert(movement.version >= 15, 'the combined movement list (crouch on C, mantle, climbing, ledge hang, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds) has a new version')
+for (const id of ['wallrun', 'walljump', 'wallslide']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
+for (const id of ['wallrun', 'wallrun-hands', 'walljump', 'wallslide']) {
   const {title, prompt} = movement.goals.find(g => g.id === id)
   assert(/\bShift\b/.test(prompt) && !/(hold|holding|let go of|Hold) Space|Space held/.test(title + prompt), `${id} goes by Shift, not Space`)
 }
