@@ -243,7 +243,7 @@ assert.equal(tower.milestone, 'climbable-tower')
 assert.equal(movement.milestone, 'jump-and-crouch')
 const towerIds = new Set(tower.goals.map(g => g.id))
 for (const id of ['jump', 'crouch', 'step-down', 'duck-drop', 'ledge-leap', 'others-see-moves', 'space-not-attack', 'shoot-from-view', 'mantle', 'kit-shortcuts', 'mantle-hands',
-  'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-leap', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others', 'sprint', 'sprint-build-up', 'sprint-turn', 'sprint-no-attack', 'sprint-others', 'wallrun', 'wallrun-hands', 'wallrun-lean', 'walljump', 'wallslide', 'wall-poses',
+  'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-leap', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others', 'sprint', 'sprint-build-up', 'sprint-turn', 'sprint-no-attack', 'sprint-others', 'wallrun', 'wallrun-hands', 'wallrun-lean', 'walljump', 'wallslide', 'wall-poses', 'feather', 'feather-wallrun',
   'hear-steps', 'hear-landings', 'hear-walls', 'hear-ledges', 'hear-others']) {
   assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
   assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
@@ -251,12 +251,13 @@ for (const id of ['jump', 'crouch', 'step-down', 'duck-drop', 'ledge-leap', 'oth
 assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
-assert(movement.version >= 16, 'the combined movement list (crouch on C, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds) has a new version')
+assert(movement.version >= 17, 'the combined movement list (crouch on C, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering) has a new version')
 for (const id of ['wallrun', 'walljump', 'wallslide']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
 for (const id of ['wallrun', 'wallrun-hands', 'walljump', 'wallslide']) {
   const {title, prompt} = movement.goals.find(g => g.id === id)
   assert(/\bShift\b/.test(prompt) && !/(hold|holding|let go of|Hold) Space|Space held/.test(title + prompt), `${id} goes by Shift, not Space`)
 }
+for (const id of ['feather', 'feather-wallrun']) assert(/\bSpace\b/.test(movement.goals.find(g => g.id === id).prompt), `${id} goes by Space`)
 for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(doc), 'docs still offer Ctrl in the browser')
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.

@@ -46,7 +46,7 @@ assert(slowest(light) < quickest(oneHanded) && slowest(oneHanded) < quickest(hea
 // A sprint builds up by a player's skills, so it names no speed of its own, and has a short recovery.
 assert.equal(r.sprint.speed, undefined)
 assert(r.sprint.turnRate >= 1 && r.sprint.turnRate <= 100_000 && r.sprint.recoveryMicros > 0n && r.sprint.recoveryMicros <= 1_000_000n)
-assert.deepEqual(r.skills, {sprint:1, wallrun:3}, 'a player\'s skills, the rest 0')
+assert.deepEqual(r.skills, {sprint:1, wallrun:3, feather:3}, 'a player\'s skills, the rest 0')
 assert.deepEqual(r.sweep, {fixedSide:'rl'}, 'no shared sweep wind-up: each weapon times its own')
 assert(r.counterActiveMicros > 0n && r.counterActiveMicros < r.counterWindupMicros, 'the creature\'s cut is short beside its tell')
 assert.equal(r.primaryAction({x:0, z:0, equipment:'shield'}, creature(1, 0), ground), 3, 'a shield alone doesn\'t hit')
