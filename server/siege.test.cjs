@@ -94,9 +94,12 @@ const nearest = Math.min(...hits.filter(h => whole.has(h.key)).map(h => h.off));
  assert(nearest > 8, 'its crew keeps its distance: ' + nearest)
 // Home again; Tidewatch's workers put back what it lost.
 db.town.key.update({...town('ember'), raidUntil:clock, raidAt:clock + 36_000_000_000n}); run(4)
-const hit = broke.tide, holes = lost(whole, state('tide'))
-assert(holes, 'there are holes to fill')
-const mended = until(() => !lost(whole, state('tide')), 900, 'every block is back', () => { if (town('tide').gold < 500 || town('tide').wood < 500) db.town.key.update({...town('tide'), gold:4000, wood:4000}) })
+const holes = lost(whole, state('tide')); assert(holes, 'there are holes to fill')
+// On the way its crew still lobs at whoever comes near, so count once it is out of reach of them.
+const away = () => folk('ember', 'crew').every(c => folk('tide').every(f => Math.hypot(body(c).x - body(f).x, body(c).z - body(f).z) > 40))
+const left = until(() => away() && !own(), 120, 'the crew is on its way home', () => { for (const id of stones.keys()) if (!db.projectile.id.find(id)) stones.delete(id) })
+const hit = broke.tide
+const mended = left + until(() => !lost(whole, state('tide')), 900, 'every block is back', () => { if (town('tide').gold < 500 || town('tide').wood < 500) db.town.key.update({...town('tide'), gold:4000, wood:4000}) })
 assert.equal(broke.tide, hit, 'and nobody breaks more of it meanwhile')
 notes.push(`crews trained after ${trained} s; ${broke.tide} blocks of Tidewatch's hit by ${mine} stones, ${gone} of them right out, ${took} s into a raid, from ${nearest.toFixed(1)} cells off or more, and ${holes} mended in ${mended} s`)
 
