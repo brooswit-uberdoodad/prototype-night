@@ -8,10 +8,10 @@
 //      for walls, gold for ground. Militia, workers and townsfolk need none of it.
 //   2. Round every town on every seed lie stone, ore, gems and berries, clear of
 //      all it builds, and it has room for a smeltery.
-//   3. Two towns with a smithy and no metal, stone or gems at all: workers carry
+//   3. The towns with a smithy and no metal, stone or gems at all: workers carry
 //      ore home, the smithy makes metal of it, and only then is a soldier armed.
 //      Every bar of it comes from twice the ore.
-//   4. Two towns with all their buildings smelt at the smeltery as well.
+//   4. The towns with all their buildings smelt at the smeltery as well.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -21,7 +21,7 @@ const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'n
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/resources.test.cjs ENGINE_CHECKOUT')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
 const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
-const def = pack.towns, NAMES = ['ember', 'tide'], notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-resources-'))
+const def = pack.towns, NAMES = def.towns.map(t => t.name), notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-resources-'))
 
 // ---- 1. What costs what ----
 for (const {name, units, studies} of def.towns) {
@@ -43,12 +43,12 @@ const KINDS = def.deposits.map(d => d.resource); assert.deepEqual([...KINDS].sor
 const {survey} = stage('plan', pack)
 let all = 0
 for (const seed of pack.seeds) for (const t of survey.townsOf(seed)) {
-  const built = new Set(t.plan.works.flatMap((w, i) => [...w.cells ?? [], ...survey.raisedAt(t, i)?.cubes ?? []]).map(c => c.x + ',' + c.z))
+  const built = new Set(t.plan.works.flatMap((_, i) => survey.raisedAt(t, i)?.cubes ?? []).map(c => c.x + ',' + c.z))
   for (const [kind, what] of KINDS.entries()) assert(t.deposits.some(d => d.kind === kind), `${t.name} of ${seed} has ${what}`)
   for (const d of t.deposits) assert(!built.has(d.x + ',' + d.z), `${t.name} of ${seed} builds on no deposit`)
   assert(t.plan.works.some(w => w.name === 'smelter'), `${t.name} of ${seed} has room for a smeltery`); all += t.deposits.length
 }
-notes.push(`${all} deposits of ${KINDS.length} kinds round ${pack.seeds.length * 2} towns`)
+notes.push(`${all} deposits of ${KINDS.length} kinds round ${pack.seeds.length * NAMES.length} towns`)
 
 function stage(name, data) {
   const dir = out + '/' + name; fs.mkdirSync(dir); fs.writeFileSync(dir + '/World.json', JSON.stringify(data))
@@ -94,7 +94,7 @@ function play(name, built, seconds, done) {
 {
   const at = play('smeltery', Math.max(...survey.townsOf(pack.seeds[0]).map(t => t.plan.works.length)), 900, m => m.smelter && m.metal && m.guard)
   for (const n of NAMES) assert(at[n].smelter && at[n].metal && at[n].guard, `${n}'s smeltery works, and arms a guard: ` + JSON.stringify({...at[n], batches:at[n].batches.size}))
-  notes.push('both smelteries at work after ' + NAMES.map(n => at[n].smelter).join(' and ') + ' s')
+  notes.push('all the smelteries at work after ' + NAMES.map(n => at[n].smelter).join(' and ') + ' s')
 }
 fs.rmSync(out, {recursive:true, force:true})
 console.log(notes.join('; ')); console.log('PASS resources')

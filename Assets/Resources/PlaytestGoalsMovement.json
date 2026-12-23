@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 16,
-  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, mantle, climbing, ledges, leaps off them, movement sounds and the attack input",
+  "version": 17,
+  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, leaps off them, movement sounds and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -62,7 +62,7 @@
       "id": "wallrun",
       "title": "Hold Shift beside a wall to rise higher and fall slower",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own only jumps. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Let go of Shift with 1 second or less left and you fall as usual; with more you leap (the next goals). Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own slows your fall as well, but on its own time (the feathering goals). You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Let go of Shift with 1 second or less left and you fall as usual; with more you leap (the next goals). Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
     },
     {
       "id": "wallrun-hands",
@@ -95,6 +95,18 @@
       "prompt": "With two players in the room, one runs along a wall and then slides down it, with the wall on the left and on the right, while the other watches. Running, the hand nearest the wall reaches for it and the legs run. Sliding, that hand and a foot scrape down the wall and the legs are braced. Swap places, and look at your own hand as you do it. Does a hand or foot go into the wall, float off it or snap?"
     },
     {
+      "id": "feather",
+      "title": "Hold Space in the air to fall slower",
+      "kind": "observation",
+      "prompt": "In the open, tap Space, then jump again and keep it held: you go about twice as high and stay up about twice as long. Let go in the air and you fall as usual; hold it again and it goes on. You have 3 seconds of it, which only landing gives back: jump off something high to use them all up. It needs no wall, and works with a weapon drawn. Drop off something about eight cubes high with and without it: does the held one land softer? Does it feel smooth, with no snapping back? Is it too floaty, too heavy or right, and are 3 seconds too many?"
+    },
+    {
+      "id": "feather-wallrun",
+      "title": "Hold Space and Shift beside a wall to rise highest",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, jump beside a tall plain wall with Space and Shift both held: you rise about twice as high as with either alone, and come down slowly. Each has 3 seconds of its own. Let go of one and the other goes on, so try using up Shift's first, then Space's. Leap off the wall by letting go of Shift with Space still held: you float on from it. Is it too high, too low or right, and does it ever snap you back?"
+    },
+    {
       "id": "others-see-moves",
       "title": "The second player sees you jump and crouch",
       "kind": "observation",
@@ -116,7 +128,7 @@
       "id": "mantle",
       "title": "Mantle onto a four-cube wall, but not five",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run at a wall three cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. For a four-cube wall hold Shift as well: the last cube comes from the wallrun. A five-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
+      "prompt": "With your weapon holstered, run at a wall four cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. A five-cube or six-cube wall takes Shift held as well: the rest comes from the wallrun. A seven-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
     },
     {
       "id": "kit-shortcuts",
@@ -128,7 +140,7 @@
       "id": "mantle-hands",
       "title": "A drawn weapon stops a mantle",
       "kind": "observation",
-      "prompt": "Draw a kit (1 or 2) and try the three-cube mantle: you can't climb it. Press F to holster and try again: now you can. Start a mantle and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
+      "prompt": "Draw a kit (1 or 2) and try the four-cube mantle: you can't climb it. Press F to holster and try again: now you can. Start a mantle and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
     },
     {
       "id": "climb-tagged",
@@ -140,7 +152,7 @@
       "id": "climb-plain",
       "title": "The plain wall beside it can't be climbed",
       "kind": "observation",
-      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only jump and land again. With Shift held too you rise higher and come down slowly, but holding on never takes you up a tall plain wall."
+      "prompt": "Try the same on the plain wall right next to a ladder: hold Space and push into it. You only jump, higher and slower than with a tap, and land again. With Shift held too you rise higher still, but holding on never takes you up a tall plain wall."
     },
     {
       "id": "climb-let-go",

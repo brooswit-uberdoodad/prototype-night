@@ -9,6 +9,8 @@ standing person's legs are the riders' own.
 
 Measures are in voxels from the ground, x to the right of the middle, z forward.
 """
+from looks import cut, dyes
+
 SEAT = 21                 # the rider's hips: how high the saddle is
 FLOOR, BACK, FRONT, WIDE = 10, -15, 15, 8   # the box a body half is carved in
 KNEE, KNEE_X, KNEE_Z = 15, 2, -1            # where the beast's leg leaves the body
@@ -23,12 +25,13 @@ DYE = {
     'tide': {'c': '#7894a3', 'C': '#4f6a7a', '7': '#b9ccd1', '9': '#e6e6da', 'A': '#dca548', 'k': '#8c6a3a',
              'r': '#1d2a33', 'Q': '#2f6f78', 'g': '#d6b77d', 'l': '#8a6a48', 'L': '#4a4238',
              'p': '#4d6763', 'P': '#2e4a4e', 'b': '#6a5a45', 'B': '#2f3436'},
+    **dyes('MOUNT'),
 }
 
 
 def rider_art(faction, Model):
     """The models, and which part of the rig each fills."""
-    made, parts = [], {}
+    made, parts, ember = [], {}, cut(faction) == 'ember'
 
     def pair(name, right, slot):
         left = right.mirror(f'{faction}_mount_{name}_l')
@@ -42,7 +45,7 @@ def rider_art(faction, Model):
     def b(ch, x0, x1, y0, y1, z0, z1):  # voxels, both ends included
         body.fill(ch, x0, x1, y0 - FLOOR, y1 - FLOOR, z0 - BACK, z1 - BACK)
 
-    if faction == 'ember':
+    if ember:
         b('c', 0, 3, 13, 19, -9, 7)
         b('C', 0, 2, 20, 20, -8, 6)
         b('9', 0, 2, 12, 12, -7, 6)
@@ -143,7 +146,7 @@ def rider_art(faction, Model):
     # Saddle blanket seam and leather buckle. Kept clear of moving shins.
     for z in (-5,4):
         b('g',4,4,15,19,z,z)
-    if faction == 'ember':
+    if ember:
         b('g',4,4,18,18,-4,-3)
         b('g',4,4,17,17,-3,-2)
     else:
@@ -157,7 +160,7 @@ def rider_art(faction, Model):
 
     # The beast's thigh leans back as it goes down, the shank comes forward again.
     shin = Model(f'{faction}_mount_shin_r', 4, 11, 8, [2, 9, 5])
-    main, shade = ('c', 'C') if faction == 'ember' else ('c', 'A')
+    main, shade = ('c', 'C') if ember else ('c', 'A')
     for y in range(11):                             # 0 is the hock, 9 the joint
         z = 1 + round(y * 3 / 9) if y <= 9 else 4
         thick = 1 if y < 3 else 2 if y < 6 else 3
@@ -165,11 +168,11 @@ def rider_art(faction, Model):
         shin.fill(shade if y < 4 else main, x0, x1, y, y, max(0, z - (thick > 2)), min(7, z + thick))
     for y in range(2,10,2):
         z=1+round(y*3/9)
-        if faction == 'ember':
+        if ember:
             shin.fill('7',2,2,y,y,z,z+1)
         else:
             shin.fill('A',2,2,y,y,z,z)
-    if faction == 'ember':
+    if ember:
         shin.fill('C',0,0,7,9,4,5)
     else:
         shin.fill('A',1,1,3,5,3,3)
@@ -181,13 +184,13 @@ def rider_art(faction, Model):
         foot.fill('.', 1, 1, y, y, z, z + 1) if y > 5 else None
     foot.fill(shade, 0, 4, 0, 1, 4, 7)
     for x in (0, 2, 4):
-        foot.fill('A' if faction == 'ember' else 'k', x, x, 0, 0, 8, 9 if x != 2 else 10)
+        foot.fill('A' if ember else 'k', x, x, 0, 0, 8, 9 if x != 2 else 10)
     foot.fill('.', 1, 1, 0, 1, 7, 7).fill('.', 3, 3, 0, 1, 7, 7)
-    foot.fill('A' if faction == 'ember' else 'k', 2, 2, 0, 0, 2, 3)
+    foot.fill('A' if ember else 'k', 2, 2, 0, 0, 2, 3)
     # Toes retain existing length but now have articulated knuckles and claw tips.
     for x in (0,2,4):
-        foot.fill('7' if faction=='ember' else 'c',x,x,1,1,6,7)
-        foot.fill('A' if faction=='ember' else 'k',x,x,0,0,8,8)
+        foot.fill('7' if ember else 'c',x,x,1,1,6,7)
+        foot.fill('A' if ember else 'k',x,x,0,0,8,8)
     pair('foot', foot, 'foot')
     return made, parts
 

@@ -33,7 +33,11 @@
     {"id": "ember_coat", "name": "Ember coat", "color": "#c24a2e", "length": 0.6, "width": 0.3},
     {"id": "ember_helmet", "name": "Ember helmet", "color": "#a13a2b", "length": 0.3, "width": 0.15},
     {"id": "tide_coat", "name": "Tide coat", "color": "#2f68cc", "length": 0.6, "width": 0.3},
-    {"id": "tide_helmet", "name": "Tide helmet", "color": "#2a55a8", "length": 0.3, "width": 0.15}
+    {"id": "tide_helmet", "name": "Tide helmet", "color": "#2a55a8", "length": 0.3, "width": 0.15},
+    {"id": "briar_coat", "name": "Briar coat", "color": "#569d44", "length": 0.6, "width": 0.3},
+    {"id": "briar_helmet", "name": "Briar helmet", "color": "#6b4d33", "length": 0.3, "width": 0.15},
+    {"id": "dusk_coat", "name": "Dusk coat", "color": "#674798", "length": 0.6, "width": 0.3},
+    {"id": "dusk_helmet", "name": "Dusk helmet", "color": "#594678", "length": 0.3, "width": 0.15}
   ],
   "keys": []
 }

@@ -1,6 +1,7 @@
 """Raised humanoids: a charred revenant and a salt-encrusted drowned shade.
 The existing sculpted body parts share the humanoid animation rig. Art only.
 """
+from looks import cut, dyes
 
 DYE = {
     'ember': {'C':'#211e23', 'c':'#585052', 'k':'#b9aa95', 'K':'#dfcbb4',
@@ -13,6 +14,7 @@ DYE = {
 # Model.data looks up the base palette eagerly, including overridden symbols.
 for dye in DYE.values():
     dye['u'] = dye.pop('K')
+DYE.update(dyes('RAISED'))
 
 
 def skull(m, fire):
@@ -121,7 +123,7 @@ def limb(m, name, fire):
 
 def raised_art(assets, faction, prefix, Model):
     made, parts = [], {}
-    fire=faction=='ember'
+    fire=cut(faction)=='ember'
     for name, old in assets.items():
         m=Model(f'{faction}_raised_{name}',old.w,old.h,old.d,old.pivot[:])
         m.dye=dict(DYE[faction])
