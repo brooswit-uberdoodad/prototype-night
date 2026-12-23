@@ -1870,6 +1870,21 @@
       "health": 5,
       "pace": 0.7,
       "rest": 1.2
+     },
+     {
+      "creature": "ember-rogue",
+      "label": "Sootblade",
+      "role": "soldier",
+      "at": "barracks",
+      "needs": ["smith"],
+      "cost": {"gold": 110, "wood": 10, "metal": 5},
+      "seconds": 12,
+      "equipment": "knife",
+      "gear": [{"kit0.mainHand": "knife", "kit0.offHand": "knife", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 0.8,
+      "skills": {"wallrun": 4, "feather": 4}
      }
     ],
     "called": [
@@ -2053,6 +2068,21 @@
       "health": 5,
       "pace": 0.7,
       "rest": 1.2
+     },
+     {
+      "creature": "tide-rogue",
+      "label": "Mistblade",
+      "role": "soldier",
+      "at": "barracks",
+      "needs": ["smith"],
+      "cost": {"gold": 110, "wood": 10, "metal": 5},
+      "seconds": 12,
+      "equipment": "knife",
+      "gear": [{"kit0.mainHand": "knife", "kit0.offHand": "knife", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 0.8,
+      "skills": {"wallrun": 4, "feather": 4}
      }
     ],
     "called": [
@@ -2236,6 +2266,21 @@
       "health": 5,
       "pace": 0.7,
       "rest": 1.2
+     },
+     {
+      "creature": "briar-rogue",
+      "label": "Brambleblade",
+      "role": "soldier",
+      "at": "barracks",
+      "needs": ["smith"],
+      "cost": {"gold": 110, "wood": 10, "metal": 5},
+      "seconds": 12,
+      "equipment": "knife",
+      "gear": [{"kit0.mainHand": "knife", "kit0.offHand": "knife", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 0.8,
+      "skills": {"wallrun": 4, "feather": 4}
      }
     ],
     "called": [
@@ -2419,6 +2464,21 @@
       "health": 5,
       "pace": 0.7,
       "rest": 1.2
+     },
+     {
+      "creature": "dusk-rogue",
+      "label": "Shadeblade",
+      "role": "soldier",
+      "at": "barracks",
+      "needs": ["smith"],
+      "cost": {"gold": 110, "wood": 10, "metal": 5},
+      "seconds": 12,
+      "equipment": "knife",
+      "gear": [{"kit0.mainHand": "knife", "kit0.offHand": "knife", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 0.8,
+      "skills": {"wallrun": 4, "feather": 4}
      }
     ],
     "called": [

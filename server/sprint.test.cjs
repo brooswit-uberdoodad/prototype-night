@@ -37,10 +37,10 @@ assert.deepEqual([...api.sprintRulesView({db})].map(r => [r.speed, r.recovery]),
 assert.deepEqual([...api.sprintSkillsView({db})].map(({sprint, acceleration, juke, turnRate}) => ({sprint, acceleration, juke, turnRate})),
   [{sprint:rules.skills.sprint, acceleration:0, juke:0, turnRate}], 'and a player\'s skills and what a turn costs')
 
-// The players' skills are theirs alone: nobody in the world pack has any.
+// The players' sprint is theirs alone: nobody in the world pack has any, and only the Rogues have a skill at all.
 const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
 const units = pack.towns.towns.flatMap(t => [...t.units, ...t.called ?? []])
-assert(units.length && units.every(u => !u.skills), 'no NPC has skills')
+assert(units.length && units.every(u => !u.skills?.sprint && (!u.skills || u.creature.endsWith('-rogue'))), 'no NPC sprints')
 
 const p = client({name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }})
 const me = () => db.player.identity.find(p.sender), attack = () => db.attack.key.find('player:c0ffeeA')

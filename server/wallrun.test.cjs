@@ -44,11 +44,11 @@ const leap = rules.wallrun.walljump, SECOND = Math.round(1 / TICK_SECONDS)
 assert.deepEqual([...api.walljumpRulesView({db})].map(({up, out, push, grace}) => ({up, out, push, grace})),
   [{...leap, push:Math.round(leap.push / TICK_SECONDS), grace:Math.round(leap.grace / TICK_SECONDS)}], 'and the numbers of a leap, its times in ticks')
 
-// Nobody the pack puts in the world has any: that is theirs to be given there.
+// Of those the pack puts in the world only the towns' Rogues have any (rogue.test.cjs).
 const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
 const units = pack.towns.towns.flatMap(t => [...t.units, ...t.called ?? []])
 assert(units.length, 'the towns have people')
-assert(units.every(u => !u.wallrun && !u.skills?.wallrun && !u.skills?.feather), 'no NPC wallruns or feathers')
+assert(units.every(u => u.creature.endsWith('-rogue') || (!u.skills?.wallrun && !u.skills?.feather)), 'nobody but a Rogue wallruns or feathers')
 
 const p = client({name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }})
 let clock = 5_000_000n, sequence = 0
@@ -242,4 +242,4 @@ for (const [kit, what] of [[0, 'a sword'], [1, 'only a shield']]) {
   assert(used() > 5, 'put away it goes on')
 }
 
-console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a jump with Shift held beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)} without it, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; for one second of more than one a leap goes ${risen.up.toFixed(2)} up off a run and ${away.out.toFixed(2)} out off a slide; a sword or a shield drawn allows neither and ends both; feathering, ${rules.skills.feather} s for players and none for the towns', a jump with Space held rises ${float.high.toFixed(2)} and lasts ${(float.ticks * TICK_SECONDS).toFixed(2)} s against ${(let_go.ticks * TICK_SECONDS).toFixed(2)}, ${both.high.toFixed(2)} with Shift too, and a weapon doesn't stop it`)
+console.log(`PASS wallrun: ${seconds} s for players; a jump with Shift held beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)} without it, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; for one second of more than one a leap goes ${risen.up.toFixed(2)} up off a run and ${away.out.toFixed(2)} out off a slide; a sword or a shield drawn allows neither and ends both; feathering, ${rules.skills.feather} s for players, a jump with Space held rises ${float.high.toFixed(2)} and lasts ${(float.ticks * TICK_SECONDS).toFixed(2)} s against ${(let_go.ticks * TICK_SECONDS).toFixed(2)}, ${both.high.toFixed(2)} with Shift too, and a weapon doesn't stop it`)

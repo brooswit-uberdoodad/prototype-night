@@ -24,6 +24,7 @@ from folk import folk_art, folk_rig
 from looks import cut, dyes, finish
 from raised import raised_art
 from riders import rider_art, rider_clips, rider_joints, rider_states
+from rogues import rogue_art, rogue_rig
 from workers import worker_art, worker_rig
 
 V = 1 / 16  # world units per voxel
@@ -943,7 +944,16 @@ for camp in CAMP_PALETTES:
                     'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in humanoid['parts']]}
     kinds.append({'kind': f'npc:{camp}-raised', 'rig': raised[camp]['id']})
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *folk.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values()],
+# Those who go over a wall sooner than round it: hooded, in the town's coat, a knife in each hand.
+rogues = {}
+for camp in CAMP_PALETTES:
+    art, parts = rogue_art({m.id: m for m in models}, camp, Model)
+    models.extend(map(finish, art))
+    rogues[camp] = rogue_rig(humanoid, camp, parts)
+    kinds.append({'kind': f'npc:{camp}-rogue', 'rig': rogues[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
+                  'mainHand': 'knife', 'offHand': 'knife', 'drawn': True})
+
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *folk.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values(), *rogues.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 
