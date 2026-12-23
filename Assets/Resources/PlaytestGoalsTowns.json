@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 18,
+  "version": 19,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -15,7 +15,7 @@
           "value": "ember"
         }
       ],
-      "prompt": "Turn until the red mark is in the middle of the compass and follow it. It is a long walk on purpose.",
+      "prompt": "You come into the world by the gate of one of the four towns, whichever thinks best of you, and at first by chance. Turn until the red mark is in the middle of the compass and follow it. From another town it is a long walk on purpose.",
       "evidence": [
         "label",
         "seed"
@@ -299,13 +299,31 @@
       "id": "raid",
       "title": "See a raid",
       "kind": "observation",
-      "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the nearest other town and fight, and leave you alone unless you land a killing blow?"
+      "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the nearest other town and fight, and leave you alone unless your score with their town is below 0?"
+    },
+    {
+      "id": "scores",
+      "title": "Read what the towns think of you",
+      "kind": "observation",
+      "prompt": "The number after each town's name on the compass is what it thinks of you, 0 at first. Strike a building of one town once with a melee weapon: does its number fall by 2, or by more if the blow took more off its blocks, and does each of the other three rise by half as much? Kill one of its people: does it fall by 40 more, and the other three rise by 20? Are four marks with numbers easy to read, and near the town does the notice say the same?"
+    },
+    {
+      "id": "hostile",
+      "title": "Be unwelcome in one town only",
+      "kind": "observation",
+      "prompt": "With one town below 0 and the others at 0 or more, do only the people of the first come after you, and those of the others leave you be?"
     },
     {
       "id": "forgiven",
       "title": "Be forgiven",
       "kind": "observation",
-      "prompt": "Land a killing blow on one of a town's people, get away, and hit nobody and nothing of theirs for two minutes. Do they leave you be after that? Each more you kill doubles the wait, up to 16 minutes. Does two minutes feel right?"
+      "prompt": "With a town below 0, get away and do it no more harm. Does its number climb by one every three seconds, also while you are out of the game, and do its people leave you be once it reads 0? After one killing that is about two minutes, and at most 16. Does that feel right?"
+    },
+    {
+      "id": "respawn",
+      "title": "Get up at the town that likes you best",
+      "kind": "observation",
+      "prompt": "With one town's number higher than the others', let something kill you. Do you get up by a gate of the town with the highest number, on clear ground with nobody in your way and your weapons still with you? Is it still so when all are below 0? Between towns with the same number it is by chance."
     },
     {
       "id": "tide",
@@ -318,7 +336,7 @@
           "value": "tide"
         }
       ],
-      "prompt": "Follow the blue mark on the compass.",
+      "prompt": "Follow the blue mark on the compass. From Emberhold it is a long walk on purpose.",
       "evidence": [
         "label",
         "seed"

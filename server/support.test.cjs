@@ -15,7 +15,9 @@
 //      on either side of those as well, the pair falls and nothing else does.
 //   3. A player does that on a gate's wall walk: crouched, with a sword, by the
 //      game's own reducers. The pair goes with the last blow, once, for nobody's
-//      gain, and a second player is told the same.
+//      gain, and a second player is told the same. The town takes the pair as
+//      theirs as well as the four stones: twice every point of health lost,
+//      off its score of them, and once on to each rival's.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -148,18 +150,28 @@ const be = (p, {x, z}) => { db.player.identity.update({...db.player.identity.fin
 be(b, {x:face(spot.beside[1]).x + ahead.x * 2, z:face(spot.beside[1]).z + ahead.z * 2}); be(a, face(spot.under[0]))
 const text = v => JSON.stringify(v, (_, x) => typeof x === 'bigint' ? x + 'n' : x), wealth = () => text([[...db.townStock.iter()], db.town.key.find(town).gold, db.town.key.find(town).wood, [...db.item.iter()].length])
 const seen = p => api.masonryInMyWindow(p).filter(r => r.work === work).sort((p, q) => p.section - q.section).map(r => r.state).join('')
+const scores = p => Object.fromEntries(api.myReputation(p).map(r => [r.town.split('/').pop(), r.score])), rivals = towns.towns.filter(o => o.name !== t.name).map(o => o.name), naught = Object.fromEntries(towns.towns.map(o => [o.name, 0]))
 const rich = wealth(), want = new Set
+assert.deepEqual([scores(a), scores(b)], [naught, naught])
 let blows = 0
+const costs = []
 for (const p of [...spot.under, ...spot.beside]) {
   want.add(nth(p)); be(a, face(p))
-  const before = blows
+  const before = blows, said = scores(a)[t.name]
   while (states()[nth(p)] !== '0') {
     assert(blows - before < 6, `${blows - before} blows and it still stands: ${text(body())}, missing ${[...missing()]}`)
     api.windUp(a, {sequence:me().actionSeq + 1, ax:-ahead.x * 1e6, az:-ahead.z * 1e6, strafe:0}); api.cancelAttack(a); run(1.5); blows++
   }
+  costs.push(said - scores(a)[t.name])
   if (p === spot.beside[1]) for (const q of spot.pair) want.add(nth(q))
   assert.deepEqual(missing(), want, 'just that')
 }
+// What it cost them, while a point comes back every three seconds.
+const health = p => parseInt(full[nth(p)], 36), stones = [...spot.under, ...spot.beside], lost = [...stones, ...spot.pair].reduce((n, p) => n + health(p), 0), {block:rate, fade} = towns.reputation, faded = Math.ceil(blows * 1.5 / fade) + 1
+const mine = scores(a)[t.name], theirs = rivals.map(n => scores(a)[n])
+assert(-mine <= lost * rate.loss && -mine >= lost * rate.loss - faded, `${mine} for ${lost} points of health`)
+assert.deepEqual(theirs, rivals.map(() => Math.min(lost * rate.gain, towns.reputation.most)), 'and half as much earned with every rival, which stays'); assert.deepEqual(scores(b), naught, 'the second player did nothing')
+notes.push(`it cost them ${-mine} with ${t.name} (${costs.join(', ')}; the last with the pair) and earned them ${theirs[0]} with each of ${rivals.join(', ')}`)
 assert.equal(wealth(), rich, 'nobody is paid for it'); assert.equal(db.townFall.count(), 0)
 assert.equal(seen(a), states()); assert.equal(seen(b), seen(a), 'both are told the same')
 assert.equal(db.townWork.key.find(work).missing, 6)

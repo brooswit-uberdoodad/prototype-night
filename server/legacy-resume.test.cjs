@@ -56,8 +56,16 @@ function goTo(p, x, z) {
 }
 const nextToCreature = p => goTo(p, creature().x - 1, creature().z)
 
+// Players come in at a town, and the room's weapons lie there. This one goes to
+// the creature by the tower, with a sword and a bow laid out a short way off.
+const first = client(A)
+api.joinRoom(first, {roomId:'alpha', intent:'host'})
+api.leave(first)
+db.lastTile.identity.update({...db.lastTile.identity.find(A), x:0, z:0, feet:0, feetSeed:0n})
+for (const [def, x] of [['sword', -1], ['bow', 1]]) db.item.id.update({...[...db.item.iter()].find(i => i.def === def && i.owner === ''), x, z:2})
 const a = client(A)
-api.joinRoom(a, {roomId:'alpha', intent:'host'})
+api.joinRoom(a, {roomId:'alpha', intent:'resume'})
+assert.deepEqual([me(a).x, me(a).z], [0, 0])
 act(a, rules.SWORD)
 assert.deepEqual([me(a).loadout, me(a).equipment], [0, ''], 'the old 1 sword pick does nothing')
 
