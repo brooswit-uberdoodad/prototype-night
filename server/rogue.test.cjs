@@ -96,7 +96,8 @@ run(85, () => {
     const move = JSON.parse(db.route.key.find(f.key)?.legs ?? '[]')[4 * f.leg + 3]
     if (/^leap/.test(move ?? '') && b.vy) { was.leap ??= move; was.bare &&= f.climbing; was.top = Math.max(was.top ?? -99, b.y - site.base) }
     if (was.in === undefined && inside(b)) { was.in = t; was.gate = togate(b) }
-    if (was.leap && !b.vy && !b.grip && inside(b) && b.y >= site.base) was.landed ??= t
+    if (was.leap && !b.vy && !b.grip && inside(b) && b.y >= site.base && was.landed === undefined) { was.landed = t; was.hurt = was.health - npc(f).health }
+    was.health = npc(f).health
     const blow = db.attack.key.find('npc:' + f.key)
     if (was.landed && blow?.startsAt !== was.blow) was.struck ??= {t, bare:f.climbing, holds:b.equipment}; was.blow = blow?.startsAt
   }
@@ -106,7 +107,7 @@ const all = [...seen.values()], over = all.filter(w => w.leap), foot = all.filte
 assert(over.length, 'a Rogue goes over the wall')
 for (const w of over) {
   assert.equal(w.unit, 'rogue', 'nobody else can'); assert(w.bare, 'with nothing in their hands'); assert(w.gate > 20, 'far from any gate: ' + w.gate)
-  assert(w.landed && w.landed - w.in < 15, 'and lands inside'); assert(w.struck && !w.struck.bare && w.struck.holds, 'where they strike with what they hold again')
+  assert(w.landed && w.landed - w.in < 15, 'and lands inside'); assert.equal(w.hurt, 0, 'unhurt by the fall'); assert(w.struck && !w.struck.bare && w.struck.holds, 'where they strike with what they hold again')
 }
 assert(foot.filter(w => w.unit === 'fighter').length > 1 && foot.every(w => w.gate < 10), 'everybody else goes in by a gate')
 const [there, round] = ways.reduce((p, q) => q[0] > p[0] ? q : p); assert(there < round * .75, `because it is much shorter: ${there} steps against ${round}`)
