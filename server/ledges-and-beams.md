@@ -60,7 +60,7 @@ In a tile's own `rows` or `over`, as in the lodge, turn the cube yourself: `turn
 
 ## Ruins, camps and tents
 
-These stand on the ground as whole objects (`build` and `object`), which can hold no cubes, so no ledge or beam either. To give one some, make it a `tower` like the lodge: `"tower": {"tileset": "lodge", "width": 3, "depth": 3, "storeys": 2}`, with `flatten` and a `radius` of 11. That works for the ruin as it stands in `structures`, many to a world. The engine wants at least 2 by 2 tiles and two storeys of a tower for now, which is too much for a tent.
+These stand on the ground as whole objects (`build` and `object`), which can hold no cubes, so no ledge or beam either. To give one some, make it a `tower` like the lodge: `"tower": {"tileset": "lodge", "width": 3, "depth": 3, "storeys": 2}`, with `flatten` and a `radius` of 11. That works for the ruin as it stands in `structures`, many to a world. A tent or a low ruin can be a tower of one storey, from 1 by 1 tile up; its tileset then needs no `stairs`. With two storeys or more it takes at least 2 by 2 tiles.
 
 ## Drawing them
 
