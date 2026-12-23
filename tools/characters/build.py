@@ -909,6 +909,8 @@ for camp in CAMP_PALETTES:
          'mainHand': 'club', 'drawn': True},
         {'kind': f'npc:{camp}-guard', 'rig': defenders[camp,'guard']['id'], 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'offHand': 'shield', 'drawn': True},
+        # Whoever has grown up in the town and has no job yet: its coat and empty hands.
+        {'kind': f'npc:{camp}-folk', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather']},
     ]
 kinds += npc_kinds
 
