@@ -1874,13 +1874,13 @@
    "layers": [
     ".........../.........../..LLLLLLL../..lllllll../..lllllll../..lllllll../..LLL6LLL../...........",
     "....tkt..../.........../..6LLLLL6../..lllllll../..lllllll../..lllllll../..6LlgOL6../...........",
-    "....k.T..../.........../..444tt4T../..ttttttt../..ttttttt../..ttttttt../..6lTt44t../...........",
-    "...kttkt.../.........../..4tt4t4T../..ttttttt../..ttttttt../..ttttttt../..4l6t4tt../....iIi.T..",
-    "...T.k.T.../.........../..44ttt4T../.tttttttt4./.tttttttt4./.4tttttttt./..t4L64t4../..giiITTk..",
-    "..ttkttkt../.........../..4tt4t4T../.tttttttt4./.tttttttt4./.4tttttttt./..444l6tt../..giiTkig..",
-    "..T.T.k.T../.........../..4tt4t44../.tttttttt4./.tttttttt4./.4tttttttt./..J665l6J../...TTmig...",
-    ".tkttkttkt./...IIIII.../..4tt4t44../.tttttttt4./.tttttttt4./.4tttttttt./..JJSstJJ../..TkiIig...",
-    "...T.T.k.../.........../...44T44.../itttttttt4i/itttttttt4i/.4tttttttt./...s1s4T.../...........",
+    "....kgT..../.........../..444tt4T../..ttttttt../..ttttttt../..ttttttt../..6lTt44t../...........",
+    "...ktgkt.../.........../..4tt4t4T../..ttttttt../..ttttttt../..ttttttt../..4l6t4tt../....gmg.T..",
+    "...T.g.T.../.........../..44ttt4T../.tttttttt4./.tttttttt4./.4tttttttt./..t4L64t4../..ggTgTgk..",
+    "..ttkgtkt../.........../..4tt4t4T../.tttttttt4./.tttttttt4./.4tttttttt./..444l6tt../..IttmttI..",
+    "..TTTgkTT../.........../..4tt4t44../.tttttttt4./.tttttttt4./.4tttttttt./..J665l6J../..gktmtkg..",
+    ".tkttgttkt./...IIIII.../..4tt4t44../.ItttttttI./.ItttttttI./.ItttttttI./.kJJSstJJk./..gTiiiTg..",
+    "...T.T.k.../.........../...44T44.../iItttttttIi/gItttttttIg/.gtttttttg./...s1s4T.../...........",
     ".........../.........../.........../g.........g/.........../.........../.........../..........."
    ]
   },
@@ -1897,14 +1897,15 @@
     "T=#3b652e",
     "g=#c2985a",
     "i=#6b4d33",
+    "k=#8ed65d",
     "t=#569d44"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/tt4",
     "t4t/ttt/gTt",
-    "t4t/ttt/itt",
-    "t4t/ttt/i4T"
+    "t4t/ttt/ikt",
+    "t4t/ttt/igT"
    ]
   },
   {
@@ -1920,14 +1921,15 @@
     "T=#3b652e",
     "g=#c2985a",
     "i=#6b4d33",
+    "k=#8ed65d",
     "t=#569d44"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/4tt",
     "t4t/ttt/tTg",
-    "t4t/ttt/tti",
-    "t4t/ttt/T4i"
+    "t4t/ttt/tki",
+    "t4t/ttt/Tgi"
    ]
   },
   {
@@ -2013,9 +2015,9 @@
     "............./...JJiJiiJ.../...ihhhhhi.../...ihhhhhi.../...IsssssI.../...IsssssI.../...IsssssI.../...g6IOI6g...",
     "............./...JJiJiiJ.../...kiJiiJk.../...iJiiJii.../...JiiJiiJ.../...iiJiiJi.../...iJiiJii.../...igggggi...",
     "............./...JJiJiiJ.../...iiIIIJi.../...iJIIIii.../...IiIIIiI.../...iiIIIJi.../...kJIIIik.../...IiUmUiI...",
-    "............./............./.....iii...../.....iii...../..I..iii..I../.....iii...../....kiiik..../.............",
-    "............./......k....../....g.k.g..../.....k.k...../.g.........g./............./....g.m.g..../.............",
-    "............./............./............./............./.g.........g./............./............./.............",
+    "............./............./.....iii...../.....iii...../..I..iii..I../.....iii...../...gkiiikg.../....k.m.k....",
+    "............./......k....../....g.k.g..../.....k.k...../.gg.......gg./............./....gkmkg..../.............",
+    "............./............./............./............./.g.........g./..m.......m../............./.............",
     "............./............./............./............./..m.......m../............./............./............."
    ]
   },
@@ -2045,9 +2047,9 @@
     "............./...JJiJiiJ.../...i.....i.../...i.....i.../...I.....I.../...I.....I.../...I.....I.../...g6IOI6g...",
     "............./...JJiJiiJ.../...kiJiiJk.../...iJiiJii.../...JiiJiiJ.../...iiJiiJi.../...iJiiJii.../...igggggi...",
     "............./...JJiJiiJ.../...iiIIIJi.../...iJIIIii.../...IiIIIiI.../...iiIIIJi.../...kJIIIik.../...IiUmUiI...",
-    "............./............./.....iii...../.....iii...../..I..iii..I../.....iii...../....kiiik..../.............",
-    "............./......k....../....g.k.g..../.....k.k...../.g.........g./............./....g.m.g..../.............",
-    "............./............./............./............./.g.........g./............./............./.............",
+    "............./............./.....iii...../.....iii...../..I..iii..I../.....iii...../...gkiiikg.../....k.m.k....",
+    "............./......k....../....g.k.g..../.....k.k...../.gg.......gg./............./....gkmkg..../.............",
+    "............./............./............./............./.g.........g./..m.......m../............./.............",
     "............./............./............./............./..m.......m../............./............./............."
    ]
   },
@@ -2077,14 +2079,14 @@
    ],
    "layers": [
     ".........../.........../..LLLLLLL../..lllllll../..lllllll../..lllllll../..LLL6LLL../...........",
-    ".IIII....../.........../..6LLLLL6../..lllllll../..lllllll../..lllllll../..6LlgOL6../...........",
-    ".IIII....../.........../..444tt4T../..ttttttt../..ttttttt../..ttttttt../..6lTt44t../...........",
-    ".mTTT....../T........../T.4tt4t4T../..ttttttt../..ttttttt../..ttttttt../..4l6t4tt../...........",
-    ".TTmTT...../T...ggg..../T.44ttt4T../.tttttttt4./.tttttttt4./.4tttttttt./..t4L64g4../...........",
-    "TTTTTT...../k..iiiii.../k.4tt4t4T../ktttttttt4./.tttttttt4./.4tttttttt./..444lgtt../...........",
-    "TTmTTT...../k.iiiiiii../k.4tt4t44../ktttttttt4./.tttttttt4./.4tttttttt./..J66gl6J../...........",
-    "tttttt...../k.iiiiiii../k.4tt4t44../ktttttttt4./.tttttttt4./.4tttttttt./..JJgstJJ../...........",
-    "tttttt...../k..iiiii.../k..44T44.../ktttttttt4./.mttttttt4./.4tttttttt./...m1s4T.../.....i.....",
+    ".gggg....../.........../..6LLLLL6../..lllllll../..lllllll../..lllllll../..6LlgOL6../...........",
+    ".ImII....../.........../..444tt4T../..ttttttt../..ttttttt../..ttttttt../..6lTt44t../....IgI....",
+    ".mTTT....../T........../T.4tt4t4T../..ttttttt../..ttttttt../..ttttttt../..4l6t4tt../...Igigi...",
+    ".TTmTT...../T...ggg..../T.44ttt4T../.tttttttt4./.tttttttt4./.4tttttttt./..t4L64g4../...Immig...",
+    "TTTTTT...../k..iiiii.../k.4tt4t4T../ktttttttt4./.tttttttt4./.4tttttttt./..444lgtt../..IgmImig..",
+    "TTmTmT...../k.iiiiiii../k.4tt4t44../ktttttttt4./.tttttttt4./.4tttttttt./..J66gl6J../..Igmmiig..",
+    "tmtttt...../k.iiiiiii../k.4tt4t44../kItttttttI./.ItttttttIm/.ItttttttI./.gJJgstJJg./..giiIiig..",
+    "tttttt...../k..iiiii.../k..44T44.../kItttttttI./mgtttttttg./.ItttttttI./...m1s4T.../.....i.....",
     ".........../..IIIIIII../..I.....I../..I.....I../.........../.........../.........../...........",
     ".........../..ii...ii../.........../.........../.........../.........../.........../..........."
    ]
@@ -2102,14 +2104,15 @@
     "T=#452d66",
     "g=#9d92b8",
     "i=#594678",
+    "m=#dcd4ee",
     "t=#674798"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/tt4",
     "i4t/ttt/tTt",
-    "i4t/ttt/4tt",
-    "g4t/ttt/T4T"
+    "i4t/ttt/4mt",
+    "g4t/ttt/TgT"
    ]
   },
   {
@@ -2125,14 +2128,15 @@
     "T=#452d66",
     "g=#9d92b8",
     "i=#594678",
+    "m=#dcd4ee",
     "t=#674798"
    ],
    "layers": [
     "TTT/TTT/5T5",
     "t4t/ttt/4tt",
     "t4i/ttt/tTt",
-    "t4i/ttt/tt4",
-    "t4g/ttt/T4T"
+    "t4i/ttt/tm4",
+    "t4g/ttt/TgT"
    ]
   },
   {
@@ -2219,10 +2223,10 @@
     "...IIIII.../..JJiJiiJ../..IhhhhhI../..IhhhhhI../..IsssssI../..IsssssI../..IsssssI../..I6IOI6I..",
     ".........../..iiiiiii../..iiiiiii../..iiiiiii../..iiiiiii../..iiiiiii../..iJiiJii../..iUmmmUi..",
     "..IIIIIII../..IIIIIII../..IIIIIII../..IIIIIII../..IIIIIII../..IIIIIII../..iJiiJii../..IiUmUiI..",
-    "...iiiii.../...iiiii.../...iiiii.../...iiiii.../...iiiii.../.........../.........../...........",
-    ".........../....III..../....III..../....III..../.........../.........../.........../...........",
-    ".........../.........../.........../...ggmgg.../.........../.........../.........../...........",
-    ".........../.........../.........../..mgg.ggm../.........../.........../.........../...........",
+    "...iiiii.../...iiiii.../...iiiii.../...iiiii.../...iiiii.../.........../.........../...g.m.g...",
+    ".........../....III..../....III..../....III..../...mmm...../.........../.........../...........",
+    ".........../.........../.........../...ggmgg.../..m......../.........../.........../...........",
+    ".........../.........../.........../..mgg.ggm../...mm....../.........../.........../...........",
     ".........../.........../.........../..m.....m../.........../.........../.........../..........."
    ]
   },
@@ -2251,10 +2255,10 @@
     "...IIIII.../..JJiJiiJ../..I.....I../..I.....I../..I.....I../..I.....I../..I.....I../..I6IOI6I..",
     ".........../..iiiiiii../..iiiiiii../..iiiiiii../..iiiiiii../..iiiiiii../..iJiiJii../..iUmmmUi..",
     "..IIIIIII../..IIIIIII../..IIIIIII../..IIIIIII../..IIIIIII../..IIIIIII../..iJiiJii../..IiUmUiI..",
-    "...iiiii.../...iiiii.../...iiiii.../...iiiii.../...iiiii.../.........../.........../...........",
-    ".........../....III..../....III..../....III..../.........../.........../.........../...........",
-    ".........../.........../.........../...ggmgg.../.........../.........../.........../...........",
-    ".........../.........../.........../..mgg.ggm../.........../.........../.........../...........",
+    "...iiiii.../...iiiii.../...iiiii.../...iiiii.../...iiiii.../.........../.........../...g.m.g...",
+    ".........../....III..../....III..../....III..../...mmm...../.........../.........../...........",
+    ".........../.........../.........../...ggmgg.../..m......../.........../.........../...........",
+    ".........../.........../.........../..mgg.ggm../...mm....../.........../.........../...........",
     ".........../.........../.........../..m.....m../.........../.........../.........../..........."
    ]
   },
@@ -2542,10 +2546,10 @@
     "........./..Vhhhh../..hhhhh../..sssss../..sssss../..sssss../..sssss../..21112../.........",
     ".TT....../.TThhhh../.hhhhhhh./.hhhhhhh./.ssssssh./.sssssss./.sessse2./...1s1.../.........",
     ".T4....../.TThhhh../.hhhhhhh./.hhhhhhh./.Vsssssh./.hsssssh./.ssssssh./..hs1sh../.........",
-    ".TT....../.TTTTTTT./.5TTTTTT./.5TTTTTT./.5TTTTTT./.5TTTTTT./.5TTTTTT./.56T6T6T./.........",
+    ".TT....../.TTTTTTT./.5TTTTTT./.TTTTTTT./.5TTTTTT./.5TTTTTT./.5TTTTTT./.56T6T6T./....4....",
     "........./..TTTTT../..TTTTT../.TTTTTTT./.TTTTTTT./.TTTTTTT./.TTTTTTT./.4444444./.........",
-    "........./...t.t.../..ttttt../..ttttt../..ttttt../..ttttt../..ttttt../........./.........",
-    ".....t.../....t..../...ttt.../...ttt.../...ttt.../...ttt.../........./........./........."
+    "........./...t.t.../..t6t6t../..ttttt../..ttttt../..ttttt../..ttttt../........./.........",
+    ".....t.../....t..../...t6t.../...ttt.../...ttt.../...ttt.../........./........./........."
    ]
   },
   {
@@ -2670,10 +2674,10 @@
     "........./..VhhhhT./..hhhhhT./..sssss../..sssss../..sssss../..sssss../..21112../.........",
     "........./..VhhhTT./.hhhhhhT./.hhhhhhh./.ssssssh./.sssssss./.sessse2./...1s1.../.........",
     "..55555../..VhhhTT./.hhhhhhh./.hhhhhhh./.Vsssssh./.hsssssh./.ssssssh./..hs1sh../.........",
-    ".5555555./.55555TT./.5555555./.5555555./.5555555./.5555555./.5555555./.5555555./.5555555.",
+    ".5555555./.55555TT./.5555555./.5555555./.5555555./.5555555./.5555555./.5555555./.5455545.",
     "........./.4444444./.4444444./.4444444./.4444444./.4444444./.4444444./.4444444./....4....",
     "........./........./..ttttt../..ttttt../..ttttt../..ttttt../..55555../....4..../.........",
-    "........./........./........./...444.../...444.../...444.../........./........./........."
+    "........./........./........./...4t4.../...444.../...444.../........./........./........."
    ]
   },
   {
@@ -3416,11 +3420,11 @@
    ],
    "layers": [
     "........./.LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL./........./.........",
-    "...lll.../.6LLLLL6./TTTTTTTTT/TTTTTTTTT/TTTTTTTTT/TTTTTTTTT/........./.........",
-    ".TTlllTT./.444tt4T./.ttttttt./.ttttttt./.ttttttt./.HHHHHHH./.lll...../.........",
-    "........./.4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.HHHHHHH./.lll...../.666.....",
-    "........./.44ttt4T./tttttttt4/tttttttt4/4tttttttt/.HHHHHHH./........./.........",
-    "........./.4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.HHHHHHH./........./.........",
+    "...lll.../.6LLLLL6./TTTTTTTTT/TTTTTTTTT/TTTTTTTTT/TTTTTT6TT/..H...L../.........",
+    ".TTlllTT./.444tt4T./.ttttttt./.ttttttt./.ttttttt./.HHHH6HH./.lHl4L.../.........",
+    "........./.4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.HHH6HHH./.ll44..../.666.....",
+    "........./.44ttt4T./tttttttt4/tttttttt4/4tttttttt/.HH6HHHH./...L...../.........",
+    "........./.4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.H6HHHHH./..L....../.........",
     "6.T.T.6.T/.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.HLHHHLH./.4444444./.........",
     "TT6TT6TT6/.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JLSstLJ./....6..../.........",
     ".6TT6TT6./..44T44../tttttttt4/tttttttt4/4tttttttt/..L1s4L../.....6.../........."
@@ -3711,12 +3715,12 @@
    ],
    "layers": [
     "........./.LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL./........./.........",
-    "ttt....../.LLLLLLL./.LLLLLLL./.LLLLLLL./.LLLLLLL./.L6LLLLL./....g..../.........",
-    "ttt....../.444tt4T./.ttttttt./.ttttttt./.ttttttt./.666t44t./........./.........",
-    "TTTT...../.4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l664tt./........./.........",
+    "ttt....../.LLLLLLL./.LLLLLLL./.LLLLLLL./.LLLLLLL./.L6LLLLL./....g.6../.........",
+    "ttt....../.444tt4T./.ttttttt./.ttttttt./.ttttttt./.666t44t./.lT...66./.........",
+    "TTTT...../.4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l664tt./.l.g...../.........",
     "TTTTtt.../.44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4466t4./....g..../.........",
-    "..TTTTT../.4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l66t./........./.........",
-    ".ttttttt./.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J./.ttttttt./.........",
+    "..TTTTT../.4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l66t./.....T.../.........",
+    ".ttttttt./.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J./.tttttTt./.........",
     "TTTTTTTTT/.4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJSstJJ./t4444444t/.........",
     ".ttttttt./..44T44../tttttttt4/tttttttt4/4tttttttt/..s1s4T../.ttttttt./........."
    ]

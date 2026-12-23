@@ -1,6 +1,6 @@
 """Duskmoor: moor folk in violet, slate and pale silver, crescents and long capes.
 
-A first look to polish. Its sculpts start from Tide's.
+The faction sculpts start from Tide's.
 """
 from .shape import beast, dots, grow
 
@@ -84,6 +84,43 @@ def finish(m, piece):
         b('g', 1, 1, 24, 24, 9, 9)
     elif piece == 'raised_head':
         dots(m, 'r', (3, 5, 6))
+
+    # Second pass: fluted slate breastplate, lunar silverwork and asymmetric cloth.
+    if piece == 'torso':
+        z = m.d - 1
+        for y, rows in ((7, '..giiIiig..'), (6, '..Igmmiig..'), (5, '..IgmImig..'),
+                        (4, '...Immig...'), (3, '...Igigi...'), (2, '....IgI....')):
+            for x, ch in enumerate(rows):
+                if ch != '.':
+                    dots(m, ch, (x, y, z))
+        for x in (1, 9):
+            m.fill('I', x, x, 7, 8, 3, 5)
+            dots(m, 'g', (x, 8, 4), (x, 7, 6))
+        dots(m, 'm', (0, 8, 4), (10, 7, 4))
+        # A falling constellation on the cape with a silver hem.
+        for x, y in ((1, 7), (2, 6), (4, 6), (3, 4), (2, 2)):
+            dots(m, 'm', (x, y, 0))
+        m.fill('g', 1, 4, 1, 1, 0, 0)
+    elif piece == 'helm_expedition':
+        z = m.d - 1
+        for x, y in ((3, 8), (2, 9), (3, 10), (4, 10), (4, 8), (5, 8)):
+            dots(m, 'm', (x, y, 4))
+        dots(m, 'g', (3, 7, z), (7, 7, z))
+        dots(m, 'm', (5, 7, z), (5, 6, z))
+    elif piece == 'worker_head':
+        for x in (2, 6):
+            dots(m, '4', (x, 5, 8), (x, 6, 7))
+        dots(m, 't', (3, 7, 3), (4, 8, 3), (5, 7, 3))
+    elif piece == 'folk_torso':
+        z = m.d - 2
+        for x, y in ((6, 6), (5, 5), (4, 4), (3, 3), (2, 2)):
+            dots(m, 'T', (x, y, z))
+        dots(m, 'g', (4, 4, z), (3, 3, z))
+        dots(m, '6', (6, 2, z), (7, 2, z), (6, 1, z))
+        dots(m, 'l', (1, 3, z), (1, 2, z))
+    elif piece.startswith('upper_arm'):
+        dots(m, 'g', (1, 4, 2))
+        dots(m, 'm', (1, 3, 2))
 
 
 # ---- Its town ----
