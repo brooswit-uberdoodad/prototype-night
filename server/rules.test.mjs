@@ -260,6 +260,9 @@ assert.deepEqual(pack.seeds, [...pack.terrain.profile.seeds, 1337, 2718, 31415, 
 // The towns goals tick on events the town notice raises, for towns and changes there are.
 const townGoals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsTowns.json', import.meta.url)))
 const notice = readFileSync(new URL('../Assets/Scripts/PrototypeNightTowns.cs', import.meta.url), 'utf8')
+// It shows all a town can have in stock, and doesn't call what the server says nothing of none.
+for (const name of [...new Set(['gold', 'wood', 'food', 'metal', ...pack.towns.deposits.map(d => d.resource)])]) assert(notice.includes(`{t.${name}}`), `the town notice leaves out ${name}`)
+assert.match(notice, /t\.stocked\s*\? /, 'the town notice asks whether the server said what is in stock')
 const raises = new Map([...notice.matchAll(/PlaytestEvents\.Raise\("([\w.]+)"([\s\S]*?)\);/g)].map(m => [m[1], [...m[2].matchAll(/\("(\w+)",/g)].map(f => f[1])]))
 for (const g of townGoals.goals.filter(g => g.kind === 'event')) {
   assert(raises.has(g.event), `${g.id} waits on ${g.event}, which nothing raises`)

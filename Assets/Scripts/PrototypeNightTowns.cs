@@ -125,6 +125,13 @@ namespace PrototypeNight
             return best;
         }
 
+        /// What a town has in stock besides gold and wood. The server says it apart
+        /// from the rest: until it does, and with a server that never does, nobody
+        /// knows, which is not the same as having none.
+        public static string Stock(StaticVoidTown t) => t.stocked
+            ? $"Stone {t.stone}  •  Ore {t.ore}  •  Metal {t.metal}  •  Gems {t.gems}  •  Food {t.food}"
+            : "Stone, ore, metal, gems and food: unknown";
+
         /// The notice's lines under the town's name: what it does, what it has, and,
         /// where the server keeps scores, what it makes of this player.
         public static string Notice(StaticVoidTown t)
@@ -135,7 +142,8 @@ namespace PrototypeNight
             if (t.building.Length == 0 && t.missing + t.hurt > 0) work = $"Repairs to make: {t.missing + t.hurt}";
             else if (t.hurt > 0) work += $"  •  {t.hurt} damaged";
             return work + $"\nGold {t.gold}  •  Wood {t.wood}  •  {Many(t.workers, "worker")}, {Many(t.soldiers, "soldier")}" +
-                (t.away > 0 ? $" ({t.away} out raiding)" : "") + (t.Scored ? "\n" + Standing(t) : "");
+                (t.away > 0 ? $" ({t.away} out raiding)" : "") + "\n" + Stock(t) +
+                (t.Scored ? "\n" + Standing(t) : "");
         }
 
         /// The score in words. Below 0 the town is after them, and it climbs back by itself.
