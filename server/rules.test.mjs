@@ -174,9 +174,9 @@ assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('npc', 'hostile'),
 assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('npc', 'neutral'), ground), 1)
 assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('npc', 'friendly'), ground), undefined)
 assert.equal(r.sweepHit({x:0, z:0, equipment:'sword'}, victim('player', 'player'), ground), 1)
-// Placeholder reaction odds: legal (each 0 to 1, together at most 1), more
-// with a bigger share of current health and with Impact, and a no-damage kick
-// or bash still has a chance from its Impact alone.
+// Placeholder reaction odds: legal (each 0 to 1, together at most 1) and more with
+// a bigger share of current health. The engine adds Impact to what they come to, so
+// they leave it out: odds that grew with it as well would count it twice.
 const odds = (ratio, impact) => r.reactionOdds({ratio, impact, damage:1, health:3, cause:'swing', weapon:'sword'})
 const total = o => o.flinch + o.stagger + o.knockdown
 for (const ratio of [0, 1 / 3, 1 / 2, 1]) for (const impact of [0, 1, 2, 3, 16]) {
@@ -186,8 +186,7 @@ for (const ratio of [0, 1 / 3, 1 / 2, 1]) for (const impact of [0, 1, 2, 3, 16])
 }
 assert.equal(total(odds(0, 0)), 0, 'no damage and no Impact: no reaction')
 assert(total(odds(1 / 2, 0)) > total(odds(1 / 3, 0)), 'a bigger share of current health reacts more')
-assert(total(odds(1 / 3, 1)) > total(odds(1 / 3, 0)), 'the mace\'s Impact raises the odds')
-assert(total(odds(0, 2)) > 0, 'a kick can still make the creature react')
+for (const ratio of [0, 1 / 3, 1]) assert.deepEqual(odds(ratio, 2), odds(ratio, 0), 'Impact is the engine\'s to add')
 console.log('PASS sweep targets and placeholder reaction odds')
 
 // Items playtest goals (their own list; the default list stays the tower's):
