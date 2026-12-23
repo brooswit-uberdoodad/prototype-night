@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "melee-combat",
-  "version": 3,
+  "version": 4,
   "title": "Prototype Night: melee combat",
   "goals": [
     {
@@ -101,7 +101,7 @@
           "value": "shield"
         }
       ],
-      "prompt": "Hold the right mouse button to raise the shield, walk up to the creature and press B. The line reads Shield bash, then what the creature did, or no reaction.",
+      "prompt": "Hold the right mouse button to raise the shield, walk up to the creature and press B. It flinches at least, where it stands: the line reads Shield bash, then what the creature did.",
       "evidence": [
         "kind",
         "state"
@@ -118,7 +118,7 @@
           "value": "kick"
         }
       ],
-      "prompt": "Without the shield raised, walk up to the creature and press B. You kick; the line reads Kick: creature shoved, and it slides back a little.",
+      "prompt": "Without the shield raised, walk up to the creature and press B. You kick; the line reads Kick: creature staggered, and it is thrown one step back.",
       "evidence": [
         "kind",
         "state"
@@ -161,7 +161,7 @@
           "value": "stagger"
         }
       ],
-      "prompt": "Some hits make it stagger for a moment. A kick or the mace makes this likelier.",
+      "prompt": "Some hits make it stagger and throw it one step back. A kick always does, and the mace makes it likelier.",
       "evidence": [
         "target",
         "state",
@@ -183,7 +183,7 @@
           "value": "knockdown"
         }
       ],
-      "prompt": "A rare hit knocks it down. Low health makes every hit likelier to knock it down.",
+      "prompt": "A rare hit knocks it down and throws it two steps back or more. Low health makes every hit likelier to, and so does hitting it again while it staggers.",
       "evidence": [
         "target",
         "state",
@@ -200,7 +200,19 @@
       "id": "mace-impact",
       "title": "The mace staggers more often than the sword",
       "kind": "observation",
-      "prompt": "Hit the creature ten times with the sword, then ten with the mace. Does the mace make it flinch, stagger or fall more often, for the same damage?"
+      "prompt": "Hit the creature ten times with the sword, then ten with the mace. The mace makes it flinch at least every time, and stagger or fall more often, for the same damage. Is that how it feels?"
+    },
+    {
+      "id": "knockback-wall",
+      "title": "Knock somebody into a wall",
+      "kind": "observation",
+      "prompt": "Stand so that the creature, or somebody from a rival town, has a wall right behind them, and kick or mace them into it until they stagger. They stop at the wall and take extra damage from it, never going through. In open ground the same hit throws them back unhurt. A town's own wall is damaged by it too, and a block close to breaking gives way."
+    },
+    {
+      "id": "knockback-crowd",
+      "title": "Knock somebody into somebody else",
+      "kind": "observation",
+      "prompt": "With two rivals one behind the other, hit the nearer one back into the farther one. Both are hurt, and the second is thrown on with what was left. Then try it upstairs in a town's hall: does everybody stay on their own floor?"
     },
     {
       "id": "knocked-down",

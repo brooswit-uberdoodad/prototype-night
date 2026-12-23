@@ -224,7 +224,7 @@ assert(!combat.goals.some(g => /strafing picks|every swing goes/i.test(g.title +
 const tapHold = combat.goals.find(g => g.id === 'tap-hold-alternate')
 assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) && /A and D/.test(tapHold.prompt) && /Let go/.test(tapHold.prompt),
   'the goal asks for a tap, a hold while switching strafe, then letting go')
-for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
+for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'knockback-wall', 'knockback-crowd', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
 // Tower stays the default list; Combat, Movement, Landscape and Towns are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
