@@ -10,7 +10,8 @@
 // top edge, and holding it again climbs over.
 // The way down too: walking stops on top of the outer wall, and with crouch held
 // it goes over that edge into a hang. In the towns, on foot off a crate and the
-// side of a stair where that is a cube high or less, and no further.
+// side of a stair where that is a cube high or less, and no further. Off the face
+// itself, partway up or hanging at the top, a fresh Space leaps straight out.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -33,7 +34,7 @@ assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileNam
 program.emit()
 const survey = require(out + '/check/survey.js')
 const walk = require(out + '/check/walk.js')
-const {move, climbing, hanging, JUMP, HOLD, DUCK, SPRINT, STEP_OFF} = walk
+const {move, climbing, hanging, JUMP, HOLD, DUCK, SPRINT, STEP_OFF, SPENT, LOOSE, AWAY} = walk
 
 const catalog = JSON.parse(fs.readFileSync(path.join(game, lock.tiles), 'utf8'))
 const kinds = {610: 'ladder', 611: 'vines', 612: 'brick'}
@@ -145,6 +146,25 @@ for (let index = 0; index < world.seeds.length; index++) {
     let up = s
     for (let i = 0; i < 60 && (up.grip || i < 1); i++) up = move(up, -f.dx * 1000, -f.dz * 1000, HOLD, solid, columns)
     assert(up.grip === 0 && Math.abs(up.y - top) < 1e-9, 'seed ' + index + ': Space climbs back over: ' + JSON.stringify(up))
+    // Partway up, Space let go and pressed again leaps straight out from the
+    // face; only let go, it holds on a moment more and drops. At the top, with
+    // the back to the edge, Space leaps out too.
+    let part = {x: f.x + f.dx, z: f.z + f.dz, y: 0, vy: 0, crouch: false, grip: 0}
+    for (let i = 0; i < 40; i++) part = move(part, -f.dx * 1000, -f.dz * 1000, i === 0 ? JUMP | HOLD : HOLD, solid, columns)
+    assert(climbing(part.grip) && part.y > 2, 'seed ' + index + ': partway up the ' + kind)
+    const slack = move(part, 0, 0, 0, solid, columns)
+    assert(climbing(slack.grip) && slack.y === part.y, 'seed ' + index + ': still on the ' + kind + ' just after letting go')
+    let drops = part
+    for (let i = 0; i <= LOOSE; i++) drops = move(drops, 0, 0, 0, solid, columns)
+    assert(drops.grip === SPENT && drops.x === part.x && drops.z === part.z, 'seed ' + index + ': then drops off the ' + kind)
+    for (const [of, act] of [[slack, JUMP | HOLD], [held.rest, JUMP | HOLD | AWAY]]) {
+      let s = of
+      for (let i = 0; i < 6; i++) s = move(s, 0, 0, i === 0 ? act : HOLD, solid, columns)
+      const outward = (s.x - of.x) * f.dx + (s.z - of.z) * f.dz, along = Math.abs((s.x - of.x) * f.dz + (s.z - of.z) * f.dx)
+      assert(s.grip === SPENT && s.vy < 0 && outward > 1.5 && along < 1e-9, 'seed ' + index + ': leaps straight off the ' + kind + ': ' + JSON.stringify([of, s]))
+    }
+    const facing = move(held.rest, 0, 0, JUMP | HOLD, solid, columns)
+    assert(hanging(facing.grip) && facing.y > held.rest.y, 'seed ' + index + ': facing the edge, Space pulls up')
     // A plain wall beside it: the same push only jumps and falls back.
     for (const side of [1, -1]) {
       const px = f.x + (f.dz ? side : 0), pz = f.z + (f.dx ? side : 0)
@@ -192,4 +212,4 @@ for (const act of [0, SPRINT]) {
     else assert(s.y === y && s.x < 4, 'stops on the stair ' + y + ' up: ' + JSON.stringify(s))
   }
 }
-console.log('PASS climbing: ladders, vines and brick faces on the tower\'s outer walls only, each climbed from the ground to the top beside a plain wall that only jumps, the top a hang that needs Space held to climb over, an edge that walking and sprinting stop at and crouch goes over into a hang; off a crate and the low steps of a town\'s stair on foot, not off its high ones; ' + notes.join(', '))
+console.log('PASS climbing: ladders, vines and brick faces on the tower\'s outer walls only, each climbed from the ground to the top beside a plain wall that only jumps, the top a hang that needs Space held to climb over, an edge that walking and sprinting stop at and crouch goes over into a hang, a fresh press of Space a leap straight out, partway up or with the back to the edge; off a crate and the low steps of a town\'s stair on foot, not off its high ones; ' + notes.join(', '))

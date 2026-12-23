@@ -2,7 +2,7 @@
   "format": 1,
   "milestone": "jump-and-crouch",
   "version": 16,
-  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, mantle, climbing, ledges, movement sounds and the attack input",
+  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, mantle, climbing, ledges, leaps off them, movement sounds and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -146,7 +146,13 @@
       "id": "climb-let-go",
       "title": "Letting go drops you",
       "kind": "observation",
-      "prompt": "Partway up a ladder, let go of Space: you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press 1 or 2 halfway up: nothing is drawn and you keep climbing. With a kit drawn you can't start a climb at all."
+      "prompt": "Partway up a ladder, let go of Space: a moment later you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press 1 or 2 halfway up: nothing is drawn and you keep climbing. With a kit drawn you can't start a climb at all."
+    },
+    {
+      "id": "climb-leap",
+      "title": "Press Space again on a climb to leap off it",
+      "kind": "observation",
+      "prompt": "Climb a few cubes up a ladder, vines or a brick face, holding Space. Let go of Space and press it again right away: you leap straight out from the wall, whichever way you look or walk, and fall. The Space that starts the climb never does it, and you can't grab the wall again until you land. Then climb and only let go: you drop a fifth of a second later. Does letting go still feel like falling at once, is the second press easy to fit in, and did you ever leap when you didn't mean to?"
     },
     {
       "id": "climb-others",
@@ -177,6 +183,12 @@
       "title": "Hold C to go over a big edge and hang from it",
       "kind": "observation",
       "prompt": "Climb a ladder to the top of the tower's wall with your weapon holstered. Walk to the outer edge: you stop. Hold C and keep walking out: you go over and end up hanging from that edge, facing the wall, still hanging while C stays down. Let go of C, then hold Space to climb back up, or press C again to let go and fall. With a sword drawn, C takes you over the edge and you just fall. Is it smooth, with no snap, and did you ever go over when you didn't mean to?"
+    },
+    {
+      "id": "ledge-leap",
+      "title": "Turn your back to a ledge and press Space to leap off it",
+      "kind": "observation",
+      "prompt": "Hang from the top of a wall three cubes high. Turn around, so you look away from the wall, and press Space: you leap straight out from it. Hang again, face the wall and press Space: you pull up as before. From an edge with nothing solid right under the block you hold, such as a floor that sticks out, Space pulls you up whichever way you look. C still lets go. Does it do what you expect when you look along the wall?"
     },
     {
       "id": "ladder-top",
