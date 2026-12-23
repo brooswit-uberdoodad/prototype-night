@@ -1065,7 +1065,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".N..N.", ".T..T.", ".T..T.", ".TTTT.", "......"],
       "rotate": true,
-      "room": "council"
+      "room": "council",
+      "stations": [{"kind": "desk", "x": 2, "z": 4}, {"kind": "desk", "x": 2, "z": 3}, {"kind": "post", "x": 3, "z": 2}]
      },
      {
       "name": "stores",
@@ -1073,7 +1074,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".S..F.", ".C..F.", ".B..S.", ".SBCS.", "......"],
       "rotate": true,
-      "room": "stores"
+      "room": "stores",
+      "stations": [{"kind": "desk", "x": 2, "z": 4}, {"kind": "post", "x": 2, "z": 3}, {"kind": "post", "x": 3, "z": 2}]
      },
      {
       "name": "chamber",
@@ -1089,7 +1091,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".R..R.", ".R..R.", ".B..C.", ".RRRR.", "......"],
       "rotate": true,
-      "room": "armory"
+      "room": "armory",
+      "stations": [{"kind": "drill", "x": 2, "z": 4}, {"kind": "drill", "x": 2, "z": 3}, {"kind": "drill", "x": 3, "z": 2}]
      },
      {
       "name": "bunks",
@@ -1113,7 +1116,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".B..R.", ".Y..R.", ".C..Y.", ".CTTR.", "......"],
       "rotate": true,
-      "room": "tools"
+      "room": "tools",
+      "stations": [{"kind": "drill", "x": 2, "z": 4}, {"kind": "drill", "x": 2, "z": 3}, {"kind": "drill", "x": 3, "z": 2}]
      },
      {
       "name": "log-stores",
@@ -1137,7 +1141,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".B..A.", ".Y..A.", ".Y..R.", ".HHHF.", "......"],
       "rotate": true,
-      "room": "forge"
+      "room": "forge",
+      "stations": [{"kind": "bench", "x": 2, "z": 4}, {"kind": "bench", "x": 2, "z": 3}]
      },
      {
       "name": "stalls",
@@ -1145,7 +1150,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".U..U.", ".D..D.", ".U..U.", ".EDDE.", "......"],
       "rotate": true,
-      "room": "stalls"
+      "room": "stalls",
+      "stations": [{"kind": "groom", "x": 2, "z": 4}, {"kind": "groom", "x": 2, "z": 3}]
      },
      {
       "name": "tack-room",
@@ -1153,7 +1159,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".J..E.", ".J..B.", ".C..J.", ".EJJT.", "......"],
       "rotate": true,
-      "room": "tack"
+      "room": "tack",
+      "stations": [{"kind": "groom", "x": 2, "z": 4}, {"kind": "groom", "x": 2, "z": 3}]
      },
      {
       "name": "stair-foot",
@@ -1276,7 +1283,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".p..p.", ".p..p.", "......", ".geeg.", "......"],
       "rotate": true,
-      "room": "altar"
+      "room": "altar",
+      "stations": [{"kind": "tend", "x": 2, "z": 4}, {"kind": "tend", "x": 2, "z": 3}]
      },
      {
       "name": "ward",
@@ -1284,7 +1292,8 @@
       "sockets": ["open|door", "part|solid", "part|solid", "part|solid"],
       "rows": ["......", ".K..K.", ".h..g.", ".K..K.", ".KFhK.", "......"],
       "rotate": true,
-      "room": "ward"
+      "room": "ward",
+      "stations": [{"kind": "tend", "x": 2, "z": 4}]
      },
      {
       "name": "pews",
@@ -1344,7 +1353,8 @@
       "sockets": ["open|door", "open|part|solid", "part|solid", "open|part|solid"],
       "rows": ["......", ".t..t.", "......", "......", ".rssr.", "......"],
       "rotate": true,
-      "room": "stillroom"
+      "room": "stillroom",
+      "stations": [{"kind": "study", "x": 2, "z": 4}]
      },
      {
       "name": "library",
@@ -1360,7 +1370,8 @@
       "sockets": ["open|door", "open|part|solid", "part|solid", "open|part|solid"],
       "rows": ["......", ".r..r.", "......", "......", ".uqqu.", "......"],
       "rotate": true,
-      "room": "study"
+      "room": "study",
+      "stations": [{"kind": "study", "x": 2, "z": 4}, {"kind": "study", "x": 2, "z": 3}]
      },
      {
       "name": "sigils",
@@ -1687,7 +1698,7 @@
   "road": 707,
   "hall": "hall",
   "buildings": {
-   "hall": {"structure": "hall", "label": "Great hall", "homes": 14},
+   "hall": {"structure": "hall", "label": "Great hall", "homes": 14, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1}},
    "farm": {"structure": "farm", "label": "Farmstead", "homes": 4, "grows": {"each": 60, "again": 90, "room": "granary"}},
    "house": {"structure": "house", "label": "Cottage", "homes": 7},
    "yard": {"structure": "yard", "label": "Militia yard", "needs": ["farm"]},
@@ -1732,7 +1743,7 @@
    "grows": {"order": ["farm", "house", "yard", "house", "mill", "guardhouse"], "most": 4, "near": 40, "gap": 2, "after": 16, "each": 2}
   },
   "start": {"gold": 900, "wood": 900, "stone": 300, "food": 120, "metal": 300, "built": 4, "workers": 10},
-  "folk": {"start": 2, "hands": 4, "near": 120, "idle": 3, "meals": 15, "wages": 4, "quiet": 20, "digs": true},
+  "folk": {"start": 2, "hands": 4, "near": 120, "idle": 3, "meals": 15, "wages": 4, "quiet": 20, "digs": true, "wanders": true, "shelters": true},
   "wood": {"trees": [20], "stump": 721, "each": 150, "radius": 32},
   "gold": {"mine": 22, "each": 1000000},
   "deposits": [
@@ -1768,6 +1779,7 @@
       "label": "Cinderhand",
       "role": "worker",
       "at": "hall",
+      "station": ["desk"],
       "cost": {"gold": 60},
       "seconds": 8,
       "equipment": "handaxe",
@@ -1780,6 +1792,7 @@
       "label": "Cinderlevy",
       "role": "militia",
       "at": "yard",
+      "station": ["drill", "post"],
       "places": 3,
       "cost": {"gold": 30, "wood": 20},
       "seconds": 6,
@@ -1794,6 +1807,7 @@
       "label": "Hearthwarden",
       "role": "guard",
       "at": "guardhouse",
+      "station": ["post", "drill"],
       "places": 2,
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -1808,6 +1822,7 @@
       "label": "Ashguard",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "cost": {"gold": 80, "metal": 5},
       "seconds": 10,
       "equipment": "sword",
@@ -1828,6 +1843,7 @@
       "label": "Flarebow",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["mill"],
       "cost": {"gold": 90, "wood": 20, "metal": 5},
       "seconds": 12,
@@ -1845,6 +1861,7 @@
      },
      {
       "creature": "ember-rider",
+      "station": ["groom"],
       "label": "Cinderstrider",
       "role": "soldier",
       "at": "stable",
@@ -1863,6 +1880,7 @@
       "label": "Hearthmender",
       "role": "healer",
       "at": "temple",
+      "station": ["tend"],
       "cost": {"gold": 140, "wood": 20, "gems": 10},
       "seconds": 16,
       "equipment": "staff",
@@ -1877,6 +1895,7 @@
       "label": "Cinderweaver",
       "role": "soldier",
       "at": "arcane",
+      "station": ["study"],
       "waits": "study",
       "cost": {"gold": 170, "wood": 30, "metal": 5, "gems": 10},
       "seconds": 20,
@@ -1889,6 +1908,7 @@
      },
      {
       "creature": "ember-crew",
+      "station": ["bench"],
       "label": "Slagbreaker",
       "role": "soldier",
       "at": "siege",
@@ -1907,6 +1927,7 @@
       "label": "Sootblade",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["smith"],
       "cost": {"gold": 110, "wood": 10, "metal": 5},
       "seconds": 12,
@@ -1969,6 +1990,7 @@
       "label": "Shorehand",
       "role": "worker",
       "at": "hall",
+      "station": ["desk"],
       "cost": {"gold": 60},
       "seconds": 8,
       "equipment": "handaxe",
@@ -1981,6 +2003,7 @@
       "label": "Shorelevy",
       "role": "militia",
       "at": "yard",
+      "station": ["drill", "post"],
       "places": 3,
       "cost": {"gold": 30, "wood": 20},
       "seconds": 6,
@@ -1995,6 +2018,7 @@
       "label": "Tidewarden",
       "role": "guard",
       "at": "guardhouse",
+      "station": ["post", "drill"],
       "places": 2,
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2009,6 +2033,7 @@
       "label": "Reefguard",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "cost": {"gold": 80, "metal": 5},
       "seconds": 10,
       "equipment": "sword",
@@ -2029,6 +2054,7 @@
       "label": "Gullbow",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["mill"],
       "cost": {"gold": 90, "wood": 20, "metal": 5},
       "seconds": 12,
@@ -2046,6 +2072,7 @@
      },
      {
       "creature": "tide-rider",
+      "station": ["groom"],
       "label": "Heronrider",
       "role": "soldier",
       "at": "stable",
@@ -2064,6 +2091,7 @@
       "label": "Tidemender",
       "role": "healer",
       "at": "temple",
+      "station": ["tend"],
       "cost": {"gold": 140, "wood": 20, "gems": 10},
       "seconds": 16,
       "equipment": "staff",
@@ -2078,6 +2106,7 @@
       "label": "Brineweaver",
       "role": "soldier",
       "at": "arcane",
+      "station": ["study"],
       "waits": "study",
       "cost": {"gold": 170, "wood": 30, "metal": 5, "gems": 10},
       "seconds": 20,
@@ -2090,6 +2119,7 @@
      },
      {
       "creature": "tide-crew",
+      "station": ["bench"],
       "label": "Surfbreaker",
       "role": "soldier",
       "at": "siege",
@@ -2108,6 +2138,7 @@
       "label": "Mistblade",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["smith"],
       "cost": {"gold": 110, "wood": 10, "metal": 5},
       "seconds": 12,
@@ -2170,6 +2201,7 @@
       "label": "Hedgehand",
       "role": "worker",
       "at": "hall",
+      "station": ["desk"],
       "cost": {"gold": 60},
       "seconds": 8,
       "equipment": "handaxe",
@@ -2182,6 +2214,7 @@
       "label": "Hedgelevy",
       "role": "militia",
       "at": "yard",
+      "station": ["drill", "post"],
       "places": 3,
       "cost": {"gold": 30, "wood": 20},
       "seconds": 6,
@@ -2196,6 +2229,7 @@
       "label": "Thornwarden",
       "role": "guard",
       "at": "guardhouse",
+      "station": ["post", "drill"],
       "places": 2,
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2210,6 +2244,7 @@
       "label": "Thornguard",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "cost": {"gold": 80, "metal": 5},
       "seconds": 10,
       "equipment": "sword",
@@ -2230,6 +2265,7 @@
       "label": "Burrbow",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["mill"],
       "cost": {"gold": 90, "wood": 20, "metal": 5},
       "seconds": 12,
@@ -2247,6 +2283,7 @@
      },
      {
       "creature": "briar-rider",
+      "station": ["groom"],
       "label": "Fernstrider",
       "role": "soldier",
       "at": "stable",
@@ -2265,6 +2302,7 @@
       "label": "Rootmender",
       "role": "healer",
       "at": "temple",
+      "station": ["tend"],
       "cost": {"gold": 140, "wood": 20, "gems": 10},
       "seconds": 16,
       "equipment": "staff",
@@ -2279,6 +2317,7 @@
       "label": "Sapweaver",
       "role": "soldier",
       "at": "arcane",
+      "station": ["study"],
       "waits": "study",
       "cost": {"gold": 170, "wood": 30, "metal": 5, "gems": 10},
       "seconds": 20,
@@ -2291,6 +2330,7 @@
      },
      {
       "creature": "briar-crew",
+      "station": ["bench"],
       "label": "Stumpbreaker",
       "role": "soldier",
       "at": "siege",
@@ -2309,6 +2349,7 @@
       "label": "Brambleblade",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["smith"],
       "cost": {"gold": 110, "wood": 10, "metal": 5},
       "seconds": 12,
@@ -2371,6 +2412,7 @@
       "label": "Lamphand",
       "role": "worker",
       "at": "hall",
+      "station": ["desk"],
       "cost": {"gold": 60},
       "seconds": 8,
       "equipment": "handaxe",
@@ -2383,6 +2425,7 @@
       "label": "Lamplevy",
       "role": "militia",
       "at": "yard",
+      "station": ["drill", "post"],
       "places": 3,
       "cost": {"gold": 30, "wood": 20},
       "seconds": 6,
@@ -2397,6 +2440,7 @@
       "label": "Gloamwarden",
       "role": "guard",
       "at": "guardhouse",
+      "station": ["post", "drill"],
       "places": 2,
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2411,6 +2455,7 @@
       "label": "Gloamguard",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "cost": {"gold": 80, "metal": 5},
       "seconds": 10,
       "equipment": "sword",
@@ -2431,6 +2476,7 @@
       "label": "Owlbow",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["mill"],
       "cost": {"gold": 90, "wood": 20, "metal": 5},
       "seconds": 12,
@@ -2448,6 +2494,7 @@
      },
      {
       "creature": "dusk-rider",
+      "station": ["groom"],
       "label": "Crowstrider",
       "role": "soldier",
       "at": "stable",
@@ -2466,6 +2513,7 @@
       "label": "Lampmender",
       "role": "healer",
       "at": "temple",
+      "station": ["tend"],
       "cost": {"gold": 140, "wood": 20, "gems": 10},
       "seconds": 16,
       "equipment": "staff",
@@ -2480,6 +2528,7 @@
       "label": "Gloamweaver",
       "role": "soldier",
       "at": "arcane",
+      "station": ["study"],
       "waits": "study",
       "cost": {"gold": 170, "wood": 30, "metal": 5, "gems": 10},
       "seconds": 20,
@@ -2492,6 +2541,7 @@
      },
      {
       "creature": "dusk-crew",
+      "station": ["bench"],
       "label": "Bellbreaker",
       "role": "soldier",
       "at": "siege",
@@ -2510,6 +2560,7 @@
       "label": "Shadeblade",
       "role": "soldier",
       "at": "barracks",
+      "station": ["drill"],
       "needs": ["smith"],
       "cost": {"gold": 110, "wood": 10, "metal": 5},
       "seconds": 12,

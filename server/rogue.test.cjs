@@ -83,8 +83,8 @@ const gates = plan.gates.map(g => ({x:site.x + (g.in.x + g.out.x) / 2, z:site.z 
 // Inside is past the line the gates stand in: outside it whoever follows the wall round is still on the town's ground.
 const line = Math.min(...plan.gates.map(g => { const x = (g.in.x + g.out.x) / 2, z = (g.in.z + g.out.z) / 2; return Math.min(x, z, site.size - x, site.size - z) }))
 const inside = b => b.x > site.x + line && b.z > site.z + line && b.x < site.x + site.size - line && b.z < site.z + site.size - line
-// Over it is up on it too, for who climbed: what stands against the wall they break from there.
-const up = b => b.x > site.x + line - 1 && b.z > site.z + line - 1 && b.x < site.x + site.size - line + 1 && b.z < site.z + site.size - line + 1
+// Over it is up on it too, for who climbed, on whatever part of it they come up: what stands against the wall they break from there.
+const grounds = b => b.x > site.x - 1 && b.z > site.z - 1 && b.x < site.x + site.size && b.z < site.z + site.size, up = b => grounds(b) && (b.y > site.base + 2 || inside(b))
 const seen = new Map(), ways = [], find = nav.findPath; let t = 0
 // Every look at what a skill is good for that found a leap worth it, beside the way on foot between the same two places.
 nav.findPath = (ground, from, goals, how = {}) => {
@@ -95,7 +95,8 @@ nav.findPath = (ground, from, goals, how = {}) => {
 db.town.key.update({...town(RAIDERS), raidAt:clock, raidUntil:0n})
 run(85, () => {
   t += .05
-  for (const f of folk(rival.name)) if (armed.has(f.unit)) db.npc.key.update({...npc(f), health:0})
+  // None of theirs who fight, and nobody out before the walls, where a raider would stop for them: the way in is the subject.
+  for (const f of folk(rival.name)) if (armed.has(f.unit) || !grounds(body(f))) db.npc.key.update({...npc(f), health:0})
   for (const f of folk(RAIDERS)) if (f.raid) {
     const b = body(f), was = seen.get(f.key) ?? {unit:f.unit.slice(RAIDERS.length + 1), bare:true}; seen.set(f.key, was)
     const move = JSON.parse(db.route.key.find(f.key)?.legs ?? '[]')[4 * f.leg + 3]

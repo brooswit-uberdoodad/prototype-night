@@ -46,6 +46,8 @@ node "$game/server/towns.test.cjs" "$work/engine"
 node "$game/server/siege.test.cjs" "$work/engine"
 # The militia yard and guardhouse: what their people cost and carry, and how they hold the town, none of them marching.
 node "$game/server/defenders.test.cjs" "$work/engine"
+# Places to work at inside every building, militia and guards at the hall from the first minutes, and what those without a job do.
+node "$game/server/jobs.test.cjs" "$work/engine"
 # Rogues: what they cost and carry, a town training them, and a raid in which they leap a wall while the rest use the gate.
 node "$game/server/rogue.test.cjs" "$work/engine"
 # They gather stone, ore, gems and berries round them, smelt ore, and arm soldiers with the metal of it.
