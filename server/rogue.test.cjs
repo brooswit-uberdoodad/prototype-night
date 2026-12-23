@@ -83,6 +83,8 @@ const gates = plan.gates.map(g => ({x:site.x + (g.in.x + g.out.x) / 2, z:site.z 
 // Inside is past the line the gates stand in: outside it whoever follows the wall round is still on the town's ground.
 const line = Math.min(...plan.gates.map(g => { const x = (g.in.x + g.out.x) / 2, z = (g.in.z + g.out.z) / 2; return Math.min(x, z, site.size - x, site.size - z) }))
 const inside = b => b.x > site.x + line && b.z > site.z + line && b.x < site.x + site.size - line && b.z < site.z + site.size - line
+// Over it is up on it too, for who climbed: what stands against the wall they break from there.
+const up = b => b.x > site.x + line - 1 && b.z > site.z + line - 1 && b.x < site.x + site.size - line + 1 && b.z < site.z + site.size - line + 1
 const seen = new Map(), ways = [], find = nav.findPath; let t = 0
 // Every look at what a skill is good for that found a leap worth it, beside the way on foot between the same two places.
 nav.findPath = (ground, from, goals, how = {}) => {
@@ -98,8 +100,8 @@ run(85, () => {
     const b = body(f), was = seen.get(f.key) ?? {unit:f.unit.slice(RAIDERS.length + 1), bare:true}; seen.set(f.key, was)
     const move = JSON.parse(db.route.key.find(f.key)?.legs ?? '[]')[4 * f.leg + 3]
     if (/^leap/.test(move ?? '') && b.vy) { was.leap ??= move; was.bare &&= f.climbing; was.top = Math.max(was.top ?? -99, b.y - site.base) }
-    if (was.in === undefined && inside(b)) { was.in = t; was.gate = togate(b) }
-    if (was.leap && !b.vy && !b.grip && inside(b) && b.y >= site.base && was.landed === undefined) { was.landed = t; was.hurt = was.health - npc(f).health }
+    if (was.in === undefined && (was.leap && b.y >= site.base ? up(b) : inside(b))) { was.in = t; was.gate = togate(b) }
+    if (was.leap && !b.vy && !b.grip && up(b) && b.y >= site.base && was.landed === undefined) { was.landed = t; was.hurt = was.health - npc(f).health }
     was.health = npc(f).health
     const blow = db.attack.key.find('npc:' + f.key)
     if (was.landed && blow?.startsAt !== was.blow) was.struck ??= {t, bare:f.climbing, holds:b.equipment}; was.blow = blow?.startsAt

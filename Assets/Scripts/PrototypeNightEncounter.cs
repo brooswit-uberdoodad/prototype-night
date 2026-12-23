@@ -99,6 +99,8 @@ namespace PrototypeNight
             // it goes up again after the recovery.
             bool guard = PrototypeNightControls.Blocks(Input.GetKey(PrototypeNightControls.Block), captured) && ShieldDrawn;
             session.HoldGuard(guard, View.forward);
+            if (PrototypeNightControls.Rides(Input.GetKeyDown(PrototypeNightControls.Ride), captured)) Ride();
+            NoteRide();
             if (!winded && PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured)) Bash();
             if (Input.GetKeyDown(KeyCode.R)) Send(Recover);
             if (Input.GetKeyDown(KeyCode.N)) Send(Next);
@@ -128,6 +130,35 @@ namespace PrototypeNight
         // (server/rules.ts projectile) and every client draws it. Arrows are
         // unlimited: the quiver is a worn look, never a count.
         private void Shoot() => session.SendShoot(NextSeq(), View.forward);
+
+        // T gets on the nearest mount or catapult that would have this player
+        // (StaticVoidRoomSession.TryMountable), and off whatever they are up on.
+        // The server decides. Up there, walking and the left mouse button are
+        // what they always were: at the beast's pace, and with the catapult's stone.
+        private void Ride()
+        {
+            if (session.TryRiding(out _, out _)) session.SendDismount(NextSeq());
+            else if (Beside(out var found)) session.SendMount(NextSeq(), found.key);
+        }
+
+        // One within reach of where the server has this player, free to take.
+        bool Beside(out StaticVoidRidable found)
+        {
+            found = default;
+            if (!session.TryMotion(session.Identity, out var at)) return false;
+            return session.TryMountable(at.x, at.z, at.y, out found);
+        }
+
+        // One ride as the server's frames told it, for the goals: what it was on,
+        // whether it went anywhere and how many times it shot.
+        readonly PrototypeNightRide ride = new PrototypeNightRide();
+        void NoteRide()
+        {
+            bool up = session.TryRiding(out var on, out var kind);
+            OwnAttack(out var seq, out var phase);
+            if (!ride.Frame(up, on.key, on.kind, kind.weapon, on.x, on.z, seq, phase, out var done)) return;
+            PlaytestEvents.Raise("ride.ended", ("kind", done.kind), ("moved", done.moved ? "yes" : "no"), ("shot", done.shots > 0 ? "yes" : "no"));
+        }
 
         // A melee press: everyone sees the drawn weapon's wind-up, then the
         // fast cut lands by itself; letting go early neither cancels nor sets
@@ -203,16 +234,17 @@ namespace PrototypeNight
 
         Transform View => Camera.main != null ? Camera.main.transform : transform;
 
-        // What the server attacks with: the drawn kit's main-hand item, or
-        // nothing. Item ids and attack names agree for the bows and for the
-        // staff, the wand and the sling, which shoot too: one mends, one bursts and
-        // one breaks walls.
-        static readonly string[] Bows = { "bow", "longbow", "staff", "wand", "sling" };
+        // What the server attacks with: what a ridable with a weapon brings,
+        // else the drawn kit's main-hand item, or nothing. Item ids and attack names agree for the bows and for the
+        // staff, the wand, the sling and the catapult, which shoot too: one mends,
+        // one bursts and two break walls.
+        static readonly string[] Bows = { "bow", "longbow", "staff", "wand", "sling", "catapult" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
         {
             get
             {
+                if (session.TryRiding(out _, out var on) && !string.IsNullOrEmpty(on.weapon)) return on.weapon;
                 var frame = session.Items;
                 if (frame != null && frame.items != null && session.TryStance(session.Identity, out var stance) && stance.drawn)
                     foreach (var item in frame.items)
@@ -381,6 +413,9 @@ namespace PrototypeNight
             return inventory != null ? inventory.catalog.Name(id) : id;
         }
 
+        // "ember-steed" is a steed to whoever stands beside it.
+        static string RidableName(string kind) => string.IsNullOrEmpty(kind) ? "" : kind.Substring(kind.LastIndexOf('-') + 1);
+
         // These are display-only prompts; the existing pointer handler still
         // owns the click. Nothing here consumes clicks or changes game state.
         private void OnGUI()
@@ -402,26 +437,32 @@ namespace PrototypeNight
                     else if (readyKit == 0 && item.slot == "kit1.mainHand") readyKit = 2;
                 }
             bool captured = PrototypeNightPointerLock.Captured;
+            bool riding = session.TryRiding(out var under, out var mount);
             var text = me.health == 0 ? "R to stand up." :
                 !captured ? "Click the world to look around. Esc frees the mouse." :
+                riding ? (string.IsNullOrEmpty(mount.weapon) ? "" : "Left click to launch  •  ") + "T to get off" :
                 weapon != null ? (Ranged ? $"Left click to shoot  •  {holster} to holster" : $"Click to swing, hold to keep swinging  •  {holster} to holster") :
                 readyKit > 0 ? $"Press {readyKit} to draw your weapon. Holster it to climb." :
                 packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
                 $"Walk up to gear and press {pick} to pick it up.";
+            if (captured && me.health > 0 && !riding && Beside(out var near))
+                text = $"T to get on the {RidableName(near.kind)}\n" + text;
             if (captured && me.health > 0 && !showControls)
-                text += $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
+                text += riding ? "\nWASD move" : $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
             if (showControls)
                 text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches" +
                     "\nNo attacks or guard while sprinting or just after." +
                     $"\nHold Space + forward to climb with hands free." +
                     $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +
                     "\nRight mouse guards with a shield  •  B bashes or kicks" +
+                    "\nT gets on a mount or catapult, and off it" +
                     "\nG playtest goals  •  Esc releases mouse" +
                     "\nR recover  •  N next creature  •  L new world (everyone in the room)";
             text += showControls ? "\n\nH  Hide controls" : "\nH  Controls  •  G  Playtest goals";
             float width = Mathf.Min(336, Screen.width - 24);
             float left = 12, top = 66;
             string headline = me.health == 0 ? "You are down" : $"Health {me.health}  /  {ItemName(weapon)}";
+            if (me.health > 0 && riding) headline += $"  /  {RidableName(under.kind)} {under.health}";
             if (creature != null && creature.health > 0 && showControls) headline += $"  /  Foe {creature.health}";
             float headingHeight = hudTitle.CalcHeight(new GUIContent(headline), width - 24);
             float copyHeight = hudText.CalcHeight(new GUIContent(text), width - 24);

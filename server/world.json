@@ -918,6 +918,16 @@
    ]
   }
  ],
+ "ridables": {
+  "kinds": {
+   "ember-steed": {"pace": 1.5, "seat": 1.4, "tall": 2.4, "health": 4, "rider": 75, "skittish": true, "regard": 60},
+   "tide-steed": {"pace": 1.5, "seat": 1.4, "tall": 2.4, "health": 4, "rider": 75, "skittish": true, "regard": 60},
+   "briar-steed": {"pace": 1.5, "seat": 1.4, "tall": 2.4, "health": 4, "rider": 75, "skittish": true, "regard": 60},
+   "dusk-steed": {"pace": 1.5, "seat": 1.4, "tall": 2.4, "health": 4, "rider": 75, "skittish": true, "regard": 60},
+   "catapult": {"pace": 0.75, "seat": 1.6, "tall": 2.5, "health": 10, "rider": 5, "weapon": "catapult", "braced": true, "regard": 120}
+  },
+  "placed": [{"kind": "catapult", "by": "gates", "playtest": true, "returns": 300}]
+ },
  "towns": {
   "tilesets": {
    "town": {
@@ -1838,14 +1848,15 @@
       "label": "Cinderstrider",
       "role": "soldier",
       "at": "stable",
-      "cost": {"gold": 160, "wood": 20, "metal": 10},
-      "seconds": 18,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
       "equipment": "mace",
       "gear": [{"kit0.mainHand": "mace", "head": "ember_helmet", "chest": "ember_coat"}],
-      "health": 7,
+      "health": 5,
       "pace": 0.8,
       "rest": 1.2,
-      "rides": {"pace": 1.5, "tall": 2.4}
+      "places": 2,
+      "rides": {"ridable": "ember-steed", "cost": {"gold": 100, "wood": 20}, "seconds": 12, "room": "stalls"}
      },
      {
       "creature": "ember-healer",
@@ -1881,13 +1892,15 @@
       "label": "Slagbreaker",
       "role": "soldier",
       "at": "siege",
-      "cost": {"gold": 200, "wood": 80, "metal": 20},
-      "seconds": 24,
-      "equipment": "sling",
-      "gear": [{"kit0.mainHand": "sling", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
+      "cost": {"gold": 60, "metal": 5},
+      "seconds": 12,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
       "health": 5,
-      "pace": 0.7,
-      "rest": 1.2
+      "pace": 0.95,
+      "rest": 1.2,
+      "places": 1,
+      "rides": {"ridable": "catapult", "cost": {"gold": 140, "wood": 80, "metal": 15}, "seconds": 20, "room": "forge"}
      },
      {
       "creature": "ember-rogue",
@@ -2036,14 +2049,15 @@
       "label": "Heronrider",
       "role": "soldier",
       "at": "stable",
-      "cost": {"gold": 160, "wood": 20, "metal": 10},
-      "seconds": 18,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
       "equipment": "mace",
       "gear": [{"kit0.mainHand": "mace", "head": "tide_helmet", "chest": "tide_coat"}],
-      "health": 7,
+      "health": 5,
       "pace": 0.8,
       "rest": 1.2,
-      "rides": {"pace": 1.5, "tall": 2.4}
+      "places": 2,
+      "rides": {"ridable": "tide-steed", "cost": {"gold": 100, "wood": 20}, "seconds": 12, "room": "stalls"}
      },
      {
       "creature": "tide-healer",
@@ -2079,13 +2093,15 @@
       "label": "Surfbreaker",
       "role": "soldier",
       "at": "siege",
-      "cost": {"gold": 200, "wood": 80, "metal": 20},
-      "seconds": 24,
-      "equipment": "sling",
-      "gear": [{"kit0.mainHand": "sling", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
+      "cost": {"gold": 60, "metal": 5},
+      "seconds": 12,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
       "health": 5,
-      "pace": 0.7,
-      "rest": 1.2
+      "pace": 0.95,
+      "rest": 1.2,
+      "places": 1,
+      "rides": {"ridable": "catapult", "cost": {"gold": 140, "wood": 80, "metal": 15}, "seconds": 20, "room": "forge"}
      },
      {
       "creature": "tide-rogue",
@@ -2234,14 +2250,15 @@
       "label": "Fernstrider",
       "role": "soldier",
       "at": "stable",
-      "cost": {"gold": 160, "wood": 20, "metal": 10},
-      "seconds": 18,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
       "equipment": "mace",
       "gear": [{"kit0.mainHand": "mace", "head": "briar_helmet", "chest": "briar_coat"}],
-      "health": 7,
+      "health": 5,
       "pace": 0.8,
       "rest": 1.2,
-      "rides": {"pace": 1.5, "tall": 2.4}
+      "places": 2,
+      "rides": {"ridable": "briar-steed", "cost": {"gold": 100, "wood": 20}, "seconds": 12, "room": "stalls"}
      },
      {
       "creature": "briar-healer",
@@ -2277,13 +2294,15 @@
       "label": "Stumpbreaker",
       "role": "soldier",
       "at": "siege",
-      "cost": {"gold": 200, "wood": 80, "metal": 20},
-      "seconds": 24,
-      "equipment": "sling",
-      "gear": [{"kit0.mainHand": "sling", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
+      "cost": {"gold": 60, "metal": 5},
+      "seconds": 12,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
       "health": 5,
-      "pace": 0.7,
-      "rest": 1.2
+      "pace": 0.95,
+      "rest": 1.2,
+      "places": 1,
+      "rides": {"ridable": "catapult", "cost": {"gold": 140, "wood": 80, "metal": 15}, "seconds": 20, "room": "forge"}
      },
      {
       "creature": "briar-rogue",
@@ -2432,14 +2451,15 @@
       "label": "Crowstrider",
       "role": "soldier",
       "at": "stable",
-      "cost": {"gold": 160, "wood": 20, "metal": 10},
-      "seconds": 18,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
       "equipment": "mace",
       "gear": [{"kit0.mainHand": "mace", "head": "dusk_helmet", "chest": "dusk_coat"}],
-      "health": 7,
+      "health": 5,
       "pace": 0.8,
       "rest": 1.2,
-      "rides": {"pace": 1.5, "tall": 2.4}
+      "places": 2,
+      "rides": {"ridable": "dusk-steed", "cost": {"gold": 100, "wood": 20}, "seconds": 12, "room": "stalls"}
      },
      {
       "creature": "dusk-healer",
@@ -2475,13 +2495,15 @@
       "label": "Bellbreaker",
       "role": "soldier",
       "at": "siege",
-      "cost": {"gold": 200, "wood": 80, "metal": 20},
-      "seconds": 24,
-      "equipment": "sling",
-      "gear": [{"kit0.mainHand": "sling", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "cost": {"gold": 60, "metal": 5},
+      "seconds": 12,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
       "health": 5,
-      "pace": 0.7,
-      "rest": 1.2
+      "pace": 0.95,
+      "rest": 1.2,
+      "places": 1,
+      "rides": {"ridable": "catapult", "cost": {"gold": 140, "wood": 80, "metal": 15}, "seconds": 20, "room": "forge"}
      },
      {
       "creature": "dusk-rogue",

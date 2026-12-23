@@ -26,7 +26,7 @@ assert.equal(r.items.katana.twoHandedEquipment, 'katana')
 // the middle, two-handed weapons slowest. The cut itself stays a quick woosh
 // (at most 150 ms) and shorter than either side of it.
 const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace', 'club'], heavy = ['greatsword', 'battleaxe']
-const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'staff', 'wand', 'sling'].includes(d.equipment)).map(([id]) => id)
+const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'staff', 'wand', 'sling', 'catapult'].includes(d.equipment)).map(([id]) => id)
 assert.deepEqual([...swinging].sort(), [...light, ...oneHanded, ...heavy].sort(), 'every swing-capable weapon is classed')
 const ms = v => Number(v) / 1000
 for (const id of swinging) {
@@ -58,7 +58,7 @@ assert.equal(r.projectile({x:0, z:0, equipment:'bow boots_leather'}), bow, 'boot
 assert.equal(r.projectile({x:0, z:0, equipment:'sword'}), undefined, 'swords don\'t shoot')
 assert.equal(r.projectile({x:0, z:0, equipment:''}), undefined)
 // Within what the engine flies (arrow.ts MAX_SPEED, MAX_RANGE, MAX_PIERCE, MAX_GRAVITY).
-for (const equipment of ['bow', 'longbow', 'staff', 'wand', 'sling']) {
+for (const equipment of ['bow', 'longbow', 'staff', 'wand', 'sling', 'catapult']) {
   const s = r.projectile({x:0, z:0, equipment})
   assert(s.speed <= 120 && s.range <= 64 && (s.pierce ?? 0) <= 15 && s.gravity <= 100, equipment)
   assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
@@ -91,7 +91,10 @@ const sling = r.projectile({x:0, z:0, equipment:'sling'}), shots = ['bow', 'long
 assert(sling.speed ** 2 / sling.gravity >= sling.range * .9, 'a stone can be thrown nearly as far as its range')
 assert(shots.every(s => s === sling || s.cooldownMicros < sling.cooldownMicros), 'and is the slowest to follow up')
 assert.deepEqual(Object.keys(r.breaks), [sling.kind]); assert.deepEqual(shots.filter(s => s.kind in r.breaks), [sling])
-console.log('PASS sword reach, bows shoot, the longbow pierces one, the staff mends, hides and leaves a halo, the wand bursts, shows who is about and leaves a sigil, the sling breaks walls')
+// A catapult throws the sling's stone, once its arm has been down for a while.
+const {windupMicros, ...thrown} = r.projectile({x:0, z:0, equipment:'catapult'})
+assert.deepEqual(thrown, sling); assert(windupMicros >= 500_000n && windupMicros < sling.cooldownMicros, 'long enough to see')
+console.log('PASS sword reach, bows shoot, the longbow pierces one, the staff mends, hides and leaves a halo, the wand bursts, shows who is about and leaves a sigil, the sling and the catapult break walls')
 
 // Placement and movement stay on open ground.
 assert.deepEqual(r.initialEntity({x:0, z:0}, ground), creature(4, 0), 'skips the wall east of the start')
@@ -160,7 +163,8 @@ for (const [id, def] of Object.entries(r.items)) {
 // Worth only says what an NPC would trade up to: every weapon has one, armour
 // (looks only so far) and the shield none, so nobody trades for those.
 for (const [id, def] of Object.entries(r.items)) {
-  if (def.equipment) assert(Number.isInteger(def.worth) && def.worth > 0 && def.worth <= 1000, `the ${id} is worth something`)
+  if (id === 'catapult') assert.equal(def.worth, 0, 'nobody wants one in hand: it is ridden')
+  else if (def.equipment) assert(Number.isInteger(def.worth) && def.worth > 0 && def.worth <= 1000, `the ${id} is worth something`)
   else assert.equal(def.worth, undefined, `nobody trades for ${id}`)
 }
 assert(r.items.longbow.worth > r.items.bow.worth && r.items.katana.worth > r.items.sword.worth && r.items.sword.worth > r.items.knife.worth)
@@ -230,7 +234,7 @@ for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash',
 // Tower stays the default list; Combat, Movement, Landscape and Towns are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()

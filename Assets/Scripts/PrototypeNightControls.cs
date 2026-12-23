@@ -34,6 +34,8 @@ namespace PrototypeNight
         public const KeyCode Attack = KeyCode.Mouse0;
         public const KeyCode Block = KeyCode.Mouse1;
         public const KeyCode Bash = KeyCode.B;
+        /// Gets on the mount or catapult beside the player, and off it again.
+        public const KeyCode Ride = KeyCode.T;
 
         /// The movement keys: none of them ever attacks.
         public static readonly KeyCode[] Movement = { Jump, Crouch, CrouchAlt, Sprint, SprintAlt };
@@ -47,6 +49,9 @@ namespace PrototypeNight
 
         /// Whether this frame bashes: Bash went down while the pointer was captured.
         public static bool Bashes(bool bashDown, bool captured) => bashDown && captured;
+
+        /// Whether this frame gets on or off: Ride went down while the pointer was captured.
+        public static bool Rides(bool rideDown, bool captured) => rideDown && captured;
 
         /// Whether a key moves the player (and so must never attack).
         public static bool Moves(KeyCode key) => System.Array.IndexOf(Movement, key) >= 0;

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 22,
+  "version": 23,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -150,13 +150,13 @@
       "id": "stable",
       "title": "Look round the Stable",
       "kind": "observation",
-      "prompt": "It follows the Smithy, 21 to 41 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
+      "prompt": "It follows the Smithy, 21 to 41 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. It makes its beasts first, two at most, and each waits in a place of its own. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
     },
     {
       "id": "riders",
       "title": "Meet a rider",
       "kind": "observation",
-      "prompt": "Riders come out of the Stable soon after it stands: a Cinderstrider in Emberhold, a Heronrider in Tidewatch. Do they outrun the soldiers on foot, and do your blows and arrows land on the whole of rider and mount?"
+      "prompt": "Once a Stable has a beast ready it trains a rider for it: a Cinderstrider in Emberhold, a Heronrider in Tidewatch. They walk about at home and get on when there is a fight. Do they outrun the soldiers on foot, and do your blows and arrows land on the whole of rider and beast? The Riding list has more to try."
     },
     {
       "id": "watchtower",
@@ -198,7 +198,7 @@
       "id": "breach",
       "title": "See a stone break into a town",
       "kind": "observation",
-      "prompt": "A crew comes out of the Siege works soon after it stands: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, do they stay well back and lob stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Pick up the sling of one that fell and shoot at a wall: can you make a hole and walk through it? Anybody standing close to where a stone lands is hurt."
+      "prompt": "The Siege works builds one catapult, then trains one pilot for it: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, does the pilot drive it out, stay well back and throw stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Anybody standing close to where a stone lands is hurt. The Riding list says where to drive one."
     },
     {
       "id": "called",
