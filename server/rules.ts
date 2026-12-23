@@ -229,10 +229,12 @@ export const sprint = {recoveryMicros: 350_000n, turnRate: 15};
 // gravity and falls slowly, for as many seconds as its wallrun skill (above),
 // until it stands on the ground again. The engine's own damper (.2) stands.
 //
-// walljump: let go of Shift during it while moving away from the wall, with more
-// than a second left, and a second of it goes on a leap: at up cells a second
-// (an ordinary jump's is 7.5) and straight out from the wall at out cells a
-// second (walking is 4, the engine takes up to 6.5) for push seconds. grace is
+// walljump: let go of Shift during it with more than a second left, and a second
+// of it goes on a leap, whichever way the player moves. Off a run (rising, or
+// going fast along the wall) it goes up, at up cells a second (an ordinary
+// jump's is 7.5), and on along the wall. Off a slide (coming down with little way
+// along it) it goes straight out from the wall, at out cells a second (walking is
+// 4, the engine takes up to 6.5) for push seconds. grace is
 // how many seconds after the last of the wallrun letting go still counts. Also
 // PLACEHOLDERS for John, the engine's own defaults spelled out; the server and
 // every client read them from here.
