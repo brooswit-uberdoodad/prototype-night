@@ -152,6 +152,22 @@ for b in (bow, longbow):
     drawn = Model(b.id + '_drawn', b.w, b.h, b.d, b.pivot)
     drawn.grid = [[['.' if ch == 'u' else ch for ch in row] for row in layer] for layer in b.grid]
     add(drawn)
+# The crossbow stands along its stock: the butt at the bottom, the bow across the
+# front, a bolt lying on top (+z). Its string and bolt are part of it, always
+# spanned. A plain placeholder, for the art pass to finish.
+crossbow = add(Model('crossbow', 13, 18, 3, [6.5, 8, 1.5]))
+crossbow.fill('W', x0=6, x1=6, y0=0, y1=16, z0=1, z1=1).fill('W', x0=6, x1=6, y0=0, y1=3, z0=0, z1=0)  # stock, deeper at the butt
+crossbow.fill('i', x0=6, x1=6, y0=5, y1=5, z0=0, z1=0)          # trigger
+crossbow.fill('L', x0=6, x1=6, y0=7, y1=9, z0=0, z1=0)          # wrap at the front hand
+for out in range(1, 7):                                          # the bow, bent back to its tips
+    for x in (6 - out, 6 + out):
+        crossbow.fill('i', x0=x, x1=x, y0=15 - out // 2, y1=16 - out // 2, z0=1, z1=1)
+for x in range(13):                                              # the string, drawn back to the nut
+    if x != 6:
+        y = 6 + abs(x - 6)
+        crossbow.fill('u', x0=x, x1=x, y0=y, y1=y, z0=1, z1=1)
+crossbow.fill('u', x0=6, x1=6, y0=6, y1=6, z0=2, z1=2)
+crossbow.fill('w', x0=6, x1=6, y0=7, y1=15, z0=2, z1=2).fill('M', x0=6, x1=6, y0=16, z0=2, z1=2)  # bolt
 
 # The rest of the melee kit, so a sword, an axe, a mace and a shield read apart
 # at a glance in the hand and on the back.
@@ -410,6 +426,8 @@ SOCKETS = [
     ('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
     # The asymmetric mender staff needs its crown upright in bowReady.
     ('staff.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
+    # A crossbow in the same hand: its stock pointing ahead, its bow level.
+    ('crossbow.l', 'hand.l', v(0, -1.5, 0.5), (0, 0, 180)),
 ]
 QUIVER_OFFSET = v(3, 2, -3.5)
 # The animation contract: every state, on every character.
@@ -574,6 +592,7 @@ viewmodel = {
         socket('shield.l', 'hand.l', v(0, -1.5, 0.5), (160, 0, 0)),
         socket('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
         socket('staff.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
+        socket('crossbow.l', 'hand.l', v(0, -1.5, 0.5), (0, 0, 180)),
     ],
     'states': [{'state': 'idle', 'clip': 'view.idle'}, {'state': 'walk', 'clip': 'view.walk'},
                {'state': 'attack', 'clip': 'view.attack'},
@@ -856,6 +875,8 @@ items = [
     # Held up and drawn, ready to release.
     {'id': 'bow', 'held': 'bow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    # Held level at the shoulder; the other hand is at its trigger.
+    {'id': 'crossbow', 'held': 'crossbow', 'grip': 2, 'socket': 'crossbow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The crews' siege sling, the same way as the menders' staff.
     {'id': 'sling', 'held': 'sling', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The menders' staff, held out like a bow in the same hand; the other draws

@@ -96,6 +96,9 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // draws it down for `windupMicros` first, for all to see ("Ridables"). The siege
 // sling throws the same stone from the hands: no town trains anybody with one any
 // more, and those that saved players carry still work. PLACEHOLDER numbers for John to tune.
+// The crossbow's bolt is quicker, flatter and harder than an arrow and slow to
+// load; a scattershot, once there is one, takes longer still to load. No weapon
+// here ever runs out.
 type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, windupMicros?:bigint, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number},
   leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
@@ -104,6 +107,7 @@ type Shot = {speed:number, range:number, gravity:number, damage:number, cooldown
 const bows: Record<string, Shot> = {
   bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
   longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
+  crossbow: {speed:40, range:20, gravity:3, damage:2, cooldownMicros:2_400_000n},
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
   wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
   sling:   {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, kind:'stone', burst:{radius:1.4, damage:1}},
@@ -166,6 +170,7 @@ export const items: Record<string, ItemDef> = {
   katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
   bow:        {worth:1, hand:'two', equipment:'bow'},
   longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
+  crossbow:   {worth:1, hand:'two', equipment:'crossbow'},
   staff:      {worth:1, hand:'two', equipment:'staff'},
   wand:       {worth:1, hand:'two', equipment:'wand'},
   sling:      {worth:1, hand:'two', equipment:'sling'},
@@ -294,7 +299,7 @@ export const fall = {safe:10, full:20, damage:3, curve:1};
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
 const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield'];
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield', 'crossbow'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)
