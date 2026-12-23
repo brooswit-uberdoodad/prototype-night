@@ -36377,6 +36377,18 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-escort",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "ember_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
    "kind": "npc:ember-militia",
    "rig": "ember_militia",
    "worn": [
@@ -36477,6 +36489,18 @@
     "boots_leather"
    ],
    "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-escort",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "tide_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
    "drawn": true
   },
   {
@@ -36583,6 +36607,18 @@
    "drawn": true
   },
   {
+   "kind": "npc:briar-escort",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "briar_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
    "kind": "npc:briar-militia",
    "rig": "briar_militia",
    "worn": [
@@ -36683,6 +36719,18 @@
     "boots_leather"
    ],
    "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-escort",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "dusk_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
    "drawn": true
   },
   {

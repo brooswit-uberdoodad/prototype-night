@@ -916,6 +916,9 @@ for camp in CAMP_PALETTES:
          'mainHand': 'wand', 'grip': 2, 'drawn': True},
         {'kind': f'npc:{camp}-crew', 'rig': crews[camp]['id'], 'worn': [f'{camp}_helmet', f'{camp}_coat', 'boots_leather'],
          'mainHand': 'handaxe', 'drawn': True},
+        # Who goes along with the pilot and guards them: a fighter's clothes, a mace and a shield.
+        {'kind': f'npc:{camp}-escort', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
+         'mainHand': 'mace', 'offHand': 'shield', 'drawn': True},
         # The town's own defenders: militia in cloth with a wooden club, guards
         # in a helmet with a sword and a shield.
         {'kind': f'npc:{camp}-militia', 'rig': defenders[camp,'militia']['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
