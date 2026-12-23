@@ -64,7 +64,7 @@ for (const equipment of ['bow', 'longbow', 'crossbow', 'staff', 'wand', 'sling',
   assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
   assert.equal(r.items[equipment].pierce ?? 0, s.pierce ?? 0, `item data and the shot agree on ${equipment} Pierce`)
 }
-// The crossbow: quicker, flatter and harder than an arrow, and slower to load. It never runs out.
+// The crossbow: quicker, flatter and harder than an arrow, with a longer cooldown. It never runs out.
 const crossbow = r.projectile({x:0, z:0, equipment:'crossbow'})
 assert(crossbow.speed > bow.speed && crossbow.gravity < bow.gravity && crossbow.damage > bow.damage && crossbow.cooldownMicros > bow.cooldownMicros)
 assert(crossbow.damage / Number(crossbow.cooldownMicros) < bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')

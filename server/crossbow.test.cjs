@@ -2,8 +2,9 @@
 // The crossbow in play, with this game's rules and world on the engine's real
 // reducers: one lies on the ground of a new room, it takes both hands, shoots
 // one bolt at a time, never runs out and needs no quiver, and hits twice as
-// hard as an arrow. It doesn't slow its shooter's walk while it loads: the
-// engine has no rule for that yet.
+// hard as an arrow. The time between bolts is a cooldown after a shot, not
+// loading: the first bolt flies at once, and nobody walks slower meanwhile.
+// Loading before a shot needs an engine rule that isn't there yet.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -64,7 +65,7 @@ for (let i = 0; i < SHOTS; i++) {
   assert.equal(shot.length, 1, `shot ${i} is one bolt`)
   assert.equal(shot[0].kind, arrow.kind ?? 'arrow', 'it is drawn as an arrow')
   pass(bolt.cooldownMicros - 1n)
-  assert.equal(loose(0, 1).length, 0, 'it is still loading')
+  assert.equal(loose(0, 1).length, 0, 'its cooldown runs')
   pass(1n)
 }
 
@@ -81,4 +82,4 @@ for (let i = 0; i < 20; i++) {
 assert.equal(3 - creature().health, bolt.damage, 'the bolt does its damage')
 assert.equal(bolt.damage, 2 * arrow.damage, 'twice an arrow\'s')
 
-console.log(`PASS crossbow: one lies in a new room; both hands; ${SHOTS} bolts with no quiver, one at a time, ${Number(bolt.cooldownMicros) / 1e6} s apart; one takes ${bolt.damage} health`)
+console.log(`PASS crossbow: one lies in a new room; both hands; ${SHOTS} bolts with no quiver, one at a time, ${Number(bolt.cooldownMicros) / 1e6} s of cooldown apart; one takes ${bolt.damage} health`)

@@ -96,9 +96,10 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // draws it down for `windupMicros` first, for all to see ("Ridables"). The siege
 // sling throws the same stone from the hands: no town trains anybody with one any
 // more, and those that saved players carry still work. PLACEHOLDER numbers for John to tune.
-// The crossbow's bolt is quicker, flatter and harder than an arrow and slow to
-// load; a scattershot, once there is one, takes longer still to load. No weapon
-// here ever runs out.
+// The crossbow's bolt is quicker, flatter and harder than an arrow. Its 2.4 s
+// is only a cooldown after a shot, standing in until the engine can load a
+// weapon before it shoots and slow the walk while it does; a scattershot, once
+// there is one, takes longer than that. No weapon here ever runs out.
 type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, windupMicros?:bigint, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number},
   leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
