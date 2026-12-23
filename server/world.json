@@ -1566,6 +1566,16 @@
     "levels": [{"groups": ["room", "smith"], "frame": "house", "rooms": ["forge"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
+   "outpost": {
+    "tileset": "town",
+    "width": 2,
+    "depth": 2,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["room", "hall"], "frame": "house", "rooms": ["stores"]}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
+   },
    "gate": {
     "tileset": "town",
     "width": 4,
@@ -1689,7 +1699,8 @@
    "temple": {"structure": "temple", "label": "Chapel", "needs": ["mill"]},
    "arcane": {"structure": "arcane", "label": "Sigil spire", "needs": ["smith"]},
    "siege": {"structure": "siege", "label": "Siege works", "needs": ["smith"]},
-   "smelter": {"structure": "smelter", "label": "Smeltery", "needs": ["smith"], "makes": {"from": {"ore": 20, "wood": 5}, "to": {"metal": 10}, "seconds": 8}}
+   "smelter": {"structure": "smelter", "label": "Smeltery", "needs": ["smith"], "makes": {"from": {"ore": 20, "wood": 5}, "to": {"metal": 10}, "seconds": 8}},
+   "outpost": {"structure": "outpost", "label": "Outpost", "homes": 4, "takes": ["gold", "wood", "stone", "ore", "gems", "food"]}
   },
   "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege", "yard", "house", "guardhouse", "house", "smelter"],
   "former": [
@@ -1703,6 +1714,12 @@
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege", "yard", "house", "guardhouse", "house"]
   ],
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4},
+  "outposts": {
+   "building": "outpost", "plot": 12, "margin": 2, "far": 130, "apart": 80, "walk": 260, "most": 2, "saves": 40, "gains": 40,
+   "footing": 700, "deep": 3, "after": 12, "again": 300,
+   "jobs": {"ember-worker": 2, "ember-militia": 1, "ember-guard": 1, "tide-worker": 2, "tide-militia": 1, "tide-guard": 1,
+    "briar-worker": 2, "briar-militia": 1, "briar-guard": 1, "dusk-worker": 2, "dusk-militia": 1, "dusk-guard": 1}
+  },
   "start": {"gold": 900, "wood": 900, "stone": 300, "food": 120, "metal": 300, "built": 4, "workers": 10},
   "folk": {"start": 2, "hands": 4, "near": 120, "idle": 3, "meals": 15, "wages": 4, "quiet": 20, "digs": true},
   "wood": {"trees": [20], "stump": 721, "each": 150, "radius": 32},

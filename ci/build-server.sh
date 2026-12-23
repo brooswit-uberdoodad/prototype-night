@@ -50,6 +50,8 @@ node "$game/server/defenders.test.cjs" "$work/engine"
 node "$game/server/rogue.test.cjs" "$work/engine"
 # They gather stone, ore, gems and berries round them, smelt ore, and arm soldiers with the metal of it.
 node "$game/server/resources.test.cjs" "$work/engine"
+# The towns' outposts: a place for each on every seed that stands by itself, and a saved room that builds, staffs and uses them.
+node "$game/server/outposts.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
 # The floor a storey stands on is laid with the tiles of those above, in the tower, the ruins and the towns, and towns saved without them keep all they have.

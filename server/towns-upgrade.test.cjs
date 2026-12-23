@@ -54,6 +54,7 @@ const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   t.order = t.former.pop(); t.towns = t.towns.slice(0, 2)
   for (const n of fresh) delete t.buildings[n]
   delete t.deposits; delete t.land
+  if (t.outposts) { delete t.buildings[t.outposts.building]; delete t.outposts }
   t.start = {gold:900, wood:900, food:120, metal:3000, built:4, workers:10}
   for (const b of Object.values(t.blocks)) if (!b.wood) { delete b.stone; delete b.gems; b.gold = 1 }
   for (const b of Object.values(t.buildings)) { delete b.makes; for (const p of b.forges ?? []) delete p.cost.metal }
