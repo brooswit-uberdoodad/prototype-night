@@ -161,10 +161,15 @@ for (let index = 0; index < world.seeds.length; index++) {
       let s = of
       for (let i = 0; i < 6; i++) s = move(s, 0, 0, i === 0 ? act : HOLD, solid, columns)
       const outward = (s.x - of.x) * f.dx + (s.z - of.z) * f.dz, along = Math.abs((s.x - of.x) * f.dz + (s.z - of.z) * f.dx)
-      assert(s.grip === SPENT && s.vy < 0 && outward > 1.5 && along < 1e-9, 'seed ' + index + ': leaps straight off the ' + kind + ': ' + JSON.stringify([of, s]))
+      // A hang gives back all that the ground does, so the hands are free again after it.
+      assert(s.grip === (of === slack ? SPENT : 0) && s.vy < 0 && outward > 1.5 && along < 1e-9, 'seed ' + index + ': leaps straight off the ' + kind + ': ' + JSON.stringify([of, s]))
     }
+    // Facing it, a fresh press jumps up off the block below the edge, and with
+    // Space held from there on the hands climb on over the top.
     const facing = move(held.rest, 0, 0, JUMP | HOLD, solid, columns)
-    assert(hanging(facing.grip) && facing.y > held.rest.y, 'seed ' + index + ': facing the edge, Space pulls up')
+    assert(!hanging(facing.grip) && facing.vy > 0 && facing.y > held.rest.y, 'seed ' + index + ': facing the edge, a fresh Space jumps up: ' + JSON.stringify(facing))
+    const pulls = move(held.rest, 0, 0, HOLD, solid, columns)
+    assert(hanging(pulls.grip) && pulls.y > held.rest.y, 'seed ' + index + ': Space held since the catch pulls up: ' + JSON.stringify(pulls))
     // A plain wall beside it: the same push only jumps and falls back.
     for (const side of [1, -1]) {
       const px = f.x + (f.dz ? side : 0), pz = f.z + (f.dx ? side : 0)
