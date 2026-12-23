@@ -3,6 +3,8 @@
 Keep bone-space pivots and the authored part envelopes; the silhouettes are
 built from tapered mineral plates or water lobes rather than solid cuboids.
 """
+from looks import cut, dyes
+
 DYE = {
     'ember': {
         'C': '#211e2b', 'c': '#48404c', 'i': '#6b5960',
@@ -14,6 +16,7 @@ DYE = {
         'b': '#1d4b64', 'm': '#69c9c5', 'q': '#a1e3da',
         'r': '#d9f5e8', 'u': '#f5fff3',
     },
+    **dyes('CALLED'),
 }
 
 
@@ -143,8 +146,8 @@ def called_art(assets, faction, prefix, Model):
         crest = 3 if name == 'head' else 0
         m = Model(f'{faction}_called_{name}', old.w, old.h + crest, old.d, old.pivot[:])
         m.dye = DYE[faction].copy()
-        shape(m, name, faction, old.h)
-        detail(m, name, faction, old.h)
+        shape(m, name, cut(faction), old.h)
+        detail(m, name, cut(faction), old.h)
         made.append(m)
         parts[prefix + name] = m.id
     return made, parts

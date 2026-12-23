@@ -6,23 +6,20 @@ silhouette without inventing inventory or changing skeletal joint positions.
 """
 from copy import deepcopy
 
+from looks import cut, dyes
+
+DYE = {
+    'ember': dict.fromkeys(('militia', 'guard'), {'p': '#674337', 'P': '#3a2d2e', 'l': '#97714b', 'L': '#45322e', 'g': '#d5a35f', 'G': '#9a7243', 't': '#ad4d36', 'T': '#6a3028', 'H': '#c59864', 'J': '#735043'}),
+    'tide': dict.fromkeys(('militia', 'guard'), {'p': '#405863', 'P': '#263d47', 'l': '#88816a', 'L': '#354345', 'g': '#b8c4b5', 'G': '#7c989b', 't': '#438597', 'T': '#254d63', 'H': '#ccbc8e', 'J': '#587170'}),
+    **{name: {'militia': militia, 'guard': dyes('GUARD')[name]} for name, militia in dyes('MILITIA').items()},
+}
+
+
 def defender_art(assets, faction, role, Model):
     guard = role == 'guard'
-    ember = faction == 'ember'
+    ember = cut(faction) == 'ember'
     prefix = faction + '_' + role
-    palette = {
-        'p': '#674337' if ember else '#405863',
-        'P': '#3a2d2e' if ember else '#263d47',
-        'l': '#97714b' if ember else '#88816a',
-        'L': '#45322e' if ember else '#354345',
-        'g': '#d5a35f' if ember else '#b8c4b5',
-        'G': '#9a7243' if ember else '#7c989b',
-        't': '#ad4d36' if ember else '#438597',
-        'T': '#6a3028' if ember else '#254d63',
-        'i': '#87929c', 'I': '#4e5866', 'm': '#b0bdc0',
-        'H': '#c59864' if ember else '#ccbc8e',
-        'J': '#735043' if ember else '#587170',
-    }
+    palette = {'i': '#87929c', 'I': '#4e5866', 'm': '#b0bdc0', **DYE[faction][role]}
     result, replacements = [], {}
     def copy_slot(slot, name, pad=0, extra_y=0, extra_z=0):
         old = assets[name]
