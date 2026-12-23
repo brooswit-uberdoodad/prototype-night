@@ -487,8 +487,8 @@ let veteran, foe
   { const at = f => db.npcBody.key.find(f.key), {site, plan} = sites.find(s => s.name === foe)
     const home = f => { const b = at(f); return b.y > site.base + 1 || plan.gates.some(g => Math.hypot(b.x - site.x - g.in.x, b.z - site.z - g.in.z) < 12) }
     let still = 0, s = 0
-    // What a fight left on their way is not for them yet, or one would come home with better than it is about to be offered.
-    const clear = () => { for (const i of [...db.item.iter()]) if (!i.owner && i.roomId === room && cast.some(f => Math.hypot(i.x - at(f).x, i.z - at(f).z) < 30)) db.item.id.update({...i, x:sites[0].site.x, z:sites[0].site.z}) }
+    // What a fight left on their way, or their own smithy has ready, is not for them yet, or one would come home with better than it is about to be offered.
+    const clear = () => { for (const i of [...db.item.iter()]) if (!i.owner && i.roomId === room && (Math.hypot(i.x - site.x, i.z - site.z) < 120 || cast.some(f => Math.hypot(i.x - at(f).x, i.z - at(f).z) < 30))) db.item.id.update({...i, x:sites[0].site.x, z:sites[0].site.z}) }
     for (; s < 180 && still < 5; s++) { const was = cast.map(at); clear(); run(1); still = cast.every((f, i) => home(f) && Math.hypot(at(f).x - was[i].x, at(f).z - was[i].z) < .1) ? still + 1 : 0 }
     assert(still === 5, 'both are home: ' + cast.map(f => [at(f).x - site.x, at(f).z - site.z].map(Math.round)).join(' and '))
     notes.push(`the two of ${foe} who trade up were home after ${s} s`) }
