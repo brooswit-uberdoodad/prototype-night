@@ -33,7 +33,7 @@ node "$game/server/combat.test.cjs" "$work/engine"
 node "$game/server/guard.test.cjs" "$work/engine"
 # Sprinting with these rules: how fast, and nothing attacks during it or just after.
 node "$game/server/sprint.test.cjs" "$work/engine"
-# Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that no NPC does.
+# Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that of the towns only Rogues can.
 node "$game/server/wallrun.test.cjs" "$work/engine"
 # Falls with these rules: what each height takes, landing on somebody, and a town hall floor broken under a player and an NPC.
 node "$game/server/fall.test.cjs" "$work/engine"
@@ -46,6 +46,8 @@ node "$game/server/towns.test.cjs" "$work/engine"
 node "$game/server/siege.test.cjs" "$work/engine"
 # The militia yard and guardhouse: what their people cost and carry, and how they hold the town, none of them marching.
 node "$game/server/defenders.test.cjs" "$work/engine"
+# Rogues: what they cost and carry, a town training them, and a raid in which they leap a wall while the rest use the gate.
+node "$game/server/rogue.test.cjs" "$work/engine"
 # They gather stone, ore, gems and berries round them, smelt ore, and arm soldiers with the metal of it.
 node "$game/server/resources.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.

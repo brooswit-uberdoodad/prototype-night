@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 18,
+  "version": 21,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -300,6 +300,12 @@
       "title": "See a raid",
       "kind": "observation",
       "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the nearest other town and fight, and leave you alone unless you land a killing blow?"
+    },
+    {
+      "id": "rogue",
+      "title": "See a Rogue go over the wall",
+      "kind": "observation",
+      "prompt": "Once its Smithy stands, a town also trains Rogues at the Muster house: a hood, a masked face and a knife in each hand. Stand inside a walled town when a raid comes, or follow one there. Where the gate is a long way round, does a Rogue put the knives away, leap up the wall and down inside, and fight with knives in hand again, while the others use the gate? Does it look like something you could do yourself, and are there too many or too few of them? Their numbers and look are placeholders."
     },
     {
       "id": "forgiven",

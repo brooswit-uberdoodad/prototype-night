@@ -293,5 +293,14 @@ for (const town of worldPack.towns.towns) {
     }
   }
 }
+// And their Rogues: hooded, a knife in each hand.
+for (const town of worldPack.towns.towns) {
+  const kind = kinds.get(`npc:${town.name}-rogue`), rig = rigs.get(kind?.rig)
+  assert(kind?.mainHand === 'knife' && kind.offHand === 'knife' && kind.worn.includes(`${town.name}_coat`) && !kind.worn.includes(`${town.name}_helmet`), `${town.name}'s Rogue`)
+  assert.equal(rig.id, town.name + '_rogue')
+  assert.deepEqual([rig.bones, rig.sockets, rig.states], [human.bones, human.sockets, human.states])
+  for (const slot of ['head', 'hand.l', 'hand.r', 'leg.lower.l', 'leg.lower.r', 'leg.upper.l', 'leg.upper.r'])
+    assert(rig.parts.find(p => p.name === slot).model.startsWith(rig.id + '_'), rig.id + ' distinct ' + slot)
+}
 assert.equal(new Set(held.map(id => items.get(id).held)).size, held.length, 'two held items share a model')
 console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)
