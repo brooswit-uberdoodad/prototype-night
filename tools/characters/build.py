@@ -19,6 +19,7 @@ from art_pass import refine
 from called import called_art
 from defenders import defender_art, defender_rig
 from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
+from folk import folk_art, folk_rig
 from raised import raised_art
 from riders import rider_art, rider_clips, rider_joints, rider_states
 from workers import worker_art, worker_rig
@@ -460,6 +461,12 @@ for camp in CAMP_PALETTES:
     art, parts = worker_art({m.id:m for m in models}, camp, Model)
     models.extend(art)
     workers[camp] = worker_rig(humanoid, camp, parts)
+
+folk = {}
+for camp in CAMP_PALETTES:
+    art, parts = folk_art({m.id:m for m in models}, camp, Model)
+    models.extend(art)
+    folk[camp] = folk_rig(humanoid, camp, parts)
 
 # Siege crews: two distinct silhouettes below the identical equipped faction
 # coat and helmet. Joints, sockets, animation clips and equipment are unchanged.
@@ -909,8 +916,8 @@ for camp in CAMP_PALETTES:
          'mainHand': 'club', 'drawn': True},
         {'kind': f'npc:{camp}-guard', 'rig': defenders[camp,'guard']['id'], 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'offHand': 'shield', 'drawn': True},
-        # Whoever has grown up in the town and has no job yet: its coat and empty hands.
-        {'kind': f'npc:{camp}-folk', 'rig': 'humanoid', 'worn': [f'{camp}_coat', 'boots_leather']},
+        # Townfolk have clothing built into their base body, not lootable equipment.
+        {'kind': f'npc:{camp}-folk', 'rig': folk[camp]['id'], 'worn': []},
     ]
 kinds += npc_kinds
 
@@ -933,7 +940,7 @@ for camp in CAMP_PALETTES:
                     'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in humanoid['parts']]}
     kinds.append({'kind': f'npc:{camp}-raised', 'rig': raised[camp]['id']})
 
-SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values()],
+SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *folk.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values()],
        'clips': clips, 'items': items, 'kinds': kinds}
 
 
