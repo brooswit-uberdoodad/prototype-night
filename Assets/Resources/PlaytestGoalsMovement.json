@@ -32,7 +32,7 @@
       "id": "sprint-turn",
       "title": "Turning takes speed off a sprint",
       "kind": "observation",
-      "prompt": "Sprint straight until you are at full speed, then steer a little with the mouse, a lot, and round a corner. A gentle curve costs next to nothing, a square corner about a third of your top speed and turning right round about two thirds, and it builds up again once you go straight. Standing still and looking around costs nothing. Does each cost too much, too little or about right?"
+      "prompt": "Sprint straight until you are at full speed, then steer a little with the mouse, a lot, and round a corner. A gentle curve costs next to nothing, a square corner about a third of your top speed and turning right round half of it, and it builds up again once you go straight. However hard you turn, you never go slower than when the sprint began, always faster than a walk. Standing still and looking around costs nothing. Does each cost too much, too little or about right?"
     },
     {
       "id": "sprint-no-attack",
