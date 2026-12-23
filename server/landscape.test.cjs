@@ -4,8 +4,8 @@
 // node server/landscape.test.cjs ENGINE_CHECKOUT
 // The checkout is the engine commit staging/static-void-package.lock.json
 // locks, with network/world/node_modules (ci/engine.sh). On both worlds:
-//   1. the tower and both towns stand on dry, level ground, and trees and
-//      shrubs only where they grow;
+//   1. the tower and the towns stand on dry, level ground, a town's levelled
+//      for it, and trees and shrubs only where they grow;
 //   2. a player walks from the start down to the water and up to the snow
 //      with nine chunks loaded, while all of their distant view stays there,
 //      going round ground too steep to stand on (terrain.steep), which they
@@ -64,8 +64,13 @@ rooms.forEach((room, r) => {
       assert(g.height >= DRY && ['grass', 'forest', 'hills'].includes(g.biome), `seed ${seed}: a plant on ${g.biome} at ${t.x},${t.z}`)
     }
     for (const reg of c.regions.filter(reg => reg.kind === 'tower')) {
+      const town = pack.towns.towns.some(t => t.name === reg.name) // which stands on ground made level for it
       const x = Math.round((reg.minX + reg.maxX) / 2), z = Math.round((reg.minZ + reg.maxZ) / 2)
-      assert(survey.buildable(seed, x, z, 12), `seed ${seed}: the tower stands on uneven ground`)
+      if (!town) assert(survey.buildable(seed, x, z, 12), `seed ${seed}: the tower stands on uneven ground`)
+      else for (const [a, b] of [[reg.minX, reg.minZ], [reg.maxX, reg.minZ], [reg.minX, reg.maxZ], [reg.maxX, reg.maxZ], [x, z]]) {
+        const ground = survey.surfaceOf(survey.materialize(room, seed, Math.floor(a / survey.size), Math.floor(b / survey.size)))
+        assert.equal(survey.heightAt(ground, a, b), reg.base, `seed ${seed}: ${reg.name} stands on uneven ground at ${a},${b}`)
+      }
     }
   }
   assert(trees > 20, `seed ${seed}: plants grow`)

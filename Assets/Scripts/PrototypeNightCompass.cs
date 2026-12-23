@@ -136,7 +136,8 @@ namespace PrototypeNight
 
         /// A town's colour, the dye its people wear.
         public static Color Colour(string town) =>
-            town == "ember" ? new Color(1f, .5f, .4f, 1f) : town == "tide" ? new Color(.5f, .78f, 1f, 1f) : Color.white;
+            town == "ember" ? new Color(1f, .5f, .4f, 1f) : town == "tide" ? new Color(.5f, .78f, 1f, 1f) :
+            town == "briar" ? new Color(.6f, .92f, .45f, 1f) : town == "dusk" ? new Color(.8f, .62f, 1f, 1f) : Color.white;
 
         // One place on the strip: a tick where it is, and its name and distance on a
         // row of its own, so two places the same way never write over each other.

@@ -5,7 +5,7 @@
 //   1. What each costs: gold for all in arms, wood and never metal for militia,
 //      metal for guards and for soldiers. Militia carry a club and guards a shield.
 //   2. Every town on every seed has room for both buildings.
-//   3. In two towns that begin with all that comes before them, both fill their
+//   3. In towns that begin with all that comes before them, both fill their
 //      places, and everybody carries what the data gives them. A player walks
 //      into both and a cottage from the road, with room to stand in each.
 //   4. When their town marches they stay. Militia at rest on the green put a
@@ -20,7 +20,7 @@ const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'n
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/defenders.test.cjs ENGINE_CHECKOUT')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
 const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
-const def = pack.towns, NAMES = ['ember', 'tide'], PLACES = ['yard', 'guardhouse'], notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-defenders-'))
+const def = pack.towns, NAMES = def.towns.map(t => t.name), PLACES = ['yard', 'guardhouse'], notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-defenders-'))
 const unit = (n, role) => def.towns.find(t => t.name === n).units.filter(u => u.role === role)
 
 // ---- 1. What they cost ----
@@ -38,7 +38,7 @@ const before = (() => { // how many works a town has once both stand
   const {survey} = stage(out + '/plan', pack), last = t => Math.max(...PLACES.map(p => t.plan.works.findIndex(w => w.name === p)))
   for (const seed of pack.seeds) for (const t of survey.townsOf(seed)) for (const p of PLACES)
     assert(survey.raisedAt(t, t.plan.works.findIndex(w => w.name === p))?.cubes.length, `${t.name} of ${seed} can build its ${p}`)
-  notes.push(`room for both in both towns on ${pack.seeds.length} seeds`)
+  notes.push(`room for both in ${NAMES.length} towns on ${pack.seeds.length} seeds`)
   return Math.max(...survey.townsOf(pack.seeds[0]).map(last)) + 1
 })()
 def.start = {...def.start, gold:4000, wood:4000, metal:1000, food:1000, built:before}; def.raid = {...def.raid, first:36_000}
@@ -53,7 +53,7 @@ function stage(dir, data) {
   return {...require(path.join(world, 'test-module.cjs'))(dir), survey:from('survey'), ...from('masonry'), ...from('nav')}
 }
 
-// ---- 3. A room with one player, far off, and both towns filling their places ----
+// ---- 3. A room with one player, far off, and the towns filling their places ----
 const room = 'alpha', id = {name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }}
 let clock = 1_000_000n, ticks = 0, dice = 2463534242, a = client(id)
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
@@ -74,7 +74,9 @@ function run(seconds, look = () => {}, people = true) {
 const until = (done, seconds, what, look) => { let s = 0; for (; s < seconds && !done(); s++) run(1, look); assert(done(), what + ' within ' + seconds + ' s'); return s }
 a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'host'})
 const sites = survey.townsOf(survey.seedFor(room, 0))
-until(() => NAMES.every(n => PLACES.every(p => work(n, p)?.finished)), 120, 'both buildings stand in both towns')
+/** Whom Emberhold raids: the nearest of the others. */
+const rival = (() => { const [{site:from}, ...rest] = sites, off = s => Math.hypot(s.site.x - from.x, s.site.z - from.z); return rest.reduce((p, q) => off(q) < off(p) ? q : p).name })()
+until(() => NAMES.every(n => PLACES.every(p => work(n, p)?.finished)), 120, 'both buildings stand in every town')
 const many = ['militia', 'guard'].map(r => unit('ember', r)[0].places)
 const first = new Map() // what each had on their first day: a guard may fetch a better blade from the smithy later
 const filled = until(() => NAMES.every(n => held(n).every((all, i) => all.length === many[i])), 900, 'every place is filled', () => {
@@ -100,8 +102,8 @@ for (const n of NAMES) for (const r of [...db.training.iter()]) if (r.town === r
 run(1); for (const f of [...db.folk.iter()]) if (unit('ember', 'soldier').some(u => u.creature === f.unit) && f.town === room + '/ember' && npc(f)) db.npc.key.update({...npc(f), health:0})
 const near = (role, by) => { // a raider turns up beside one of them, and stands there until it is down
   const all = () => held('ember')[role]
-  until(() => folk('tide', 'fighter').length && all().some(by), 600, 'Tidewatch has a fighter')
-  const foe = folk('tide', 'fighter')[0], spot = {...body(all().find(by))}, there = new Set(), begun = clock
+  until(() => folk(rival, 'fighter').length && all().some(by), 600, rival + ' has a fighter')
+  const foe = folk(rival, 'fighter')[0], spot = {...body(all().find(by))}, there = new Set(), begun = clock
   db.npc.key.update({...npc(foe), health:20, x:Math.round(spot.x), z:Math.round(spot.z)}); db.npcBody.key.update({...body(foe), x:spot.x, z:spot.z, y:spot.y, vy:0, grip:0})
   db.folk.key.update({...now(foe), nextAt:clock + 900_000_000n})
   until(() => !npc(foe)?.health, 240, 'the raider is down', () => { if (npc(foe)?.health) for (const f of all()) if (off(body(f), body(foe)) < 3) there.add(f.key) })

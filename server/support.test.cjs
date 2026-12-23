@@ -3,7 +3,7 @@
 // node server/support.test.cjs ENGINE_CHECKOUT
 // ENGINE_CHECKOUT is the engine commit staging/static-void-package.lock.json
 // locks, with network/world/node_modules (ci/engine.sh).
-//   1. Every building of both towns on every seed, as it is raised, stands: each
+//   1. Every building of every town on every seed, as it is raised, stands: each
 //      by itself, before there is anything beside it, and all of them together,
 //      and so does every one of a town begun by any former order.
 //      So whoever adds a building, a tile or a wider room, and makes something

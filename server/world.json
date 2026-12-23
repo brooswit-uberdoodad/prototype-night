@@ -2084,6 +2084,372 @@
      {"name": "focus", "label": "Still water", "at": "arcane", "cost": {"gold": 300, "wood": 60, "gems": 30}, "seconds": 60, "units": ["tide-caster", "tide-called"], "rest": 0.3},
      {"name": "winch", "label": "Eelskin winches", "at": "siege", "cost": {"gold": 250, "wood": 150}, "seconds": 60, "units": ["tide-crew"], "rest": 0.3}
     ]
+   },
+   {
+    "name": "briar",
+    "label": "Briarfell",
+    "paint": {"700": 830, "701": 831, "702": 832, "703": 833, "704": 834, "706": 836, "707": 837, "714": 844, "716": 846},
+    "units": [
+     {
+      "creature": "briar-folk",
+      "label": "Briarfolk",
+      "role": "folk",
+      "at": "hall",
+      "cost": {"food": 10},
+      "seconds": 10,
+      "equipment": "",
+      "health": 2,
+      "pace": 0.8
+     },
+     {
+      "creature": "briar-worker",
+      "label": "Hedgehand",
+      "role": "worker",
+      "at": "hall",
+      "cost": {"gold": 60},
+      "seconds": 8,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "briar-militia",
+      "label": "Hedgelevy",
+      "role": "militia",
+      "at": "yard",
+      "places": 3,
+      "cost": {"gold": 30, "wood": 20},
+      "seconds": 6,
+      "equipment": "club",
+      "gear": [{"kit0.mainHand": "club", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
+     },
+     {
+      "creature": "briar-guard",
+      "label": "Thornwarden",
+      "role": "guard",
+      "at": "guardhouse",
+      "places": 2,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [{"kit0.mainHand": "sword", "kit0.offHand": "shield", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1
+     },
+     {
+      "creature": "briar-fighter",
+      "label": "Thornguard",
+      "role": "soldier",
+      "at": "barracks",
+      "cost": {"gold": 80, "metal": 5},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [
+       {"kit0.mainHand": "sword", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "katana", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}
+      ],
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1,
+      "scavenge": 12,
+      "share": 2
+     },
+     {
+      "creature": "briar-archer",
+      "label": "Burrbow",
+      "role": "soldier",
+      "at": "barracks",
+      "needs": ["mill"],
+      "cost": {"gold": 90, "wood": 20, "metal": 5},
+      "seconds": 12,
+      "equipment": "bow",
+      "gear": [
+       {"kit0.mainHand": "bow", "chest": "briar_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "briar_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "briar_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "longbow", "chest": "briar_coat", "feet": "boots_leather", "ammo": "quiver_basic"}
+      ],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2,
+      "scavenge": 12
+     },
+     {
+      "creature": "briar-rider",
+      "label": "Fernstrider",
+      "role": "soldier",
+      "at": "stable",
+      "cost": {"gold": 160, "wood": 20, "metal": 10},
+      "seconds": 18,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "head": "briar_helmet", "chest": "briar_coat"}],
+      "health": 7,
+      "pace": 0.8,
+      "rest": 1.2,
+      "rides": {"pace": 1.5, "tall": 2.4}
+     },
+     {
+      "creature": "briar-healer",
+      "label": "Rootmender",
+      "role": "healer",
+      "at": "temple",
+      "cost": {"gold": 140, "wood": 20, "gems": 10},
+      "seconds": 16,
+      "equipment": "staff",
+      "gear": [{"kit0.mainHand": "staff", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2,
+      "calls": {"creature": "briar-raised", "most": 1, "fallen": 20}
+     },
+     {
+      "creature": "briar-caster",
+      "label": "Sapweaver",
+      "role": "soldier",
+      "at": "arcane",
+      "waits": "study",
+      "cost": {"gold": 170, "wood": 30, "metal": 5, "gems": 10},
+      "seconds": 20,
+      "equipment": "wand",
+      "gear": [{"kit0.mainHand": "wand", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.6,
+      "calls": {"creature": "briar-called", "most": 1}
+     },
+     {
+      "creature": "briar-crew",
+      "label": "Stumpbreaker",
+      "role": "soldier",
+      "at": "siege",
+      "cost": {"gold": 200, "wood": 80, "metal": 20},
+      "seconds": 24,
+      "equipment": "sling",
+      "gear": [{"kit0.mainHand": "sling", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.7,
+      "rest": 1.2
+     }
+    ],
+    "called": [
+     {
+      "creature": "briar-called",
+      "label": "Brierling",
+      "equipment": "mace",
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1.4,
+      "stays": 30
+     },
+     {
+      "creature": "briar-raised",
+      "label": "Rotbark",
+      "equipment": "mace",
+      "health": 3,
+      "pace": 0.7,
+      "rest": 1.5,
+      "stays": 30
+     }
+    ],
+    "studies": [
+     {"name": "plate", "label": "Bark plate", "at": "smith", "cost": {"gold": 200, "wood": 40, "metal": 20}, "seconds": 40, "units": ["briar-fighter", "briar-archer", "briar-crew"], "health": 1},
+     {"name": "shafts", "label": "Thorn fletching", "at": "mill", "cost": {"gold": 120, "wood": 120}, "seconds": 40, "units": ["briar-archer"], "rest": 0.3},
+     {"name": "tack", "label": "Vine bridles", "at": "stable", "cost": {"gold": 200, "wood": 60}, "seconds": 45, "units": ["briar-rider"], "pace": 0.15},
+     {"name": "vigil", "label": "Long roots", "at": "temple", "cost": {"gold": 180, "wood": 40, "gems": 20}, "seconds": 45, "units": ["briar-healer"], "rest": 0.4},
+     {"name": "plate-two", "label": "Heartwood plate", "at": "smith", "after": "plate", "cost": {"gold": 400, "wood": 80, "metal": 40}, "seconds": 60, "units": ["briar-fighter", "briar-rider"], "health": 1},
+     {"name": "focus", "label": "Deep sap", "at": "arcane", "cost": {"gold": 300, "wood": 60, "gems": 30}, "seconds": 60, "units": ["briar-caster", "briar-called"], "rest": 0.3},
+     {"name": "winch", "label": "Resin winches", "at": "siege", "cost": {"gold": 250, "wood": 150}, "seconds": 60, "units": ["briar-crew"], "rest": 0.3}
+    ]
+   },
+   {
+    "name": "dusk",
+    "label": "Duskmoor",
+    "paint": {"700": 860, "701": 861, "702": 862, "703": 863, "704": 864, "706": 866, "707": 867, "714": 874, "716": 876},
+    "units": [
+     {
+      "creature": "dusk-folk",
+      "label": "Duskfolk",
+      "role": "folk",
+      "at": "hall",
+      "cost": {"food": 10},
+      "seconds": 10,
+      "equipment": "",
+      "health": 2,
+      "pace": 0.8
+     },
+     {
+      "creature": "dusk-worker",
+      "label": "Lamphand",
+      "role": "worker",
+      "at": "hall",
+      "cost": {"gold": 60},
+      "seconds": 8,
+      "equipment": "handaxe",
+      "gear": [{"kit0.mainHand": "handaxe", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "dusk-militia",
+      "label": "Lamplevy",
+      "role": "militia",
+      "at": "yard",
+      "places": 3,
+      "cost": {"gold": 30, "wood": 20},
+      "seconds": 6,
+      "equipment": "club",
+      "gear": [{"kit0.mainHand": "club", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2
+     },
+     {
+      "creature": "dusk-guard",
+      "label": "Gloamwarden",
+      "role": "guard",
+      "at": "guardhouse",
+      "places": 2,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [{"kit0.mainHand": "sword", "kit0.offHand": "shield", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1
+     },
+     {
+      "creature": "dusk-fighter",
+      "label": "Gloamguard",
+      "role": "soldier",
+      "at": "barracks",
+      "cost": {"gold": 80, "metal": 5},
+      "seconds": 10,
+      "equipment": "sword",
+      "gear": [
+       {"kit0.mainHand": "sword", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "sword", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"},
+       {"kit0.mainHand": "katana", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}
+      ],
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1,
+      "scavenge": 12,
+      "share": 2
+     },
+     {
+      "creature": "dusk-archer",
+      "label": "Owlbow",
+      "role": "soldier",
+      "at": "barracks",
+      "needs": ["mill"],
+      "cost": {"gold": 90, "wood": 20, "metal": 5},
+      "seconds": 12,
+      "equipment": "bow",
+      "gear": [
+       {"kit0.mainHand": "bow", "chest": "dusk_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "dusk_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "bow", "chest": "dusk_coat", "feet": "boots_leather", "ammo": "quiver_basic"},
+       {"kit0.mainHand": "longbow", "chest": "dusk_coat", "feet": "boots_leather", "ammo": "quiver_basic"}
+      ],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2,
+      "scavenge": 12
+     },
+     {
+      "creature": "dusk-rider",
+      "label": "Crowstrider",
+      "role": "soldier",
+      "at": "stable",
+      "cost": {"gold": 160, "wood": 20, "metal": 10},
+      "seconds": 18,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "head": "dusk_helmet", "chest": "dusk_coat"}],
+      "health": 7,
+      "pace": 0.8,
+      "rest": 1.2,
+      "rides": {"pace": 1.5, "tall": 2.4}
+     },
+     {
+      "creature": "dusk-healer",
+      "label": "Lampmender",
+      "role": "healer",
+      "at": "temple",
+      "cost": {"gold": 140, "wood": 20, "gems": 10},
+      "seconds": 16,
+      "equipment": "staff",
+      "gear": [{"kit0.mainHand": "staff", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.2,
+      "calls": {"creature": "dusk-raised", "most": 1, "fallen": 20}
+     },
+     {
+      "creature": "dusk-caster",
+      "label": "Gloamweaver",
+      "role": "soldier",
+      "at": "arcane",
+      "waits": "study",
+      "cost": {"gold": 170, "wood": 30, "metal": 5, "gems": 10},
+      "seconds": 20,
+      "equipment": "wand",
+      "gear": [{"kit0.mainHand": "wand", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8,
+      "rest": 1.6,
+      "calls": {"creature": "dusk-called", "most": 1}
+     },
+     {
+      "creature": "dusk-crew",
+      "label": "Bellbreaker",
+      "role": "soldier",
+      "at": "siege",
+      "cost": {"gold": 200, "wood": 80, "metal": 20},
+      "seconds": 24,
+      "equipment": "sling",
+      "gear": [{"kit0.mainHand": "sling", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.7,
+      "rest": 1.2
+     }
+    ],
+    "called": [
+     {
+      "creature": "dusk-called",
+      "label": "Gloamling",
+      "equipment": "mace",
+      "health": 4,
+      "pace": 0.8,
+      "rest": 1.4,
+      "stays": 30
+     },
+     {
+      "creature": "dusk-raised",
+      "label": "Moonshade",
+      "equipment": "mace",
+      "health": 3,
+      "pace": 0.7,
+      "rest": 1.5,
+      "stays": 30
+     }
+    ],
+    "studies": [
+     {"name": "plate", "label": "Slate plate", "at": "smith", "cost": {"gold": 200, "wood": 40, "metal": 20}, "seconds": 40, "units": ["dusk-fighter", "dusk-archer", "dusk-crew"], "health": 1},
+     {"name": "shafts", "label": "Owl fletching", "at": "mill", "cost": {"gold": 120, "wood": 120}, "seconds": 40, "units": ["dusk-archer"], "rest": 0.3},
+     {"name": "tack", "label": "Muffled bridles", "at": "stable", "cost": {"gold": 200, "wood": 60}, "seconds": 45, "units": ["dusk-rider"], "pace": 0.15},
+     {"name": "vigil", "label": "Long lamps", "at": "temple", "cost": {"gold": 180, "wood": 40, "gems": 20}, "seconds": 45, "units": ["dusk-healer"], "rest": 0.4},
+     {"name": "plate-two", "label": "Starred plate", "at": "smith", "after": "plate", "cost": {"gold": 400, "wood": 80, "metal": 40}, "seconds": 60, "units": ["dusk-fighter", "dusk-rider"], "health": 1},
+     {"name": "focus", "label": "Still night", "at": "arcane", "cost": {"gold": 300, "wood": 60, "gems": 30}, "seconds": 60, "units": ["dusk-caster", "dusk-called"], "rest": 0.3},
+     {"name": "winch", "label": "Silent winches", "at": "siege", "cost": {"gold": 250, "wood": 150}, "seconds": 60, "units": ["dusk-crew"], "rest": 0.3}
+    ]
    }
   ]
  }

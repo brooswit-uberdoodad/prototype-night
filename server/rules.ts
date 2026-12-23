@@ -176,6 +176,10 @@ export const items: Record<string, ItemDef> = {
   ember_helmet: {slots:['head']},
   tide_coat:    {slots:['chest']},
   tide_helmet:  {slots:['head']},
+  briar_coat:   {slots:['chest']},
+  briar_helmet: {slots:['head']},
+  dusk_coat:    {slots:['chest']},
+  dusk_helmet:  {slots:['head']},
 };
 
 // The melee swing (Static Void's network/world/README.md, "The front-arc
