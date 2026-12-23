@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Makes the placeholder movement clips in Assets/Resources/MovementSounds.
+"""Makes the authored movement foley clips in Assets/Resources/MovementSounds.
 
 Everything here is made of noise and sine waves by this script: no recording and
-no sample is in it. Polished clips simply replace the files; then don't run this
-again, it writes over them. Python alone, no packages.
+no sample is in it. This deterministic recipe is the source of the polished clips; regenerate
+with this script when changing them. Python alone, no packages.
 
   python3 tools/sounds/movement.py [FOLDER]
 """
@@ -76,65 +76,91 @@ def mixed(*parts):
     return [sum(p[i] if i < len(p) else 0.0 for p in parts) for i in range(max(map(len, parts)))]
 
 
+def grit(rng, seconds, count, start, span, low=900, high=5300):
+    """Tiny, irregular grains in an impact or cloth scrape, not a white-noise hiss."""
+    samples = [0.] * int(seconds * RATE)
+    for _ in range(count):
+        offset = int((start + rng.random() * span) * RATE)
+        length = int(rng.uniform(.002, .012) * RATE)
+        strength = rng.uniform(.15, 1.0)
+        for j in range(min(length, len(samples)-offset)):
+            samples[offset+j] += rng.uniform(-1,1)*strength*math.sin(math.pi*j/length)**2
+    return band(samples, low, high)
+
+
+def pad(rng, seconds, start, weight, strength):
+    """Heel or palm: broad leather slap, rounded body resonance, tiny surface grit."""
+    low = scaled(shaped(band(noise(rng, seconds), 90, 480), .003, .023*weight, start), strength*.52)
+    slap = scaled(shaped(band(noise(rng, seconds), 380, 2400), .0012, .014*weight, start), strength*.82)
+    body = scaled(thump(seconds, 135 / weight, .42, .025*weight, start), strength*.28)
+    grain = scaled(grit(rng,seconds,10,start+.003,.043*weight), strength*.22)
+    return mixed(low, slap, body, grain)
+
+
 def foot(rng, weight, seconds=.16):
-    sole = scaled(shaped(band(noise(rng, seconds), 180, 1100), .002, .024), .8)
-    grit = scaled(shaped(band(noise(rng, seconds), 1500, 4200), .004, .018, .012), .16)
-    return mixed(scaled(thump(seconds, 170 * weight, .35, .022), .55), sole, grit)
+    heel = pad(rng, seconds, 0, weight, .76)
+    toe = pad(rng, seconds, rng.uniform(.037,.054), .74*weight, .29)
+    edge = scaled(grit(rng,seconds,14,.006,.098), .22)
+    return mixed(heel,toe,edge)
 
 
 def landing(rng, weight, seconds):
-    body = scaled(thump(seconds, 150 / weight, .45, .05 * weight), .8)
-    feet = scaled(shaped(band(noise(rng, seconds), 160, 1000), .002, .035 * weight), .9)
-    second = scaled(shaped(band(noise(rng, seconds), 250, 1600), .003, .03, .045), .4)
-    cloth = scaled(shaped(band(noise(rng, seconds), 900, 3000), .02, .05 * weight, .02), .2)
-    return mixed(body, feet, second, cloth)
+    heel = pad(rng, seconds, 0, weight, .95)
+    second = pad(rng, seconds, rng.uniform(.025,.046)*weight, weight*.90, .72)
+    body = scaled(thump(seconds, 88 / math.sqrt(weight), .34, .043*weight), .60)
+    cloth = scaled(shaped(band(noise(rng,seconds), 650, 3000), .018,.060*weight,.018), .22)
+    grit_tail=scaled(grit(rng,seconds,18,.015,.11*weight), .24)
+    return mixed(heel,second,body,cloth,grit_tail)
 
 
 def takeoff(rng, seconds=.2):
-    push = scaled(shaped(band(noise(rng, seconds), 200, 1300), .003, .025), .7)
-    cloth = scaled(shaped(band(noise(rng, seconds), 700, 2600), .05, .045, .02), .35)
-    return mixed(push, cloth, scaled(thump(seconds, 120, .3, .02), .35))
+    push=pad(rng,seconds,0,.75,.48)
+    sole=scaled(shaped(band(noise(rng,seconds), 430,2300), .014,.03,.018), .38)
+    cloth=scaled(shaped(band(noise(rng,seconds), 1200,3600), .021,.037,.031), .17)
+    return mixed(push,sole,cloth,scaled(grit(rng,seconds,12,.011,.085),.19))
 
 
 def clasp(rng, seconds=.2):
-    """One palm on stone, the other just after, and the fingers closing."""
-    def palm(start, peak):
-        slap = scaled(shaped(band(noise(rng, seconds), 500, 2400), .0015, .014, start), peak)
-        return mixed(slap, scaled(thump(seconds, 190, .3, .018, start), peak * .6))
-    grip = scaled(shaped(band(noise(rng, seconds), 1200, 3600), .02, .03, .05), .16)
-    return mixed(palm(0, .8), palm(.034, .6), grip)
+    first=pad(rng,seconds,0,.68,.8)
+    second=pad(rng,seconds,rng.uniform(.029,.042),.60,.57)
+    fingers=scaled(grit(rng, seconds, 10,.043,.075,900,4700),.24)
+    cuff=scaled(shaped(band(noise(rng,seconds), 700,2700),.014,.039,.047),.21)
+    return mixed(first,second,fingers,cuff)
 
 
 def hold(rng, seconds=.13):
-    pat = scaled(shaped(band(noise(rng, seconds), 300, 1500), .002, .016), .7)
-    rub = scaled(shaped(band(noise(rng, seconds), 1200, 3000), .018, .025, .01), .22)
-    return mixed(pat, rub, scaled(thump(seconds, 160, .3, .016), .4))
+    return mixed(pad(rng,seconds,0,.55,.68),
+                 scaled(grit(rng,seconds,7,.006,.065),.19),
+                 scaled(shaped(band(noise(rng,seconds),1000,3300),.006,.025,.018),.20))
 
 
 def humph(rng, pitch, seconds=.3):
-    """A short breath out with the mouth nearly shut: a buzz that falls in pitch, let
-    through three resonances, with air in it."""
-    voice, turn = [], 0.0
-    for i in range(int(seconds * RATE)):
-        t = i / RATE / seconds
-        turn += pitch * (1.12 - .38 * t) * (1 + .012 * rng.uniform(-1, 1)) / RATE
-        voice.append(2 * (turn % 1) - 1)
-    voice = band(voice, 60, 2500)
-    mouth = mixed(scaled(ring(voice, 430, 130), 1), scaled(ring(voice, 920, 160), .6), scaled(ring(voice, 2150, 260), .15))
-    air = scaled(shaped(band(noise(rng, seconds), 500, 2200), .03, .05, .02), .16)
-    return mixed(shaped(mouth, .022, .075), air)
+    """A brief breath under load; rounded glottal pulse and soft aspirated release."""
+    voice=[]; phase=0.
+    for i in range(int(seconds*RATE)):
+        t=i/RATE
+        phase+=2*math.pi*pitch*(1.03-.37*t/seconds+.024*math.sin(t*39))/RATE
+        # Mostly fundamental and second harmonic, with rounded harmonics.
+        v=sum(math.sin(h*phase + h*.2)/h**1.6 for h in range(1,8))
+        voice.append(v)
+    throat=mixed(scaled(ring(voice,360,150),.75), scaled(ring(voice,870,210),.24),
+                 scaled(ring(voice,1600,370),.07))
+    airy=scaled(shaped(band(noise(rng,seconds),500,2300),.025,.049,.033),.32)
+    cloth=scaled(shaped(band(noise(rng,seconds),920,3500),.009,.037,.01),.10)
+    return mixed(shaped(throat,.028,.058,.013),airy,cloth)
 
 
 def scrape(rng, seconds=2.0, join=.25):
-    """Cloth and soles down a wall, uneven, and as it began where it ends."""
-    whole = seconds + join
-    rough = band(noise(rng, whole), 260, 1500)
-    slow = scaled(band(noise(rng, whole), 2, 9), 1)
-    rubbed = [r * (.75 + .25 * s) for r, s in zip(rough, slow)]
-    fine = [f * .25 for f in band(noise(rng, whole), 1800, 4200)]
-    made, n, j = mixed(rubbed, fine), int(seconds * RATE), int(join * RATE)
-    # Equal power, since the two ends have nothing to do with each other.
-    return [made[i] * math.sin(math.pi / 2 * i / j) + made[n + i] * math.cos(math.pi / 2 * i / j) if i < j else made[i] for i in range(n)]
+    """A constant, gritty leather/stone rub, with irregular fine scratches."""
+    whole=seconds+join
+    rough=scaled(band(noise(rng,whole),260,1600),.74)
+    fine=scaled(band(noise(rng,whole),1800,5200),.24)
+    slow=scaled(band(noise(rng,whole),2,11),1)
+    tiny=scaled(grit(rng,whole,110,.01,whole-.03,1400,5100),.18)
+    made=[a*(.84+.16*b)+c+d for a,b,c,d in zip(rough,slow,fine,tiny)]
+    n,j=int(seconds*RATE),int(join*RATE)
+    return [made[i]*math.sin(math.pi/2*i/j)+made[n+i]*math.cos(math.pi/2*i/j)
+            if i<j else made[i] for i in range(n)]
 
 
 def clips():
@@ -150,7 +176,7 @@ def clips():
         yield f'catch_{i}', clasp(rng(f'catch {i}')), .7, True
         yield f'mantle_{i}', humph(rng(f'mantle {i}'), 104 + 10 * i), .6, True
     yield 'land_heavy', landing(rng('land heavy'), 1.45, .5), .9, True
-    yield 'slide', scrape(rng('slide')), .5, False
+    yield 'slide', scrape(rng('slide')), .32, False
 
 
 def write(path, samples, peak, ends):
