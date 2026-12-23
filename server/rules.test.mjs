@@ -278,6 +278,9 @@ for (const name of ['PrototypeNightDistant', 'PrototypeNightSea']) {
   assert(bootstrap.includes(`"${name}"`), `the game never asks for ${name}`)
   assert.equal(fogOf(name), fogOf('PrototypeNightGround'), `${name} fades into another colour than the ground`)
 }
+// Falls: a jump on the level lands at 5.5 cells a second, well under what hurts, and the fastest anybody falls takes a player's whole health.
+assert(5.5 < r.fall.safe && r.fall.safe < r.fall.full && r.fall.full === 20, 'a jump on the level hurts, or no fall can reach the worst')
+assert.equal(r.fall.damage, 3, "the worst fall isn't a player's three health")
 // A combat line and its goal evidence name the weapon the server swung.
 const encounter = readFileSync(new URL('../Assets/Scripts/PrototypeNightEncounter.cs', import.meta.url), 'utf8')
 const swung = encounter.slice(encounter.indexOf('void Swung('), encounter.indexOf('static void Forget('))

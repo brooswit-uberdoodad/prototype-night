@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 17,
-  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, leaps off them, movement sounds and the attack input",
+  "version": 18,
+  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -243,6 +243,30 @@
       "title": "Everybody else sounds the same, from where they are",
       "kind": "observation",
       "prompt": "Stand still near a town or a camp and close your eyes. The people walking there have footsteps like yours, louder as they come near and from their own side, and so do their jumps and landings. With two players in the room, one runs, jumps, climbs and mantles while the other listens. Is anything heard twice, late or from the wrong place, also just after joining or reconnecting?"
+    },
+    {
+      "id": "fall-safe",
+      "title": "A normal jump never hurts",
+      "kind": "observation",
+      "prompt": "Jump around on the flat, up and down single blocks, and off something two cubes high. Your health never changes. Does any ordinary jump cost you health, or feel like it should?"
+    },
+    {
+      "id": "fall-damage",
+      "title": "A long fall hurts, and a longer one hurts more",
+      "kind": "observation",
+      "prompt": "From the town wall or partway up the tower, walk off an edge four to six cubes up: landing takes 1 of your 3 health. From about eight it takes 2, and from ten or more all 3. Do the heights that start to hurt, and the ones that kill, feel right?"
+    },
+    {
+      "id": "fall-slowed",
+      "title": "Falling slower softens the landing",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, come down the same six cubes three times: once by walking off into the open, once with Space held all the way, and once close beside the wall with Shift held, so you slide down it. The first costs 1 health and the slow ones nothing. Then jump beside a tall wall with Space and Shift both held and let go of both at the top: that falls about four cubes and costs 1. Is it clear to you why, and does it feel fair?"
+    },
+    {
+      "id": "land-on-head",
+      "title": "Landing on somebody knocks them down",
+      "kind": "observation",
+      "prompt": "Jump off a block onto another player or a townsperson so your feet come down on top of them. They go down, even from a small jump. From high up they take the damage the fall would have done to you, and you take none. Bumping into them from the side, or standing on them after they fall, does nothing more. Does it feel fair from both sides?"
     }
   ]
 }
