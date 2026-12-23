@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 14,
+  "version": 15,
   "title": "Prototype Night: jump, crouch, sprint, wallrun, walljump, mantle, climbing, ledges, movement sounds and the attack input",
   "goals": [
     {
@@ -56,7 +56,7 @@
       "id": "wallrun",
       "title": "Hold Shift beside a wall to rise higher and fall slower",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own only jumps. Let go of Shift and you fall as usual; hold it again and it goes on. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own only jumps. You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Let go of Shift with 1 second or less left and you fall as usual; with more you leap (the next goals). Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
     },
     {
       "id": "wallrun-hands",
@@ -72,9 +72,21 @@
     },
     {
       "id": "walljump",
-      "title": "Let go of Shift on the way out from a wall to leap off it",
+      "title": "Let go of Shift in a wall run to leap up",
       "kind": "observation",
-      "prompt": "With your weapon holstered, wallrun along a tall plain wall with Shift held, then press the key that takes you away from it (A or D) and let go of Shift at the same moment. You leap up and straight out from the wall, whichever way you were running. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. Let go of Shift while you still run along the wall, or toward it, and you just fall. Letting go of Space does nothing. In a corner, move away from both walls. Is the moment to let go easy to hit, is the leap too high, too far or right, and does it ever happen when you didn't mean it or snap you back?"
+      "prompt": "With your weapon holstered, run along a tall plain wall, jump and hold Shift, then let go of Shift while you still run along it. You leap up and keep going the way you went, not out from the wall, whichever keys you hold. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. Letting go of Space does nothing. Is the moment to let go easy to hit, is the leap too high or right, and does it ever happen when you didn't mean it or snap you back?"
+    },
+    {
+      "id": "wallslide",
+      "title": "Let go of Shift in a wall slide to leap out",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, jump straight up beside a tall plain wall and hold Shift without running along it. On the way down you slide. Let go of Shift: you leap straight out from the wall without pressing a key away from it. It uses 1 second as well. Then slide with a slow drift along the wall, and turn a slide into a run by speeding up along it: does the game pick the one you expect? Is the leap out too far, too short or right?"
+    },
+    {
+      "id": "wall-poses",
+      "title": "A wall run and a wall slide look different",
+      "kind": "observation",
+      "prompt": "With two players in the room, one runs along a wall and then slides down it, with the wall on the left and on the right, while the other watches. Running, the hand nearest the wall reaches for it and the legs run. Sliding, that hand and a foot scrape down the wall and the legs are braced. Swap places, and look at your own hand as you do it. Does a hand or foot go into the wall, float off it or snap?"
     },
     {
       "id": "others-see-moves",
@@ -132,9 +144,9 @@
     },
     {
       "id": "climb-others",
-      "title": "The second player sees you climb",
+      "title": "The second player sees you climb hand over hand",
       "kind": "observation",
-      "prompt": "With two players in the room, one climbs a ladder while the other watches from the ground. Does the climber go up the wall smoothly, without jumping around or sinking into it?"
+      "prompt": "With two players in the room, one climbs a ladder while the other watches from the ground. A hand and the opposite foot take the next hold, then the other two, and what holds stays where it is on the ladder. Climb to the top and over: the hands go to the edge. Do hands or feet slide, sink into the wall or keep moving when the climber doesn't, and does the climber go up smoothly?"
     },
     {
       "id": "ledge-catch",
