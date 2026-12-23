@@ -226,7 +226,7 @@ face()
 assert.equal(swing().weapon, 'katana', 'the next swing names the katana')
 
 // The Bash control. A shield in kit 1's off hand: right mouse raises it, and
-// B is a shield bash (no shove). A roll of 0 lands the worst reaction.
+// B is a shield bash: Impact 1 and no damage, so a flinch on the spot whatever is rolled.
 arm('sword'); arm('shield', 'kit0.offHand')
 api.setBlocking(a, {blocking:true})
 assert.equal(stance().blocking, true, 'the drawn shield blocks')
@@ -238,12 +238,12 @@ assert.equal(seen.at(-1).cause, 'bash')
 assert.equal(seen.at(-1).weapon, 'shield')
 assert.equal(seen.at(-1).damage, 0, 'a bash does no damage')
 assert.equal(hit().cause, 'bash')
-assert.notEqual(hit().state, 'normal', 'the shield bash rolled a reaction')
+assert.equal(hit().state, 'flinch', 'the shield bash makes it flinch')
 assert.deepEqual([creature().x, creature().z], [bashFrom.x, bashFrom.z], 'a shield bash shoves nothing')
 assert.equal(creature().health, 3)
 
-// Shield down, the same B is a grounded kick: Impact 2, and it shoves the
-// creature back even when it rolls nothing.
+// Shield down, the same B is a grounded kick: Impact 2, so a stagger, which
+// throws the creature a cell back.
 api.setBlocking(a, {blocking:false})
 face()
 const kickFrom = {x:creature().x, z:creature().z}
@@ -251,7 +251,8 @@ bash()
 assert.equal(seen.at(-1).cause, 'kick')
 assert.equal(seen.at(-1).impact, 2, 'a kick carries Impact 2')
 assert.equal(hit().cause, 'kick')
-assert.deepEqual([creature().x, creature().z], [kickFrom.x + 1, kickFrom.z], 'the kick shoved the creature one cell east')
+assert.equal(hit().state, 'stagger', 'the kick staggers it')
+assert.deepEqual([creature().x, creature().z], [kickFrom.x + 1, kickFrom.z], 'and throws it one cell east')
 
 // Back into kit 1's main hand: a weapon already carried, else one off the ground.
 function wield(def) {

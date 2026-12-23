@@ -265,14 +265,16 @@ export const wallrun = {walljump: {up: 7.5, out: 6, push: .3, grace: .15}};
 export const meleeBlockArc = 60;
 
 // Hit reactions. PLACEHOLDER odds for John to tune: the share of current
-// health a hit took, plus 0.2 per point of Impact, capped at 0.9, split into
-// half flinch, a third stagger and the rest knockdown. A kick (Impact 2) or a
-// shield bash (Impact 1) deals no damage, so only its Impact counts. The
-// engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the Bash
+// health a hit took, capped at 0.9, split into half flinch, a third stagger and
+// the rest knockdown. The engine then adds the attack's Impact whole, a tier a
+// point, so it isn't in the odds too: a shield bash (1) is a flinch at least and a
+// kick (2) a stagger at least, though neither deals damage. From a stagger up
+// the target is thrown back, a cell for that and one more for each tier over it.
+// The engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the Bash
 // control's moves.
 type HitFacts = {ratio:number, impact:number, damage:number, health:number, cause:string, weapon:string};
 export function reactionOdds(hit:HitFacts) {
-  const p = Math.min(0.9, hit.ratio + 0.2 * hit.impact);
+  const p = Math.min(0.9, hit.ratio);
   return {flinch:p / 2, stagger:p / 3, knockdown:p / 6};
 }
 
