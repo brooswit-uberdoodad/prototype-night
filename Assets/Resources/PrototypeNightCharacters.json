@@ -17575,6 +17575,14 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-folk",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ]
+  },
+  {
    "kind": "npc:tide-worker",
    "rig": "tide_worker",
    "worn": [
@@ -17672,6 +17680,14 @@
    "mainHand": "sword",
    "offHand": "shield",
    "drawn": true
+  },
+  {
+   "kind": "npc:tide-folk",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ]
   },
   {
    "kind": "npc:ember-called",

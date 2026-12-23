@@ -4,20 +4,23 @@
 // node server/towns-upgrade.test.cjs ENGINE_CHECKOUT [OLD_ENGINE OLD_GAME]
 // ENGINE_CHECKOUT is the engine commit staging/static-void-package.lock.json
 // locks, with network/world/node_modules (ci/engine.sh). The game before is this
-// one's data with the last former order and without the buildings that order
-// lacks and who is trained in them; or, with OLD_ENGINE and OLD_GAME, checkouts
+// one's data with the last former order, without the buildings that order lacks
+// and who is trained in them, and with its people coming ready trained from the
+// hall as they did before there were townsfolk; or, with OLD_ENGINE and OLD_GAME, checkouts
 // of the two as they were published, a real update from one to the other.
 //   1. Wherever a town of any seed stood in the former order when the game
 //      changed, up to the last piece of its wall, it has room for all that is
 //      new, and what it had stays where it was. So has one begun under any
-//      earlier order that grew on under the last before this change came. A
-//      few lie too tight for the siege works once they have grown without it:
-//      they keep all they have and go on without one, and are counted.
+//      earlier order that grew on under the last before this change came. And
+//      whatever the former order still had to come there has its place yet,
+//      since what is new comes last: nobody loses their siege works to a
+//      cottage.
 //   2. A room of the former game, grown to where the two orders part, with a
 //      stump, a tree half chopped, a block knocked out and people in training,
 //      is loaded into this one. The first looks change nothing in it but the note of which order the
-//      town was begun by. Then it goes on: it mends, trains, and raises the new
-//      buildings on ground where nothing was, and the old blueprints stay.
+//      town was begun by. Then it goes on: it mends, raises people for the food
+//      it brings in, who take its jobs, and raises the new buildings on ground
+//      where nothing was, and the old blueprints stay.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -43,25 +46,30 @@ function build(engine, game, change) {
   return {pack, on, ...on(), unpackBlocks:require(out + '/check/masonry.js').unpackBlocks}
 }
 const next = build(engine, game), def = next.pack.towns, last = def.former.length - 1, had = new Set(def.former[last])
-const fresh = Object.keys(def.buildings).filter(n => !had.has(n)), notes = []
+const fresh = [...new Set(def.order)].filter(n => !had.has(n)), notes = []
 assert(fresh.length, 'this game has buildings the one before had not')
 const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   t.order = t.former.pop()
   for (const n of fresh) delete t.buildings[n]
+  delete t.folk
+  t.start = {gold:900, wood:900, built:4, workers:10}
+  for (const b of Object.values(t.buildings)) { delete b.homes; delete b.grows }
+  t.buildings.hall.food = 12; t.buildings.farm.food = 5
   for (const o of t.towns) {
-    delete o.studies // it had nothing to learn either
-    o.units = o.units.filter(u => had.has(u.at))
-    for (const u of o.units) if (u.needs) u.needs = u.needs.filter(n => had.has(n))
+    o.units = o.units.filter(u => had.has(u.at) && u.role !== 'folk')
+    for (const u of o.units) { delete u.cost.metal; if (u.needs) u.needs = u.needs.filter(n => had.has(n)) }
   }
 })
 assert.deepEqual(old.pack.towns.order, def.former[last], 'the order the game had is written down')
 
 // ---- 1. Room for it ----
-const without = {}
-const room = (seed, name, works, why) => {
-  const lacks = fresh.filter(n => !works.some(w => w.name === n)); if (!lacks.length) return
-  assert(lacks.join() === 'siege', `seed ${seed}: ${name} ${why} has room for its ${lacks}`)
-  without[seed + ' ' + name] = (without[seed + ' ' + name] ?? 0) + 1
+const all = [...new Set(def.order)]
+const room = (seed, name, works, was, why) => {
+  // What the former game itself had found no room for, a town that is tight already goes on without.
+  const lacks = all.filter(n => !works.some(w => w.name === n) && (fresh.includes(n) || was.some(w => w.name === n)))
+  assert(!lacks.length, `seed ${seed}: ${name} ${why} has no room for its ${lacks}`)
+  const many = (of, n) => of.filter(w => w.name === n).length
+  for (const n of all) if (n !== 'ring') assert(many(works, n) >= many(was, n), `seed ${seed}: ${name} ${why} has ${many(works, n)} of the ${many(was, n)} ${n} it was to have`)
 }
 const place = w => ({name:w.name, structure:w.structure, seed:w.seed, tx:w.tx, tz:w.tz, turns:w.turns, cells:w.cells})
 let cuts = 0, twice = 0
@@ -70,20 +78,18 @@ for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf
   for (let until = 1; until <= was.length; until++, cuts++) {
     const {works} = next.survey.townSince(seed, today, [{order:last, until}]).plan
     assert.deepEqual(works.slice(0, until).map(place), was.slice(0, until).map(place), `seed ${seed}: ${today.name} after ${until} works lies as it did`)
-    room(seed, today.name, works.slice(until), `after ${until} works`)
+    room(seed, today.name, works, was, `after ${until} works`)
   }
   for (let order = 0; order < last; order++) for (let first = 1; first <= def.former[order].length; first += 3) {
     const grown = old.survey.townSince(seed, old.survey.townsOf(seed)[i], [{order, until:first}]).plan.works
     for (let until = first + 1; until <= grown.length; until += 4, twice++) {
       const {works} = next.survey.townSince(seed, today, [{order, until:first}, {order:last, until}]).plan
       assert.deepEqual(works.slice(0, until).map(place), grown.slice(0, until).map(place), `seed ${seed}: ${today.name}, changed after ${first} works and after ${until}, lies as it did`)
-      room(seed, today.name, works.slice(until), `changed after ${first} works and after ${until}`)
+      room(seed, today.name, works, grown, `changed after ${first} works and after ${until}`)
     }
   }
 }
-const lacking = Object.values(without).reduce((n, k) => n + k, 0)
-assert(lacking < (cuts + twice) / 5, `${lacking} of ${cuts + twice} towns have no room: ` + JSON.stringify(without))
-notes.push(`room for ${fresh.join(' and ')} in ${cuts + twice - lacking} of ${cuts + twice} towns stopped anywhere on ${next.pack.seeds.length} seeds, ${twice} of them changed once before; the rest keep what they have and go without: ` + (Object.entries(without).map(([k, n]) => `${k} ${n} times`).join(', ') || 'none'))
+notes.push(`room for ${fresh.join(', ')} and all they were still to have in ${cuts + twice} towns stopped anywhere on ${next.pack.seeds.length} seeds, ${twice} of them changed once before`)
 
 // ---- 2. A grown room ----
 let clock = 1_000_000n, ticks = 0, dice = 2463534242
@@ -138,7 +144,7 @@ const now = {...next, ...next.on(old.db)} // the new game on the tables the old 
 const copy = v => typeof v === 'object' && v !== null && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v
 const text = (m, table) => JSON.stringify([...m.db[table].iter()].sort((p, q) => String(p.key ?? p.id) < String(q.key ?? q.id) ? -1 : 1), (_, x) => typeof x === 'bigint' ? x + 'n' : x)
 const {db} = now, town = n => db.town.key.find('alpha/' + n), works = n => [...db.townWork.iter()].filter(w => w.town === 'alpha/' + n).sort((p, q) => p.index - q.index)
-const people = n => [...db.folk.iter()].filter(f => f.town === 'alpha/' + n).length
+const folkAt = n => [...db.folk.iter()].filter(f => f.town === 'alpha/' + n), people = n => folkAt(n).length
 const start = Object.fromEntries(names.map(n => [n, {works:town(n).next, people:people(n), born:town(n).born}]))
 const stumps = [...db.felling.iter()].filter(f => !f.left).length, training = [...db.training.iter()].length
 for (const n of names) assert(start[n].works > 6 && start[n].people > 8, `${n} has grown: ${start[n].works} works, ${start[n].people} people`)
@@ -167,8 +173,10 @@ for (const n of names) {
   // What the last road that was laid out leads to is its own, and still comes first.
   const then = works(n).slice(start[n].works).map(w => w.name).filter(w => w !== 'road')
   if (works(n)[start[n].works - 1].name === 'road' && !fresh.includes(then[0])) then.shift()
-  assert.deepEqual(then.slice(0, fresh.length), fresh, n + ' builds what is new next')
-  assert(town(n).born > start[n].born, n + ' goes on training')
+  assert.equal(then[0], fresh[0], n + ' builds what is new next')
+  assert.deepEqual([...new Set(then.filter(f => fresh.includes(f)))], fresh, n + ' and the rest of it in turn')
+  assert(town(n).born > start[n].born, n + ' goes on raising people')
+  assert(folkAt(n).some(f => /-(militia|guard)$/.test(f.unit)), n + ' has somebody to hold it')
   assert([...db.training.iter()].some(r => r.town === 'alpha/' + n && r.unit.startsWith('known:')), n + ' has learnt something')
   const taken = new Set(blueprints.filter(p => p.key.startsWith('alpha/' + n + '/')).flatMap(p => now.unpackBlocks(p.blocks).map(q => [q.x, q.y, q.z].join())))
   for (const w of works(n).slice(start[n].works)) if (w.name !== 'ring') for (const q of now.unpackBlocks(db.townPlan.key.find(w.key).blocks)) assert(!taken.has([q.x, q.y, q.z].join()), `${n}'s ${w.name} stands where nothing was`)
