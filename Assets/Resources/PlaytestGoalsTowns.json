@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 15,
+  "version": 16,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -264,6 +264,18 @@
       "title": "See archers up on the town wall",
       "kind": "observation",
       "prompt": "Once a gate stands and the Watchtower has its two archers, others go up on the wall: one over each gate first, then on other pieces with a way up. Do they climb it by stairs, a spiral or a ladder like you would, stand at the outer edge, shoot at what the town fights outside, and come down to go along with a raid?"
+    },
+    {
+      "id": "span",
+      "title": "Dig under the battlements",
+      "kind": "observation",
+      "prompt": "Go up the Watchtower or onto the town wall. Along the edge, stones stand up in pairs. Crouch behind a pair and knock out the two stones under it. Does the pair stay up, held at its corners?"
+    },
+    {
+      "id": "collapse",
+      "title": "Bring a pair down",
+      "kind": "observation",
+      "prompt": "At the same pair, knock out the next stone on either side too, four in a row. Does the pair above fall by itself with the last one, and nothing else? Wait for workers: do they put the row back before the pair?"
     },
     {
       "id": "raid",

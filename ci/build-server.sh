@@ -48,6 +48,8 @@ node "$game/server/defenders.test.cjs" "$work/engine"
 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
 # The floor a storey stands on is laid with the tiles of those above, in the tower, the ruins and the towns, and towns saved without them keep all they have.
 node "$game/server/floors.test.cjs" "$work/engine"
+# Every building of the towns is held up by what is under and beside it, and a player brings down what is not.
+node "$game/server/support.test.cjs" "$work/engine"
 # The playtest room: only in staging's database, by the same module as everywhere. Two testers join one
 # room there, whoever comes first, and leave every other row as it was.
 node "$game/server/playtest.test.cjs" "$work/engine"

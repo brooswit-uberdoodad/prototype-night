@@ -215,14 +215,15 @@ export const skills = {sprint: 1, wallrun: 3};
 // while moving. It starts at 1.5 times the walking speed of 4 cells a second and
 // builds up to 3 times, in 4 seconds: 6 cells a second, then 12. A turn takes
 // degrees / (turnRate * a tick's .05 seconds) off those times, down to .5, and
-// it builds up again from there. At 15 that is a strong brake: 1 degree in a
-// tick costs 1.33, and 2 take a player from 3 to .5, slower than walking. Twice
-// the turnRate is half the cost (1 to 100000).
+// it builds up again from there. At 1800 that is 1 for 90 degrees: .5 for 45
+// and 2 for turning right round, however many ticks the turn takes. The build-up
+// gives .01875 back every tick, so turning up to 34 degrees a second costs a
+// full sprint nothing. Twice the turnRate is half the cost (1 to 100000).
 // While sprinting, and for recoveryMicros after the last of it, nobody attacks,
 // bashes, kicks or raises a shield, and a press made then is not kept for later.
 // PLACEHOLDER numbers for John to tune: the server reads them and sends them to
 // every client, so they change here and nowhere else.
-export const sprint = {recoveryMicros: 350_000n, turnRate: 15};
+export const sprint = {recoveryMicros: 350_000n, turnRate: 1800};
 
 // Wallrunning (Static Void's network/world/README.md, "Wallrunning"): in the air
 // beside a wall with Shift held and nothing drawn, a player rises under half
