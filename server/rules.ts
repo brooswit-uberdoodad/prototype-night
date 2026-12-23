@@ -269,6 +269,16 @@ export function reactionOdds(hit:HitFacts) {
   return {flinch:p / 2, stagger:p / 3, knockdown:p / 6};
 }
 
+// Falls, and coming down on somebody (the engine's landing rule), the same for
+// players and NPCs. In cells a second: landing at up to `safe` does nothing, and
+// from there it grows evenly to `damage` health at `full`, which is as fast as
+// anybody falls. A jump on the level lands at 5.5, so with these a jump off
+// something three cubes high is free, off four or five it takes 1, off six or seven 2
+// and off eight 3, which is all a player has; just dropping off is a cube or two
+// kinder. Whoever is landed on goes down, from any height, and takes what the fall
+// would have done to the one who landed. PLACEHOLDER numbers for John to tune.
+export const fall = {safe:10, full:20, damage:3, curve:1};
+
 // What lies on the ground near the start, two of the things a duel needs so a
 // second player can arm too (a sword and a shield each). Placed on the first open cells north and east of
 // the start (cells west and south sit in chunks whose neighbours aren't
