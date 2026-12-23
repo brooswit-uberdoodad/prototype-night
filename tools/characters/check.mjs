@@ -176,7 +176,7 @@ const shape = rig => JSON.stringify({
   sockets: rig.sockets.map(s => [s.name, s.bone, s.rotation]),
   states: rig.states.map(s => s.state).filter(s => s !== 'windup'),
 })
-const world = [...kinds.values()].filter(k => k.kind !== 'viewmodel').map(k => rigs.get(k.rig))
+const world = [...kinds.values()].filter(k => k.kind !== 'viewmodel' && !k.kind.startsWith('ridable:')).map(k => rigs.get(k.rig))
 for (const rig of world) assert.equal(shape(rig), shape(world[0]), `${rig.id} drifts from the base rig`)
 
 // Worker silhouettes may change, but never their skeleton, sockets, clip
@@ -228,12 +228,45 @@ assert(axe.layers.some(layer => layer.split('/').at(-1).includes('M')), 'axe edg
 // bowReady. The staff-only socket turns 180 degrees around the same hand
 // grip, preserving bow, sling, wand, and the holstered staff pose.
 assert.equal(items.get('staff').socket, 'staff.l')
-for (const rig of rigs.values()) {
+for (const rig of rigs.values()) if (rig.sockets.length) {
   const staff = rig.sockets.find(s => s.name === 'staff.l')
   const bow = rig.sockets.find(s => s.name === 'bow.l')
   assert.equal(staff.bone, bow.bone)
   assert.deepEqual(staff.offset, bow.offset)
   assert.equal(staff.rotation[0] - bow.rotation[0], 180)
+}
+
+// What there is to ride (ridables.py): a rig for each kind with nobody up, that
+// stands, goes, is hurt and falls; one with a weapon winds up and looses it too,
+// and the cup's stone is out of sight while the server's is in the air.
+for (const [name, {weapon}] of Object.entries(worldPack.ridables.kinds)) {
+  const kind = kinds.get(`ridable:${name}`), rig = rigs.get(kind?.rig)
+  assert(rig, `${name} has no rig`)
+  assert(!kind.mainHand && !kind.worn && !rig.sockets.length, `${name} wears and holds nothing`)
+  for (const state of ['idle', 'walk', 'run', 'hurt', 'death', ...weapon ? ['windup', 'shoot'] : []]) {
+    const clip = clips.get(rig.states.find(s => s.state === state)?.clip)
+    assert(clip, `${name} has no ${state} clip`)
+    assert(clip.tracks.some(t => rig.bones.some(b => b.name === t.bone)), `${name}'s ${state} moves none of its bones`)
+  }
+}
+{
+  const end = (clip, bone) => clips.get(clip).tracks.find(t => t.bone === bone)
+  for (const bone of ['arm', 'stone', 'drum']) for (const field of ['rotations', 'positions']) {
+    const drawn = end('catapult.draw', bone)[field], loosed = end('catapult.loose', bone)[field]
+    if (drawn) assert.deepEqual(drawn.slice(-3), loosed.slice(0, 3), `the catapult looses from where it was wound down: ${bone}`)
+  }
+  const stone = end('catapult.loose', 'stone'), heights = stone.times.map((_, i) => stone.positions[3 * i + 1])
+  assert(heights.some((y, i) => stone.times[i] > .1 && stone.times[i] < .2 && y < -5), 'the thrown stone stays in the cup')
+}
+// A town's rider and its own beast are one rig, and off it a person.
+for (const town of factions) {
+  const pair = kinds.get(`npc:${town}-rider+${town}-steed`), foot = kinds.get(`npc:${town}-rider`), beast = rigs.get(`${town}_steed`)
+  assert.equal(pair?.rig, `${town}_rider`, `${town}'s rider is up on its beast`)
+  assert.deepEqual([foot.rig, foot.worn, foot.mainHand], [`${town}_worker`, pair.worn, pair.mainHand], `${town}'s rider on foot is dressed the same`)
+  for (const slot of ['leg.lower.l', 'leg.lower.r', 'foot.l', 'foot.r']) {
+    const model = rig => rig.parts.find(p => p.name === slot).model
+    assert.equal(model(beast), model(rigs.get(pair.rig)), `${town}'s beast walks on the legs it has with somebody up`)
+  }
 }
 
 // The boots acceptance check: each pair replaces both feet and nothing else.

@@ -16,7 +16,7 @@ const key = name => {
   assert(m, `PrototypeNightControls has no ${name} key`)
   return m[1]
 }
-const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), sprint:key('Sprint'), sprintAlt:key('SprintAlt'), attack:key('Attack'), block:key('Block'), bash:key('Bash')}
+const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), sprint:key('Sprint'), sprintAlt:key('SprintAlt'), attack:key('Attack'), block:key('Block'), bash:key('Bash'), ride:key('Ride')}
 assert.equal(keys.jump, 'Space', 'Space is the jump')
 // In the browser (the first, UNITY_WEBGL branch) crouch is C alone, because
 // Ctrl+W closes the tab; the desktop app wraps the same web build. Only the
@@ -28,16 +28,18 @@ assert(/Crouch = KeyCode\.C;/.test(web[1]) && /CrouchAlt = KeyCode\.C;/.test(web
 assert(!/Control|Command|Alt\b|Shift/.test(web[1].replace(/CrouchAlt/g, '')), 'no modifier key crouches in the browser')
 assert(/Crouch = KeyCode\.LeftControl;/.test(web[2]), 'in the editor, Left Ctrl still crouches')
 assert.deepEqual([keys.sprint, keys.sprintAlt], ['LeftShift', 'RightShift'], 'either Shift sprints')
-for (const fight of ['attack', 'block', 'bash'])
+for (const fight of ['attack', 'block', 'bash', 'ride'])
   assert(![keys.jump, keys.crouch, keys.crouchAlt, keys.sprint, keys.sprintAlt].includes(keys[fight]), `${fight} (${keys[fight]}) shares a movement key`)
-assert.equal(new Set([keys.attack, keys.block, keys.bash]).size, 3, 'attack, block and bash share an input')
+assert.equal(new Set([keys.attack, keys.block, keys.bash, keys.ride]).size, 4, 'attack, block, bash and getting on share an input')
 assert.equal(keys.block, 'Mouse1', 'the right mouse button holds the shield up')
 assert.equal(keys.bash, 'B', 'B is the Bash control')
+assert.equal(keys.ride, 'T', 'T gets on and off, as the prompts say')
 assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt, Sprint, SprintAlt \}/, 'every movement key is listed as one')
 assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown && captured;/,
   'an attack needs the attack input and a captured pointer, nothing else')
 assert.match(controls, /Blocks\(bool blockHeld, bool captured\) => blockHeld && captured;/, 'a block needs the block input and the pointer')
 assert.match(controls, /Bashes\(bool bashDown, bool captured\) => bashDown && captured;/, 'a bash needs the bash input and the pointer')
+assert.match(controls, /Rides\(bool rideDown, bool captured\) => rideDown && captured;/, 'getting on needs its own input and the pointer')
 
 // The fight reads its inputs only through Attacks, Blocks and Bashes, with the pointer state.
 const encounter = read('Assets/Scripts/PrototypeNightEncounter.cs')
@@ -99,7 +101,7 @@ assert(encounter.includes('bool captured = PrototypeNightPointerLock.Captured;')
 for (const [handler, event] of [['Swung', 'SwingsChanged'], ['Hit', 'HitsChanged'], ['ItemsChanged', 'ItemsChanged']])
   assert(encounter.includes(`session.${event} += encounter.${handler};`), `${handler} listens to ${event}`)
 for (const raised of encounter.matchAll(/PlaytestEvents\.Raise\("([\w.]+)"/g))
-  assert(['combat.swing', 'combat.reaction', 'combat.bash', 'combat.block'].includes(raised[1]), `raises ${raised[1]}`)
+  assert(['combat.swing', 'combat.reaction', 'combat.bash', 'combat.block', 'ride.ended'].includes(raised[1]), `raises ${raised[1]}`)
 const update = encounter.slice(encounter.indexOf('private void Update()'), encounter.indexOf('private void DrawKit'))
 assert(!/PlaytestEvents/.test(update), 'a key press raises a playtest event')
 
@@ -220,9 +222,11 @@ assert.deepEqual(omens.match(/VeilKind = "(\w+)", EyeKind = "(\w+)"/).slice(1), 
 assert(!/\bowner\b|\bsession\b/.test(omens.replace(/\/\/.*$/gm, '')), 'it looks different by who left it')
 assert.match(omens, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'it needs the unlit see-through material')
 
-// A siege sling's stone is the character set's model for its kind.
-const stone = rules.match(/^ {2}sling: +\{.*kind:'(\w+)'/m)[1]
-assert(rules.includes(`export const breaks = {${stone}: `), "the sling's shot breaks walls")
+// A catapult's stone is the character set's model for its kind, the same as the
+// siege sling's that saved players still carry.
+const [stone, slung] = ['catapult', 'sling'].map(name => rules.match(new RegExp(`^ {2}${name}: +\\{speed.*kind:'(\\w+)'`, 'm'))[1])
+assert.equal(stone, slung, 'the sling and the catapult throw different stones')
+assert(rules.includes(`export const breaks = {${stone}: `), "the catapult's shot breaks walls")
 assert(JSON.parse(read('Assets/Resources/PrototypeNightCharacters.json')).models.some(m => m.id === 'shot_' + stone), 'its stone has no model, so it draws as a box')
 
 // The player is given exactly these movement keys.
@@ -279,6 +283,6 @@ if (engine) {
   assert.match(player, /Input\.GetKey\(crouchKey\) \|\| Input\.GetKey\(crouchKeyAlt\)/, 'the engine crouches on its crouch keys')
   assert.match(player, /Input\.GetKey\(sprintKey\) \|\| Input\.GetKey\(sprintKeyAlt\)/, 'the engine sprints on its sprint keys')
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
-  assert.match(player, /\(Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
+  assert.match(player, /\((?:!up && )?Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
 console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)

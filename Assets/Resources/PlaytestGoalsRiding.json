@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "milestone": "riding",
+  "version": 1,
+  "title": "Prototype Night: catapults and beasts to ride",
+  "goals": [
+    {
+      "id": "catapult-ride",
+      "title": "Drive a catapult and loose a stone",
+      "kind": "event",
+      "event": "ride.ended",
+      "where": [
+        {
+          "key": "kind",
+          "value": "catapult"
+        },
+        {
+          "key": "moved",
+          "value": "yes"
+        },
+        {
+          "key": "shot",
+          "value": "yes"
+        }
+      ],
+      "prompt": "In the playtest room on staging a free catapult stands a few steps outside each town's front gate, beside the road. Elsewhere only a town's own Siege works builds them. Walk up to it and press T to get on. Drive it with W, A, S and D, aim with the mouse and hold the left button: the arm winds down, then swings up and throws one stone. Press T again to get off.",
+      "evidence": [
+        "kind",
+        "moved",
+        "shot"
+      ]
+    },
+    {
+      "id": "catapult-stone",
+      "title": "Watch the stone fly",
+      "kind": "observation",
+      "prompt": "Loose a catapult at a town wall from about 15 steps. Can you see the arm wind down before each stone, does one stone fly in an arc for each shot, and does it knock blocks out where it lands? Getting off while the arm winds should call the shot off."
+    },
+    {
+      "id": "catapult-foot",
+      "title": "Take turns on one catapult",
+      "kind": "observation",
+      "prompt": "Get off a catapult and walk away. Does it stay where you left it, whole, and can you get on again? With a second player: only one can sit on it at a time, and nobody else can take it while you live and have not taken another."
+    },
+    {
+      "id": "ride-hits",
+      "title": "Get hit on a mount",
+      "kind": "observation",
+      "prompt": "Let something hit you on a catapult, then on a beast. The screen shows the health of what you ride beside your own. On a catapult nearly all of a hit should go to the machine; on a beast three quarters should go to you. If the mount falls, you should land on your feet, still alive."
+    },
+    {
+      "id": "parked-locked",
+      "title": "Try to take a town's beast",
+      "kind": "observation",
+      "prompt": "Go into a Stable. Are there never more beasts than two, each in a place of its own? Try to get on one with T: a town that does not know you well should refuse. Once a town likes you well enough, one of its beasts should let you on."
+    },
+    {
+      "id": "pilot-raids",
+      "title": "Watch a pilot go to war",
+      "kind": "observation",
+      "prompt": "Follow a raid from a town with a Siege works. Does its pilot walk to the catapult that stands there, get on, and drive it out with the others, slower than those on foot? Does it stop well back and throw at the other town's buildings?"
+    },
+    {
+      "id": "riderless",
+      "title": "Bring down a rider",
+      "kind": "observation",
+      "prompt": "Knock down a rider who is out on a beast. Does the beast live on without them, wander, and run from enemies? Can you get on it now with T? A rider whose beast falls should fight on foot instead."
+    }
+  ]
+}

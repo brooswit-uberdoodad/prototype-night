@@ -61,7 +61,7 @@ export function equipmentFor(_loadout:number, _player:Cell, _entity?:Cell) { ret
 // The equipment string is item ids separated by spaces, weapon first.
 export const weapon = (equipment:string) => equipment.split(' ')[0] ?? '';
 // A melee weapon: an item that swings under its own name (every one but the bows,
-// the mender's staff, the weaver's wand and the crew's sling).
+// the mender's staff, the weaver's wand, the siege sling and the catapult).
 const melee = (held:string) => items[held]?.equipment === held && !(held in bows);
 
 // The old one-cell attack (actionIntent). The client swings with the melee
@@ -91,9 +91,12 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // whoever of them stays by it every so often until it fades or its caster leaves
 // another ("What a shot leaves"), and an eye over it that shows its caster's side
 // everybody within `reveals.radius` cells, unseen or not ("Seeing"). `kind` is what the client draws, and an NPC only
-// trades its weapon for one of the same kind. The siege sling lobs a heavy stone,
-// once in a long while, that breaks walls (breaks, below). PLACEHOLDER numbers for John to tune.
-type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, pierce?:number, mends?:number,
+// trades its weapon for one of the same kind. The catapult lobs a heavy stone,
+// once in a long while, that breaks walls (breaks, below); whoever is up on it
+// draws it down for `windupMicros` first, for all to see ("Ridables"). The siege
+// sling throws the same stone from the hands: no town trains anybody with one any
+// more, and those that saved players carry still work. PLACEHOLDER numbers for John to tune.
+type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, windupMicros?:bigint, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number},
   leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
   wards?:{kind:string, radius:number, seconds:number, takes:number},
@@ -104,11 +107,12 @@ const bows: Record<string, Shot> = {
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
   wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
   sling:   {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, kind:'stone', burst:{radius:1.4, damage:1}},
+  catapult: {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, windupMicros:1_200_000n, kind:'stone', burst:{radius:1.4, damage:1}},
 };
 // What a kind of shot does to a town's walls and houses (network/world/README.md,
-// "Siege"): a siege sling's stone takes `blows` off each block within `burst`
+// "Siege"): a catapult's or a siege sling's stone takes `blows` off each block within `burst`
 // cells of where it lands, anybody's from a player and only the rival's from a
-// town's crew. No other shot breaks anything. PLACEHOLDER numbers for John to tune.
+// town's pilot. No other shot breaks anything. PLACEHOLDER numbers for John to tune.
 export const breaks = {stone: {blows:3, burst:0.9}};
 export function projectile(player:Cell & {equipment:string}) {
   return bows[weapon(player.equipment)];
@@ -165,6 +169,9 @@ export const items: Record<string, ItemDef> = {
   staff:      {worth:1, hand:'two', equipment:'staff'},
   wand:       {worth:1, hand:'two', equipment:'wand'},
   sling:      {worth:1, hand:'two', equipment:'sling'},
+  // Nobody carries one: it is what the catapult brings whoever is up on it
+  // (server/world.json ridables).
+  catapult:   {worth:0, hand:'two', equipment:'catapult'},
   // The quiver is a worn slot and a look, never an ammunition count: bows
   // shoot without limit.
   quiver_basic: {slots:['ammo']},
