@@ -98,7 +98,9 @@ const from = clock; let drove = 0
 // What the crews do is the subject, not who wins: nobody armed is left to meet them, and none who march along get
 // there to break anything by hand.
 const armed = new Set(def.towns.find(t => t.name === rival).units.filter(u => !['folk', 'worker'].includes(u.role ?? 'worker')).map(u => u.creature))
-const unheld = () => { for (const f of [...folk(rival).filter(f => armed.has(f.unit)), ...folk('ember').filter(f => f.raid && f.unit !== 'ember-crew' && Math.hypot(body(f).x - sites[0].site.x, body(f).z - sites[0].site.z) > 150)]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+// Nor does anybody mend it meanwhile: a block that takes two stones would be whole again before the second.
+const mender = new Set(def.towns.find(t => t.name === rival).units.filter(u => u.role === 'worker' || !u.role).map(u => u.creature))
+const unheld = () => { for (const f of folk(rival)) if (mender.has(f.unit)) db.folk.key.update({...db.folk.key.find(f.key), nextAt:clock + 1_000_000n}); for (const f of [...folk(rival).filter(f => armed.has(f.unit)), ...folk('ember').filter(f => f.raid && f.unit !== 'ember-crew' && Math.hypot(body(f).x - sites[0].site.x, body(f).z - sites[0].site.z) > 150)]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 const breach = () => [...state(rival)].reduce((n, [k, s]) => !whole.has(k) ? n : n + [...s].filter((c, i) => c === '0' && whole.get(k)[i] !== '0').length, 0)
 // Its wall goes first where that is in the way, from right before it; a building is shelled from afar.
 const ring = new Set(works(rival).filter(w => w.name === 'ring').map(w => w.key)), far = () => hits.filter(h => whole.has(h.key) && !ring.has(h.key.slice(0, h.key.lastIndexOf('/'))))

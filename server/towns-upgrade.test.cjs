@@ -53,6 +53,10 @@ assert(fresh.length, 'this game has buildings the one before had not')
 const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   t.order = t.former.pop(); t.towns = t.towns.slice(0, 2)
   for (const n of fresh) delete t.buildings[n]
+  // Nobody had a place of their own to work at, the hall took on workers only, and whoever had no job stood about.
+  delete t.buildings.hall.jobs; delete t.folk.wanders; delete t.folk.shelters
+  for (const set of Object.values(t.tilesets)) for (const tile of set.tiles) delete tile.stations
+  for (const o of t.towns) for (const u of o.units) delete u.station
   delete t.deposits; delete t.land
   if (t.outposts) { delete t.buildings[t.outposts.building]; delete t.outposts }
   t.start = {gold:900, wood:900, food:120, metal:3000, built:4, workers:10}
