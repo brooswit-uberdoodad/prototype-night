@@ -11,13 +11,17 @@ namespace PrototypeNight
     // streamed, with its distance in cells. The region (still called the keep in
     // this file) comes only from the server's chunk regions, so it follows a seed
     // change. In a world with rival towns, each has a tick of its own all the time,
-    // since they stand far out of sight of the start. Display only: it reads the
+    // since they stand far out of sight of each other, and beside its distance the
+    // score it keeps for this player, where the server keeps any. Players start at a
+    // town there, so while a goal list is tracked and the tower is not near, a gray
+    // tick shows the way to the open ground it stands by. Display only: it reads the
     // camera and the world, and changes nothing in the game or on the server.
     public sealed class PrototypeNightCompass : MonoBehaviour
     {
         // The goal whose target the keep tick points at, and the fields it matches.
         public const string KeepGoal = "reach-building";
         const float Span = 60f; // degrees either side of the heading shown on the strip
+        const float TowerNear = 48f; // cells from the world's origin, which the tower stands 20 to 24 from
 
         StaticVoidRoomSession session;
         StreamedWorld world;
@@ -120,18 +124,37 @@ namespace PrototypeNight
 
             var at = world.transform.InverseTransformPoint(eye.transform.position);
             int row = 0;
+            bool towered = false;
             if (KeepTarget(out var name, out var kind, out var title))
             {
                 int px = Mathf.RoundToInt(at.x), pz = Mathf.RoundToInt(at.z);
                 var keep = Nearest(chunks, name, kind, px, pz);
                 if (keep != null)
+                {
+                    towered = true;
                     Tick(strip, labelsAbove, row++, title, keep.Distance(px, pz), new Color(1f, .74f, .2f, 1f),
                         Turn(heading, at.x, at.z, (keep.minX + keep.maxX) * .5f, (keep.minZ + keep.maxZ) * .5f));
+                }
             }
             if (session == null) return;
+            bool scored = false;
             foreach (var t in session.Towns)
+            {
+                scored |= t.Scored;
                 Tick(strip, labelsAbove, row++, t.label, Mathf.RoundToInt(new Vector2(t.x - at.x, t.z - at.z).magnitude),
-                    Colour(t.name), Turn(heading, at.x, at.z, t.x, t.z));
+                    Colour(t.name), Turn(heading, at.x, at.z, t.x, t.z), t.Scored ? "  " + Score(t, true) : "");
+            }
+            int start = Mathf.RoundToInt(new Vector2(at.x, at.z).magnitude);
+            if (scored && !towered && start > TowerNear && goals != null && goals.Run != null && goals.Run.State.tracking)
+                Tick(strip, labelsAbove, row, "Tower", start, new Color(.78f, .78f, .78f, 1f), Turn(heading, at.x, at.z, 0, 0));
+        }
+
+        /// What a town makes of this player, with its sign: +20, 0 or -40. With colour, a
+        /// town that is after them is red and one that likes them green.
+        public static string Score(StaticVoidTown t, bool colour = false)
+        {
+            string text = t.score > 0 ? "+" + t.score : t.score < 0 ? "\u2212" + -t.score : "0";
+            return !colour ? text : t.Hostile ? $"<color=#ff5a4d>{text}</color>" : t.score > 0 ? $"<color=#7be07b>{text}</color>" : text;
         }
 
         /// A town's colour, the dye its people wear.
@@ -141,25 +164,25 @@ namespace PrototypeNight
 
         // One place on the strip: a tick where it is, and its name and distance on a
         // row of its own, so two places the same way never write over each other.
-        void Tick(Rect strip, bool labelsAbove, int row, string title, int cells, Color colour, float turn)
+        void Tick(Rect strip, bool labelsAbove, int row, string title, int cells, Color colour, float turn, string score = "")
         {
             float labelY = labelsAbove ? strip.y - 22 - 16 * row : strip.yMax + 12 + 16 * row;
-            string text = title + " " + cells + (cells == 1 ? " cell" : " cells");
+            string text = title + " " + cells + (cells == 1 ? " cell" : " cells") + score;
             tickLabel.normal.textColor = Color.Lerp(colour, Color.white, .25f);
             if (Mathf.Abs(turn) <= Span)
             {
                 float x = strip.center.x + turn / Span * (strip.width / 2 - 14);
                 Fill(new Rect(x - 2, strip.y, 4, strip.height), colour);
                 // Keep the label inside the strip's own width, clear of the Goals column.
-                float lx = Mathf.Clamp(x - 70, strip.x, Mathf.Max(strip.x, strip.xMax - 140));
-                GUI.Label(new Rect(lx, labelY, 140, 18), text, tickLabel);
+                float lx = Mathf.Clamp(x - 100, strip.x, Mathf.Max(strip.x, strip.xMax - 200));
+                GUI.Label(new Rect(lx, labelY, 200, 18), text, tickLabel);
             }
             else
             {
                 // Off the strip: pin it to the side to turn towards.
                 bool right = turn > 0;
                 Fill(new Rect(right ? strip.xMax - 4 : strip.x, strip.y, 4, strip.height), colour);
-                float w = Mathf.Min(180, strip.width);
+                float w = Mathf.Min(220, strip.width);
                 var r = right ? new Rect(strip.xMax - w, labelY, w, 18) : new Rect(strip.x, labelY, w, 18);
                 tickLabel.alignment = right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
                 GUI.Label(r, right ? text + " \u25B6" : "\u25C0 " + text, tickLabel);
@@ -200,7 +223,7 @@ namespace PrototypeNight
             label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 14 };
             label.normal.textColor = Color.white;
             small = new GUIStyle(label) { fontStyle = FontStyle.Normal, fontSize = 11 };
-            tickLabel = new GUIStyle(label) { fontSize = 13 };
+            tickLabel = new GUIStyle(label) { fontSize = 13, richText = true };
         }
 
         void Fill(Rect r, Color c)

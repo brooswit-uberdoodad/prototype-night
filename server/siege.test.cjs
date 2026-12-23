@@ -72,6 +72,8 @@ function run(seconds, look = () => {}, people = true) {
 }
 const until = (done, seconds, what, look) => { let s = 0; for (; s < seconds && !done(); s++) run(1, look); assert(done(), what + ' within ' + seconds + ' s'); return s }
 a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'host'})
+// Players come in at a town. This one is by the tower, out of everybody's way.
+api.leave(a); db.lastTile.identity.update({...db.lastTile.identity.find(id), x:0, z:0, feet:0, feetSeed:0n}); a = client(id); a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'resume'})
 const seed = survey.seedFor(room, 0), sites = survey.townsOf(seed)
 /** Whom Emberhold raids: the nearest of the others. */
 const rival = (() => { const [{site:from}, ...rest] = sites, off = s => Math.hypot(s.site.x - from.x, s.site.z - from.z); return rest.reduce((p, q) => off(q) < off(p) ? q : p).name })()

@@ -7,9 +7,12 @@
 //   1. On every seed all four towns lie far apart on dry, level ground, clear of
 //      where players start, with a forest and a gold mine; every building's
 //      door is on a road that leads to the hall and out of both gates.
-//   2. With their only two players standing at the start, all four dig, fell, build
+//   2. Whoever is new comes in by a gate of one of the towns. With both
+//      players far from them all, by the tower, all four dig, fell, build
 //      and train, paying for every block and person, and send a raid; soldiers
 //      carry real gear, and both players are told the same all along.
+//   2b. Whoever falls gets up by a gate of the town that thinks best of them,
+//      on clear ground, with all they had, and nothing else changes.
 //   3. A player walks from the road into a finished hall, up its stairs to a
 //      room on the second floor and out again, with a player's own input.
 //   4. The gate and the wall by it: through on foot, and up to the wall walk.
@@ -28,8 +31,10 @@
 //   6. A town's own soldiers trade up: a fighter and an archer walk to better
 //      gear, take it, fight with it and leave the piece it replaced, once, for a
 //      player to pick up. A second sword like theirs moves nobody.
-//   7. A killing blow turns only that town on only that player, and the fallen
-//      leave exactly what they had, once.
+//   7. A killing blow costs that player, and no other, 40 with that town and
+//      earns 20 with each of its rivals: one is after them for two minutes, the
+//      others never. The compass is told so, and the fallen leave exactly what they
+//      had, once.
 //   8. A room saved when Ember and Tide were camps: on the first look the camps'
 //      members go with the gear they were sent out with and the towns are
 //      founded; what players have or lies on the ground is not touched, then or
@@ -77,7 +82,7 @@ function build(change) {
 const made = build(), {api, client, timer, db, survey, rolls} = made
 const {unpackBlocks, SECTION} = require(made.out + '/check/masonry.js')
 const {blockOf, landOf} = require(made.out + '/check/towns.js')
-const {findPath, flood, steer} = require(made.out + '/check/nav.js')
+const {findPath, flood, standAt, steer} = require(made.out + '/check/nav.js')
 
 // ---- 1. Where they lie ----
 const spread = [], surfaces = new Map()
@@ -122,6 +127,12 @@ let clock = 1_000_000n, ticks = 0, dice = 2463534242
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
 const id = name => ({name, isEqual(o) { return o === this }, toHexString() { return 'c0ffee' + name }})
 const person = who => { const p = client(who); p.timestamp.microsSinceUnixEpoch = clock; people.push(p); return p }
+// Leave and come back where the last place says: the world loads round it.
+const visit = (p, x, z, y = 0) => {
+  api.leave(p); people.splice(people.indexOf(p), 1)
+  db.lastTile.identity.update({...db.lastTile.identity.find(p.sender), x, z, feet:y, feetSeed:BigInt(db.room.roomId.find(room).seedIndex)})
+  const next = person(p.sender); api.joinRoom(next, {roomId:room, intent:'resume'}); return next
+}
 function run(seconds, look = () => {}, folk = true, m = made) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n
@@ -160,6 +171,13 @@ function alike(p, q) {
 let a = person(id('A')), b = person(id('B'))
 api.joinRoom(a, {roomId:room, intent:'host'}); api.joinRoom(b, {roomId:room, intent:'join'})
 const seed = survey.seedFor(room, 0), sites = survey.townsOf(seed), full = me(a).health
+const scores = p => Object.fromEntries(api.myReputation(p).map(r => [r.town.split('/').pop(), r.score])), LIMITS = def.reputation, naught = Object.fromEntries(NAMES.map(n => [n, 0]))
+{
+  const middle = p => Math.min(...sites.map(({site:s}) => Math.hypot(s.x + s.size / 2 - me(p).x, s.z + s.size / 2 - me(p).z)))
+  for (const p of [a, b]) { assert(middle(p) < sites[0].site.size / 2 + 45, 'in at a town'); assert.deepEqual(scores(p), naught, 'none of which knows anything of them') }
+  assert(api.myReputation(a).every(r => r.least === LIMITS.least && r.most === LIMITS.most), 'and says how far it goes')
+}
+a = visit(a, 0, 0); b = visit(b, 0, 0)
 assert.equal(seed, pack.seeds[beta ? 1 : 0])
 /** Whom a town raids: the nearest of the others. */
 const rivalOf = name => { const from = sites.find(s => s.name === name).site, off = s => Math.hypot(s.site.x - from.x, s.site.z - from.z)
@@ -236,20 +254,14 @@ for (const name of NAMES) {
   assert.equal(t.gold + t.warGold + hands, s.gold + s.warGold + (s.ore - t.ore) - spent[name].gold - fellWith[name].gold, name + "'s gold, to the coin")
 }
 assert([...db.felling.iter()].some(f => !f.left), 'trees came down')
-assert.deepEqual([me(a).x, me(a).z, me(a).health, me(b).health], [0, 0, full, full], 'the players never moved, and were left alone'); assert(Math.hypot(bodyOf(a).x - bodyOf(b).x, bodyOf(a).z - bodyOf(b).z) >= .6, 'side by side, not on one spot')
-assert.equal(db.grudge.count(), 0)
-notes.push(`${minutes} minutes with the players at the start: ` + NAMES.map(n => `${n} placed ${spent[n].blocks} blocks and trained ${spent[n].people}, barracks at ${first[n + ' barracks'] ?? 'more than ' + minutes} min, first raid at ${first[n + ' raid'] ?? 'more than ' + minutes}`).join('; ') + `; ${agreed} looks alike for both players`)
+assert.deepEqual([me(a).x, me(a).z, me(a).health, me(b).health], [0, 0, full, full], 'the players by the tower never moved, and were left alone'); assert(Math.hypot(bodyOf(a).x - bodyOf(b).x, bodyOf(a).z - bodyOf(b).z) >= .6, 'side by side, not on one spot')
+assert.deepEqual([db.reputation.count(), db.grudge.count()], [0, 0])
+notes.push(`${minutes} minutes with the players far from both: ` + NAMES.map(n => `${n} placed ${spent[n].blocks} blocks and trained ${spent[n].people}, barracks at ${first[n + ' barracks'] ?? 'more than ' + minutes} min, first raid at ${first[n + ' raid'] ?? 'more than ' + minutes}`).join('; ') + `; ${agreed} looks alike for both players`)
 if (beta) { fs.rmSync(made.out, {recursive:true, force:true}); console.log(notes.join('; ')); process.exit(0) }
 
 // ---- On foot ----
 const ctx = () => ({...timer(clock), timestamp:{microsSinceUnixEpoch:clock}})
 const scene = () => api.inside.sceneOf(ctx(), room, true)
-// Leave and come back where the last place says: the world loads round it.
-const visit = (p, x, z, y = 0) => {
-  api.leave(p); people.splice(people.indexOf(p), 1)
-  db.lastTile.identity.update({...db.lastTile.identity.find(p.sender), x, z, feet:y, feetSeed:BigInt(db.room.roomId.find(room).seedIndex)})
-  const next = person(p.sender); api.joinRoom(next, {roomId:room, intent:'resume'}); return next
-}
 const at = p => { const m = bodyOf(p); return {x:Math.round(m.x), z:Math.round(m.z), y:m.y} }
 /** Walk there on a path found over what stands now, with a player's input. */
 function walkTo(p, goal, why) {
@@ -269,6 +281,37 @@ const inside = (w, c) => { const all = blocksOf(w.key), xs = all.map(q => q.x), 
 const site = sites[0].site, base = site.base, hall = works('ember').find(w => w.name === 'hall')
 const front = sites[0].plan.works[0].front, door = {x:site.x + front.x, z:site.z + front.z}
 const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({...db.npc.key.find(f.key), health:0}); run(0.3) }
+
+// ---- 2b. Up again, at the town that likes them best ----
+{
+  const key = n => room + '/' + n + '/player:' + a.sender.toHexString()
+  const set = marks => { for (const n of NAMES) { db.reputation.key.delete(key(n)); if (marks[n]) db.reputation.insert({key:key(n), roomId:room, faction:n, who:'player:' + a.sender.toHexString(), score:marks[n], at:clock}) } }
+  const homeOf = p => sites.map(({name, site:s}) => ({name, off:Math.hypot(s.x + s.size / 2 - me(p).x, s.z + s.size / 2 - me(p).z)})).sort((q, r) => q.off - r.off)[0]
+  const things = () => text([...db.item.iter()].filter(i => i.owner === a.sender.toHexString()).map(i => [i.id, i.def, i.slot]).sort())
+  const sword = db.item.insert({id:0n, roomId:room, def:'sword', owner:'', slot:'', scope:room, x:me(a).x, z:me(a).z}); api.pickUp(a, {itemId:sword.id}); api.moveItem(a, {itemId:sword.id, to:'kit0.mainHand'})
+  const had = things(), seen = new Set(); assert(had.includes('kit0.mainHand'), 'with a sword')
+  const fall = marks => {
+    set(marks); db.player.identity.update({...me(a), health:0}); run(1, () => {}, false)
+    const masonry = text([...db.townBlocks.iter()])
+    api.actionIntent(a, {sequence:me(a).actionSeq + 1, choice:10})
+    assert(me(a).health > 0, 'up again'); const {name, off} = homeOf(a), {x, z, y} = bodyOf(a)
+    assert(off < sites[0].site.size / 2 + 45, 'at a town: ' + off); assert(!scene().solid(Math.round(x), Math.round(z)), 'on clear ground')
+    for (const q of [...db.npcBody.iter()].filter(q => db.npc.key.find(q.key)?.health).concat([bodyOf(b)])) assert(Math.hypot(q.x - x, q.z - z) >= .99 || Math.abs(q.y - y) > 3, 'clear of everybody')
+    const {plan, site} = sites.find(t => t.name === name), s = scene()
+    const gates = plan.gates.map(g => ({x:site.x + g.out.x, z:site.z + g.out.z})).map(g => ({...g, y:standAt(s, g.x, g.z, site.base)})) // on the open ground
+    assert(findPath(s, at(a), gates), 'with a way to a gate')
+    assert.equal(things(), had, 'with all they had'); assert.deepEqual(scores(a), {...naught, ...marks}, 'and what they are known for')
+    assert.equal(text([...db.townBlocks.iter()]), masonry, 'the towns stand as they stood')
+    return name
+  }
+  for (const n of NAMES) assert.equal(fall({[n]:5}), n)
+  assert.equal(fall({ember:20, tide:-40, briar:19, dusk:-1}), 'ember')
+  assert.equal(fall({ember:-300, tide:-120, briar:-121, dusk:-320}), 'tide', 'the best of four that are all after them')
+  for (let n = 0; n < 40 && seen.size < 4; n++) seen.add(fall({ember:-7, tide:-7, briar:-7, dusk:-7}))
+  assert.equal(seen.size, 4, 'any of the four, when it is all one')
+  for (let n = 0; n < 6; n++) assert(['briar', 'dusk'].includes(fall({ember:-7, tide:-7})), 'and never one that likes them less')
+  set({}); api.dropItem(a, {itemId:sword.id}); notes.push('whoever falls gets up by a gate of the town that thinks best of them, also when none does, and of any of the four when it is all one, with all they had')
+}
 
 // ---- 3. Into the hall and upstairs ----
 {
@@ -514,22 +557,24 @@ let veteran, foe
   const v = veteran, set = carried(v.key).map(i => i.id).sort(), lying = () => [...db.item.iter()].filter(i => !i.owner).map(i => i.id)
   assert(set.length >= 4 && set.includes(v.better.id))
   for (let n = 0; n < 12 && db.npc.key.find(v.key)?.health; n++) {
-    assert.equal(db.grudge.count(), 0, 'a wound alone turns nobody')
+    assert.equal(db.reputation.count(), 0, 'a wound alone turns nobody')
     db.npc.key.update({...db.npc.key.find(v.key), x:0, z:1}); db.npcBody.key.update({...db.npcBody.key.find(v.key), x:0, z:1, y:0})
     api.windUp(a, {sequence:me(a).actionSeq + 1, ax:0, az:1_000_000, strafe:0}); api.cancelAttack(a); run(1.5, () => {}, false)
   }
   assert(!db.npc.key.find(v.key)?.health, 'it falls')
-  assert.deepEqual([...db.grudge.iter()].map(g => g.faction + '>' + g.who), [foe + '>player:' + a.sender.toHexString()], 'only its town, only the killer')
+  const rest = Object.fromEntries(NAMES.map(n => [n, n === foe ? 0 : 20])) // each of the other three thinks better of them
+  assert.deepEqual([scores(a), scores(b)], [{...rest, [foe]:-40}, naught], 'only its town turns, only on the killer, and every rival of it thinks better of them')
+  assert.equal(db.grudge.count(), 0, 'in place of a grudge')
   assert.deepEqual(set.filter(i => lying().includes(i)), set, 'all it had lies there, the battle axe too')
   assert.equal(db.item.id.find(v.old.id).owner, a.sender.toHexString(), 'and the sword it gave up is still the player\'s')
   assert.equal(text(api.itemsInMyRoom(a)), text(api.itemsInMyRoom(b)))
-  // It gets over it in the time this game gives it (forgive), and a grudge is all that goes.
-  assert.deepEqual(def.forgive, {after:120, most:960})
-  const until = db.anger.key.find([...db.grudge.iter()][0].key).until
-  assert(until > clock && until <= clock + 120_000_000n, 'two minutes from the blow')
-  run(Number(until - clock) / 1e6 - .1); assert.equal(db.grudge.count(), 1, 'not a moment sooner')
-  run(.5); assert.equal(db.grudge.count(), 0, 'and then it leaves them be')
-  notes.push(`a killing blow turned only ${foe} on only the killer, and left its ${set.length} things; two minutes on it had let that go`)
+  // It gets over it a point at a time, in the two minutes this game gives one killing; what the rivals think stays.
+  assert.deepEqual(LIMITS, {kill:{loss:40, gain:20}, block:{loss:2, gain:1}, fade:3, least:-320, most:200})
+  const since = clock, waited = () => Number(clock - since) / 1e6
+  run(60); assert(Math.abs(scores(a)[foe] + 20) <= 1, 'half of it after a minute: ' + scores(a)[foe])
+  run(118 - waited()); assert(scores(a)[foe] < 0, 'not a moment sooner')
+  run(121 - waited()); assert.deepEqual(scores(a), rest, 'and then it leaves them be')
+  notes.push(`a killing blow cost only the killer 40 with ${foe} and earned 20 with each of its three rivals, and left its ${set.length} things; two minutes on ${foe} had let that go`)
 }
 
 // ---- 8. A room from before ----

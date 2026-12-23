@@ -1718,7 +1718,7 @@
   "bite": 30,
   "workers": 12,
   "raid": {"size": 5, "first": 240, "for": 300},
-  "forgive": {"after": 120, "most": 960},
+  "reputation": {"kill": {"loss": 40, "gain": 20}, "block": {"loss": 2, "gain": 1}, "fade": 3, "least": -320, "most": 200},
   "towns": [
    {
     "name": "ember",
