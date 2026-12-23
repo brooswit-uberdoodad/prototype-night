@@ -1,0 +1,92 @@
+{
+  "factions": [
+    {
+      "town": "ember",
+      "roof": "#5a3732",
+      "tile": "#a95c43",
+      "light": "#d48a56",
+      "trim": "#67372c",
+      "metal": "#e2ae67",
+      "cloth": "#ae4434",
+      "mark": "#f2dca1",
+      "pattern": [
+        "...x...",
+        "..xxx..",
+        "..xxx..",
+        ".xxxxx.",
+        "xxxxxxx",
+        "..xxx..",
+        "...x..."
+      ],
+      "courses": 3,
+      "across": 2,
+      "turned": false
+    },
+    {
+      "town": "tide",
+      "roof": "#303e50",
+      "tile": "#52748d",
+      "light": "#83a3b0",
+      "trim": "#273c59",
+      "metal": "#bdcdd2",
+      "cloth": "#396b92",
+      "mark": "#d4e5e2",
+      "pattern": [
+        ".......",
+        "..xx...",
+        "xx..xxx",
+        ".xx..x.",
+        "...xx..",
+        "xxx..xx",
+        "......."
+      ],
+      "courses": 2,
+      "across": 3,
+      "turned": false
+    },
+    {
+      "town": "briar",
+      "roof": "#39473b",
+      "tile": "#6c8050",
+      "light": "#abb16d",
+      "trim": "#444b32",
+      "metal": "#c9a679",
+      "cloth": "#6a7843",
+      "mark": "#ece0ae",
+      "pattern": [
+        "...x...",
+        "..xxx..",
+        ".xxxxx.",
+        "x..x..x",
+        ".xxxxx.",
+        "..xxx..",
+        "...x..."
+      ],
+      "courses": 4,
+      "across": 2,
+      "turned": true
+    },
+    {
+      "town": "dusk",
+      "roof": "#423a57",
+      "tile": "#796485",
+      "light": "#a991b3",
+      "trim": "#493850",
+      "metal": "#d0bad6",
+      "cloth": "#695371",
+      "mark": "#f0d9c0",
+      "pattern": [
+        "..xxxx.",
+        ".xx....",
+        "xx.....",
+        "xx.....",
+        "xx.....",
+        ".xxx...",
+        "..xxxx."
+      ],
+      "courses": 2,
+      "across": 2,
+      "turned": true
+    }
+  ]
+}

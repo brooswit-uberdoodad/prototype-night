@@ -45,3 +45,16 @@ for (const d of cubes) {
 assert(lock.world, 'the lock names no world pack')
 JSON.parse(readFileSync(join(game, lock.world)))
 console.log('PASS engine lock, package pin, tile catalog, furnishings and world pack')
+
+// Outpost surface art: the current game's factions each get a proper heraldic
+// pattern and roof course layout, never an extra collision cell.
+const art = JSON.parse(readFileSync(join(game, 'Assets/Resources/PrototypeNightOutpostArt.json'))).factions
+const world = JSON.parse(readFileSync(join(game, lock.world)))
+assert.deepEqual(art.map(f=>f.town).sort(), world.towns.towns.map(t=>t.name).sort())
+for (const f of art) {
+  assert(f.pattern.length === 7 && f.pattern.every(r=>/^[.x]{7}$/.test(r)))
+  assert(['roof','tile','light','trim','metal','cloth','mark'].every(k=>/^#[0-9a-f]{6}$/i.test(f[k])))
+  assert(Number.isInteger(f.courses) && f.courses >= 2 && f.courses <= 4)
+  assert(Number.isInteger(f.across) && f.across >= 2 && f.across <= 3 && typeof f.turned === 'boolean')
+}
+console.log('PASS four outpost art palettes, crests and course layouts')
