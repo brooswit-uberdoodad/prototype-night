@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "milestone": "ledges-and-beams",
+  "version": 1,
+  "title": "Prototype Night: the lodge's ledges and beams",
+  "goals": [
+    {
+      "id": "reach-lodge",
+      "title": "Find the lodge",
+      "kind": "event",
+      "event": "world.regionReached",
+      "where": [
+        {
+          "key": "kind",
+          "value": "tower"
+        },
+        {
+          "key": "region",
+          "value": "lodge"
+        }
+      ],
+      "prompt": "The lodge is a stone and timber house of two storeys, 40 to 48 cells from the middle of the world. The gray Tower mark on the compass leads to the middle; once you are near the lodge, a yellow Lodge mark points to it.",
+      "evidence": [
+        "region",
+        "distance",
+        "seed"
+      ]
+    },
+    {
+      "id": "lodge-looks",
+      "title": "The ledges and beams are really there",
+      "kind": "observation",
+      "prompt": "Walk round the lodge and then through its ground floor. Do the stone course and the timber plate over it stick out of every outer wall and go round the corners without a gap? Do the beams under the ceiling join up, with none ending in the air? Look for flicker, and for anything you can walk through that you shouldn't."
+    },
+    {
+      "id": "course-catch",
+      "title": "Catch the stone course from the ground",
+      "kind": "observation",
+      "prompt": "With your weapon holstered, stand against an outer wall and tap Space. Your hands catch the stone course, three cubes up. Is it easy to catch from a run, from standing still and at a slant, and do your hands lie on the stone, not over it or in the wall?"
+    },
+    {
+      "id": "course-round",
+      "title": "Go right round the house by your hands",
+      "kind": "observation",
+      "prompt": "From the stone course hold A, and go round all four outside corners back to where you began. Then go the other way with D. Does each corner turn smoothly, with the camera and your hands, and do you ever let go by yourself or stick?"
+    },
+    {
+      "id": "alcove-corners",
+      "title": "Go round inside corners in an alcove",
+      "kind": "observation",
+      "prompt": "Some lodges have an alcove in a wall: a part set back by a cube, sometimes with a door in it. Hang from a course beside it and go along into it, along its back and out again. Do your hands and body stay out of the walls in the inside corners? Press L for the next world if this one has none."
+    },
+    {
+      "id": "course-drop",
+      "title": "Drop from the upper course to the lower one",
+      "kind": "observation",
+      "prompt": "Get onto the upper stone course: climb the rungs (next goal), or hang from it from the roof's edge with C. Press C once: do your hands catch the next ledge down by themselves? Then press C in the air and hold it: do you pass them all? Do you ever catch the one you just let go?"
+    },
+    {
+      "id": "rungs",
+      "title": "Jump hold over hold up the rungs",
+      "kind": "observation",
+      "prompt": "Near some corners the wall has a ledge at every cube, like big rungs. Catch the lowest and press Space with W again and again to go up to the roof. Then hold Space instead of tapping. Is each jump one hold up, and can you stop on any of them?"
+    },
+    {
+      "id": "sill-leaps",
+      "title": "Leap sideways, out and up from a sill",
+      "kind": "observation",
+      "prompt": "Under the windows is a timber sill of its own. Hang from it, or from a course, and press Space once while you look along the wall to each side, once while you look away from it, and once while you look at it. Do you leap the way you look each time, and can you catch another ledge from it?"
+    },
+    {
+      "id": "upper-opening",
+      "title": "Get in upstairs from outside",
+      "kind": "observation",
+      "prompt": "Some lodges have an alcove upstairs with a floor you can stand on. Hang from its edge, look in and hold Space with W: you pull up into it. Can you do the whole way from the ground without a ladder or stairs?"
+    },
+    {
+      "id": "enter-lodge",
+      "title": "Go in by a door",
+      "kind": "event",
+      "event": "world.regionEntered",
+      "where": [
+        {
+          "key": "kind",
+          "value": "tower"
+        },
+        {
+          "key": "region",
+          "value": "lodge"
+        }
+      ],
+      "prompt": "Walk in by one of the doors on the ground floor.",
+      "evidence": [
+        "region",
+        "x",
+        "z",
+        "seed"
+      ]
+    },
+    {
+      "id": "beam-catch",
+      "title": "Catch a beam overhead",
+      "kind": "observation",
+      "prompt": "Holster your weapon, stand right under a beam and tap Space. You hang under it with your body straight down and both hands on the wood. Try it with a weapon drawn: you shouldn't catch it. Is it clear which beams you can reach?"
+    },
+    {
+      "id": "beam-along",
+      "title": "Go along the beams and turn where they meet",
+      "kind": "observation",
+      "prompt": "Hang under a beam and hold W to go along the way you look. Turn at an elbow and where three beams meet, into the next room and back. Do you go where you look, stop at the ends and at walls, and stay clear of furniture and door frames? Is the speed right?"
+    },
+    {
+      "id": "beam-off",
+      "title": "Get off a beam",
+      "kind": "observation",
+      "prompt": "Press C to let go of a beam: you drop to the floor. Space does nothing there, because there is nothing to push off from. Is that clear while you hang, and do you ever get stuck under one, or pulled up through the floor above?"
+    },
+    {
+      "id": "lodge-upstairs",
+      "title": "Get to the lodge's upper floor",
+      "kind": "event",
+      "event": "world.storeyReached",
+      "where": [
+        {
+          "key": "storey",
+          "value": "2"
+        },
+        {
+          "key": "region",
+          "value": "lodge"
+        }
+      ],
+      "prompt": "Take the stairs, or the way up outside.",
+      "evidence": [
+        "storey",
+        "storeys",
+        "layout",
+        "seed"
+      ]
+    },
+    {
+      "id": "hole-leap",
+      "title": "Leap forward from the edge of the hole upstairs",
+      "kind": "observation",
+      "prompt": "The upper floor has a square hole. Walk over its edge with C held and your hands free: you hang from the floor's edge and look in under it. Tap Space with W: you leap forward, under the floor, into the room below. Then hold Space instead: you pull back up. Do you always get the one you meant?"
+    },
+    {
+      "id": "hand-weapons",
+      "title": "Hands on a ledge are busy hands",
+      "kind": "observation",
+      "prompt": "Try to draw a weapon, attack or crouch while you hang from a course and from a beam. None should work. Use up your 3 seconds of Shift or Space beside the wall and then catch a course: you have all of both back. Can you get anywhere with that you think you shouldn't?"
+    },
+    {
+      "id": "lodge-shared",
+      "title": "Share the room with a second player",
+      "kind": "event",
+      "event": "room.shared",
+      "prompt": "Have a second player join the same room and come to the lodge.",
+      "evidence": [
+        "players",
+        "seed"
+      ]
+    },
+    {
+      "id": "lodge-others",
+      "title": "See each other's hands",
+      "kind": "observation",
+      "prompt": "One goes along a course, round a corner and then along a beam while the other watches. Do the hands take hold in turn and stay on the stone and wood, does the body stay out of the wall, and is it all as smooth as your own?"
+    },
+    {
+      "id": "next-lodge",
+      "title": "Another world, another lodge",
+      "kind": "observation",
+      "prompt": "Press L for the next world. Everyone goes. Is its lodge laid out otherwise, with the same ledges and beams? Say which layout was the most fun to go round."
+    }
+  ]
+}

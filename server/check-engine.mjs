@@ -25,14 +25,16 @@ for (const d of ours.definitions) {
 for (const d of theirs.definitions)
   assert.deepEqual(byId.get(d.id), d, `${lock.tiles} changes or drops the engine's object ${d.id}`)
 // A cube drawn as boxes still blocks, and is stood on, as the whole cube, so
-// its boxes stay inside it and come close to its sides, floor and top. Two
-// colours never share a face, which would flicker.
+// its boxes stay inside it and come close to its sides, floor and top. Only a
+// ledge sticks out of it, by the 0.2 hands and feet find there. Two colours
+// never share a face, which would flicker.
 const cubes = ours.definitions.filter(d => d.shape === 'block' && d.boxes.length)
 for (const d of cubes) {
   const boxes = d.boxes.map(b => [[(b.x ?? 0) - b.width / 2, (b.x ?? 0) + b.width / 2], [b.base, b.base + b.height], [(b.z ?? 0) - b.depth / 2, (b.z ?? 0) + b.depth / 2]])
   const [x, y, z] = [0, 1, 2].map(k => [Math.min(...boxes.map(b => b[k][0])), Math.max(...boxes.map(b => b[k][1]))])
   const at = `object ${d.id}'s boxes `
-  for (const [lo, hi] of [x, z]) assert(lo >= -.5001 && hi <= .5001 && lo <= -.4 && hi >= .4, at + `span ${lo} to ${hi} of a cube's side`)
+  const out = d.ledge ? .7001 : .5001
+  for (const [lo, hi] of [x, z]) assert(lo >= -out && hi <= out && lo <= -.4 && hi >= .4, at + `span ${lo} to ${hi} of a cube's side`)
   assert(y[0] >= 0 && y[0] <= .05 && y[1] <= 1.0001 && y[1] >= .95, at + `stand from ${y[0]} to ${y[1]}`)
   boxes.forEach((a, i) => boxes.slice(0, i).forEach((b, j) => {
     if (d.boxes[i].rgb === d.boxes[j].rgb) return

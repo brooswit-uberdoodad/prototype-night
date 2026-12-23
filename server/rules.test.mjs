@@ -227,10 +227,10 @@ assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) &&
   'the goal asks for a tap, a hold while switching strafe, then letting go')
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
-// Tower stays the default list; Combat, Movement, Landscape and Towns are picked under the open panel, never in its place.
+// Tower stays the default list; Combat, Movement, Ledges, Landscape and Towns are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Ledges', 'PlaytestGoalsLedges'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -249,9 +249,16 @@ for (const [name, resource] of offered) {
 const movementList = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsMovement.json', import.meta.url)))
 for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others'])
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
+// The ledge goals tick at the lodge, a building that is there, and on nothing else but a second player.
+const ledges = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLedges.json', import.meta.url)))
+for (const g of ledges.goals.filter(g => g.kind === 'event' && g.event !== 'room.shared')) {
+  assert(['world.regionReached', 'world.regionEntered', 'world.storeyReached'].includes(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
+  assert(g.where?.some(w => w.key === 'region' && w.value === 'lodge'), `${g.id} would tick somewhere else`)
+}
 // The landscape goals tick on ground a coast world really has, and the pack plays those worlds first.
 const landscape = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLandscape.json', import.meta.url)))
 const pack = JSON.parse(readFileSync(new URL('world.json', import.meta.url)))
+assert(pack.structures.some(s => s.name === 'lodge' && s.tower.storeys === 2), 'there is a lodge of two storeys to find')
 for (const g of landscape.goals.filter(g => g.kind === 'event')) {
   assert(['world.biomeReached', 'world.viewDrawn'].includes(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
   for (const w of g.where ?? []) assert(w.key === 'biome' && ['shallows', 'beach', 'hills', 'snow'].includes(w.value), `${g.id} waits on ${w.key} ${w.value}`)

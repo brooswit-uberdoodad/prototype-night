@@ -7,8 +7,8 @@ namespace PrototypeNight
     // Which playtester goal list the engine's Goals panel (G) shows. Tower stays
     // the default; while the panel is open, a row of buttons under it switches to
     // another milestone's list (Combat, Movement with jump, crouch, mantle and
-    // climbing, Landscape from the beach to the snow, or the rival Towns), and the choice is kept
-    // on this device.
+    // climbing, Ledges round and in the lodge, Landscape from the beach to the snow, or the rival
+    // Towns), and the choice is kept on this device.
     // Each list keeps its own progress: the engine saves a run per milestone and
     // version, so switching away and back loses nothing.
     public sealed class PrototypeNightGoalLists : MonoBehaviour
@@ -19,6 +19,7 @@ namespace PrototypeNight
             ("Tower", "PlaytestGoals"),
             ("Combat", "PlaytestGoalsCombat"),
             ("Movement", "PlaytestGoalsMovement"),
+            ("Ledges", "PlaytestGoalsLedges"),
             ("Landscape", "PlaytestGoalsLandscape"),
             ("Towns", "PlaytestGoalsTowns"),
         };
@@ -31,6 +32,7 @@ namespace PrototypeNight
 
         PlaytestGoals panel;
         int current, wanted = -1;
+        GUIStyle button;
 
         /// The list chosen on this device, or the default for an unknown name.
         public static int Chosen(string stored)
@@ -72,14 +74,15 @@ namespace PrototypeNight
         void OnGUI()
         {
             if (!Open) return;
+            // Small enough for all the names to fit in the panel's width.
+            button ??= new GUIStyle(GUI.skin.button) { fontSize = 11, margin = new RectOffset(2, 2, 0, 0) };
             // Just under the engine's open panel: min(420, W - 20) wide, min(560, H - 20) tall, from (W - w - 10, 10).
             float w = Mathf.Min(420, Screen.width - 20), h = Mathf.Min(560, Screen.height - 20);
             float y = Mathf.Min(10 + h + 4, Screen.height - 28);
             GUILayout.BeginArea(new Rect(Screen.width - w - 10, y, w, 24));
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Goal list:", GUILayout.Width(70));
             for (int i = 0; i < Lists.Length; i++)
-                if (GUILayout.Toggle(i == current, Lists[i].name, GUI.skin.button) && i != current) wanted = i;
+                if (GUILayout.Toggle(i == current, Lists[i].name, button) && i != current) wanted = i;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
