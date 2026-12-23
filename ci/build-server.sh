@@ -54,6 +54,8 @@ node "$game/server/resources.test.cjs" "$work/engine"
 node "$game/server/outposts.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
+# A whole room saved from the game as it was on staging, seed 4242 with outposts and buildings round them, goes on under this one.
+node "$game/server/saved-room.test.cjs" "$work/engine"
 # The floor a storey stands on is laid with the tiles of those above, in the tower, the ruins and the towns, and towns saved without them keep all they have.
 node "$game/server/floors.test.cjs" "$work/engine"
 # Every building of the towns is held up by what is under and beside it, and a player brings down what is not.
