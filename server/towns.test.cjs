@@ -77,7 +77,7 @@ function build(change) {
 }
 const made = build(), {api, client, timer, db, survey, rolls} = made
 const {unpackBlocks, SECTION} = require(made.out + '/check/masonry.js')
-const {blockOf} = require(made.out + '/check/towns.js')
+const {blockOf, landOf} = require(made.out + '/check/towns.js')
 const {findPath, flood, steer} = require(made.out + '/check/nav.js')
 
 // ---- 1. Where they lie ----
@@ -163,11 +163,15 @@ assert.equal(seed, pack.seeds[beta ? 1 : 0])
 
 // ---- 2. Left to themselves ----
 const plans = new Map(), blocksOf = work => { if (!plans.has(work)) plans.set(work, unpackBlocks(db.townPlan.key.find(work).blocks)); return plans.get(work) }
-const nothing = () => ({gold:0, wood:0, food:0, metal:0, blocks:0, people:0, jobs:0}), spent = {ember:nothing(), tide:nothing()}, first = {}
-const before = new Map(), trained = new Set(), kitted = new Set(), known = new Set()
+const nothing = () => ({gold:0, wood:0, stone:0, ore:0, metal:0, gems:0, food:0, blocks:0, people:0, jobs:0, land:0}), spent = {ember:nothing(), tide:nothing()}, first = {}
+const before = new Map(), landed = new Set(), trained = new Set(), kitted = new Set(), known = new Set()
 const start = Object.fromEntries(NAMES.map(n => [n, undefined]))
 let agreed = 0, fellWith = {ember:{gold:0, wood:0}, tide:{gold:0, wood:0}}, had = new Map()
 function books() {
+  for (const w of db.townWork.iter()) if (!landed.has(w.key)) { // its ground, paid for once, before it is begun
+    landed.add(w.key); const name = w.town.split('/')[1]; if (!start[name]) continue // what stood on the first day
+    const {gold} = landOf(def, sites.find(s => s.name === name).plan.works[w.index]); spent[name].gold += gold; spent[name].land += gold
+  }
   for (const s of db.townBlocks.iter()) {
     const was = before.get(s.key), name = s.work.split('/')[1]
     if (was === s.state) continue
@@ -175,12 +179,12 @@ function books() {
     if (!start[name]) continue // what stood on the first day
     for (let k = 0; k < s.state.length; k++) if (parseInt(s.state[k], 36) > parseInt(was?.[k] ?? '0', 36)) {
       const price = blockOf(def, NAMES.indexOf(name), blocksOf(s.work)[s.section * SECTION + k].id)
-      spent[name].gold += price.gold; spent[name].wood += price.wood; spent[name].blocks++
+      for (const what of ['gold', 'wood', 'stone', 'gems']) spent[name][what] += price[what] ?? 0; spent[name].blocks++
     }
   }
   for (const t of db.training.iter()) {
     const study = /^(study|known):/.test(t.unit), row = t.key + (study ? '' : t.until)
-    if (/^(called|fell):/.test(t.unit) || trained.has(row)) continue // whoever is called costs nothing, nor does where somebody fell
+    if (/^(called|fell|make|forge):/.test(t.unit) || trained.has(row)) continue // whoever is called costs nothing, nor does where somebody fell; a smithy works later than this looks
     trained.add(row)
     const name = t.town.split('/')[1], d = def.towns.find(d => d.name === name), {cost} = study ? d.studies.find(o => o.name === t.unit.slice(6)) : d.units.find(u => u.creature === t.unit)
     for (const [what, n] of Object.entries(cost)) spent[name][what] += n; if (!study) spent[name].people++
@@ -222,7 +226,7 @@ run(minutes * 60, () => {
 for (const name of NAMES) {
   for (const what of ['barracks', 'fighter', ...beta && name === 'ember' ? [] : ['raid']]) assert(first[name + ' ' + what], `${name}: no ${what} in ${minutes} minutes`)
   for (const role of ['worker', 'fighter']) assert(kitted.has(name + '-' + role))
-  assert(spent[name].blocks > 1000 && spent[name].people >= 5, text(spent))
+  assert(spent[name].blocks > 1000 && spent[name].people >= 5 && spent[name].land && spent[name].stone > 300, text(spent)) // more stone than it began with
   // Every coin: what came out of the mine less what was paid is what is left.
   assert(first[name + ' wood'] && first[name + ' gold'], name + ' felled and dug'); const t = town(name), s = start[name], hands = folk(name).reduce((n, f) => n + f.gold, 0)
   assert.equal(t.gold + t.warGold + hands, s.gold + s.warGold + (s.ore - t.ore) - spent[name].gold - fellWith[name].gold, name + "'s gold, to the coin")
@@ -310,12 +314,14 @@ function trades() {
   // when the mill stands until the first load is brought to it.
   // A soldier falls every now and then once it does, so there is food for an archer, and for a rider once the stable
   // stands, a healer once the chapel does and a caster once the spire does.
+  const lay = () => { for (const n of NAMES) for (const resource of ['stone', 'metal', 'gems']) { const key = `${room}/${n}/stock/${resource}`, row = db.townStock.key.find(key); if (row) db.townStock.key.update({...row, amount:5000, war:1000}); else db.townStock.insert({key, roomId:room, town:`${room}/${n}`, resource, amount:5000, war:1000}) } }
   for (let m = 0; m < 80 && !(['archer', 'rider', 'healer', 'caster'].every(u => kitted.has('ember-' + u)) && trade.watch.size && trade.wall.size && works('ember').some(w => w.finished && w.name === 'ring')); m++) {
     const milled = works('ember').some(w => w.name === 'mill' && w.finished), short = milled && !trade.loads
     const wanted = milled && !kitted.has('ember-archer') || [['stable', 'rider'], ['temple', 'healer'], ['arcane', 'caster']].some(([at, unit]) => works('ember').some(w => w.name === at && w.finished) && !kitted.has('ember-' + unit))
     const old = wanted && folk('ember').find(f => f.unit === 'ember-fighter')
     if (old) db.npc.key.update({...db.npc.key.find(old.key), health:0})
     for (const n of NAMES) db.town.key.update({...town(n), gold:5000, wood:short ? 0 : 5000, warGold:1000, warWood:1000, raidAt:clock + 3_600_000_000n, raidUntil:folk(n).some(f => f.raid) ? 1n : 0n}) // who is out on one is called home
+    lay()
     run(30, trades)
   }
   const gate = works('ember').find(w => w.name === 'ring' && w.finished); assert(gate, 'the first gate stands')

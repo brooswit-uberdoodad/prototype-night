@@ -5,8 +5,9 @@
 // beside a plain outer wall of the tower a jump with Shift held goes higher and
 // comes down slower for the seconds the rules give, with a way asked for or
 // none, letting go stops the count, only landing gives the time back, and it is
-// no way up a tall wall. Let go on the way out from it, and a second of the
-// time goes on a leap (walljump there). All of it takes both hands free: a
+// no way up a tall wall. Let go with more than a second left, and a second of the
+// time goes on a leap (walljump there): up off a run, straight out off a slide,
+// whichever way is asked for. All of it takes both hands free: a
 // sword or a shield drawn on the way ends it. Nobody in the world pack has any.
 // The engine's own wallrun.test.cjs covers the rest, NPCs that do included.
 // The checkout needs network/world/node_modules (ci/engine.sh).
@@ -51,6 +52,7 @@ p.timestamp.microsSinceUnixEpoch = clock
 api.joinRoom(p, {roomId:'alpha', intent:'host'})
 const at = () => db.motion.identity.find(p.sender)
 const used = () => [...api.myWallrun({db, sender:p.sender})][0]?.used ?? 0
+const ride = () => [...api.wallrideInMyRoom({db, sender:p.sender})][0]?.ride ?? 0
 
 // A plain stretch of the tower's outer wall, taller than any jump, open ground before it.
 const seed = survey.seedFor('alpha', 0), chunks = new Map()
@@ -73,9 +75,9 @@ const plain = x => {
 const wall = Array.from({length:r.maxX - r.minX - 1}, (_, i) => r.minX + 1 + i).find(plain)
 assert(wall !== undefined, 'the tower has a plain outer wall')
 
-const tick = (act, mz = -1000) => {
+const tick = (act, mz = -1000, mx = 0) => {
   p.timestamp.microsSinceUnixEpoch = clock += TICK_MICROS
-  api.stepIntent(p, {sequence:++sequence, mx:0, mz, act})
+  api.stepIntent(p, {sequence:++sequence, mx, mz, act})
   return at()
 }
 // Put them on the ground in front of it, with the land about it streamed in.
@@ -114,13 +116,15 @@ assert.deepEqual(jump(floor, SPRINT, 0), held, 'and just as high with no way ask
 assert.deepEqual(jump(floor, SPRINT | HOLD), held, 'or with Space held as well')
 assert.equal(used(), 0, 'landing gives it all back')
 
-// Down a long wall it runs out after just those seconds; feathered, it lasts
-// through the gaps. The tower isn't tall enough for that: near its foot, the
+// Down a long wall it runs out after just those seconds. Feathered with no more
+// than one of them left, so that letting go is no leap, it lasts through the
+// gaps. The tower isn't tall enough for that: near its foot, the
 // first few times, the walker goes on from further up.
-const fall = hold => {
+const fall = (hold, from = 0) => {
   stand()
   db.motion.identity.update({...at(), y:floor + 8, vy:-1})
-  let n = 0, last = 0, rests = 0, again = 5
+  while (used() < from) { if (at().y < floor + 4) db.motion.identity.update({...at(), y:floor + 8}); tick(SPRINT) }
+  let n = 0, last = used(), rests = 0, again = 5
   while (at().vy !== 0 && n < 600) {
     const on = hold(n++)
     tick(on ? SPRINT : 0)
@@ -133,31 +137,46 @@ const fall = hold => {
   assert.equal(used(), 0, 'landing gives it back')
   return {n, last, rests}
 }
-const through = fall(() => true), feathered = fall(n => n % 4 < 2)
+const through = fall(() => true), feathered = fall(n => n % 4 < 2, all - SECOND)
 assert.equal(through.last, all, 'all of it is used: ' + JSON.stringify(through))
-assert(feathered.rests > 5 && feathered.last > 0, 'feathered: ' + JSON.stringify(feathered))
+assert(feathered.rests > 5 && feathered.last > all - SECOND, 'feathered: ' + JSON.stringify(feathered))
 
-// A leap: against the wall with so much of the time used, then let go.
-const off = (spent, mz, kept = 0) => {
+// A leap: against the wall with so much of the time used, then let go. Coming
+// down beside it they slide; two ticks of sprinting along it and they run
+// (from a little back, to stay beside the same bit of it).
+let risen
+const off = (spent, mz, kept = 0, along = 0) => {
   stand()
-  db.motion.identity.update({...at(), y:floor + 5, vy:-1})
-  while (used() < spent) { if (at().y < floor + 4) db.motion.identity.update({...at(), y:floor + 5}); tick(SPRINT) }
+  db.motion.identity.update({...at(), x:wall - Math.sign(along) * .4, y:floor + 5, vy:-1})
+  while (used() < spent) {
+    if (at().y < floor + 4) db.motion.identity.update({...at(), y:floor + 5})
+    const go = along && spent - used() <= 2
+    tick(SPRINT, along ? 0 : -1000, go ? along : 0)
+  }
   assert.equal(used(), spent)
-  const from = at(), first = tick(kept, mz), cost = used() - spent
+  assert.equal(ride() % 4, along ? walk.RUN : walk.SLIDE, along ? 'a run' : 'a slide')
+  const from = at(), first = tick(kept, mz, along), cost = used() - spent
   let last = first, high = first.y, out = first.z
   for (let i = 1; i < Math.round(leap.push / TICK_SECONDS); i++) { last = tick(0, 0); out = last.z }
   while (at().vy > 0) high = Math.max(high, tick(0, 0).y)
   const after = used()
-  return {cost, up:high - from.y, out:out - from.z, more:after - spent - cost}
+  return {cost, up:high - from.y, out:out - from.z, more:after - spent - cost, along:first.x - from.x}
 }
 const away = off(10, 1000)
 assert.equal(away.cost, SECOND, 'a leap costs one second: ' + JSON.stringify(away))
 assert.equal(away.more, 0, 'once')
-assert(Math.abs(away.out - leap.out * leap.push) < .05 && away.up > 1, 'up and out: ' + JSON.stringify(away))
-assert.equal(off(all - SECOND - 1, 1000).cost, SECOND, 'with just over a second left')
-for (const [why, spent, mz] of [['toward the wall', 10, -1000], ['standing still', 10, 0], ['with exactly a second left', all - SECOND, 1000]]) {
-  const none = off(spent, mz)
-  assert(none.cost === 0 && none.up <= 0, `no leap ${why}: ${JSON.stringify(none)}`)
+assert(Math.abs(away.out - leap.out * leap.push) < .05 && away.up <= 0, 'straight out off a slide: ' + JSON.stringify(away))
+for (const [why, mz] of [['toward the wall', -1000], ['no way', 0]]) assert.deepEqual(off(10, mz), away, `the same with ${why} asked for`)
+for (const along of [-1000, 1000]) {
+  const up = off(10, 0, 0, along)
+  assert.equal(up.cost, SECOND, 'and off a run: ' + JSON.stringify(up))
+  assert(up.up > 1 && up.out === 0 && Math.sign(up.along) === Math.sign(along) && up.more === 0, 'up and on along the wall, not out: ' + JSON.stringify(up))
+  risen = up
+}
+for (const along of [0, 1000]) {
+  assert.equal(off(all - SECOND - 1, 1000, 0, along).cost, SECOND, 'with just over a second left')
+  const none = off(all - SECOND, 0, 0, along)
+  assert(none.cost === 0 && none.up <= 0 && none.out === 0, 'no leap with exactly a second left: ' + JSON.stringify(none))
 }
 // Space held on the way out doesn't stop it, since only Shift is let go of.
 assert.deepEqual(off(10, 1000, HOLD), away, 'a leap with Space held is the same')
@@ -190,4 +209,4 @@ for (const [kit, what] of [[0, 'a sword'], [1, 'only a shield']]) {
   assert(used() > 5, 'put away it goes on')
 }
 
-console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a jump with Shift held beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)} without it or with Space held, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; a leap off it goes ${away.up.toFixed(2)} up and ${away.out.toFixed(2)} out for one second of more than one; a sword or a shield drawn allows neither and ends both`)
+console.log(`PASS wallrun: ${seconds} s for players and none for the towns' ${units.length} kinds; a jump with Shift held beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)} without it or with Space held, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; for one second of more than one a leap goes ${risen.up.toFixed(2)} up off a run and ${away.out.toFixed(2)} out off a slide; a sword or a shield drawn allows neither and ends both`)
