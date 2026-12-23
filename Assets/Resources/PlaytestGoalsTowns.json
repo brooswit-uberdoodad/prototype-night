@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 21,
+  "version": 22,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -300,6 +300,12 @@
       "title": "Visit a town's outpost",
       "kind": "observation",
       "prompt": "Half an hour or more into a new town, its workers raise a small hall about half a minute's walk from its Great hall, near something it needs, where no road leads. One that has grown already begins it soon. Follow workers who walk out of town to find it. Can you go in and fight there? Do workers put their loads down inside instead of walking home, do one of the militia and a guard stay by it, and does a road grow from its door?"
+    },
+    {
+      "id": "outpost-grows",
+      "title": "See a town grow round its outpost",
+      "kind": "observation",
+      "prompt": "Come back to an outpost some time after its road is done. Workers of the same town lay another road on from it, then raise an ordinary building at the end: a farm, a cottage, a workshop. Do the roads join up all the way back to the outpost's door? Can you walk into each new building? Do people live and work there, in the town's colours, and does the ground between look all right?"
     },
     {
       "id": "raid",
