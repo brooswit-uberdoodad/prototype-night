@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 18,
+  "version": 19,
   "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
@@ -14,7 +14,13 @@
       "id": "crouch",
       "title": "Crouch and stand up again",
       "kind": "observation",
-      "prompt": "Hold C. Your view drops to about half height and you move at half speed. Hold C and W together: you walk forward crouched and the browser tab stays open. You can't jump while crouched. Let go and you stand up, unless something low is over your head."
+      "prompt": "Hold C. Your view drops to about half height and you move at half speed. Hold C and W together: you walk forward crouched and the browser tab stays open. You can't jump while crouched. Crouching is only for the ground (the next goal). Let go and you stand up, unless something low is over your head."
+    },
+    {
+      "id": "crouch-air",
+      "title": "C does nothing in the air",
+      "kind": "observation",
+      "prompt": "Jump and hold C on the way: your view stays at full height, you keep your speed, and you land where you would have. Try it running, sprinting, floating down with Space, and on a wall with Shift: nothing changes, except that you catch no ledge and climb nothing while C is down. Keep C held as you land: you crouch then. Now crouch and walk off a single cube with C held: you stand up as you drop, and crouch again below. Does your view ever dip, snap or slow down in the air, or go into something low?"
     },
     {
       "id": "step-down",
@@ -110,7 +116,7 @@
       "id": "others-see-moves",
       "title": "The second player sees you jump and crouch",
       "kind": "observation",
-      "prompt": "With two players in the room, take turns jumping and crouching. Does the other player's character hop and duck where they are?"
+      "prompt": "With two players in the room, take turns jumping and crouching. Then jump and hold C: the other player stays upright until they land, and ducks then. Does their character hop and duck where they are?"
     },
     {
       "id": "space-not-attack",
@@ -122,7 +128,7 @@
       "id": "shoot-from-view",
       "title": "Arrows leave from where you look, jumping or crouched",
       "kind": "observation",
-      "prompt": "Shoot the bow standing, in the middle of a jump and crouched. Does each arrow start from your view and fly where you aimed, not from the floor or above your head?"
+      "prompt": "Shoot the bow standing, in the middle of a jump, and crouched on the ground. Does each arrow start from your view and fly where you aimed, not from the floor or above your head?"
     },
     {
       "id": "mantle",
@@ -194,7 +200,7 @@
       "id": "duck-drop",
       "title": "Hold C to go over a big edge and hang from it",
       "kind": "observation",
-      "prompt": "Climb a ladder to the top of the tower's wall with your weapon holstered. Walk to the outer edge: you stop. Hold C and keep walking out: you go over and end up hanging from that edge, facing the wall, still hanging while C stays down. Let go of C, then hold Space to climb back up, or press C again to let go and fall. With a sword drawn, C takes you over the edge and you just fall. Is it smooth, with no snap, and did you ever go over when you didn't mean to?"
+      "prompt": "Climb a ladder to the top of the tower's wall with your weapon holstered. Walk to the outer edge: you stop. Hold C and keep walking out: you go over and end up hanging from that edge, facing the wall, still hanging while C stays down. Only a new press drops you: let go of C and you still hang, then press it again to let go and fall, or hold Space to climb back up. If you find an edge with something low over it, try the same there. With a sword drawn, C takes you over the edge and you just fall, standing up. Is it smooth, with no snap, and did you ever go over when you didn't mean to?"
     },
     {
       "id": "ledge-leap",
