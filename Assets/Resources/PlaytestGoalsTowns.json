@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 17,
+  "version": 18,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -299,7 +299,7 @@
       "id": "raid",
       "title": "See a raid",
       "kind": "observation",
-      "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the other town and fight, and leave you alone unless you land a killing blow?"
+      "prompt": "Once a Muster house stands, soldiers gather by their town's front gate, or where it will stand. When there is a squad of them, watch the gate and follow them down the road; when they leave varies. Do they walk to the nearest other town and fight, and leave you alone unless you land a killing blow?"
     },
     {
       "id": "forgiven",
@@ -323,6 +323,46 @@
         "label",
         "seed"
       ]
+    },
+    {
+      "id": "briar",
+      "title": "Walk into Briarfell",
+      "kind": "event",
+      "event": "town.reached",
+      "where": [
+        {
+          "key": "town",
+          "value": "briar"
+        }
+      ],
+      "prompt": "Follow the green mark on the compass. In a room from before this town it is new, and starts as a hall and a few workers.",
+      "evidence": [
+        "label",
+        "seed"
+      ]
+    },
+    {
+      "id": "dusk",
+      "title": "Walk into Duskmoor",
+      "kind": "event",
+      "event": "town.reached",
+      "where": [
+        {
+          "key": "town",
+          "value": "dusk"
+        }
+      ],
+      "prompt": "Follow the violet mark on the compass. In a room from before this town it is new, and starts as a hall and a few workers.",
+      "evidence": [
+        "label",
+        "seed"
+      ]
+    },
+    {
+      "id": "four-looks",
+      "title": "Tell four towns apart",
+      "kind": "observation",
+      "prompt": "Briarfell wears green, leaves and horns; Duskmoor violet, capes and moons. Meet people of two or more towns, or see them fight. Can you say at a glance whose somebody is, at a distance too, by shape as well as by colour?"
     },
     {
       "id": "unwatched",

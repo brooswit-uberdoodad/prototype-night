@@ -6,6 +6,8 @@ close linen coif; Tide wears a broad rain mantle and a folded shoulder hood.
 """
 from copy import deepcopy
 
+from looks import cut, dyes
+
 COLORS = {
     'ember': {'t':'#b77b4f','T':'#794638','4':'#d4a772','5':'#59362d',
               'l':'#a3603d','L':'#56392c','g':'#e4b16b','H':'#d7b48a',
@@ -15,11 +17,12 @@ COLORS = {
              'l':'#9c9473','L':'#55574a','g':'#d8c9a1','H':'#c4b891',
              'p':'#51696b','P':'#33474b','J':'#82988b','Y':'#78908f',
              'b':'#6b6351','B':'#353e3e','6':'#a9a17f','f':'#a29977','F':'#535347'},
+    **dyes('FOLK'),
 }
 
 def folk_art(assets, camp, Model):
     result, parts = [], {}
-    ember = camp == 'ember'
+    ember = cut(camp) == 'ember'
     def copy(slot, name, left=0, back=0, extra_y=0, right=0, front=0):
         old = assets[name]
         m = Model(f'{camp}_folk_{name}', old.w+left+right, old.h+extra_y,

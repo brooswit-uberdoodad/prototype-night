@@ -15,11 +15,13 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(1, str(Path(__file__).resolve().parents[1]))  # tools/, for looks
 from art_pass import refine
 from called import called_art
 from defenders import defender_art, defender_rig
 from factions import PALETTES as CAMP_PALETTES, helmet_display, sculpt
 from folk import folk_art, folk_rig
+from looks import cut, dyes, finish
 from raised import raised_art
 from riders import rider_art, rider_clips, rider_joints, rider_states
 from workers import worker_art, worker_rig
@@ -459,21 +461,26 @@ humanoid = character_rig('humanoid', joints={
 workers = {}
 for camp in CAMP_PALETTES:
     art, parts = worker_art({m.id:m for m in models}, camp, Model)
-    models.extend(art)
+    models.extend(map(finish, art))
     workers[camp] = worker_rig(humanoid, camp, parts)
 
 folk = {}
 for camp in CAMP_PALETTES:
     art, parts = folk_art({m.id:m for m in models}, camp, Model)
-    models.extend(art)
+    models.extend(map(finish, art))
     folk[camp] = folk_rig(humanoid, camp, parts)
 
 # Siege crews: two distinct silhouettes below the identical equipped faction
 # coat and helmet. Joints, sockets, animation clips and equipment are unchanged.
 from copy import deepcopy
+CREW = {
+    'ember': {'p': '#684536', 'P': '#3e2b2b', 'G': '#b38752', 'g': '#e0bb79', 'L': '#40302e', 'l': '#956a48'},
+    'tide': {'p': '#435c69', 'P': '#293f4c', 'G': '#a0b7b9', 'g': '#c8d2cb', 'L': '#2f4548', 'l': '#71868a'},
+    **dyes('CREW'),
+}
 crews = {}
 for camp in CAMP_PALETTES:
-    rig = deepcopy(humanoid)
+    rig, ember = deepcopy(humanoid), cut(camp) == 'ember'
     rig['id'] = camp + '_crew'
     by_model = {m.id:m for m in models}
     for component in rig['parts']:
@@ -489,29 +496,24 @@ for camp in CAMP_PALETTES:
             for z, row in enumerate(layer):
                 m.grid[y][z] = row[:]
         m.dye = dict(original.dye)
-        m.dye.update({'p':'#684536' if camp=='ember' else '#435c69',
-                      'P':'#3e2b2b' if camp=='ember' else '#293f4c',
-                      'G':'#b38752' if camp=='ember' else '#a0b7b9',
-                      'g':'#e0bb79' if camp=='ember' else '#c8d2cb',
-                      'L':'#40302e' if camp=='ember' else '#2f4548',
-                      'l':'#956a48' if camp=='ember' else '#71868a'})
+        m.dye.update(CREW[camp])
         if slot.startswith('leg.lower.'):
             m.fill('L',0,3,1,1,0,3).fill('G',1,2,3,4,3,3)
             m.fill('g',1,1,4,4,3,3)
-            if camp=='ember':
+            if ember:
                 m.fill('L',0,3,3,4,4,4).fill('G',1,2,3,4,4,4).fill('g',1,1,4,4,4,4)
             else:
                 m.fill('l',1,2,2,4,4,4).fill('G',1,2,3,3,4,4)
-            if camp=='tide':
+            if not ember:
                 m.fill('l',0,3,2,2,0,3).fill('G',0,3,0,0,0,3)
         elif slot.startswith('leg.upper.'):
             x = 0 if slot.endswith('.l') else 3
             m.fill('L',x,x,1,4,1,3).fill('l',x,x,2,3,2,3).fill('G',x,x,4,4,3,3)
-            if slot.endswith('.l') == (camp=='ember'):
+            if slot.endswith('.l') == ember:
                 m.fill('L',1,3,2,4,4,4).fill('l',1,3,3,4,4,4).fill('G',2,2,4,4,4,4)
         else:
             m.fill('L',0,2,0,0,0,2).fill('l',0,2,1,1,0,2).fill('G',1,1,1,1,2,2)
-        add(m)
+        add(finish(m))
         component['model'] = m.id
     crews[camp]=rig
 
@@ -520,14 +522,14 @@ defenders = {}
 for camp in CAMP_PALETTES:
     for role in ('militia', 'guard'):
         art, parts = defender_art({m.id:m for m in models}, camp, role, Model)
-        models.extend(art)
+        models.extend(map(finish, art))
         defenders[camp,role] = defender_rig(humanoid, camp, role, parts)
 
 # A rider and the two-legged beast under it, as one character on that skeleton.
 riders = {}
 for camp in CAMP_PALETTES:
     art, parts = rider_art(camp, Model)
-    models.extend(art)
+    models.extend(map(finish, art))
     seat = {slot: model for slot, model in BODY_MODELS.items() if not slot.startswith(('leg.', 'foot.'))}
     riders[camp] = character_rig(f'{camp}_rider', joints=rider_joints(humanoid, v), models={**seat, **parts})
     riders[camp]['states'] = rider_states(riders[camp]['states'])
@@ -922,11 +924,12 @@ for camp in CAMP_PALETTES:
 kinds += npc_kinds
 
 # What the weavers call up: a body of its own on a rig the set has, squat for
-# Ember and a person's height for Tide, with bare hands.
+# Ember's cut and a person's height for Tide's, with bare hands.
 called = {}
-for camp, base, prefix in (('ember', creature, 'creature_'), ('tide', humanoid, '')):
+for camp in CAMP_PALETTES:
+    base, prefix = (creature, 'creature_') if cut(camp) == 'ember' else (humanoid, '')
     art, parts = called_art({name: next(m for m in models if m.id == prefix + name) for name in BODY_MODELS.values()}, camp, prefix, Model)
-    models.extend(art)
+    models.extend(map(finish, art))
     called[camp] = {**base, 'id': f'{camp}_called', 'states': humanoid['states'],
                     'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in base['parts']]}
     kinds.append({'kind': f'npc:{camp}-called', 'rig': called[camp]['id']})
@@ -935,7 +938,7 @@ for camp, base, prefix in (('ember', creature, 'creature_'), ('tide', humanoid, 
 raised = {}
 for camp in CAMP_PALETTES:
     art, parts = raised_art({name: next(m for m in models if m.id == name) for name in BODY_MODELS.values()}, camp, '', Model)
-    models.extend(art)
+    models.extend(map(finish, art))
     raised[camp] = {**humanoid, 'id': f'{camp}_raised',
                     'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in humanoid['parts']]}
     kinds.append({'kind': f'npc:{camp}-raised', 'rig': raised[camp]['id']})

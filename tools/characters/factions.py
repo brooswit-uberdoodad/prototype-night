@@ -1,17 +1,19 @@
 """Faction armour, sculpted in rig-local voxels (+z faces forward)."""
+from looks import cut, dyes, finish
 
 PALETTES = {
     'ember': dict(t='#ab4435', T='#74302d', i='#65343e', I='#392638',
                   g='#ca8a52', m='#f3c078', k='#e97348', u='#51333b'),
     'tide': dict(t='#396795', T='#233d64', i='#3d6276', I='#25394f',
                  g='#74a99f', m='#b1ddd0', k='#689fb5', u='#26344e'),
+    **dyes('COAT'),
 }
 
 
 def sculpt(base, faction, model_type):
     # Pad the back or sides for silhouette while translating the pivot by
     # exactly the same amount, so the original body never slides on its bone.
-    name = base.id
+    name, ember = base.id, cut(faction) == 'ember'
     head = name == 'helm_expedition'
     torso = name == 'torso'
     left = int(head)
@@ -26,7 +28,7 @@ def sculpt(base, faction, model_type):
         for z, row in enumerate(layer):
             m.grid[y][z + back][left:left + base.w] = row[:]
 
-    if head and faction == 'ember':
+    if head and ember:
         # Raised copper comb, visor, and forward-stepped angular cheek guards.
         m.fill('I', 3, 5, 6, 6, 2, 6)
         m.fill('i', 3, 5, 7, 7, 2, 6)
@@ -43,7 +45,7 @@ def sculpt(base, faction, model_type):
         for x in (0, 8):
             m.fill('g', x, x, 5, 5, 2, 5)
         m.fill('m', 3, 5, 5, 5, 7, 7)
-    elif torso and faction == 'ember':
+    elif torso and ember:
         # Two raised, tapered plates; the seam and buckle stay readable.
         for y, l, r in ((3,2,6),(4,1,7),(5,1,7),(6,2,6),(7,2,6)):
             for x in range(l, r+1):
@@ -61,13 +63,13 @@ def sculpt(base, faction, model_type):
         # Different silhouettes at the same arm attachment: Ember forward
         # plate vs. Tide rounded rear flap. Forearms keep a visible cuff.
         outside = 0 if name.endswith('_l') else 2
-        z = 2 if faction == 'ember' else 0
+        z = 2 if ember else 0
         m.fill('i', outside, outside, 2, 4, z, z)
-        m.fill('g', outside, outside, 2 if faction == 'ember' else 4,
-               2 if faction == 'ember' else 4, z, z)
+        m.fill('g', outside, outside, 2 if ember else 4,
+               2 if ember else 4, z, z)
     else:
-        m.fill('g' if faction == 'ember' else 'i', 0, 2, 2, 2, 2, 2)
-    return m
+        m.fill('g' if ember else 'i', 0, 2, 2, 2, 2, 2)
+    return finish(m)
 
 
 def helmet_display(worn, model_type):

@@ -95,15 +95,16 @@ const silhouette = id => {
   }))
   return out
 }
-for (const piece of ['torso', 'helm_expedition']) {
-  const ember = silhouette(`ember_${piece}`), tide = silhouette(`tide_${piece}`)
-  assert([...ember].some(v => !tide.has(v)) && [...tide].some(v => !ember.has(v)), `${piece} is a palette swap`)
+const factions = ['ember', 'tide', 'briar', 'dusk'], pairs = factions.flatMap((a, i) => factions.slice(0, i).map(b => [b, a]))
+for (const piece of ['torso', 'helm_expedition']) for (const [a, b] of pairs) {
+  const one = silhouette(`${a}_${piece}`), other = silhouette(`${b}_${piece}`)
+  assert([...one].some(v => !other.has(v)) && [...other].some(v => !one.has(v)), `${a}'s and ${b}'s ${piece} are a palette swap`)
 }
-for (const piece of ['head', 'torso']) {
-  const a = silhouette(`ember_folk_${piece}`), b = silhouette(`tide_folk_${piece}`)
-  assert([...a].some(v => !b.has(v)) && [...b].some(v => !a.has(v)), `civilian ${piece} is a palette swap`)
+for (const piece of ['head', 'torso']) for (const [a, b] of pairs) {
+  const one = silhouette(`${a}_folk_${piece}`), other = silhouette(`${b}_folk_${piece}`)
+  assert([...one].some(v => !other.has(v)) && [...other].some(v => !one.has(v)), `${a}'s and ${b}'s civilian ${piece} are a palette swap`)
 }
-for (const faction of ['ember', 'tide']) {
+for (const faction of factions) {
   const helmet = items.get(`${faction}_helmet`)
   assert.notEqual(helmet.held, helmet.parts[0].model, 'standalone helmet must not use the fitted head')
   const shell = models.get(helmet.held)
@@ -126,7 +127,7 @@ for (const [list, spawns] of Object.entries(worldPack.spawnLists ?? {}))
 // Rival towns: everyone a town trains has a kind, dressed so that no two towns
 // share a coat, and holds the weapon the server fights with.
 const coats = new Map()
-assert.equal(worldPack.towns.towns.length, 2, 'two rival towns')
+assert.deepEqual(worldPack.towns.towns.map(t => t.name), factions, 'four rival towns')
 for (const town of worldPack.towns.towns) for (const unit of town.units) {
   const kind = kinds.get(`npc:${unit.creature}`)
   assert(kind, `${town.name} trains ${unit.creature}, which has no npc kind`)
@@ -163,7 +164,7 @@ for (const town of worldPack.towns.towns) for (const unit of town.called ?? []) 
     summoned.add(p.model)
   }
 }
-assert.equal(summoned.size, 56, 'each town calls one creature and raises another, each with a body of its own')
+assert.equal(summoned.size, 28 * factions.length, 'each town calls one creature and raises another, each with a body of its own')
 for (const k of kinds.values()) if (k.kind.startsWith('npc')) assert(k.rig !== 'viewmodel', `${k.kind} uses the first-person rig`)
 
 // One base rig: every character in the world (not the first-person arms)
@@ -182,7 +183,7 @@ for (const rig of world) assert.equal(shape(rig), shape(world[0]), `${rig.id} dr
 // contract or existing equipped item IDs. Their default visuals do not act as
 // inventory items; real helmets/boots still override them.
 const human = rigs.get('humanoid')
-for (const name of ['ember', 'tide']) {
+for (const name of factions) {
   const k = kinds.get('npc:'+name+'-worker')
   const rig = rigs.get(k.rig)
   assert.deepEqual(rig.bones, human.bones)
@@ -194,7 +195,7 @@ for (const name of ['ember', 'tide']) {
   assert.equal(head.pivot[0]-1,models.get('head').pivot[0])
   assert.equal(head.pivot[2]-1,models.get('head').pivot[2])
 }
-assert.notDeepEqual(models.get('ember_worker_head').layers, models.get('tide_worker_head').layers, 'distinct worker silhouettes')
+for (const [a, b] of pairs) assert.notDeepEqual(models.get(a + '_worker_head').layers, models.get(b + '_worker_head').layers, 'distinct worker silhouettes')
 
 // The shield is a plate with a +Y face. In camera space the forearm is pitched
 // forward; its shield-only grip must counter that so the plate faces +Z.
