@@ -125,7 +125,14 @@ namespace PrototypeNight
             return best;
         }
 
-        /// The notice's two lines under the town's name.
+        /// What a town has in stock besides gold and wood. The server says it apart
+        /// from the rest: until it does, and with a server that never does, nobody
+        /// knows, which is not the same as having none.
+        public static string Stock(StaticVoidTown t) => t.stocked
+            ? $"Stone {t.stone}  •  Ore {t.ore}  •  Metal {t.metal}  •  Gems {t.gems}  •  Food {t.food}"
+            : "Stone, ore, metal, gems and food: unknown";
+
+        /// The notice's lines under the town's name.
         public static string Notice(StaticVoidTown t)
         {
             string work = t.building.Length > 0 ? $"Raising: {t.building}" :
@@ -134,7 +141,8 @@ namespace PrototypeNight
             if (t.building.Length == 0 && t.missing + t.hurt > 0) work = $"Repairs to make: {t.missing + t.hurt}";
             else if (t.hurt > 0) work += $"  •  {t.hurt} damaged";
             return work + $"\nGold {t.gold}  •  Wood {t.wood}  •  {Many(t.workers, "worker")}, {Many(t.soldiers, "soldier")}" +
-                (t.away > 0 ? $" ({t.away} out raiding)" : "");
+                (t.away > 0 ? $" ({t.away} out raiding)" : "") +
+                "\n" + Stock(t);
         }
 
         static string Many(int n, string what) => n + " " + what + (n == 1 ? "" : "s");
