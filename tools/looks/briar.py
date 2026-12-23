@@ -1,6 +1,6 @@
 """Briarfell: hedge folk in leaf green, bark brown and brass, thorns on everything.
 
-A first look to polish. Its sculpts start from Ember's.
+The faction sculpts start from Ember's.
 """
 from .shape import beast, dots, grow
 
@@ -94,6 +94,46 @@ def finish(m, piece):
             b('A', x, x, y, y, z, z)
     elif piece == 'raised_head':
         dots(m, 'l', (2, 6, 4), (3, 6, 3), (4, 6, 4))
+
+    # Second pass: hammered leaf plate, thorn-shaped shoulder pieces and forest craft.
+    if piece == 'torso':
+        z = m.d - 1
+        for y, rows in ((7, '..gT.i.Tg..'), (6, '..gktmtkg..'), (5, '..IttmttI..'),
+                        (4, '...gTgTg...'), (3, '....gmg....')):
+            for x, ch in enumerate(rows):
+                if ch != '.':
+                    dots(m, ch, (x, y, z))
+        for s in (-1, 1):
+            x = 5 + s * 4
+            m.fill('I', x, x, 7, 8, 3, 5)
+            dots(m, 'g', (x+s, 8, 4), (x, 8, 5))
+            dots(m, 'k', (x, 7, 6))
+        # Cape veins radiate toward its hem rather than forming a checkerboard.
+        for y in range(2, 8):
+            dots(m, 'g', (5, y, 0))
+            if y in (4, 6):
+                dots(m, 'T', (3, y, 0), (7, y, 0))
+    elif piece == 'helm_expedition':
+        z = m.d - 1
+        for s in (-1, 1):
+            dots(m, 'g', (6+s*3, 7, 6), (6+s*4, 8, 4))
+            dots(m, 'k', (6+s*2, 7, z), (6+s, 8, 6))
+            dots(m, 'm', (6+s*4, 9, 5))
+        dots(m, 'm', (6, 7, z), (6, 6, z))
+    elif piece == 'worker_head':
+        dots(m, '4', (2, 6, 7), (6, 6, 7), (4, 5, 8))
+        dots(m, '6', (3, 7, 2), (4, 8, 2), (5, 7, 2))
+        dots(m, 'T', (1, 5, 3), (7, 5, 3))
+    elif piece == 'folk_torso':
+        z = m.d - 2
+        for x, y in ((2, 5), (3, 4), (4, 3), (5, 2), (6, 1)):
+            dots(m, 'L', (x, y, z))
+            dots(m, '6', (x, y, z-1))
+        dots(m, '4', (3, 3, z), (4, 3, z), (4, 2, z))
+        dots(m, 'H', (2, 2, z), (2, 1, z))
+    elif piece.startswith('upper_arm'):
+        dots(m, 'g', (1, 4, 2))
+        dots(m, 'k', (1, 3, 2))
 
 
 # ---- Its town ----
