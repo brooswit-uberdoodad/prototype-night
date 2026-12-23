@@ -99,6 +99,10 @@ for (const piece of ['torso', 'helm_expedition']) {
   const ember = silhouette(`ember_${piece}`), tide = silhouette(`tide_${piece}`)
   assert([...ember].some(v => !tide.has(v)) && [...tide].some(v => !ember.has(v)), `${piece} is a palette swap`)
 }
+for (const piece of ['head', 'torso']) {
+  const a = silhouette(`ember_folk_${piece}`), b = silhouette(`tide_folk_${piece}`)
+  assert([...a].some(v => !b.has(v)) && [...b].some(v => !a.has(v)), `civilian ${piece} is a palette swap`)
+}
 for (const faction of ['ember', 'tide']) {
   const helmet = items.get(`${faction}_helmet`)
   assert.notEqual(helmet.held, helmet.parts[0].model, 'standalone helmet must not use the fitted head')
@@ -127,16 +131,19 @@ for (const town of worldPack.towns.towns) for (const unit of town.units) {
   const kind = kinds.get(`npc:${unit.creature}`)
   assert(kind, `${town.name} trains ${unit.creature}, which has no npc kind`)
   assert.equal(kind.mainHand ?? '', unit.equipment, `${unit.creature} shows the weapon it fights with`)
+  if (unit.role === 'folk') { // clothing belongs to the base rig, never loot.
+    assert(!unit.gear && !kind.mainHand && !kind.offHand && !kind.worn.length, `${unit.creature} has no equipment`)
+    assert.equal(kind.rig, `${town.name}_folk`, 'distinct civilian rig')
+    const torso = rigs.get(kind.rig).parts.find(p => p.name === 'torso')?.model
+    assert.equal(torso, `${town.name}_folk_torso`, 'civilian clothing is part of the rig')
+    continue
+  }
   const coat = kind.worn.flatMap(id => items.get(id).parts).find(p => p.part === 'torso')?.model
   assert(coat, `${unit.creature} wears no coat of its town's`)
   assert((coats.get(coat) ?? town.name) === town.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
   coats.set(coat, town.name)
   // What it really carries (gear, sets of slot: item) is drawn from these same
   // items, on it and on the ground after it falls; the kind is the usual set.
-  if (unit.role === 'folk') { // nobody's gear yet: they own nothing to carry or drop until they take a job
-    assert(!unit.gear && !kind.mainHand && !kind.offHand, `${unit.creature} has empty hands`)
-    continue
-  }
   assert(unit.gear?.length, `${unit.creature} carries real gear`)
   for (const set of unit.gear) {
     for (const id of Object.values(set)) assert(items.has(id), `${unit.creature} carries ${id}, which has no art`)
