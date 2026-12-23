@@ -58,6 +58,7 @@ namespace PrototypeNight
             PrototypeNightCompass.Install();
             // A short notice near a rival town, and the Towns goal list's events.
             PrototypeNightTowns.Install();
+            PrototypeNightOutpostArt.Install();
             // Click the game to capture the mouse; Esc or the goals panel releases it.
             PrototypeNightPointerLock.Install();
             // Ground items, the equipment screen (I) and weapon kits, from
