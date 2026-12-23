@@ -259,7 +259,7 @@ static class SprintCheck
 
         // A bow, wand or sling shoots once a click: holding one through it
         // shoots nothing.
-        foreach (var bow in new[] { "bow", "longbow", "staff", "wand", "sling" })
+        foreach (var bow in new[] { "bow", "longbow", "crossbow", "staff", "wand", "sling" })
         {
             var g = new Game(bow, walksFirst);
             g.Press(Click); g.Run(.3f); g.Press(Shift); g.Run(.4f);
