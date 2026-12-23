@@ -199,6 +199,91 @@ for y in (2.30,2.78):
     put('core',1.02,.10,y,.20)
     put('core',.10,1.02,y,.20)
 
+# Resource deposits: visual overlays only. Keep the exact gameplay tiles,
+# centered within one cell; the buried stem meets terrain even on slopes.
+P.update({
+    'slate':'#59636c','slateblue':'#788690','slatepale':'#b8bcbc',
+    'slatedark':'#3e4754','lichen':'#71806b','orebase':'#493d3a',
+    'orerust':'#9a5a3c','orecopper':'#bf8760','orebright':'#e4b68c',
+    'gemdeep':'#2f687b','gemmid':'#49b0a5','gemface':'#82d9d1',
+    'gemtip':'#c5eee1','berrybase':'#772744','berryripe':'#c13950',
+    'berryshine':'#ec7180','leafgold':'#8ba05c','leafmid':'#526e3e',
+    'leafdark':'#344d36',
+})
+
+put=prop(760,'stratified granite outcrop')
+put('slatedark',1,1,-1,1.22)
+# Asymmetric broken slabs, with pale fracture planes and lichen.
+for paint,w,d,y,h,x,z in [
+    ('slate',.86,.84,.18,.37,-.05,.03),
+    ('slateblue',.70,.61,.49,.29,-.12,.02),
+    ('slatepale',.53,.49,.76,.09,-.15,.03),
+    ('slate',.46,.44,.85,.27,-.16,.02),
+    ('slateblue',.29,.31,1.12,.08,-.18,.03),
+    ('slateblue',.36,.44,.23,.34,.28,-.19),
+    ('slatedark',.30,.36,.57,.11,.25,-.19),
+    ('slatepale',.26,.29,.68,.12,.23,-.18),
+    ('slate',.20,.32,.23,.20,.32,.25),
+    ('lichen',.25,.04,.38,.15,-.17,.45),
+    ('lichen',.14,.17,.71,.05,-.34,.21),
+    ('slatepale',.25,.035,.48,.07,.08,.44),
+    ('slatepale',.04,.26,.36,.08,-.47,.07),
+]: put(paint,w,d,y,h,x,z)
+
+put=prop(761,'rust-veined iron ore')
+put('orebase',1,1,-1,1.24)
+put('slatedark',.88,.87,.22,.44,.01,0)
+put('orebase',.67,.74,.62,.34,.11,-.04)
+put('slate',.48,.49,.95,.20,.13,-.04)
+put('orerust',.29,.30,1.15,.13,.13,-.04)
+# Rusty ore seams cross exposed dark host rock; chunky inclusions read at range.
+for x,z,w,d,y,h in [
+    (-.29,.41,.25,.10,.28,.16),(-.10,.43,.21,.10,.40,.15),
+    (.08,.40,.20,.13,.52,.14),(.27,.33,.20,.11,.60,.20),
+    (.40,-.17,.12,.28,.31,.17),(.43,.03,.10,.19,.48,.17),
+    (-.39,-.24,.16,.23,.27,.19),(-.30,-.33,.22,.13,.48,.13),
+    (.03,-.44,.25,.10,.39,.16),(.20,-.40,.20,.10,.56,.15),
+    (.03,.09,.23,.22,.94,.16),
+]:
+    put('orerust',w,d,y,h,x,z)
+    put('orecopper',w*.60,d*.68,y+h-.045,.075,x,z)
+    put('orebright',w*.32,d*.38,y+h+.025,.035,x,z)
+
+put=prop(762,'sea-glass crystal geode')
+put('slatedark',1,1,-1,1.17)
+put('slate',.91,.90,.15,.20)
+put('gemdeep',.73,.73,.30,.12,-.02,.02)
+# Four distinct tapered crystal points, broad bases and bright split facets.
+for x,z,w,height in [(-.18,.06,.35,.68),(.23,-.16,.26,.50),(.05,.31,.23,.36),(-.30,-.28,.17,.26)]:
+    y=.40
+    put('gemdeep',w,w,y,height*.28,x,z)
+    put('gemmid',w*.86,w*.86,y+height*.20,height*.48,x,z)
+    put('gemface',w*.39,w*.88,y+height*.25,height*.40,x+w*.22,z)
+    put('gemface',w*.65,w*.65,y+height*.62,height*.20,x,z)
+    put('gemtip',w*.35,w*.35,y+height*.80,height*.20,x,z)
+for x,z in ((-.39,.35),(.36,.25),(.32,-.36)):
+    put('gemmid',.12,.12,.31,.10,x,z)
+
+put=prop(763,'wild scarlet berry thicket')
+put('leafdark',1,1,-1,1.09)
+# Branches rise into individually readable foliage clusters.
+for x,z,w,d,y,h in [
+    (-.24,-.12,.43,.40,.06,.51),(.23,-.19,.46,.42,.09,.51),
+    (-.19,.25,.48,.43,.14,.53),(.24,.25,.46,.42,.10,.45),
+    (-.04,-.03,.48,.48,.31,.59),
+]:
+    put('bark',.07,.07,-.01,y+.25,x,z)
+    put('leafdark',w,d,y,h*.61,x,z)
+    put('leafmid',w*.85,d*.86,y+h*.24,h*.58,x,z)
+    put('leafgold',w*.50,d*.60,y+h*.71,h*.29,x-.03,z+.01)
+for x,z,y in [(-.32,.43,.40),(-.14,.44,.49),(.21,.44,.30),
+              (.35,.34,.46),(.45,-.17,.32),(-.43,-.10,.30),
+              (-.23,-.42,.45),(.12,-.42,.52),(.02,.18,.70),
+              (-.18,.14,.59),(.14,-.02,.84)]:
+    put('berrybase',.13,.13,y,.12,x,z)
+    put('berryripe',.10,.10,y+.025,.105,x+.014,z+.014)
+    put('berryshine',.045,.045,y+.095,.035,x+.025,z+.025)
+
 out=Path(__file__).resolve().parents[2]/'Assets/Resources/PrototypeNightPropArt.json'
 rendered='{\n  "props": [\n'+',\n'.join(
     '    '+json.dumps(d,separators=(',',':')) for d in designs)+'\n  ]\n}\n'
