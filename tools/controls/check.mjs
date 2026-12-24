@@ -166,6 +166,16 @@ function clipsThere(s) {
     assert(existsSync(join(game, `Assets/Resources/${clip}.${found[0]}.meta`)), `${clip} has its .meta`)
   }
 }
+// And what they do with their gear. The game has no clips for it yet: a row
+// without one is silent, and says which sound is still to be made.
+assert.match(read('Assets/Scripts/PrototypeNightBootstrap.cs'), /StaticVoidGearSounds\.Install\(Resources\.Load<TextAsset>\("PrototypeNightGearSounds"\)\);/)
+const gear = JSON.parse(read('Assets/Resources/PrototypeNightGearSounds.json'))
+assert.equal(gear.format, 1)
+for (const s of gear.sounds) {
+  assert(['draw', 'stow', 'swap', 'equip', 'unequip', 'move'].includes(s.event), `${s.event} is no gear sound`)
+  assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event} ${s.item}: volume over 0 to 1, near over 0, far beyond near`)
+  if (s.clips.length) clipsThere(s)
+}
 // How everybody moves is heard the same way, from a table of its own.
 assert.match(read('Assets/Scripts/PrototypeNightBootstrap.cs'), /StaticVoidMovementSounds\.Install\(Resources\.Load<TextAsset>\("PrototypeNightMovementSounds"\)\);/)
 const moving = JSON.parse(read('Assets/Resources/PrototypeNightMovementSounds.json'))
