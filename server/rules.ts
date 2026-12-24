@@ -14,7 +14,7 @@ const creatureHealth = 3;
 // Choice numbers the client sends with actionIntent. Weapons come only from
 // the player's real weapon kits (items below): the old 1 sword / 2 bow
 // loadout picks (1 to 4) are refused, so no weapon exists outside the kits and
-// F always frees the hands. 1 and 2 on the keyboard now draw kit 1 or kit 2.
+// F always frees the hands. F and Q work the kits; 1 to 4 are the quick slots.
 export const SWORD = 1, BOW = 2;           // retired loadout picks, refused
 export const USE_SWORD = 3, USE_BOW = 4;   // retired equipment switches, refused
 export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creature
@@ -52,7 +52,8 @@ export function entityStep(from:Cell, players:Cell[], ground:Ground):Cell|undefi
 // No loadout weapons: a weapon in hand is always a drawn kit, which the engine
 // counts as busy hands for mantling, ledges and climbing. kitsOnly makes the
 // engine hold to that too: it never attacks or shoots with a player's loadout
-// equipment, even one resumed from before the picks were retired.
+// equipment, even one resumed from before the picks were retired. Hands with
+// nothing in them punch (fists below).
 export const kitsOnly = true;
 export function validLoadout(_choice:number) { return false; }
 export function selectEquipment(_loadout:number, _choice:number):string|undefined { return undefined; }
@@ -146,7 +147,7 @@ export function encounterRequest(choice:number) {
 type Hand = 'one' | 'versatile' | 'two' | 'off';
 type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, drawMicros?:bigint, stowMicros?:bigint, worth?:number};
 // Melee swing timing (Static Void's network/world/README.md, "Telegraphed
 // melee"): one press winds up for windupMicros where everyone can read it,
 // the blade crosses the arc in activeMicros (a quick woosh, the same short
@@ -156,25 +157,32 @@ type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, t
 // PLACEHOLDER numbers for John to tune; server/rules.test.mjs keeps the order.
 const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
   ({windupMicros:BigInt(windupMs * 1000), activeMicros:BigInt(activeMs * 1000), recoveryMicros:BigInt(recoveryMs * 1000)});
+// How long each weapon takes to bring to hand and to put away (Static Void's
+// network/world/README.md, "Changing gear"). Until then nobody, player or NPC,
+// attacks, blocks or climbs with it, and swapping one kit for the other takes
+// putting away and then bringing out. Short enough to change in a fight: light
+// ones quickest, two-handed ones slowest. PLACEHOLDER numbers for John to tune;
+// server/rules.test.mjs keeps the order.
+const hold = (drawMs:number, stowMs:number) => ({drawMicros:BigInt(drawMs * 1000), stowMicros:BigInt(stowMs * 1000)});
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
-  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
-  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
-  shield:     {hand:'off', block:true},
-  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
+  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330), ...hold(350, 300)},
+  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220), ...hold(200, 150)},
+  shield:     {hand:'off', block:true, ...hold(300, 250)},
+  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400), ...hold(400, 300)},
   // All wood, for the towns' militia: about as slow as a mace, without its Impact.
-  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380)},
-  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
-  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
-  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
-  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
-  bow:        {worth:1, hand:'two', equipment:'bow'},
-  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
-  crossbow:   {worth:1, hand:'two', equipment:'crossbow'},
-  staff:      {worth:1, hand:'two', equipment:'staff'},
-  wand:       {worth:1, hand:'two', equipment:'wand'},
-  sling:      {worth:1, hand:'two', equipment:'sling'},
+  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380), ...hold(350, 300)},
+  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360), ...hold(300, 250)},
+  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620), ...hold(650, 500)},
+  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560), ...hold(600, 500)},
+  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320), ...hold(350, 300)},
+  bow:        {worth:1, hand:'two', equipment:'bow', ...hold(450, 350)},
+  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1, ...hold(550, 450)},
+  crossbow:   {worth:1, hand:'two', equipment:'crossbow', ...hold(500, 400)},
+  staff:      {worth:1, hand:'two', equipment:'staff', ...hold(400, 350)},
+  wand:       {worth:1, hand:'two', equipment:'wand', ...hold(250, 200)},
+  sling:      {worth:1, hand:'two', equipment:'sling', ...hold(300, 250)},
   // Nobody carries one: it is what the catapult brings whoever is up on it
   // (server/world.json ridables).
   catapult:   {worth:0, hand:'two', equipment:'catapult'},
@@ -195,6 +203,15 @@ export const items: Record<string, ItemDef> = {
   dusk_helmet:  {slots:['head']},
 };
 
+// Bare hands (Static Void's network/world/README.md, "Telegraphed melee"):
+// whoever has nothing drawn punches, left and right in turn, players and NPCs
+// alike. It is a melee swing like any other under its own name, with no item
+// behind it: one point a hit (sweepHit below), the engine's own reach (1.5
+// cells, like every weapon here) and no Pierce, Cleave or Impact. Hands that
+// hold on to a ledge, a climb or a mount don't punch. PLACEHOLDER timing for
+// John to tune: quicker than a sword, slower than a knife.
+export const fists = {equipment:'fists', swing:swing(150, 20, 280)};
+
 // The melee swing (Static Void's network/world/README.md, "The front-arc
 // melee sweep"). The engine sweeps the drawn weapon's arc and finds the
 // contacts; this says who counts and what a hit does. Everything that fights
@@ -213,7 +230,8 @@ export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _gr
 // (0.6 s) on the shared rig before it lands, so a raised shield or a step back
 // can answer it, then a short cut and its recovery on the rig. PLACEHOLDER
 // timings for John to tune.
-// A consistent right-to-left cut; facing, Cleave and Pierce are unchanged.
+// One weapon cuts right to left every time; a pair of them, or two fists, takes
+// turns hand by hand. Facing, Cleave and Pierce are unchanged.
 export const sweep = { fixedSide: 'rl' as const };
 
 export const counterWindupMicros = 600_000n;
@@ -277,13 +295,22 @@ export const meleeBlockArc = 60;
 // point, so it isn't in the odds too: a shield bash (1) is a flinch at least and a
 // kick (2) a stagger at least, though neither deals damage. From a stagger up
 // the target is thrown back, a cell for that and one more for each tier over it.
-// The engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the Bash
-// control's moves.
+// The engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the shield bash's numbers.
 type HitFacts = {ratio:number, impact:number, damage:number, health:number, cause:string, weapon:string};
 export function reactionOdds(hit:HitFacts) {
   const p = Math.min(0.9, hit.ratio);
   return {flinch:p / 2, stagger:p / 3, knockdown:p / 6};
 }
+
+// A kick, by a player (B, or the right mouse button with a free off hand) or an NPC: force and no
+// harm. `impact` is a reaction tier a point, as above, and from 2 up a cell of
+// throw each (2: a cell back; 3: knocked down, two back). The character's kick
+// skill adds its points to that: `kick` in `skills` above for every player, in a
+// unit's `skills` in PrototypeNightWorld.json for an NPC, 0 where neither says.
+// PLACEHOLDER numbers for John to tune.
+// Both the kick and the shield bash meet the nearest foe in front, the
+// creature, a player or an NPC, never a friend and never through a wall (`foes`).
+export const bash = {kick:{impact:2, damage:0}, shield:{foes:true}};
 
 // Falls, and coming down on somebody (the engine's landing rule), the same for
 // players and NPCs. In cells a second: landing at up to `safe` does nothing, and
@@ -300,7 +327,9 @@ export const fall = {safe:10, full:20, damage:3, curve:1};
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
 const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield', 'crossbow'];
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield', 'crossbow',
+  // One usable item of each kind and an artifact, for whoever comes first (server/build-usables.mjs).
+  'potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)

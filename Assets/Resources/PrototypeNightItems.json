@@ -12,6 +12,10 @@
   ],
   "backpackSize": 24,
   "backpackColumns": 6,
+  "quickSlots": ["quick:0", "quick:1", "quick:2", "quick:3"],
+  "conditions": [
+    {"id": "burning", "name": "Burning", "text": "Takes 1 damage every 2 seconds.", "bad": true}
+  ],
   "items": [
     {"id": "sword", "name": "Sword", "color": "#c9d1d9", "length": 0.9, "width": 0.07},
     {"id": "knife", "name": "Knife", "color": "#a8b3bd", "length": 0.4, "width": 0.05},
@@ -39,7 +43,12 @@
     {"id": "briar_coat", "name": "Briar coat", "color": "#569d44", "length": 0.6, "width": 0.3},
     {"id": "briar_helmet", "name": "Briar helmet", "color": "#6b4d33", "length": 0.3, "width": 0.15},
     {"id": "dusk_coat", "name": "Dusk coat", "color": "#674798", "length": 0.6, "width": 0.3},
-    {"id": "dusk_helmet", "name": "Dusk helmet", "color": "#594678", "length": 0.3, "width": 0.15}
+    {"id": "dusk_helmet", "name": "Dusk helmet", "color": "#594678", "length": 0.3, "width": 0.15},
+    {"id": "ember_rune", "name": "Ember rune", "color": "#8a6038", "length": 0.3, "width": 0.2, "kind": "device", "text": "Bursts when a foe comes close. 1 damage to foes within 2 cells.", "cue": "trap", "charges": 1, "every": 24, "cast": 0.6},
+    {"id": "phoenix_feather", "name": "Phoenix feather", "color": "#d3a83e", "length": 0.2, "width": 0.1, "kind": "artifact", "text": "When you would fall, you go down for a moment, then stand up with 2 health. Once every 30 minutes.", "passive": true, "charges": 1, "every": 1800},
+    {"id": "potion_healing_draught", "name": "Healing Draught", "color": "#cf4433", "length": 0.3, "width": 0.12, "kind": "potion", "text": "2 health back.", "school": "recovery", "cue": "recovery", "charges": 4, "every": 10, "cast": 0.8},
+    {"id": "scroll_ember_dart", "name": "Ember Dart", "color": "#ef8533", "length": 0.35, "width": 0.1, "kind": "scroll", "text": "The first foe it meets: 1 damage. Burning for 4 seconds. Burning: takes 1 damage every 2 seconds.", "school": "ember", "form": "bolt", "cue": "ember", "charges": 4, "every": 10, "cast": 0.4},
+    {"id": "throwing_knife", "name": "Throwing knife", "color": "#97a4b0", "length": 0.4, "width": 0.06, "kind": "throwable", "text": "A quick, straight throw.", "cue": "knife", "charges": 3, "every": 5, "cast": 0.1}
   ],
   "keys": []
 }

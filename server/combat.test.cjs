@@ -84,6 +84,8 @@ function land(micros = 400_000n) {
     tick(50_000n)
     const row = db.attackClock.roomId.find('alpha')
     if (row) api.attackTurn(timer(clock), {clock:row})
+    const hands = db.gearClock.roomId.find('alpha')
+    if (hands) api.gearTurn(timer(clock), {clock:hands})
     // The strike's crescent flies on the room's shot clock and hits what it
     // reaches (Static Void sweep.ts).
     const shots = db.shotClock.roomId.find('alpha')
@@ -101,6 +103,12 @@ function fly() {
     if (shots) api.shotTurn(timer(clock), {clock:shots})
   }
   assert(!flying(), 'the crescent stops')
+}
+// Until what was just drawn, stowed or swapped is in hand (server/rules.ts
+// hold): no attack starts and no shield goes up before that.
+function ready() {
+  for (let i = 0; i < 40 && db.gearClock.roomId.find('alpha'); i++) land(50_000n)
+  assert(!db.gearClock.roomId.find('alpha'), 'the hands are free again')
 }
 // Facing east, at the creature. strafe: -1 left (A), 1 right (D), which no
 // longer picks a side. A click: the press commits one attack, which lands by
@@ -147,18 +155,19 @@ api.joinRoom(a, {roomId:'alpha', intent:'resume'})
 assert.deepEqual([me().x, me().z], [0, 0], 'by the tower')
 fresh = me().health
 
-// Empty hands swing nothing.
+// Empty hands punch, right and left in turn, for a point each.
 face()
-const s0 = swing()
-assert(!s0 || s0.hits === 0, 'empty hands hit nothing')
-assert.equal(creature().health, 3)
+const punch = swing()
+assert.deepEqual([punch.weapon, punch.side, punch.hits], ['fists', 'rl', 1], 'empty hands punch the creature')
+assert.equal(creature().health, 2, 'for one point')
+face()
+assert.deepEqual([swing().weapon, swingRow().side], ['fists', 'lr'], 'then the other fist')
 
-// The ground sword in kit 1, holstered: still nothing. Drawn: it hits, and
-// swings consistently cut right to left.
+// The ground sword in kit 1, holstered: the hands are still free. Drawn: it
+// hits, and swings consistently cut right to left.
 arm('sword')
 face()
-swing()
-assert.equal(creature().health, 3, 'a holstered sword hits nothing')
+assert.equal(swing().weapon, 'fists', 'with the sword holstered it is a punch')
 api.setDrawn(a, {drawn:true})
 assert.equal(stance().drawn, true)
 face()
@@ -229,6 +238,9 @@ assert.equal(swing().weapon, 'katana', 'the next swing names the katana')
 // B is a shield bash: Impact 1 and no damage, so a flinch on the spot whatever is rolled.
 arm('sword'); arm('shield', 'kit0.offHand')
 api.setBlocking(a, {blocking:true})
+assert.equal(stance().blocking, false, 'not before the shield is in hand')
+ready()
+api.setBlocking(a, {blocking:true})
 assert.equal(stance().blocking, true, 'the drawn shield blocks')
 face()
 const bashFrom = {x:creature().x, z:creature().z}
@@ -275,7 +287,7 @@ const cycle = t => t.windupMicros + t.activeMicros + t.recoveryMicros
 // each strike lands, which the server holds to begin the moment the recovery
 // allows. Returns when each strike landed (clock micros) and its side.
 function hold(micros, strafes = [0]) {
-  const strikes = [], sides = []
+  const strikes = [], sides = [], weapons = []
   let seq = swingRow().seq, n = 0
   press(strafes[n++ % strafes.length])
   for (let t = 0n; t < micros; t += 10_000n) {
@@ -283,11 +295,11 @@ function hold(micros, strafes = [0]) {
     const row = db.attackClock.roomId.find('alpha')
     if (row) api.attackTurn(timer(clock), {clock:row})
     if (swingRow().seq !== seq) {
-      seq = swingRow().seq; strikes.push(clock); sides.push(swingRow().side)
+      seq = swingRow().seq; strikes.push(clock); sides.push(swingRow().side); weapons.push(swingRow().weapon)
       press(strafes[n++ % strafes.length])
     }
   }
-  return {strikes, sides}
+  return {strikes, sides, weapons}
 }
 const near = (got, want, what) => assert(got >= want - 10_000n && got <= want + 10_000n, `${what}: ${got} micros, not ${want}`)
 
@@ -355,18 +367,75 @@ api.cancelAttack(a, {})
 land(1_500_000n)
 assert.equal(swingRow().seq, before + 1, 'recapture: the buffered press was dropped on the loss')
 
-// Holstering lowers the shield and ends the swing.
+// Holstering lowers the shield and frees the hands to punch.
 if (shield) api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
+ready()
 api.setBlocking(a, {blocking:true})
 assert.equal(stance().blocking, true, 'the shield is back up')
 api.setDrawn(a, {drawn:false})
 assert.equal(stance().blocking, false, 'holstering lowers the shield')
 face()
-swing()
-assert.equal(creature().health, 3, 'a holstered kit swings nothing')
+const stowing = swingRow().seq
+api.windUp(a, {sequence:me().actionSeq + 1, ...east, strafe:0})
+assert.equal(swingRow().seq, stowing, 'no punch while the sword is still being put away')
+ready()
+assert.equal(swing().weapon, 'fists', 'a holstered kit leaves the fists')
 
-console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once and uses the fixed cut, ' +
+// Held with free hands: right and left in turn, on the fists' own timing.
+face(); tick()
+const fists = hold(2_000_000n)
+letGo(); land(1_500_000n)
+assert(fists.strikes.length >= 4, `held punches repeat (got ${fists.strikes.length})`)
+fists.strikes.forEach((at, i) => {
+  assert.equal(fists.weapons[i], 'fists')
+  if (!i) return
+  near(at - fists.strikes[i - 1], cycle(rules.fists.swing), 'held punch spacing')
+  assert.notEqual(fists.sides[i], fists.sides[i - 1], 'held punches change hands')
+})
+
+// A sword and a knife take turns: the main hand right to left, the off hand
+// left to right, each winding up and recovering by its own numbers.
+if (shield) api.moveItem(a, {itemId:shield.id, to:'pack:' + stowed++})
+arm('knife', 'kit0.offHand')
+api.setDrawn(a, {drawn:true})
+ready()
+const knife = rules.items.knife.swing
+face(); tick()
+const pair = hold(2_500_000n, [-1, 1, 0])
+letGo(); land(1_500_000n)
+assert(pair.strikes.length >= 4, `a held pair repeats (got ${pair.strikes.length})`)
+pair.strikes.forEach((at, i) => {
+  assert.equal(pair.sides[i], pair.weapons[i] === 'sword' ? 'rl' : 'lr', 'each hand keeps its own side')
+  if (!i) return
+  assert.notEqual(pair.weapons[i], pair.weapons[i - 1], 'the hands take turns')
+  const [last, next] = pair.weapons[i] === 'knife' ? [sword, knife] : [knife, sword]
+  near(at - pair.strikes[i - 1], last.activeMicros + last.recoveryMicros + next.windupMicros, 'the ' + pair.weapons[i] + ' after the other hand')
+})
+
+// Another player where the creature stood: with the shield up B bashes them, with
+// it down it kicks them. (Whom it spares, and walls: Static Void's kick.test.cjs.)
+const b = client(id('B'))
+api.joinRoom(b, {roomId:'alpha', intent:'join'})
+face(); tick()
+const spot = {x:creature().x, z:creature().z}, other = 'player:' + b.sender.toHexString()
+db.entity.roomId.update({...creature(), health:0})
+db.player.identity.update({...db.player.identity.find(b.sender), ...spot})
+db.explorer.identity.update({...db.explorer.identity.find(b.sender), ...spot})
+db.motion.identity.update({...db.motion.identity.find(b.sender), ...spot, y:me().y ?? db.motion.identity.find(A).y, vy:0})
+api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
+ready()
+for (const [blocking, cause] of [[true, 'bash'], [false, 'kick']]) {
+  api.setBlocking(a, {blocking})
+  assert.equal(stance().blocking, blocking)
+  db.hitState.key.delete(other)
+  db.motion.identity.update({...db.motion.identity.find(b.sender), ...spot})
+  bash()
+  assert.equal(db.hitState.key.find(other)?.cause, cause, `a ${cause} meets another player`)
+  assert.equal(db.player.identity.find(b.sender).health, 3, 'and takes no health')
+}
+
+console.log('PASS combat: empty or holstered hands punch right and left in turn on their own timing; a sword and a knife take turns, each on its own; a drawn sword hits once and uses the fixed cut, ' +
   'also while strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
-  'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
+  'while blocking and a shoving kick otherwise, at the creature or another player; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
   'holding repeats 550 ms apart with no backlog and fixed cuts while strafing; letting go stops the next attack and completes a committed one; ' +
   'the battle axe repeats 1.02 s apart; a cancel drops a buffered press; holstering lowers the shield')

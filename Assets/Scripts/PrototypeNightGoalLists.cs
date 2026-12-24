@@ -7,8 +7,9 @@ namespace PrototypeNight
     // Which playtester goal list the engine's Goals panel (G) shows. Tower stays
     // the default; while the panel is open, a row of buttons under it switches to
     // another milestone's list (Combat, Movement with jump, crouch, mantle and
-    // climbing, Ledges round and in the lodge, Landscape from the beach to the snow, the
-    // rival Towns, or Riding catapults and beasts), and the choice is kept on this device.
+    // climbing, Ledges round and in the lodge, Landscape from the beach to the snow,
+    // the rival Towns, Riding catapults and beasts, or Items with the kits and quick
+    // slots), and the choice is kept on this device.
     // Each list keeps its own progress: the engine saves a run per milestone and
     // version, so switching away and back loses nothing.
     public sealed class PrototypeNightGoalLists : MonoBehaviour
@@ -23,6 +24,7 @@ namespace PrototypeNight
             ("Landscape", "PlaytestGoalsLandscape"),
             ("Towns", "PlaytestGoalsTowns"),
             ("Riding", "PlaytestGoalsRiding"),
+            ("Items", "PlaytestGoalsItems"),
         };
         const string Choice = "PrototypeNight.GoalList";
 
@@ -33,7 +35,6 @@ namespace PrototypeNight
 
         PlaytestGoals panel;
         int current, wanted = -1;
-        GUIStyle button;
 
         /// The list chosen on this device, or the default for an unknown name.
         public static int Chosen(string stored)
@@ -72,20 +73,49 @@ namespace PrototypeNight
             OpenField?.SetValue(panel, true);
         }
 
+        const float Gap = 4, Row = 24;
+
+        /// Where each list's button goes, for buttons of these widths: in rows under
+        /// the engine's open panel, as many as they take; on a screen too low for
+        /// that, in a column beside the panel; null when neither has room.
+        public static Rect[] Places(float screenWidth, float screenHeight, float[] widths)
+        {
+            // The engine's panel: min(420, W - 20) wide, min(560, H - 20) tall, from (W - w - 10, 10).
+            float w = Mathf.Min(420, screenWidth - 20), left = screenWidth - w - 10;
+            var places = new Rect[widths.Length];
+            float x = left, y = 10 + Mathf.Min(560, screenHeight - 20) + Gap, widest = 0;
+            for (int i = 0; i < widths.Length; i++)
+            {
+                float wide = Mathf.Min(widths[i], w);
+                if (x > left && x + wide > left + w) { x = left; y += Row + Gap; }
+                places[i] = new Rect(x, y, wide, Row);
+                x += wide + Gap;
+                widest = Mathf.Max(widest, wide);
+            }
+            if (y + Row <= screenHeight) return places;
+            if (left - Gap - widest < 0 || 10 + widths.Length * (Row + Gap) > screenHeight) return null;
+            for (int i = 0; i < widths.Length; i++)
+                places[i] = new Rect(left - Gap - widest, 10 + i * (Row + Gap), widest, Row);
+            return places;
+        }
+
         void OnGUI()
         {
             if (!Open) return;
-            // Small enough for all the names to fit in the panel's width.
-            button ??= new GUIStyle(GUI.skin.button) { fontSize = 11, margin = new RectOffset(2, 2, 0, 0) };
-            // Just under the engine's open panel: min(420, W - 20) wide, min(560, H - 20) tall, from (W - w - 10, 10).
-            float w = Mathf.Min(420, Screen.width - 20), h = Mathf.Min(560, Screen.height - 20);
-            float y = Mathf.Min(10 + h + 4, Screen.height - 28);
-            GUILayout.BeginArea(new Rect(Screen.width - w - 10, y, w, 24));
-            GUILayout.BeginHorizontal();
+            var widths = new float[Lists.Length];
+            for (int i = 0; i < Lists.Length; i++) widths[i] = Mathf.Ceil(GUI.skin.button.CalcSize(new GUIContent(Lists[i].name)).x);
+            var places = Places(Screen.width, Screen.height, widths);
+            if (places == null)
+            {
+                // Small both ways: one button, over the panel's bottom edge, goes through the lists in turn.
+                int next = (current + 1) % Lists.Length;
+                float w = Mathf.Min(420, Screen.width - 20);
+                if (GUI.Button(new Rect(Screen.width - w - 10, Screen.height - Row, w, Row), "Goal list: " + Lists[current].name + ". Next: " + Lists[next].name))
+                    wanted = next;
+                return;
+            }
             for (int i = 0; i < Lists.Length; i++)
-                if (GUILayout.Toggle(i == current, Lists[i].name, button) && i != current) wanted = i;
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+                if (GUI.Toggle(places[i], i == current, Lists[i].name, GUI.skin.button) && i != current) wanted = i;
         }
     }
 }

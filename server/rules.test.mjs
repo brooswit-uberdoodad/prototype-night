@@ -38,6 +38,13 @@ for (const id of swinging) {
 for (const id of ['bow', 'longbow', 'staff', 'wand', 'sling', 'shield']) assert.equal(r.items[id].swing, undefined, `the ${id} doesn't swing`)
 const longest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.windupMicros)))
 const shortest = ids => Math.min(...ids.map(id => ms(r.items[id].swing.windupMicros)))
+// Bare hands swing under a name no item has, on their own timing: slower than
+// the light blades and quicker than the one-handed weapons.
+assert.equal(r.fists.equipment, 'fists')
+assert(!Object.entries(r.items).some(([id, d]) => id === 'fists' || d.equipment === 'fists' || d.twoHandedEquipment === 'fists'), 'no item swings as fists')
+const punch = ms(r.fists.swing.windupMicros)
+assert(punch > longest(light) && punch < shortest(oneHanded), 'a punch winds up between a knife and a one-handed weapon')
+assert.equal(r.fists.swing.activeMicros, r.items.sword.swing.activeMicros, 'with the same quick cut')
 assert(longest(light) < shortest(oneHanded), 'light blades wind up quicker than one-handed weapons')
 assert(longest(oneHanded) < shortest(heavy), 'one-handed weapons wind up quicker than two-handed ones')
 const slowest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
@@ -135,9 +142,10 @@ console.log('PASS no loadout weapons, kits only, encounter choices')
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.
 const placed = r.roomItems({x:0, z:0}, ground)
-assert.equal(placed.length, 17)
+const usable = new Set(JSON.parse(readFileSync(new URL('world.json', import.meta.url), 'utf8')).usables.map(u => u.id))
+assert.equal(placed.length, 22)
 for (const p of placed) {
-  assert(r.items[p.item], `unknown item ${p.item}`)
+  assert(r.items[p.item] || usable.has(p.item), `unknown item ${p.item}`)
   assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)
 }
 assert.equal(new Set(placed.map(p => p.x + ',' + p.z)).size, placed.length, 'one item per cell')
@@ -179,6 +187,29 @@ for (const [id, def] of Object.entries(r.items)) {
 assert(r.items.longbow.worth > r.items.bow.worth && r.items.katana.worth > r.items.sword.worth && r.items.sword.worth > r.items.knife.worth)
 console.log('PASS ground items, slots, Pierce, Cleave, Impact and block data')
 
+// Everything somebody can hold takes a short while to bring to hand and a
+// little less to put away: light ones quickest, two-handed ones slowest, all
+// short enough for a fight. Nothing worn takes any.
+const held = Object.keys(r.items).filter(id => r.items[id].hand && id !== 'catapult'), worn = Object.keys(r.items).filter(id => r.items[id].slots)
+for (const id of held) {
+  const {drawMicros, stowMicros} = r.items[id]
+  assert(typeof drawMicros === 'bigint' && typeof stowMicros === 'bigint', `the ${id} takes time to draw and to stow`)
+  assert(stowMicros >= 100_000n && stowMicros < drawMicros && drawMicros <= 700_000n, `the ${id}: 0.1 to 0.7 s, and quicker away than out`)
+}
+for (const id of [...worn, 'catapult']) assert(!('drawMicros' in r.items[id]) && !('stowMicros' in r.items[id]), `the ${id} is never drawn`)
+for (const time of ['drawMicros', 'stowMicros']) {
+  const of = ids => ids.map(id => ms(r.items[id][time]))
+  assert(Math.max(...of(light)) < Math.min(...of(oneHanded)) && Math.max(...of(oneHanded)) < Math.min(...of(heavy)), `${time} follows the weight of the weapon`)
+}
+// Each of them has a row in the gear sounds for all that can happen to it, and
+// one for whatever has none. A row without clips is a sound still to be made.
+const gear = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightGearSounds.json', import.meta.url)))
+const inHand = ['draw', 'stow', 'swap'], carried = ['equip', 'unequip', 'move']
+const wanted = [...inHand.flatMap(e => ['', ...held].map(id => e + ' ' + id)), ...carried.flatMap(e => ['', ...held, ...worn].map(id => e + ' ' + id))]
+assert.deepEqual(gear.sounds.map(s => s.event + ' ' + s.item).sort(), wanted.sort(), 'one gear sound for each item and what happens to it')
+const without = gear.sounds.filter(s => !s.clips.length)
+console.log(`PASS draw and stow times, and a gear sound row for each item (${without.length} of ${gear.sounds.length} still without a clip)`)
+
 // The sweep counts everything that fights, one point each, and lets the blade
 // pass friendly NPCs.
 const victim = (kind, stance = 'hostile') => ({kind, name:kind, stance, health:3, x:1, z:0})
@@ -218,7 +249,7 @@ for (const goal of goals.goals)
 assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
 // Every item has a look, and every look is an item.
 const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
-assert.deepEqual(looks.items.map(item => item.id).sort(), Object.keys(r.items).sort())
+assert.deepEqual(looks.items.map(item => item.id).sort(), [...Object.keys(r.items), ...usable].sort())
 // Combat goals, a list of their own: the default list stays the tower's, and
 // event goals tick only on what this game raises from server frames.
 const combat = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsCombat.json', import.meta.url)))
@@ -239,10 +270,10 @@ assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) &&
   'the goal asks for a tap, a hold while switching strafe, then letting go')
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'knockback-wall', 'knockback-crowd', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
-// Tower stays the default list; Combat, Movement, Ledges, Landscape and Towns are picked under the open panel, never in its place.
+// Tower stays the default list; the others are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Ledges', 'PlaytestGoalsLedges'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Ledges', 'PlaytestGoalsLedges'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding'], ['Items', 'PlaytestGoalsItems']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -258,6 +289,9 @@ for (const [name, resource] of offered) {
   assert(!milestones.has(list.milestone), `${name} shares a milestone with another offered list`)
   milestones.add(list.milestone)
 }
+// The five quick slot goals are on a list a tester can pick, and say where the first items are.
+for (const id of ['quick-use', 'quick-offhand', 'quick-same-item', 'quick-recharge', 'quick-keys']) assert(goals.goals.some(g => g.id === id), `the offered items list lacks ${id}`)
+assert.match(goals.goals.find(g => g.id === 'quick-use').prompt, /fresh one \(Play solo in the desktop app, or staging’s playtest room\)/, 'the first quick slot goal sends testers to a fresh room')
 const movementList = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsMovement.json', import.meta.url)))
 for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others'])
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
@@ -297,6 +331,10 @@ for (const name of ['PrototypeNightDistant', 'PrototypeNightSea']) {
   assert(bootstrap.includes(`"${name}"`), `the game never asks for ${name}`)
   assert.equal(fogOf(name), fogOf('PrototypeNightGround'), `${name} fades into another colour than the ground`)
 }
+// A kick is force before harm: a stagger and a cell of throw at least, and more by the kick skill, 0 for players so far.
+assert(r.bash.kick.impact >= 2 && r.bash.kick.impact > r.bash.kick.damage, 'a kick does more harm than it shoves')
+assert.equal(r.bash.shield.foes, true, 'a shield bash passes people by')
+assert.equal(r.skills.kick ?? 0, 0, 'players start with a kick skill')
 // Falls: a jump on the level lands at 5.5 cells a second, well under what hurts, and the fastest anybody falls takes a player's whole health.
 assert(5.5 < r.fall.safe && r.fall.safe < r.fall.full && r.fall.full === 20, 'a jump on the level hurts, or no fall can reach the worst')
 assert.equal(r.fall.damage, 3, "the worst fall isn't a player's three health")
