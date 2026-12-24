@@ -32,7 +32,7 @@ program.emit()
 const {api, client, timer, db, rules, survey, walk} = require(path.join(world, 'test-module.cjs'))(out)
 const {checkUsables, chargesLeft} = require(out + '/check/usables.js')
 const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8')), S = 1_000_000n, TICK = walk.TICK_MICROS
-const entries = checkUsables(pack.usables, rules.equipmentSlots), entry = id => entries.get(id)
+const entries = checkUsables(pack.usables, rules.equipmentSlots, !!pack.conjured, (pack.callings ?? []).map(c => c.kind)), entry = id => entries.get(id)
 let clock = 5n * S
 const tab = n => client({name:n, isEqual(o) { return o === this }, toHexString() { return 'c0ffee' + n }})
 const A = tab('A'), B = tab('B'), seed = survey.seedFor('alpha', 0)
