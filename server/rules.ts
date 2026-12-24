@@ -52,7 +52,8 @@ export function entityStep(from:Cell, players:Cell[], ground:Ground):Cell|undefi
 // No loadout weapons: a weapon in hand is always a drawn kit, which the engine
 // counts as busy hands for mantling, ledges and climbing. kitsOnly makes the
 // engine hold to that too: it never attacks or shoots with a player's loadout
-// equipment, even one resumed from before the picks were retired.
+// equipment, even one resumed from before the picks were retired. Hands with
+// nothing in them punch (fists below).
 export const kitsOnly = true;
 export function validLoadout(_choice:number) { return false; }
 export function selectEquipment(_loadout:number, _choice:number):string|undefined { return undefined; }
@@ -202,6 +203,15 @@ export const items: Record<string, ItemDef> = {
   dusk_helmet:  {slots:['head']},
 };
 
+// Bare hands (Static Void's network/world/README.md, "Telegraphed melee"):
+// whoever has nothing drawn punches, left and right in turn, players and NPCs
+// alike. It is a melee swing like any other under its own name, with no item
+// behind it: one point a hit (sweepHit below), the engine's own reach (1.5
+// cells, like every weapon here) and no Pierce, Cleave or Impact. Hands that
+// hold on to a ledge, a climb or a mount don't punch. PLACEHOLDER timing for
+// John to tune: quicker than a sword, slower than a knife.
+export const fists = {equipment:'fists', swing:swing(150, 20, 280)};
+
 // The melee swing (Static Void's network/world/README.md, "The front-arc
 // melee sweep"). The engine sweeps the drawn weapon's arc and finds the
 // contacts; this says who counts and what a hit does. Everything that fights
@@ -220,7 +230,8 @@ export function sweepHit(_attacker:Cell & {equipment:string}, target:Victim, _gr
 // (0.6 s) on the shared rig before it lands, so a raised shield or a step back
 // can answer it, then a short cut and its recovery on the rig. PLACEHOLDER
 // timings for John to tune.
-// A consistent right-to-left cut; facing, Cleave and Pierce are unchanged.
+// One weapon cuts right to left every time; a pair of them, or two fists, takes
+// turns hand by hand. Facing, Cleave and Pierce are unchanged.
 export const sweep = { fixedSide: 'rl' as const };
 
 export const counterWindupMicros = 600_000n;
@@ -284,13 +295,22 @@ export const meleeBlockArc = 60;
 // point, so it isn't in the odds too: a shield bash (1) is a flinch at least and a
 // kick (2) a stagger at least, though neither deals damage. From a stagger up
 // the target is thrown back, a cell for that and one more for each tier over it.
-// The engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the Bash
-// control's moves.
+// The engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the shield bash's numbers.
 type HitFacts = {ratio:number, impact:number, damage:number, health:number, cause:string, weapon:string};
 export function reactionOdds(hit:HitFacts) {
   const p = Math.min(0.9, hit.ratio);
   return {flinch:p / 2, stagger:p / 3, knockdown:p / 6};
 }
+
+// A kick, by a player (B, or the right mouse button with a free off hand) or an NPC: force and no
+// harm. `impact` is a reaction tier a point, as above, and from 2 up a cell of
+// throw each (2: a cell back; 3: knocked down, two back). The character's kick
+// skill adds its points to that: `kick` in `skills` above for every player, in a
+// unit's `skills` in PrototypeNightWorld.json for an NPC, 0 where neither says.
+// PLACEHOLDER numbers for John to tune.
+// Both the kick and the shield bash meet the nearest foe in front, the
+// creature, a player or an NPC, never a friend and never through a wall (`foes`).
+export const bash = {kick:{impact:2, damage:0}, shield:{foes:true}};
 
 // Falls, and coming down on somebody (the engine's landing rule), the same for
 // players and NPCs. In cells a second: landing at up to `safe` does nothing, and
