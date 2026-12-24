@@ -31,6 +31,15 @@ namespace PrototypeNight
             session.ItemsChanged += encounter.ItemsChanged;
         }
 
+        // The engine's trade screen is there only once the items JSON names `traders`. What it
+        // asks for is numbered with everything else this player does.
+        private void Start()
+        {
+            if (!TryGetComponent<StaticVoidTrading>(out var trading)) return;
+            trading.key = PrototypeNightControls.Trade;
+            trading.nextSequence = NextSeq;
+        }
+
         private void OnDestroy()
         {
             if (session == null) return;
@@ -473,6 +482,7 @@ namespace PrototypeNight
                     "\nRight mouse guards with a shield  •  B bashes or kicks" +
                     "\nT gets on a mount or catapult, and off it" +
                     $"\nHold {PrototypeNightControls.Gather} at a tree, a mine, rocks or bushes to gather" +
+                    (TryGetComponent<StaticVoidTrading>(out _) ? $"\n{PrototypeNightControls.Trade} beside a shopkeeper or a fence to trade" : "") +
                     "\nG playtest goals  •  Esc releases mouse" +
                     "\nR recover  •  N next creature  •  L new world (everyone in the room)";
             text += showControls ? "\n\nH  Hide controls" : "\nH  Controls  •  G  Playtest goals";

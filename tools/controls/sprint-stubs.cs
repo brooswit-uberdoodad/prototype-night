@@ -17,6 +17,7 @@ namespace UnityEngine
         public Transform transform = new Transform();
         public GameObject gameObject => new GameObject();
         public T GetComponent<T>() where T : new() => new T();
+        public bool TryGetComponent<T>(out T found) { found = default; return false; }
     }
     public class MonoBehaviour : Component { }
     public class GameObject : Object
@@ -162,6 +163,7 @@ namespace StaticVoid
     }
     public class ItemNames { public string Name(string id) => id; }
     public class StaticVoidInventory { public ItemNames catalog = new ItemNames(); public UnityEngine.KeyCode KeyFor(string action) => UnityEngine.KeyCode.None; }
+    public class StaticVoidTrading : UnityEngine.MonoBehaviour { public UnityEngine.KeyCode key; public System.Func<uint> nextSequence; }
 }
 
 namespace PrototypeNight

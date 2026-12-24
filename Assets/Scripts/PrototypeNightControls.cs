@@ -38,6 +38,8 @@ namespace PrototypeNight
         public const KeyCode Ride = KeyCode.T;
         /// Held: gathers at the tree, mine or deposit in reach that lies most the way you look, a stroke at a time.
         public const KeyCode Gather = KeyCode.Y;
+        /// Turns to the shopkeeper or fence beside the player, and away again (StaticVoidTrading reads it).
+        public const KeyCode Trade = KeyCode.K;
 
         /// The movement keys: none of them ever attacks.
         public static readonly KeyCode[] Movement = { Jump, Crouch, CrouchAlt, Sprint, SprintAlt };

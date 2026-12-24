@@ -16,7 +16,7 @@ const key = name => {
   assert(m, `PrototypeNightControls has no ${name} key`)
   return m[1]
 }
-const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), sprint:key('Sprint'), sprintAlt:key('SprintAlt'), attack:key('Attack'), block:key('Block'), bash:key('Bash'), ride:key('Ride'), gather:key('Gather')}
+const keys = {jump:key('Jump'), crouch:key('Crouch'), crouchAlt:key('CrouchAlt'), sprint:key('Sprint'), sprintAlt:key('SprintAlt'), attack:key('Attack'), block:key('Block'), bash:key('Bash'), ride:key('Ride'), gather:key('Gather'), trade:key('Trade')}
 assert.equal(keys.jump, 'Space', 'Space is the jump')
 // In the browser (the first, UNITY_WEBGL branch) crouch is C alone, because
 // Ctrl+W closes the tab; the desktop app wraps the same web build. Only the
@@ -28,13 +28,14 @@ assert(/Crouch = KeyCode\.C;/.test(web[1]) && /CrouchAlt = KeyCode\.C;/.test(web
 assert(!/Control|Command|Alt\b|Shift/.test(web[1].replace(/CrouchAlt/g, '')), 'no modifier key crouches in the browser')
 assert(/Crouch = KeyCode\.LeftControl;/.test(web[2]), 'in the editor, Left Ctrl still crouches')
 assert.deepEqual([keys.sprint, keys.sprintAlt], ['LeftShift', 'RightShift'], 'either Shift sprints')
-for (const fight of ['attack', 'block', 'bash', 'ride', 'gather'])
+for (const fight of ['attack', 'block', 'bash', 'ride', 'gather', 'trade'])
   assert(![keys.jump, keys.crouch, keys.crouchAlt, keys.sprint, keys.sprintAlt].includes(keys[fight]), `${fight} (${keys[fight]}) shares a movement key`)
-assert.equal(new Set([keys.attack, keys.block, keys.bash, keys.ride, keys.gather]).size, 5, 'attack, block, bash, getting on and gathering share an input')
+assert.equal(new Set([keys.attack, keys.block, keys.bash, keys.ride, keys.gather, keys.trade]).size, 6, 'attack, block, bash, getting on, gathering and trading share an input')
 assert.equal(keys.block, 'Mouse1', 'the right mouse button holds the shield up')
 assert.equal(keys.bash, 'B', 'B is the Bash control')
 assert.equal(keys.ride, 'T', 'T gets on and off, as the prompts say')
 assert.equal(keys.gather, 'Y', 'Y gathers, as the goals say')
+assert.equal(keys.trade, 'K', 'K trades, as the goals say')
 for (const [, k] of read('Assets/Scripts/PrototypeNightEncounter.cs').matchAll(/GetKeyDown\(KeyCode\.(\w+)\)/g))
   assert(!Object.values(keys).includes(k), `${k} does two things`)
 assert.match(controls, /Movement = \{ Jump, Crouch, CrouchAlt, Sprint, SprintAlt \}/, 'every movement key is listed as one')
@@ -259,9 +260,9 @@ for (const [field, constant] of [['jumpKey', 'Jump'], ['crouchKey', 'Crouch'], [
   assert.match(bootstrap, new RegExp(`player\\.${field} = PrototypeNightControls\\.${constant};`), `the player's ${field} isn't the game's`)
 
 // The capturing click: Captured is false until the browser is seen holding the lock,
-// and while the Goals panel or the equipment screen is open, so clicks there never attack.
+// and while the Goals panel, the equipment screen or the trade screen is open, so clicks there never attack.
 const lock = read('Assets/Scripts/PrototypeNightPointerLock.cs')
-assert.match(lock, /public static bool Captured =>\s*current != null && current\.wanted && current\.held && !current\.GoalsOpen\(\) && !current\.InventoryOpen\(\);/,
+assert.match(lock, /public static bool Captured =>\s*current != null && current\.wanted && current\.held && !current\.GoalsOpen\(\) && !current\.InventoryOpen\(\) && !current\.TradingOpen\(\);/,
   'Captured needs the lock held and no panel open')
 
 // The tower goals stay this milestone's list; movement goals are a list of their own.
@@ -301,7 +302,9 @@ assert.match(encounter, /\|\| PrototypeNightPointerLock\.PanelOpen \|\|\s*!Proto
 assert.match(encounter, /inventory\.KeyFor\(action\)/, 'equipment prompts follow custom bindings')
 assert.match(encounter, /GetKeyDown\(KeyCode\.H\)\) showControls = !showControls;/)
 assert.match(encounter, /Mathf\.Min\(336, Screen\.width - 24\)/, 'guide is bounded by the game window')
-assert.match(lock, /PanelOpen => current != null && \(current\.GoalsOpen\(\) \|\| current\.InventoryOpen\(\)\);/)
+assert.match(lock, /PanelOpen => current != null && \(current\.GoalsOpen\(\) \|\| current\.InventoryOpen\(\) \|\| current\.TradingOpen\(\)\);/)
+// The trade screen's asks are numbered with everything else, on the game's key.
+assert.match(encounter, /trading\.key = PrototypeNightControls\.Trade;\s*trading\.nextSequence = NextSeq;/)
 assert.match(encounter, /Click to play/, 'the game clearly explains how to recapture the pointer')
 assert(!encounter.includes('new Rect(12, Screen.height - 56, 1100'), 'no fixed-width status line overlaps inventory')
 const engine = process.argv[2]
