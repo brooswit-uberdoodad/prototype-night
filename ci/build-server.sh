@@ -55,6 +55,8 @@ check 6 node "$game/server/fall.test.cjs" "$work/engine"
 check 10 node "$game/server/creature.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 check 5 node "$game/server/climb.test.cjs" "$work/engine"
+# The lodge's ledges and beams on every seed: caught, gone along and round every corner, dropped between, leapt from.
+check 29 node "$game/server/ledges.test.cjs" "$work/engine"
 # The rival towns: where they stand on every seed, both growing and raiding with nobody near, on foot in their
 # halls, gates and wall walks, the scores they keep of a player and what the fallen leave, and rooms from before them.
 check 605 node "$game/server/towns.test.cjs" "$work/engine"

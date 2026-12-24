@@ -295,7 +295,7 @@ for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash',
 // Tower stays the default list; the others are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding'], ['Items', 'PlaytestGoalsItems']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Ledges', 'PlaytestGoalsLedges'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding'], ['Items', 'PlaytestGoalsItems']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -324,6 +324,13 @@ for (const g of landscape.goals.filter(g => g.kind === 'event')) {
   for (const w of g.where ?? []) assert(w.key === 'biome' && ['shallows', 'beach', 'hills', 'snow'].includes(w.value), `${g.id} waits on ${w.key} ${w.value}`)
 }
 assert.deepEqual(pack.seeds, [...pack.terrain.profile.seeds, 1337, 2718, 31415, 8086], 'the coast worlds come first and the four old worlds are still played')
+// The ledge goals tick at the lodge, a building that is there, and on nothing else but a second player.
+const ledges = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLedges.json', import.meta.url)))
+for (const g of ledges.goals.filter(g => g.kind === 'event' && g.event !== 'room.shared')) {
+  assert(['world.regionReached', 'world.regionEntered', 'world.storeyReached'].includes(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
+  assert(g.where?.some(w => w.key === 'region' && w.value === 'lodge'), `${g.id} would tick somewhere else`)
+}
+assert(pack.structures.some(s => s.name === 'lodge' && s.tower.storeys === 2), 'there is a lodge of two storeys to find')
 // The towns goals tick on events the town notice raises, for towns and changes there are.
 const townGoals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsTowns.json', import.meta.url)))
 const notice = readFileSync(new URL('../Assets/Scripts/PrototypeNightTowns.cs', import.meta.url), 'utf8')

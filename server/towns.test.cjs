@@ -680,7 +680,9 @@ let veteran, foe
 {
   const camp = name => ({name, structure:name + '-camp', enemies:NAMES.filter(n => n !== name), muster:[{x:-1, z:-2}, {x:0, z:-2}, {x:1, z:-2}],
     wave:[{creature:name + '-fighter', equipment:'sword', count:2, health:3, pace:.5, rest:1.2, gear:def.towns.find(t => t.name === name).units.find(u => u.creature === name + '-fighter').gear}], first:1, every:25, cap:6})
+  // Its world had the camps, under these numbers (31 and 32 on staging once), and no lodge, which has 31 now.
   const old = build(p => { delete p.towns; delete p.ridables; p.camps = NAMES.map(camp)
+    p.structures = p.structures.filter(s => s.name !== 'lodge')
     p.structures.push(...NAMES.map((n, i) => ({id:31 + i, name:n + '-camp', root:true, radius:5, landmark:{min:14, max:18}, flatten:true, object:205}))) })
   people.length = 0
   const was = old.client(id('A')); was.timestamp.microsSinceUnixEpoch = clock; people.push(was)
@@ -696,6 +698,9 @@ let veteran, foe
   db.item.id.update({...db.item.id.find(loose[1].id), owner:taken.owner, slot:taken.slot})
   const things = () => Object.fromEntries([...db.item.iter()].filter(i => !i.owner.startsWith('npc:')).map(i => [i.id, text([i.def, i.owner, i.slot, i.x, i.z])]).sort())
   const before = things(), who = text([db.player.identity.find(was.sender).health, db.lastTile.identity.find(was.sender)])
+  // The first camp's people are saved under the number the lodge has now.
+  const LODGE = pack.structures.find(s => s.name === 'lodge').id
+  assert([...db.npc.iter()].some(n => n.structure === LODGE))
   // Published over, as a publish keeps the tables: one look settles it.
   const load = () => require(path.join(world, 'test-module.cjs'))(made.out, db)
   let next = load(), back = was // still connected
@@ -704,6 +709,7 @@ let veteran, foe
   const campers = () => db.campUnit.count() + left.filter(k => db.npc.key.find(k) || db.npcBody.key.find(k) || db.allegiance.key.find('npc:' + k)).length
   run(.05, () => {}, true, next)
   assert.equal(campers(), 0, "one look, and the camps' members are gone")
+  assert(![...db.npc.iter()].some(n => n.structure === LODGE), 'and with them all that was saved under that number')
   const after = things(), dropped = Object.keys(after).filter(i => !(i in before))
   assert.deepEqual(dropped, [String(loose[1].id)], 'what one had found is laid down, once; what they were sent out with goes with them')
   for (const i of Object.keys(before)) assert.equal(after[i], before[i], "a player's things and the ground's stay as they were")
