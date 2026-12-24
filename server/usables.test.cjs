@@ -2,7 +2,7 @@
 // The pinned engine's real reducers over in-memory tables (its
 // network/world/test-module.cjs), with this game's rules, world pack and tile
 // catalog, for the usable items that are in the game (server/build-usables.mjs):
-// the engine can do every one of them, a new room has one of each on the ground,
+// the engine can do every one of them, a new room has one each of the first five on the ground,
 // and they are picked up, put in a quick slot and used by a player, and by
 // somebody of a town the same way. What is gone comes back with time alone. The
 // engine's own usables.test.cjs has every refusal, saving and the rest.
@@ -48,9 +48,11 @@ const still = key => { for (const t of ['attack', 'hitState', 'hitForce', 'sprin
 const land = (x, z) => { for (const {key, cx, cz} of survey.windowFor({roomId:'alpha', x, z})) if (!db.chunk.key.find(key))
   db.chunk.insert({key, roomId:'alpha', payload:survey.materialize('alpha', seed, cx, cz)}) }
 
-// 1. A new room has one of each on the ground.
+// 1. A new room has one each of the first few on the ground. What towns make and sell is theirs to sell.
+const FIRST = ['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather']
 const item = def => [...db.item.iter()].find(i => i.def === def)
-for (const id of entries.keys()) assert(item(id)?.owner === '', `a ${id} lies on the ground of a new room`)
+for (const id of FIRST) assert(item(id)?.owner === '', `a ${id} lies on the ground of a new room`)
+for (const id of entries.keys()) if (!FIRST.includes(id)) assert(!item(id), `nobody finds a ${id} for nothing in a new room`)
 // Level open ground, away from where people arrive (no trap can lie there): nothing between two who stand a few steps apart on it.
 const chunks = new Map(), of = (x, z) => { const [cx, cz] = [x, z].map(v => Math.floor(v / survey.size)), k = cx + ':' + cz
   if (!chunks.has(k)) chunks.set(k, survey.materialize('alpha', seed, cx, cz)); return chunks.get(k) }
@@ -130,4 +132,4 @@ const span = e => BigInt(Math.round((e.cast + e.recover) * 1e6)) + 2n * TICK
   assert.equal(api.inside.perform(timer(clock), api.inside.characterOf(timer(clock), b.key), {act:'use', slot:0, ax:1000, ay:0, az:0}), '')
   wait(S); assert.equal(chargesLeft({max:3, every:5n * S}, db.usableCharge.id.find('item:' + mine.id).full, clock), 2, 'one of its three is gone')
 }
-console.log(`PASS usables: ${entries.size} in the game, one of each on a new room's ground; a potion, a scroll, a knife and a trap used and coming back, the feather once in half an hour, and a town's own throws a knife the same way`)
+console.log(`PASS usables: ${entries.size} in the game, the first five on a new room's ground; a potion, a scroll, a knife and a trap used and coming back, the feather once in half an hour, and a town's own throws a knife the same way`)

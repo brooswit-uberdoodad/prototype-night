@@ -1,7 +1,8 @@
-// node tools/items/check.mjs
+// node tools/items/check.mjs [FILE.json ...]
 // The client's side of usable items: its rows are the server's own data, the
 // sounds are clips the game has, and each family of things thrown or laid has
-// one of its own. Prints what still has no sound.
+// one of its own. A row with no clips is silent, and is a sound still to be
+// made; those are counted at the end.
 import assert from 'node:assert/strict'
 import {existsSync, readFileSync} from 'node:fs'
 import {catalog, conditions, merge, row, QUICK} from './usables.mjs'
@@ -45,6 +46,19 @@ const all = catalog()
 for (const item of usable) if (all.has(item.id)) assert.deepEqual(item, row(all.get(item.id)), `${item.id}: run node tools/items/usables.mjs --write`)
 assert.deepEqual(items.conditions ?? [], conditions(usable.map(i => all.get(i.id)).filter(Boolean)), 'conditions: run node tools/items/usables.mjs --write')
 
+// So would every one that isn't in the game yet, in words that fit the bar and its tooltip.
+// FILE.json ... on the command line are read as well, for a catalog that isn't on this branch.
+const others = process.argv.slice(2).flatMap(file => JSON.parse(readFileSync(file, 'utf8')).items)
+const every = [...new Map([...all.values(), ...others].map(e => [e.id, e])).values()]
+for (const entry of every) {
+  const {id, name, text} = row(entry)
+  assert(name.length <= 22, `${id}: ${name} is too long for a name`)
+  assert(text.length <= 240 && /[.!]$/.test(text), `${id}: a tooltip is a sentence or three`)
+  assert(!/undefined|NaN|\[object/.test(text), `${id}: ${text}`)
+}
+assert.equal(new Set(every.map(e => e.name)).size, every.length, 'two items have one name')
+conditions(every)
+
 const table = JSON.parse(readFileSync(new URL('Assets/Resources/PrototypeNightUseSounds.json', game)))
 assert.equal(table.format, 1)
 const taken = new Map()
@@ -59,7 +73,7 @@ for (const {event, of, clips, volume, near, far} of table.sounds) {
     taken.set(clip, of)
   }
 }
-const heard = new Set(table.sounds.filter(s => s.event === 'use').map(s => s.of))
-const source = usable.length ? usable : [...all.values()].map(row)
-const silent = source.filter(i => !heard.has(i.id) && !heard.has(i.cue) && !heard.has(i.kind))
-console.log(`PASS usable items on the client: ${usable.length} shown, ${table.sounds.length} sounds, no sound of their own yet: ${silent.length} of ${source.length}`)
+assert.equal(new Set(table.sounds.map(s => `${s.event} ${s.of}`)).size, table.sounds.length, 'two rows for one sound')
+const heard = new Set(table.sounds.filter(s => s.event === 'use' && s.clips.length).map(s => s.of))
+const silent = every.map(row).filter(i => !heard.has(i.id) && !heard.has(i.cue) && !heard.has(i.kind))
+console.log(`PASS usable items on the client: ${usable.length} shown, ${table.sounds.filter(s => s.clips.length).length} sounds and ${table.sounds.filter(s => !s.clips.length).length} still to be made, no sound of their own yet: ${silent.length} of ${every.length}`)
