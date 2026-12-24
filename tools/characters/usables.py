@@ -473,6 +473,71 @@ def scroll(Model, item, school, form):
 SIZES = {'potion': .42, 'scroll': .5, 'throwable': .55, 'device': .45, 'artifact': .42}
 
 
+def fine_usable(Model, m, kind, name):
+    # Keep the same world envelope and grip at twice the voxel resolution.
+    if name not in ('throwing_knife', 'phoenix_feather', 'potion_healing_draught', 'scroll_ember_dart', 'ember_rune'):
+        return m
+    n = Model(name, m.w*2, m.h*2, m.d*2, [v*2 for v in m.pivot])
+    n.size = SIZES[kind] / 2
+    n.dye = {**m.dye, 'd':'#727d8b', 'c':'#b2c0ce', 'h':'#e9eef3', 's':'#efb678', 'j':'#b7502b', 'e':'#ffed9a', 'J':'#7b2b28', 'A':'#645c57', 'B':'#837b72', 'C':'#d4c6a0', 'D':'#f1e6c1', 'E':'#917044', 'F':'#f5f7e8', 'H':'#b24842', 'I':'#ad7850', 'O':'#ffb24d'}
+    if name == 'throwing_knife':
+        # Weighted steel spine, sharpened bevel, and riveted narrow tang.
+        for y in range(22):
+            if y < 8:
+                xs=range(2,4) if y!=0 else range(1,5)
+                for x in xs:
+                    for z in range(2,4): n.fill('g' if y in (0,7) else ('L' if y%3==1 else 'l'),x,x,y,y,z,z)
+                if y in (2,5): n.fill('G',2,3,y,y,1,1); n.fill('G',2,3,y,y,4,4)
+            elif y == 8:
+                n.fill('G',0,5,y,y,2,3); n.fill('g',1,4,y,y,1,4)
+            else:
+                span = 2 if y>=20 else 4 if y>=15 or y==9 else 6
+                lo=(6-span)//2; hi=lo+span
+                for x in range(lo,hi):
+                    n.fill('h' if x in (lo,hi-1) else 'c',x,x,y,y,2,3)
+                if span>=4: n.fill('d',2,3,y,y,1,1); n.fill('M',2,3,y,y,4,4)
+        return n
+    # Refine original silhouettes into smaller voxels and paint materials on
+    # visible faces only; the grip, size and underlying art palette stay stable.
+    for y, layer in enumerate(m.grid):
+        for z, row in enumerate(layer):
+            for x, ch in enumerate(row):
+                if ch=='.': continue
+                for dy in range(2):
+                    for dx in range(2):
+                        for dz in range(2):
+                            xx,yy,zz=2*x+dx,2*y+dy,2*z+dz
+                            tone=ch
+                            if name == 'phoenix_feather':
+                                if ch in 'royR':
+                                    rim = x+1==m.w or row[x+1]=='.'
+                                    if rim and dx==1 and dy==0 and (y%2)==0 and y not in (0,m.h-1): continue
+                                    tone=({'r':'j','R':'J','o':'s','y':'e'}[ch] if (xx+yy*2)%5==0 else ch)
+                                    if zz==2*z and (xx+yy)%4==0: tone='J' if ch in 'rR' else tone
+                                elif ch in 'gG' and (xx+yy)%3==0: tone='s'
+                            elif name == 'potion_healing_draught':
+                                if ch in 'zZ' and (xx+2*yy)%11==0: tone='F'
+                                elif ch=='1' and yy%5==0: tone='H'
+                                elif ch=='x' and (xx+yy)%3==0: tone='I'
+                                elif ch=='g' and (xx+yy)%5==0: tone='e'
+                                # Thin brass ring around the neck, below the stopper.
+                                if ch in 'zZ' and yy==n.h-7: tone='g'
+                            elif name == 'scroll_ember_dart':
+                                if ch=='p':
+                                    tone='C' if xx in (2,n.w-3) or yy in (2,n.h-3) else ('D' if (yy+xx)%7==0 else 'p')
+                                elif ch=='W': tone='E' if yy%2==0 else 'W'
+                                elif ch=='3' and (xx+yy)%5==0: tone='j'
+                                elif ch=='g' and (yy+xx)%3==0: tone='e'
+                            elif name == 'ember_rune':
+                                if ch in 'Kq': tone='B' if (xx+yy*3)%11==0 else ('A' if ch=='K' and xx%5==0 else ch)
+                                elif ch=='o': tone='O' if (xx+yy)%3==0 else 'o'
+                                elif ch=='y': tone='e' if (xx+yy)%2==0 else 'y'
+                                # Chip the smaller corner voxels of the stone rim.
+                                if ch=='q' and dx==1 and dy==0 and x+1==m.w and y%2==0: continue
+                            n.fill(tone,xx,xx,yy,yy,zz,zz)
+    return n
+
+
 def usable_art(Model, items):
     """(models, character-set items) for the usable ones among the game's items."""
     drawn = drawings()
@@ -490,6 +555,8 @@ def usable_art(Model, items):
             m = carve(Model, name, rows, deep, thin, block)
         m.id = f'use_{name}'
         m.size = SIZES[kind]
+        m = fine_usable(Model, m, kind, name)
+        m.id = f'use_{name}'
         models.append(m)
         looks.append({'id': name, 'held': m.id, 'grip': 1})
     return models, looks
