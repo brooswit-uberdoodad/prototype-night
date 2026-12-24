@@ -37,6 +37,8 @@ node "$game/server/sprint.test.cjs" "$work/engine"
 node "$game/server/wallrun.test.cjs" "$work/engine"
 # Falls with these rules: what each height takes, landing on somebody, and a town hall floor broken under a player and an NPC.
 node "$game/server/fall.test.cjs" "$work/engine"
+# The creature by the tower, in a room saved before it had a body: as it was left, and it falls and is landed on like a player.
+node "$game/server/creature.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 node "$game/server/climb.test.cjs" "$work/engine"
 # The rival towns: where they stand on every seed, both growing and raiding with nobody near, on foot in their

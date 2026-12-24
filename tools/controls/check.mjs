@@ -270,11 +270,15 @@ assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
 assert(/only for the ground/.test(crouch) && /hold C/.test(movement.goals.find(g => g.id === 'crouch-air').prompt), 'crouching is for the ground, and a goal tries C in the air')
-assert(movement.version >= 19, 'the combined movement list (crouch on C and only on the ground, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering, falls) has a new version')
+assert(movement.version >= 21, 'the combined movement list (crouch on C and only on the ground, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering, falls) has a new version')
 for (const id of ['wallrun', 'walljump', 'wallslide']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
-for (const id of ['wallrun', 'wallrun-hands', 'walljump', 'wallslide']) {
+for (const id of ['wallrun', 'wallrun-hands']) {
   const {title, prompt} = movement.goals.find(g => g.id === id)
   assert(/\bShift\b/.test(prompt) && !/(hold|holding|let go of|Hold) Space|Space held/.test(title + prompt), `${id} goes by Shift, not Space`)
+}
+for (const id of ['walljump', 'wallslide']) {
+  const {title, prompt} = movement.goals.find(g => g.id === id)
+  assert(/hold Shift/.test(prompt) && /^Press Space\b/.test(title) && !/let go of Shift[^.]*(: you|and you) leap/i.test(prompt), `${id} leaps on a press of Space while Shift holds the wall`)
 }
 for (const id of ['feather', 'feather-wallrun']) assert(/\bSpace\b/.test(movement.goals.find(g => g.id === id).prompt), `${id} goes by Space`)
 for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(doc), 'docs still offer Ctrl in the browser')

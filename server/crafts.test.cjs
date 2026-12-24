@@ -16,11 +16,11 @@ const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'n
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/crafts.test.cjs ENGINE_CHECKOUT')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
 const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8')), def = pack.towns, NAMES = def.towns.map(t => t.name)
-const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-crafts-')), notes = [], room = 'alpha', LONGEST = 1500
+const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-crafts-')), notes = [], room = 'alpha', LONGEST = 1500, BUILT = 45 // works that stand on the first day, roads between them too: as far as the weavery
 
 // All they build is there, and nobody marches. No cloth, no fiber, no gems: those are the hard ones to come by.
 const data = JSON.parse(JSON.stringify(pack))
-data.towns.start = {gold: 3000, wood: 3000, stone: 600, metal: 300, food: 400, built: def.order.length, workers: 10}; data.towns.raid.first = 36_000
+data.towns.start = {gold: 3000, wood: 3000, stone: 600, metal: 300, food: 400, built: BUILT, workers: 10}; data.towns.raid.first = 36_000
 fs.writeFileSync(out + '/World.json', JSON.stringify(data))
 require(path.join(world, 'stage.cjs')).stage(out, {rules: path.join(game, lock.rules), world: out + '/World.json', catalog: path.join(game, lock.tiles)})
 const ts = require(path.join(world, 'node_modules/typescript'))
@@ -37,17 +37,23 @@ let clock = 1_000_000n, ticks = 0, dice = 2463534242
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
 const now = () => Math.round(Number(clock / 1_000_000n))
 a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId: room, intent: 'host'})
+let stand = false
 
 const seen = new Map(), was = new Map(), been = new Map(), took = new Map(), at = Object.fromEntries(NAMES.map(n => [n, {}]))
 let busy = new Map(), crafted = 0, further = 0
 function look() {
+  if (!stand && NAMES.every(n => db.town.key.find(room + '/' + n)?.next >= BUILT)) {
+    stand = true
+    for (const n of NAMES) for (const b of new Set(def.order)) assert([...db.townWork.iter()].some(w => nameOf(w.town) === n && w.name === b && w.finished), `${n} begins with its ${b}`)
+  }
   const people = [...db.folk.iter()], wears = new Map()
   // What was made, and where it is.
   const fresh = {}
   for (const i of db.item.iter()) {
     if (db.issued.id.find(i.id)) continue
     if (i.owner.startsWith('npc:')) (wears.get(i.owner) ?? wears.set(i.owner, []).get(i.owner)).push(i.def)
-    if (!/^(stock|aside|npc):/.test(i.owner)) continue
+    // On the ground: the world's own, or somebody's who fell. Whoever finds it may keep it.
+    if (!/^(stock|aside|npc):/.test(i.owner)) { seen.set(i.id, i.def); continue }
     if (!seen.has(i.id)) { const key = i.owner.replace(/^\w+:/, '') + ' ' + i.def; fresh[key] = (fresh[key] ?? 0) + 1; crafted++ }
     else assert.equal(seen.get(i.id), i.def, 'a piece stays what it is')
     seen.set(i.id, i.def)
@@ -73,10 +79,10 @@ function look() {
       if (u.least) for (const slot of u.least) assert(u.kit.some(k => on.includes(k[slot])), what + ': nobody starts without their ' + slot)
       if (u.from) {
         const mine = db.station.key.find(f.key), b = mine && db.townWork.key.find(mine.work), body = db.npcBody.key.find(f.key)
-        assert(b, what + ': has a place somewhere'); assert(b.name === u.at || def.buildings[b.name].jobs?.[f.unit], `${what}: at a ${b.name}`)
+        assert(b, what + ': has a place somewhere'); assert(b.name === u.at || (b.name === 'outpost' ? def.outposts : def.buildings[b.name])?.jobs?.[f.unit], `${what}: at a ${b.name}`)
         const where = been.get(f.key) ?? been.set(f.key, new Set()).get(f.key)
         assert(!where.has(b.name), what + ': only once at one kind of building'); where.add(b.name)
-        assert(now() - (took.get(b.key) ?? -Infinity) >= u.cooldown - 1, what + ': too soon after the last one there'); took.set(b.key, now())
+        if (u.cooldown) { assert(now() - (took.get(b.key) ?? -Infinity) >= u.cooldown - 1, what + ': too soon after the last one there'); took.set(b.key, now()) }
         assert(body, what); further++
       }
     }
@@ -91,6 +97,6 @@ for (let i = 0; i < LONGEST * 20 && !done(); i++) {
   const camp = db.campClock.roomId.find(room); if (!camp || ++ticks % 2) continue
   api.campTurn(timer(clock), {clock: camp}); look()
 }
-assert(done(), `everybody got there within ${LONGEST} s: ` + JSON.stringify(at))
+assert(stand, 'they stand'); assert(done(), `everybody got there within ${LONGEST} s: ` + JSON.stringify(at))
 notes.push(...NAMES.map(n => n + ' ' + STEPS.map(s => `${s} ${at[n][s]} s`).join(', ')), `${crafted} pieces made, ${further} people went further`)
 console.log(notes.join('\n') + '\nPASS crafts')
