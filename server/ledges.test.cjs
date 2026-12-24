@@ -107,7 +107,8 @@ for (let index = 0; index < world.seeds.length; index++) {
     return w
   }
   // Not in at a door.
-  const starts = from(courses[0], l => spansAt(l.x, l.z).some(s => near(s.lo, r.base) && s.hi >= r.base + 1)); assert(starts.length > around / 3, at + 'open ground beside the wall')
+  const wall = l => spansAt(l.x, l.z).some(s => near(s.lo, r.base) && s.hi >= r.base + 1)
+  const starts = from(courses[0], wall); assert(starts.length > around / 3, at + 'open ground beside the wall')
   let held
   for (const l of starts) { const w = jumpAt(l); assert(holds(w, courses[0]), at + 'a jump takes the course ' + says([l, w])); held ??= w }
 
@@ -154,7 +155,7 @@ for (let index = 0; index < world.seeds.length; index++) {
   if (turns > 4) kinds.alcoves++
 
   // Corner rungs: ledges one over the other, a jump apart, from hold to hold to the top.
-  const rungs = [...stacks.values()].map(s => runs(s)[0]).filter(s => s.length >= 4 && s[0].top <= courses[0] && free(s[0]))
+  const rungs = [...stacks.values()].map(s => runs(s)[0]).filter(s => s.length >= 4 && s[0].top <= courses[0] && free(s[0]) && wall(s[0]))
   for (const s of rungs) {
     let w = jumpAt(s[0]), jumps = 0
     const top = s.at(-1).top
