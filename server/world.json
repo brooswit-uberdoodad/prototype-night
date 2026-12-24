@@ -1682,6 +1682,10 @@
    "728": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
    "729": {"stone": 1, "hits": 5, "strength": 6, "bears": false},
    "747": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
+   "770": {"wood": 1, "hits": 3, "strength": 4},
+   "771": {"wood": 1, "hits": 3, "strength": 4},
+   "772": {"stone": 1, "hits": 5, "strength": 4},
+   "773": {"stone": 1, "hits": 5, "strength": 4},
    "748": {"stone": 1, "hits": 5, "strength": 6, "bears": false},
    "749": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
    "750": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
@@ -1740,7 +1744,7 @@
    "footing": 700, "deep": 3, "after": 12, "again": 300,
    "jobs": {"ember-worker": 2, "ember-militia": 1, "ember-guard": 1, "tide-worker": 2, "tide-militia": 1, "tide-guard": 1,
     "briar-worker": 2, "briar-militia": 1, "briar-guard": 1, "dusk-worker": 2, "dusk-militia": 1, "dusk-guard": 1},
-   "grows": {"order": ["farm", "house", "yard", "house", "mill", "guardhouse"], "most": 4, "near": 40, "gap": 2, "after": 16, "each": 2}
+   "grows": {"order": ["farm", "house", "yard", "house", "mill", "guardhouse"], "most": 4, "near": 40, "gap": 2, "after": 43, "each": 2, "hall": 3}
   },
   "start": {"gold": 900, "wood": 900, "stone": 300, "food": 120, "metal": 300, "built": 4, "workers": 10},
   "folk": {"start": 2, "hands": 4, "near": 120, "idle": 3, "meals": 15, "wages": 4, "quiet": 20, "digs": true, "wanders": true, "shelters": true},
@@ -1753,6 +1757,17 @@
    {"object": 763, "resource": "food", "count": 4, "each": 40, "again": 240}
   ],
   "land": {"road": {"gold": 2}, "plot": {"gold": 10}},
+  "grades": {"footing": 700, "stair": 703, "deep": 3, "steps": 4},
+  "streets": {"road": {"size": 4, "rises": 2}, "path": {"size": 2, "rises": 1, "most": 4}, "every": 3, "fences": [
+    {"name": "none", "tall": 0, "weight": 3},
+    {"name": "low picket", "tall": 1, "weight": 1, "block": 770},
+    {"name": "picket", "tall": 2, "weight": 1, "block": 770},
+    {"name": "low plank", "tall": 1, "weight": 1, "block": 771},
+    {"name": "plank", "tall": 2, "weight": 1, "block": 771},
+    {"name": "low brick", "tall": 1, "weight": 1, "block": 772},
+    {"name": "brick", "tall": 2, "weight": 1, "block": 772},
+    {"name": "low stone", "tall": 1, "weight": 1, "block": 773},
+    {"name": "stone", "tall": 2, "weight": 1, "block": 773}]},
   "load": 150,
   "bite": 30,
   "workers": 12,
