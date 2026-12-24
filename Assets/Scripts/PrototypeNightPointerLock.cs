@@ -11,8 +11,8 @@ namespace PrototypeNight
     // of the page. Only a deliberate left click on the game while you're playing
     // captures it: not a click on the Goals button or panel, not while the panel is
     // open, and not before the server has let you in. Esc (the browser's own) and
-    // the Goals panel (G or its button) release it, and so does the equipment
-    // screen (I), so the panel, its note fields and the page stay usable. It is never taken back by itself: after Esc, or
+    // the Goals panel (G or its button) release it, and so do the equipment
+    // screen (I) and the trade screen (K), so the panel, its note fields and the page stay usable. It is never taken back by itself: after Esc, or
     // after closing the panel, click the game again.
     //
     // Mouse look stays the engine's (StaticVoidFirstPerson reads Mouse X/Y); while
@@ -50,15 +50,15 @@ namespace PrototypeNight
         static PrototypeNightPointerLock current;
 
         /// Whether the game has the pointer now: asked for by a click and seen
-        /// held by the browser since, with neither the Goals panel nor the
-        /// equipment screen open. False on the frame of the capturing click, and
+        /// held by the browser since, with neither the Goals panel, the
+        /// equipment screen nor the trade screen open. False on the frame of the capturing click, and
         /// on the frame a panel opens (before Update releases the lock), so neither
         /// that click nor a click in a panel ever attacks (PrototypeNightControls.Attacks).
         public static bool Captured =>
-            current != null && current.wanted && current.held && !current.GoalsOpen() && !current.InventoryOpen();
+            current != null && current.wanted && current.held && !current.GoalsOpen() && !current.InventoryOpen() && !current.TradingOpen();
 
         public static bool InPlay => current != null && current.Playing();
-        public static bool PanelOpen => current != null && (current.GoalsOpen() || current.InventoryOpen());
+        public static bool PanelOpen => current != null && (current.GoalsOpen() || current.InventoryOpen() || current.TradingOpen());
 
         public static PrototypeNightPointerLock Install()
         {
@@ -86,7 +86,7 @@ namespace PrototypeNight
             if (Locked()) held = true;
             // Held, then gone: Esc, the page losing focus, or the browser ended it. Stay free.
             else if (held || Time.realtimeSinceStartup - askedAt > GrantWait) { Release(); return; }
-            if (!Playing() || GoalsOpen() || InventoryOpen() || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.G))
+            if (!Playing() || GoalsOpen() || InventoryOpen() || TradingOpen() || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.G))
                 Release();
         }
 
@@ -96,7 +96,7 @@ namespace PrototypeNight
             GUI.depth = 100;
             var e = Event.current;
             if (e.type != EventType.MouseDown || e.button != 0 || wanted) return;
-            if (GUIUtility.hotControl != 0 || !Playing() || GoalsOpen() || InventoryOpen()) return;
+            if (GUIUtility.hotControl != 0 || !Playing() || GoalsOpen() || InventoryOpen() || TradingOpen()) return;
             if (e.mousePosition.x >= Screen.width - GoalsButtonLeft && e.mousePosition.y <= GoalsButtonBottom) return;
             Capture();
         }
@@ -153,6 +153,15 @@ namespace PrototypeNight
         {
             if (inventory == null) inventory = FindAnyObjectByType<StaticVoidInventory>();
             return inventory != null && inventory.isActiveAndEnabled && inventory.IsOpen;
+        }
+
+        // So does the trade screen (StaticVoidTrading), which stands beside the inventory
+        // where the game has traders.
+        StaticVoidTrading trading;
+        bool TradingOpen()
+        {
+            if (trading == null && (inventory == null || !inventory.TryGetComponent(out trading))) return false;
+            return trading.isActiveAndEnabled && trading.IsOpen;
         }
 
         void Capture()

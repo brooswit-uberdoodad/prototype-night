@@ -193,7 +193,17 @@ for (const [id, def] of Object.entries(r.items)) {
   else assert.equal(def.worth, undefined, `nobody trades for ${id}`)
 }
 assert(r.items.longbow.worth > r.items.bow.worth && r.items.katana.worth > r.items.sword.worth && r.items.sword.worth > r.items.knife.worth)
-console.log('PASS ground items, slots, Pierce, Cleave, Impact and block data')
+// What towns live on, by the unit: every resource there is, one item each, in the backpack only.
+const units = Object.entries(r.items).filter(([, def]) => def.resource || def.stack || def.hundred)
+assert.deepEqual(units.map(([id]) => id).sort(), ['cloth', 'fiber', 'food', 'gems', 'gold', 'metal', 'ore', 'stone', 'wood'])
+for (const [id, def] of units) {
+  assert.equal(def.resource, id, `the ${id} item is of ${def.resource}`)
+  assert.equal(def.stack, id === 'gold' ? 1000 : 150, `how much ${id} fits one place`)
+  assert.equal(def.hundred === undefined, id === 'gold', 'everything but gold has a price in gold')
+}
+// Metal is dearer than its ore and cloth than its fiber, or nobody would make them.
+assert(r.items.metal.hundred > r.items.ore.hundred && r.items.cloth.hundred > r.items.fiber.hundred)
+console.log('PASS ground items, slots, Pierce, Cleave, Impact, block and resource data')
 
 // Everything somebody can hold takes a short while to bring to hand and a
 // little less to put away: light ones quickest, two-handed ones slowest, all
@@ -258,6 +268,10 @@ assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
 // Every item has a look, and every look is an item.
 const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
 assert.deepEqual(looks.items.map(item => item.id).sort(), [...Object.keys(r.items), ...usable].sort())
+// The hint on screen knows everything there is to gather, and calls it what comes off it.
+const pack = JSON.parse(readFileSync(new URL('./world.json', import.meta.url)))
+const gathered = [...pack.towns.wood.trees.map(o => [o, 'wood']), [pack.towns.gold.mine, 'gold'], ...pack.towns.deposits.map(d => [d.object, d.resource])]
+assert.deepEqual(looks.nodes.flatMap(n => n.objects.map(o => [o, n.item])).sort((a, b) => a[0] - b[0]), gathered.sort((a, b) => a[0] - b[0]))
 // Combat goals, a list of their own: the default list stays the tower's, and
 // event goals tick only on what this game raises from server frames.
 const combat = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsCombat.json', import.meta.url)))
@@ -305,7 +319,6 @@ for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others',
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
 // The landscape goals tick on ground a coast world really has, and the pack plays those worlds first.
 const landscape = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLandscape.json', import.meta.url)))
-const pack = JSON.parse(readFileSync(new URL('world.json', import.meta.url)))
 for (const g of landscape.goals.filter(g => g.kind === 'event')) {
   assert(['world.biomeReached', 'world.viewDrawn'].includes(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
   for (const w of g.where ?? []) assert(w.key === 'biome' && ['shallows', 'beach', 'hills', 'snow'].includes(w.value), `${g.id} waits on ${w.key} ${w.value}`)

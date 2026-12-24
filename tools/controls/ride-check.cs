@@ -3,8 +3,9 @@
 // world server with one ridable in it. T asks for the one beside the player and
 // nothing else, with the server's next action number; up there W still walks and
 // the left button launches (a catapult) or swings (a beast); T gets off; and the
-// goals are told once what that ride came to. Run with tools/controls/ride-check.sh
-// ENGINE_CHECKOUT.
+// goals are told once what that ride came to. And on foot, Y held gathers a stroke
+// at a time, no sooner than the server takes the next. Run with
+// tools/controls/ride-check.sh ENGINE_CHECKOUT.
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -18,8 +19,8 @@ static class RideCheck
     [DllImport("libbridge.so")] static extern int sent_count();
     [DllImport("libbridge.so")] static extern int sent_kind(int i);
     [DllImport("libbridge.so")] static extern uint sent_number(int i);
-    const int Tick = 1, WindUp = 5, Shoot = 6, Mount = 8, Dismount = 9;
-    const KeyCode T = PrototypeNightControls.Ride, Click = PrototypeNightControls.Attack;
+    const int Tick = 1, WindUp = 5, Shoot = 6, Mount = 8, Dismount = 9, Gather = 10;
+    const KeyCode T = PrototypeNightControls.Ride, Y = PrototypeNightControls.Gather, Click = PrototypeNightControls.Attack;
     const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
     static int failures;
     static void Expect(bool ok, string what) { if (!ok) { Console.Error.WriteLine("FAIL " + what); failures++; } }
@@ -105,6 +106,7 @@ static class RideCheck
         double Field(string axis) => (double)typeof(StaticVoidFirstPerson).GetField(axis, Hidden).GetValue(player);
         public void Run(float seconds) { for (int n = (int)Math.Round(seconds / Frame); n > 0; n--) Step(); }
         public void Tap(KeyCode key) { Input.held.Add(key); Input.down.Add(key); Run(Frame * 2); Input.held.Remove(key); Run(.1f); }
+        public void Hold(KeyCode key, float seconds) { Input.held.Add(key); Run(seconds); Input.held.Remove(key); Run(.1f); }
         public double Walk(float seconds) { double from = z; Input.vertical = 1; Run(seconds); Input.vertical = 0; Run(.2f); return z - from; }
         public string All => string.Join(",", Sent);
     }
@@ -143,8 +145,18 @@ static class RideCheck
         far.Tap(T);
         Expect(far.All == "", "nor of one out of reach: " + far.All);
 
+        var hands = new Game("catapult", 50);
+        hands.Hold(Y, 2);
+        Expect(hands.All == "10,10,10" && hands.Stray == 0, "Y held for 2 seconds is a stroke every 0.9, each with the server's next number: " + hands.All);
+        hands.Tap(Y);
+        Expect(hands.All == "10,10,10", "and another press right after it is no stroke sooner: " + hands.All);
+        hands.Run(1); hands.Tap(Click);
+        Expect(hands.All == "10,10,10,5" && hands.Stray == 0, "a swing after it has the next number: " + hands.All);
+        PrototypeNightPointerLock.Captured = false; hands.Run(1); hands.Hold(Y, 1); PrototypeNightPointerLock.Captured = true;
+        Expect(hands.All == "10,10,10,5", "without the pointer it gathers nothing: " + hands.All);
+
         if (failures > 0) return 1;
-        Console.WriteLine("Ride checks passed: T gets on what is beside the player and free, W drives it, the left button launches its stone or swings, T gets off, and the goals are told once.");
+        Console.WriteLine("Ride checks passed: T gets on what is beside the player and free, W drives it, the left button launches its stone or swings, T gets off, and the goals are told once; Y held gathers a stroke at a time.");
         return 0;
     }
 }
