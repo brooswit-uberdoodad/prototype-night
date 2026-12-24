@@ -24,7 +24,12 @@ const THROWABLES = [
   'hunters_mark', 'hush_dart', 'kind_dart', 'lantern_dart', 'long_needle', 'red_thimble', 'reed_dart', 'rime_shiv',
   'rootbound_axe', 'shield_biter', 'splitting_axe', 'throwing_axe',
 ]
-export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...BREWS])]
+const DEVICES = [
+  'bramble_seed', 'chime_thread', 'dull_glass', 'ember_pot', 'gathering_star', 'jar_of_wind', 'leaping_plate',
+  'mercy_censer', 'rime_rune', 'scatter_pod', 'shelter_stone', 'sleeping_bell', 'snapper', 'snare_vine',
+  'spring_plate', 'tell_tale_rune', 'thunder_bell', 'watch_candle', 'wildfire_lantern', 'winter_flask',
+]
+export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...DEVICES, ...BREWS])]
 // Those of them a shop makes and sells: each needs a recipe with a target, and a shop that shops() below passes.
 export const SOLD = [...BREWS]
 
