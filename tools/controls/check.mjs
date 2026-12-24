@@ -171,18 +171,14 @@ for (const event of movements)
 for (const s of moving.sounds) {
   assert(movements.includes(s.event) || airy.includes(s.event), `${s.event} is no movement`)
   assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event}: volume over 0 to 1, near over 0, far beyond near`)
-  assert(!s.full && s.soft === undefined || s.full > (s.from ?? 0) && s.soft >= 0 && s.soft <= 1, `${s.event}: soft, 0 to 1, grows to all of it at full, beyond from`)
+  assert(!s.full && (s.soft === undefined || s.event === 'fall' && s.soft >= 0 && s.soft <= 1) || s.full > (s.from ?? 0) && s.soft >= 0 && s.soft <= 1, `${s.event}: soft, 0 to 1, grows to all of it at full, beyond from`)
   if (s.clips.length || !airy.includes(s.event)) clipsThere(s)
 }
-// The rush of a fall starts where the server's falls start to hurt, and is all
-// there at the slowest one that takes all of a player's health (impact.ts, fallDamage).
+// How loud a fall rushes is the engine's to say, from the server's fall rule and
+// the health of whoever falls: no speeds here, which could only disagree with it.
 const rushes = moving.sounds.filter(s => s.event === 'fall')
-const falling = Object.fromEntries([...rules.match(/^export const fall = \{(.*?)\};/m)[1].matchAll(/(\w+):([\d.]+)/g)].map(m => [m[1], Number(m[2])]))
-const whole = Number(rules.match(/^export const initialPlayerHealth = (\d+);/m)[1])
-const takes = speed => Math.round(falling.damage * Math.min(1, Math.max(0, speed - falling.safe) / (falling.full - falling.safe)) ** falling.curve)
-assert.equal(rushes.length, 1, 'one sound for every fast fall, louder and louder')
-assert.equal(rushes[0].from, falling.safe, 'a fall rushes from where it can hurt')
-assert(takes(rushes[0].full) >= whole && takes(rushes[0].full - .02) < whole, `a fall is as loud as it gets where it kills, not at ${rushes[0].full}`)
+assert(rushes.length === 1 && !rushes[0].from && !rushes[0].full, 'one sound for every fall that would hurt, at no speed of its own')
+assert.match(rules, /^export const fall = \{/m, 'falls hurt, or nobody would hear one')
 const silent = moving.sounds.filter(s => !s.clips.length).map(s => s.event)
 
 assert.match(read('Assets/Scripts/PrototypeNightCrescentShot.cs'), /IStaticVoidShotView[\s\S]*feel\.DrawCrescent\(this, row, from, at, along, flying, seconds\)/)
