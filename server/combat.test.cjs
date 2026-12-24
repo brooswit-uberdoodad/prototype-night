@@ -395,8 +395,29 @@ pair.strikes.forEach((at, i) => {
   near(at - pair.strikes[i - 1], last.activeMicros + last.recoveryMicros + next.windupMicros, 'the ' + pair.weapons[i] + ' after the other hand')
 })
 
+// Another player where the creature stood: with the shield up B bashes them, with
+// it down it kicks them. (Whom it spares, and walls: Static Void's kick.test.cjs.)
+const b = client(id('B'))
+api.joinRoom(b, {roomId:'alpha', intent:'join'})
+face(); tick()
+const spot = {x:creature().x, z:creature().z}, other = 'player:' + b.sender.toHexString()
+db.entity.roomId.update({...creature(), health:0})
+db.player.identity.update({...db.player.identity.find(b.sender), ...spot})
+db.explorer.identity.update({...db.explorer.identity.find(b.sender), ...spot})
+db.motion.identity.update({...db.motion.identity.find(b.sender), ...spot, y:me().y ?? db.motion.identity.find(A).y, vy:0})
+api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
+for (const [blocking, cause] of [[true, 'bash'], [false, 'kick']]) {
+  api.setBlocking(a, {blocking})
+  assert.equal(stance().blocking, blocking)
+  db.hitState.key.delete(other)
+  db.motion.identity.update({...db.motion.identity.find(b.sender), ...spot})
+  bash()
+  assert.equal(db.hitState.key.find(other)?.cause, cause, `a ${cause} meets another player`)
+  assert.equal(db.player.identity.find(b.sender).health, 3, 'and takes no health')
+}
+
 console.log('PASS combat: empty or holstered hands punch right and left in turn on their own timing; a sword and a knife take turns, each on its own; a drawn sword hits once and uses the fixed cut, ' +
   'also while strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
-  'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
+  'while blocking and a shoving kick otherwise, at the creature or another player; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
   'holding repeats 550 ms apart with no backlog and fixed cuts while strafing; letting go stops the next attack and completes a committed one; ' +
   'the battle axe repeats 1.02 s apart; a cancel drops a buffered press; holstering lowers the shield')

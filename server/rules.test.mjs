@@ -290,6 +290,7 @@ for (const name of ['PrototypeNightDistant', 'PrototypeNightSea']) {
 }
 // A kick is force before harm: a stagger and a cell of throw at least, and more by the kick skill, 0 for players so far.
 assert(r.bash.kick.impact >= 2 && r.bash.kick.impact > r.bash.kick.damage, 'a kick does more harm than it shoves')
+assert.equal(r.bash.shield.foes, true, 'a shield bash passes people by')
 assert.equal(r.skills.kick ?? 0, 0, 'players start with a kick skill')
 // Falls: a jump on the level lands at 5.5 cells a second, well under what hurts, and the fastest anybody falls takes a player's whole health.
 assert(5.5 < r.fall.safe && r.fall.safe < r.fall.full && r.fall.full === 20, 'a jump on the level hurts, or no fall can reach the worst')

@@ -282,7 +282,7 @@ export const meleeBlockArc = 60;
 // point, so it isn't in the odds too: a shield bash (1) is a flinch at least and a
 // kick (2) a stagger at least, though neither deals damage. From a stagger up
 // the target is thrown back, a cell for that and one more for each tier over it.
-// The engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so does the shield bash.
+// The engine's default windows stand (0.3 s, 0.6 s, 1.5 s) and so do the shield bash's numbers.
 type HitFacts = {ratio:number, impact:number, damage:number, health:number, cause:string, weapon:string};
 export function reactionOdds(hit:HitFacts) {
   const p = Math.min(0.9, hit.ratio);
@@ -295,7 +295,9 @@ export function reactionOdds(hit:HitFacts) {
 // skill adds its points to that: `kick` in `skills` above for every player, in a
 // unit's `skills` in PrototypeNightWorld.json for an NPC, 0 where neither says.
 // PLACEHOLDER numbers for John to tune.
-export const bash = {kick:{impact:2, damage:0}};
+// Both the kick and the shield bash meet the nearest foe in front, the
+// creature, a player or an NPC, never a friend and never through a wall (`foes`).
+export const bash = {kick:{impact:2, damage:0}, shield:{foes:true}};
 
 // Falls, and coming down on somebody (the engine's landing rule), the same for
 // players and NPCs. In cells a second: landing at up to `safe` does nothing, and
