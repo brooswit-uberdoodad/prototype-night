@@ -61,6 +61,10 @@ const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   // Who rode a beast or a catapult was a soldier like the rest, and nobody went along to guard the pilot.
   for (const o of t.towns) { o.units = o.units.filter(u => u.role !== 'escort'); for (const u of o.units) if (['rider', 'pilot'].includes(u.role)) u.role = 'soldier' }
   delete t.deposits; delete t.land
+  // The historical ungraded game did not have composite footing caps or their prices.
+  for (const cap of Object.values(t.grades?.floorCaps ?? {})) {
+    delete t.blocks[cap]; for (const o of t.towns) if (o.paint) delete o.paint[cap]
+  }
   delete t.grades; delete t.streets; if (t.outposts) { delete t.buildings[t.outposts.building]; delete t.outposts }
   t.start = {gold:900, wood:900, food:120, metal:3000, built:4, workers:10}
   for (const b of Object.values(t.blocks)) if (!b.wood) { delete b.stone; delete b.gems; b.gold = 1 }

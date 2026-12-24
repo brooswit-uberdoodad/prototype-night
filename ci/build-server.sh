@@ -85,6 +85,7 @@ check 60 node "$game/server/saved-room.test.cjs" "$work/engine"
 check 178 node "$game/server/floors.test.cjs" "$work/engine"
 # Every building of the towns is held up by what is under and beside it, and a player brings down what is not.
 check 52 node "$game/server/support.test.cjs" "$work/engine"
+check 25 node "$game/server/floor-caps.test.cjs" "$work/engine"
 # The playtest room: only in staging's database, by the same module as everywhere. Two testers join one
 # room there, whoever comes first, and leave every other row as it was.
 check 32 node "$game/server/playtest.test.cjs" "$work/engine"
