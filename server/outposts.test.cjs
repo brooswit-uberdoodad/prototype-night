@@ -119,7 +119,7 @@ const watch = () => {
 }
 const rows = n => [...db.lot.iter()].filter(l => l.town === room + '/' + n && l.post < HALL), lots = n => rows(n).filter(l => !isStreet(l.name)), grown = (n, l) => work(n, hallAt(l.n))?.finished && !work(n, hallAt(l.n)).missing
 // Every bed is taken and every job filled by then. A few soldiers fall, as they do in a raid, and others come out for them.
-const fell = () => { for (const n of NAMES) for (const f of [...db.folk.iter()].filter(f => f.town === room + '/' + n && role(f) === 'soldier').slice(0, 6)) if (db.npc.key.find(f.key)) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+const fell = () => { for (const n of NAMES) for (const f of [...db.folk.iter()].filter(f => f.town === room + '/' + n && ['soldier', 'rider', 'pilot'].includes(role(f))).slice(0, 6)) if (db.npc.key.find(f.key)) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 const built = until(() => NAMES.every(n => work(n, hallAt(0))?.finished), 3000, 'an outpost each', watch); fell()
 const by = built + until(() => NAMES.every(n => work(n, hallAt(0))?.finished && staff(n).length >= wants[n].length && put[n] >= 2), 2400, 'an outpost each, with its people and what they bring', watch)
 for (const n of NAMES) {

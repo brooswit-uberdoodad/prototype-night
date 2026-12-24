@@ -222,7 +222,7 @@
       "id": "breach",
       "title": "See a stone break into a town",
       "kind": "observation",
-      "prompt": "The Siege works builds one catapult, then trains one pilot for it: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, does the pilot drive it out, stay well back and throw stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Anybody standing close to where a stone lands is hurt. The Riding list says where to drive one."
+      "prompt": "The Siege works builds one catapult, then takes on one pilot for it: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, does the pilot drive it out, stay well back and throw stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Anybody standing close to where a stone lands is hurt. The Riding list says where to drive one."
     },
     {
       "id": "called",
