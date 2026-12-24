@@ -8,7 +8,7 @@ namespace PrototypeNight
     // the creature; the rules live on the server (server/rules.ts), and the
     // choice numbers here match it. Melee weapons swing the engine's crescent
     // with a wind-up: one press commits a swing, and holding keeps swinging.
-    // The right mouse button holds a shield up, and B is the Bash control. A line over the status
+    // The right mouse button holds a shield up, or kicks while the off hand is free, and B is the Bash control. A line over the status
     // line says what the server confirmed: contact, a miss, a wall, a raised
     // shield, a landed bash or a reaction, each in its own colour, so they
     // read apart without reading the words.
@@ -82,7 +82,7 @@ namespace PrototypeNight
             bool winded = session.Winded;
             if (PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))
             {
-                if (!Ranged) Swing(); else if (!winded) Shoot();
+                if (!Ranged) swingPressed = true; else if (!winded) Shoot();
             }
             // A melee press commits one attack; holding keeps attacking and
             // letting go stops the next. The loop ends, dropping anything
@@ -101,7 +101,11 @@ namespace PrototypeNight
             session.HoldGuard(guard, View.forward);
             if (PrototypeNightControls.Rides(Input.GetKeyDown(PrototypeNightControls.Ride), captured)) Ride();
             NoteRide();
-            if (!winded && PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured)) Bash();
+            // With nothing to do for the off hand (session.OffhandFree, the same
+            // test as the server's for anybody), the right button kicks instead; a
+            // bow, a second blade or both hands on one weapon leaves it nothing, nor is there a kick from a seat.
+            bool kick = PrototypeNightControls.Kicks(Input.GetKeyDown(PrototypeNightControls.Block), session.OffhandFree && !session.TryRiding(out _, out _), captured);
+            if (!winded && (kick || PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured))) Bash();
             if (Input.GetKeyDown(KeyCode.R)) Send(Recover);
             if (Input.GetKeyDown(KeyCode.N)) Send(Next);
             // The server moves everyone in the room to the next seed's world.
@@ -163,16 +167,12 @@ namespace PrototypeNight
         // A melee press: everyone sees the drawn weapon's wind-up, then the
         // fast cut lands by itself; letting go early neither cancels nor sets
         // it off. Pressed during a swing's wind-up or recovery, it waits and
-        // winds up as the recovery ends (one at most). Nothing drawn, nothing
-        // swings. Cuts alternate right to left and left to right whatever the
-        // movement, centered on where the camera looks.
+        // winds up as the recovery ends (one at most). Free hands punch. A pair
+        // of weapons and two fists take turns, right hand then left, whatever
+        // the movement; every cut is centered on where the camera looks. The
+        // server decides which hand is next.
         readonly PrototypeNightMeleeInput melee = new PrototypeNightMeleeInput();
         bool swingPressed, focused = true;
-        private void Swing()
-        {
-            if (Wielded == null) return;
-            swingPressed = true;
-        }
 
         // Every frame: the press above, the held button and this player's own
         // attack row (PrototypeNightMeleeInput decides what to send).
@@ -180,7 +180,7 @@ namespace PrototypeNight
         {
             OwnAttack(out var seq, out var phase);
             var act = melee.Frame(Time.unscaledTime, swingPressed, Input.GetKey(PrototypeNightControls.Attack), captured, focused,
-                me.health > 0, Ranged ? null : Wielded, seq, phase, winded);
+                me.health > 0, Ranged ? null : Melee, seq, phase, winded);
             swingPressed = false;
             SendMelee(act);
         }
@@ -253,16 +253,23 @@ namespace PrototypeNight
             }
         }
 
+        // What a melee press would swing: the main hand's weapon, else a lone one
+        // in the off hand, else bare fists while the hands hold on to nothing.
+        // Null for none: a shield alone, a ledge, a climb or a mount. The two
+        // hands of a pair keep one name here, so a held button goes on through both.
+        string Melee => Wielded ?? (OffHand == null || ShieldDrawn ? (session.FistsReady ? "fists" : null) : OffHand);
+
         // The drawn kit's off hand holds the shield (only the shield blocks).
-        bool ShieldDrawn
+        bool ShieldDrawn => OffHand == "shield";
+        string OffHand
         {
             get
             {
                 var frame = session.Items;
                 if (frame != null && frame.items != null && session.TryStance(session.Identity, out var stance) && stance.drawn)
                     foreach (var item in frame.items)
-                        if (item.owner == session.Identity && item.slot == "kit" + stance.activeKit + ".offHand") return item.def == "shield";
-                return false;
+                        if (item.owner == session.Identity && item.slot == "kit" + stance.activeKit + ".offHand") return item.def;
+                return null;
             }
         }
         bool Blocking => session.TryStance(session.Identity, out var stance) && stance.blocking;
@@ -306,7 +313,7 @@ namespace PrototypeNight
                 var weapon = w.weapon;
                 var result = w.hits > 0 ? "contact" : w.reason == "wall" ? "wall" : "miss";
                 if (result == "contact") Show(w.hits == 1 ? $"Contact: {weapon} hit 1" : $"Contact: {weapon} hit {w.hits}", Contact);
-                else if (result == "wall") Show("Wall: the blade stopped on it", Wall);
+                else if (result == "wall") Show(weapon == "fists" ? "Wall: the punch stopped on it" : "Wall: the blade stopped on it", Wall);
                 else Show("Miss", Miss);
                 PlaytestEvents.Raise("combat.swing", ("weapon", weapon), ("result", result), ("side", w.side),
                     ("hits", (int)w.hits), ("arc", Mathf.RoundToInt((float)w.arc)));
@@ -425,7 +432,9 @@ namespace PrototypeNight
             StyleHud();
             GUI.depth = 80;
             string pick = Key("pickUp", "E"), bag = Key("inventory", "I"), holster = Key("drawHolster", "F");
-            string weapon = Wielded;
+            string melee = Melee;
+            bool bare = melee == "fists";
+            string weapon = bare ? null : melee;
             bool packed = false;
             int readyKit = 0;
             if (weapon == null && session.Items?.items != null)
@@ -445,6 +454,7 @@ namespace PrototypeNight
                 readyKit > 0 ? $"Press {readyKit} to draw your weapon. Holster it to climb." :
                 packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
                 $"Walk up to gear and press {pick} to pick it up.";
+            if (captured && me.health > 0 && bare) text = "Click to punch, hold to keep punching\n" + text;
             if (captured && me.health > 0 && !riding && Beside(out var near))
                 text = $"T to get on the {RidableName(near.kind)}\n" + text;
             if (captured && me.health > 0 && !showControls)

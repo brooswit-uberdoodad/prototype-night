@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "melee-combat",
-  "version": 4,
+  "version": 5,
   "title": "Prototype Night: melee combat",
   "goals": [
     {
@@ -70,9 +70,44 @@
     },
     {
       "id": "tap-hold-alternate",
-      "title": "Tap swings once; holding keeps swinging, alternating",
+      "title": "Tap swings once; holding keeps swinging",
       "kind": "observation",
-      "prompt": "With the sword drawn, tap left click once: one wind-up, one quick cut, then nothing more. Now hold left click while switching between A and D: it keeps swinging as soon as each recovery ends, and the cuts keep alternating right to left and left to right whichever way you strafe. Let go: only the attack already started finishes, and no new one begins. Does the other player see the same sides?"
+      "prompt": "With the sword drawn, tap left click once: one wind-up, one quick cut, then nothing more. Now hold left click while switching between A and D: it keeps swinging as soon as each recovery ends, and every cut goes right to left whichever way you strafe. Let go: only the attack already started finishes, and no new one begins. Does the other player see the same cuts?"
+    },
+    {
+      "id": "punch",
+      "title": "Punch the creature",
+      "kind": "event",
+      "event": "combat.swing",
+      "where": [
+        {
+          "key": "weapon",
+          "value": "fists"
+        },
+        {
+          "key": "result",
+          "value": "contact"
+        }
+      ],
+      "prompt": "Press F to holster, so both hands are free. Walk up to the creature and click: a green line reads Contact: fists hit 1. Hold the button and you keep punching, right and left in turn. Hang from a ledge or climb a ladder and click: you hold on and don't punch.",
+      "evidence": [
+        "weapon",
+        "result",
+        "side",
+        "hits"
+      ]
+    },
+    {
+      "id": "pair-takes-turns",
+      "title": "Two weapons take turns",
+      "kind": "observation",
+      "prompt": "Put a sword in Kit 1's main hand and a knife in its off hand (I), draw the kit and hold left click. The sword cuts right to left, then the knife left to right, and so on, and the knife is quicker than the sword. Does the other player see the same hand each time?"
+    },
+    {
+      "id": "townsfolk-fists",
+      "title": "Townsfolk run first and punch when cornered",
+      "kind": "observation",
+      "prompt": "Punch an unarmed townsperson of a town that isn't yours, away from its guards. They run for the guards. Corner one with nowhere left to run: do they turn and punch back with both hands?"
     },
     {
       "id": "shield-raised",
@@ -118,7 +153,7 @@
           "value": "kick"
         }
       ],
-      "prompt": "Without the shield raised, walk up to the creature and press B. You kick; the line reads Kick: creature staggered, and it is thrown one step back.",
+      "prompt": "With free hands, or only a one-handed weapon drawn, walk up to the creature and click the right mouse button. You kick; the line reads Kick: creature staggered, and it is thrown one step back.",
       "evidence": [
         "kind",
         "state"
@@ -230,7 +265,7 @@
       "id": "inputs",
       "title": "Space only jumps",
       "kind": "observation",
-      "prompt": "Space never swings, bashes or shoots: press it with each weapon drawn and you only jump. Left click swings (or shoots a bow), right click holds the shield, B bashes or kicks."
+      "prompt": "Space never swings, bashes or shoots: press it with each weapon drawn and you only jump. Left click swings (or shoots a bow), right click holds the shield, or kicks when your off hand is free, and B bashes or kicks."
     },
     {
       "id": "arrows-unlimited",

@@ -38,6 +38,13 @@ for (const id of swinging) {
 for (const id of ['bow', 'longbow', 'staff', 'wand', 'sling', 'shield']) assert.equal(r.items[id].swing, undefined, `the ${id} doesn't swing`)
 const longest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.windupMicros)))
 const shortest = ids => Math.min(...ids.map(id => ms(r.items[id].swing.windupMicros)))
+// Bare hands swing under a name no item has, on their own timing: slower than
+// the light blades and quicker than the one-handed weapons.
+assert.equal(r.fists.equipment, 'fists')
+assert(!Object.entries(r.items).some(([id, d]) => id === 'fists' || d.equipment === 'fists' || d.twoHandedEquipment === 'fists'), 'no item swings as fists')
+const punch = ms(r.fists.swing.windupMicros)
+assert(punch > longest(light) && punch < shortest(oneHanded), 'a punch winds up between a knife and a one-handed weapon')
+assert.equal(r.fists.swing.activeMicros, r.items.sword.swing.activeMicros, 'with the same quick cut')
 assert(longest(light) < shortest(oneHanded), 'light blades wind up quicker than one-handed weapons')
 assert(longest(oneHanded) < shortest(heavy), 'one-handed weapons wind up quicker than two-handed ones')
 const slowest = ids => Math.max(...ids.map(id => ms(r.items[id].swing.recoveryMicros)))
@@ -281,6 +288,9 @@ for (const name of ['PrototypeNightDistant', 'PrototypeNightSea']) {
   assert(bootstrap.includes(`"${name}"`), `the game never asks for ${name}`)
   assert.equal(fogOf(name), fogOf('PrototypeNightGround'), `${name} fades into another colour than the ground`)
 }
+// A kick is force before harm: a stagger and a cell of throw at least, and more by the kick skill, 0 for players so far.
+assert(r.bash.kick.impact >= 2 && r.bash.kick.impact > r.bash.kick.damage, 'a kick does more harm than it shoves')
+assert.equal(r.skills.kick ?? 0, 0, 'players start with a kick skill')
 // Falls: a jump on the level lands at 5.5 cells a second, well under what hurts, and the fastest anybody falls takes a player's whole health.
 assert(5.5 < r.fall.safe && r.fall.safe < r.fall.full && r.fall.full === 20, 'a jump on the level hurts, or no fall can reach the worst')
 assert.equal(r.fall.damage, 3, "the worst fall isn't a player's three health")

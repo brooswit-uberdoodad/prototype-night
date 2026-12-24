@@ -2,7 +2,7 @@ using StaticVoid;
 
 namespace PrototypeNight
 {
-    // The Attack button for a melee weapon, one frame at a time. A tap commits
+    // The Attack button for a melee weapon or bare fists, one frame at a time. A tap commits
     // one attack (an automatic wind-up, a fast cut, the recovery) even if let
     // go at once; holding keeps attacking, the next wind-up starting as soon as
     // the recovery allows, with no extra click and nothing piling up; letting
@@ -28,8 +28,8 @@ namespace PrototypeNight
 
         /// One frame. pressed: the Attack button went down this frame with the
         /// pointer already captured (PrototypeNightControls.Attacks); down: it
-        /// is held now; wielded: the drawn melee weapon (null for none or a
-        /// bow); seq and phase: this player's own attack row as the server last
+        /// is held now; wielded: the drawn melee weapon or "fists" (null for
+        /// a bow, or hands that can't swing); seq and phase: this player's own attack row as the server last
         /// sent it; winded: sprinting or recovering from it, when no press is
         /// ever returned. Returns what to send: a press (SendWindUp) or a cancel.
         public StaticVoidMeleeHold.Act Frame(float now, bool pressed, bool down, bool captured, bool focused, bool alive,

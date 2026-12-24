@@ -39,6 +39,7 @@ assert.match(controls, /Attacks\(bool attackDown, bool captured\) => attackDown 
   'an attack needs the attack input and a captured pointer, nothing else')
 assert.match(controls, /Blocks\(bool blockHeld, bool captured\) => blockHeld && captured;/, 'a block needs the block input and the pointer')
 assert.match(controls, /Bashes\(bool bashDown, bool captured\) => bashDown && captured;/, 'a bash needs the bash input and the pointer')
+assert.match(controls, /Kicks\(bool blockDown, bool offhandFree, bool captured\) => blockDown && offhandFree && captured;/, 'the right button kicks only with a free off hand and the pointer')
 assert.match(controls, /Rides\(bool rideDown, bool captured\) => rideDown && captured;/, 'getting on needs its own input and the pointer')
 
 // The fight reads its inputs only through Attacks, Blocks and Bashes, with the pointer state.
@@ -53,16 +54,15 @@ assert(!/keydown|keyup|keypress|preventDefault/.test(plugin), 'the page catches 
 assert.equal(encounter.split('PrototypeNightControls.Attacks(').length - 1, 1, 'one place decides an attack')
 assert(encounter.includes('PrototypeNightControls.Attacks(Input.GetKeyDown(PrototypeNightControls.Attack), captured))'),
   'the attack is the attack input with the pointer state')
-for (const call of ['Shoot()', 'Swing()', 'Bash()'])
-  assert.equal(encounter.split(call).length - 1, 2, `${call} is reached only from its input`)
+for (const call of ['Shoot()', 'Bash()', 'swingPressed = true'])
+  assert.equal(encounter.split(call).length - 1, call.endsWith('()') ? 2 : 1, `${call} is reached only from its input`)
 // Sprinting, or just after it, no attack is sent or numbered; a melee button
 // still down when it is over swings on (sprint-check.sh runs it).
 assert(encounter.includes('bool winded = session.Winded;'), 'the fight asks the engine whether a sprint is over')
-assert(encounter.includes('if (!Ranged) Swing(); else if (!winded) Shoot();'), 'a press while sprinting still shoots')
+assert(encounter.includes('if (!Ranged) swingPressed = true; else if (!winded) Shoot();'), 'a press while sprinting still shoots')
 assert(encounter.includes('HoldMelee(captured, winded);'), 'the melee input is not told of a sprint')
-assert(encounter.includes('if (!winded && PrototypeNightControls.Bashes('), 'a bash while sprinting is still sent')
+assert(encounter.includes('if (!winded && (kick || PrototypeNightControls.Bashes('), 'a bash while sprinting is still sent')
 assert(/WASD moves  •  Shift sprints/.test(encounter) && /WASD move  •  Shift sprints/.test(encounter), 'the HUD names the sprint key')
-assert.match(encounter, /if \(!Ranged\) Swing\(\); else if \(!winded\) Shoot\(\);/)
 // Telegraphed melee, one press: the press commits one attack (a wind-up
 // everyone sees, then the fast cut lands by itself), holding keeps attacking,
 // and letting go stops the next one; PrototypeNightMeleeInput decides, and
@@ -76,9 +76,10 @@ assert(!/session\.SendReleaseAttack\(/.test(encounter), 'letting go no longer re
 assert(!/GetKeyUp\(PrototypeNightControls\.Attack\)/.test(encounter), 'the swing never waits for the button to come up')
 assert(encounter.includes('var act = melee.Frame(Time.unscaledTime, swingPressed, Input.GetKey(PrototypeNightControls.Attack), captured, focused,'),
   'every frame hands the press, the held button and the pointer state to the melee input')
-assert(encounter.includes('me.health > 0, Ranged ? null : Wielded, seq, phase, winded);'), 'a bow or nothing drawn never repeats a swing')
+assert(encounter.includes('me.health > 0, Ranged ? null : Melee, seq, phase, winded);'), 'a bow never repeats a swing')
+// What it swings: the drawn weapon, one in the off hand alone, or fists while the hands are free and hold on to nothing.
+assert(encounter.includes('string Melee => Wielded ?? (OffHand == null || ShieldDrawn ? (session.FistsReady ? "fists" : null) : OffHand);'), 'free hands punch')
 assert.equal(encounter.split('melee.Frame(').length - 1, 1, 'one place runs the melee input')
-assert.match(encounter, /private void Swing\(\)\s*\{\s*if \(Wielded == null\) return;\s*swingPressed = true;\s*\}/, 'a press only marks the press')
 assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[^}]*LoseAttack\(\);\s*return;/, 'opening a panel ends the loop')
 assert.match(encounter, /OnApplicationFocus\(bool hasFocus\)[\s\S]*?if \(!hasFocus[^)]*\) LoseAttack\(\);/, 'losing focus ends the loop')
 assert.match(encounter, /SendWindUp\(NextSeq\(\), View\.forward, 0\)/, 'a press sends no strafe: movement never picks the side')
@@ -95,7 +96,10 @@ assert(!/Send\(Attack\)|SendActionIntent\([^)]*, 0\)/.test(encounter), 'the figh
 assert.equal(encounter.split('PrototypeNightControls.Blocks(').length - 1, 1, 'one place decides the shield')
 assert(encounter.includes('PrototypeNightControls.Blocks(Input.GetKey(PrototypeNightControls.Block), captured)'))
 assert.equal(encounter.split('PrototypeNightControls.Bashes(').length - 1, 1, 'one place decides a bash')
-assert(encounter.includes('PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured)) Bash();'))
+assert(encounter.includes('PrototypeNightControls.Bashes(Input.GetKeyDown(PrototypeNightControls.Bash), captured))) Bash();'))
+assert.equal(encounter.split('PrototypeNightControls.Kicks(').length - 1, 1, 'one place decides a kick on the right button')
+assert(encounter.includes('PrototypeNightControls.Kicks(Input.GetKeyDown(PrototypeNightControls.Block), session.OffhandFree && !session.TryRiding(out _, out _), captured)'), 'a right click kicks with a free off hand')
+assert(encounter.includes('PrototypeNightControls.Blocks(Input.GetKey(PrototypeNightControls.Block), captured) && ShieldDrawn'), 'with a shield drawn it guards')
 assert(encounter.includes('bool captured = PrototypeNightPointerLock.Captured;'), 'the fight reads the pointer state')
 // Combat lines and playtest events come from server frames only.
 for (const [handler, event] of [['Swung', 'SwingsChanged'], ['Hit', 'HitsChanged'], ['ItemsChanged', 'ItemsChanged']])
@@ -302,4 +306,4 @@ if (engine) {
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
   assert.match(player, /\((?:!up && )?Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up or, with a free off hand, kicks, and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)

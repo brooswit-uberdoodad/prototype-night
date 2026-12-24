@@ -147,18 +147,19 @@ api.joinRoom(a, {roomId:'alpha', intent:'resume'})
 assert.deepEqual([me().x, me().z], [0, 0], 'by the tower')
 fresh = me().health
 
-// Empty hands swing nothing.
+// Empty hands punch, right and left in turn, for a point each.
 face()
-const s0 = swing()
-assert(!s0 || s0.hits === 0, 'empty hands hit nothing')
-assert.equal(creature().health, 3)
+const punch = swing()
+assert.deepEqual([punch.weapon, punch.side, punch.hits], ['fists', 'rl', 1], 'empty hands punch the creature')
+assert.equal(creature().health, 2, 'for one point')
+face()
+assert.deepEqual([swing().weapon, swingRow().side], ['fists', 'lr'], 'then the other fist')
 
-// The ground sword in kit 1, holstered: still nothing. Drawn: it hits, and
-// swings consistently cut right to left.
+// The ground sword in kit 1, holstered: the hands are still free. Drawn: it
+// hits, and swings consistently cut right to left.
 arm('sword')
 face()
-swing()
-assert.equal(creature().health, 3, 'a holstered sword hits nothing')
+assert.equal(swing().weapon, 'fists', 'with the sword holstered it is a punch')
 api.setDrawn(a, {drawn:true})
 assert.equal(stance().drawn, true)
 face()
@@ -275,7 +276,7 @@ const cycle = t => t.windupMicros + t.activeMicros + t.recoveryMicros
 // each strike lands, which the server holds to begin the moment the recovery
 // allows. Returns when each strike landed (clock micros) and its side.
 function hold(micros, strafes = [0]) {
-  const strikes = [], sides = []
+  const strikes = [], sides = [], weapons = []
   let seq = swingRow().seq, n = 0
   press(strafes[n++ % strafes.length])
   for (let t = 0n; t < micros; t += 10_000n) {
@@ -283,11 +284,11 @@ function hold(micros, strafes = [0]) {
     const row = db.attackClock.roomId.find('alpha')
     if (row) api.attackTurn(timer(clock), {clock:row})
     if (swingRow().seq !== seq) {
-      seq = swingRow().seq; strikes.push(clock); sides.push(swingRow().side)
+      seq = swingRow().seq; strikes.push(clock); sides.push(swingRow().side); weapons.push(swingRow().weapon)
       press(strafes[n++ % strafes.length])
     }
   }
-  return {strikes, sides}
+  return {strikes, sides, weapons}
 }
 const near = (got, want, what) => assert(got >= want - 10_000n && got <= want + 10_000n, `${what}: ${got} micros, not ${want}`)
 
@@ -355,17 +356,46 @@ api.cancelAttack(a, {})
 land(1_500_000n)
 assert.equal(swingRow().seq, before + 1, 'recapture: the buffered press was dropped on the loss')
 
-// Holstering lowers the shield and ends the swing.
+// Holstering lowers the shield and frees the hands to punch.
 if (shield) api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
 api.setBlocking(a, {blocking:true})
 assert.equal(stance().blocking, true, 'the shield is back up')
 api.setDrawn(a, {drawn:false})
 assert.equal(stance().blocking, false, 'holstering lowers the shield')
 face()
-swing()
-assert.equal(creature().health, 3, 'a holstered kit swings nothing')
+assert.equal(swing().weapon, 'fists', 'a holstered kit leaves the fists')
 
-console.log('PASS combat: empty or holstered hands swing nothing; a drawn sword hits once and uses the fixed cut, ' +
+// Held with free hands: right and left in turn, on the fists' own timing.
+face(); tick()
+const fists = hold(2_000_000n)
+letGo(); land(1_500_000n)
+assert(fists.strikes.length >= 4, `held punches repeat (got ${fists.strikes.length})`)
+fists.strikes.forEach((at, i) => {
+  assert.equal(fists.weapons[i], 'fists')
+  if (!i) return
+  near(at - fists.strikes[i - 1], cycle(rules.fists.swing), 'held punch spacing')
+  assert.notEqual(fists.sides[i], fists.sides[i - 1], 'held punches change hands')
+})
+
+// A sword and a knife take turns: the main hand right to left, the off hand
+// left to right, each winding up and recovering by its own numbers.
+if (shield) api.moveItem(a, {itemId:shield.id, to:'pack:' + stowed++})
+arm('knife', 'kit0.offHand')
+api.setDrawn(a, {drawn:true})
+const knife = rules.items.knife.swing
+face(); tick()
+const pair = hold(2_500_000n, [-1, 1, 0])
+letGo(); land(1_500_000n)
+assert(pair.strikes.length >= 4, `a held pair repeats (got ${pair.strikes.length})`)
+pair.strikes.forEach((at, i) => {
+  assert.equal(pair.sides[i], pair.weapons[i] === 'sword' ? 'rl' : 'lr', 'each hand keeps its own side')
+  if (!i) return
+  assert.notEqual(pair.weapons[i], pair.weapons[i - 1], 'the hands take turns')
+  const [last, next] = pair.weapons[i] === 'knife' ? [sword, knife] : [knife, sword]
+  near(at - pair.strikes[i - 1], last.activeMicros + last.recoveryMicros + next.windupMicros, 'the ' + pair.weapons[i] + ' after the other hand')
+})
+
+console.log('PASS combat: empty or holstered hands punch right and left in turn on their own timing; a sword and a knife take turns, each on its own; a drawn sword hits once and uses the fixed cut, ' +
   'also while strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
   'while blocking and a shoving kick otherwise; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
   'holding repeats 550 ms apart with no backlog and fixed cuts while strafing; letting go stops the next attack and completes a committed one; ' +
