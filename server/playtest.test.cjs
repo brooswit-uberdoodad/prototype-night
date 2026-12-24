@@ -73,7 +73,7 @@ const kept = was => { const now = rows(); for (const name in was) { const there 
     } assert.equal(all(), was, 'a refusal writes nothing') }
     refused('S'); const h = open('H', 'alpha', 'host'), j = open('J', 'beta', 'host')
     for (const name of ['S', 'H', 'J']) refused(name)
-    for (const r of ['alpha', 'beta']) assert.equal(db.roomSeed.roomId.find(r).seed, survey.seedFor(r, 0), 'on the ground they have in staging')
+    for (const r of ['alpha', 'beta']) assert.equal(db.roomSeed.roomId.find(r).seed, survey.numberOf(survey.seedFor(r, 0)), 'on the ground they have in staging')
     assert.equal(db.playtestClock.count(), 0); assert.deepEqual([...db.explorer.iter()].map(p => p.roomId).sort(), ['alpha', 'beta'])
     leave(h); leave(j); for (const t of Object.values(db)) for (const row of [...t.iter()]) t.delete(row)
   }
@@ -82,7 +82,8 @@ const kept = was => { const now = rows(); for (const name in was) { const there 
 // ---- Staging's ----
 runIn(STAGING)
 const A = open('A', 'alpha', 'host'), B = open('B', 'alpha', 'join'); arm(A, 'battleaxe'); arm(B, 'bow')
-run(90, 'alpha'); leave(B); assert(db.town.count() && db.folk.count() && db.lastTile.count() === 1)
+run(90, 'alpha'); for (let i = 0; i < 4 && !db.folk.count(); i++) run(30, 'alpha') // on natural land a town looks round for its ground first
+leave(B); assert(db.town.count() && db.folk.count() && db.lastTile.count() === 1)
 // A new room has one each of the first usable items, and gets them once.
 const FIRST = ['ember_rune', 'phoenix_feather', 'potion_healing_draught', 'scroll_ember_dart', 'throwing_knife']
 const usables = () => [...db.item.iter()].filter(i => FIRST.includes(i.def)), lying = room => usables().filter(i => i.roomId === room && !i.owner).map(i => i.def).sort()
@@ -104,7 +105,7 @@ for (const [first, second] of [['P', 'Q'], ['Q', 'P']]) for (const x of ['host',
   assert.deepEqual(rows(), before)
 }
 const seed = survey.seedFor('playtest', 0), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
-assert(pack.terrain.profile.seeds.includes(seed), 'it opens on a coast world, where O and P time the distant land')
+assert(pack.terrain.profile.seeds.includes(survey.numberOf(seed)), 'it opens on a coast world, where O and P time the distant land')
 let P = open('P', 'playtest', 'join'); const Q = open('Q', 'playtest', 'join'), one = lay(P, 'battleaxe')
 db.player.identity.update({...me(Q), x:me(P).x, z:me(P).z}); if (db.motion.identity.find(Q.sender)) db.motion.identity.update({...db.motion.identity.find(P.sender), identity:Q.sender})
 for (const p of [P, Q]) api.pickUp(p, {itemId:one}); assert.deepEqual([gear(P), gear(Q)], [['battleaxe'], []], 'one item goes to one of them')
