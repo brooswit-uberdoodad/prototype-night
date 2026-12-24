@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "melee-combat",
-  "version": 5,
+  "version": 6,
   "title": "Prototype Night: melee combat",
   "goals": [
     {
@@ -19,7 +19,7 @@
           "value": "contact"
         }
       ],
-      "prompt": "Pick up a sword just north of where the first player in the room came in (E), put it in Kit 1 (I), press F to draw it and click the game to capture the mouse. The creature waits by the tower: follow the gray Tower mark on the compass, walk up to it and click: a green line reads Contact: sword hit 1.",
+      "prompt": "Pick up a sword near the first player’s starting town (E), put it in Kit 1 (I), press F to draw it and capture the mouse. Find the room creature in the open ground near the middle, approach and click: a green line reads Contact: sword hit 1.",
       "evidence": [
         "weapon",
         "result",

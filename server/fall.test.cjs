@@ -20,12 +20,13 @@ const world = path.join(engine, 'network/world')
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/fall.test.cjs ENGINE_CHECKOUT')
 const game = path.join(__dirname, '..')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
+const oldLand = require('./levelled.cjs')(require('./legacy-world.cjs')(path.join(game, lock.world))) // rooms begun before natural land
 const ts = require(path.join(world, 'node_modules/typescript'))
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-fall-'))
 process.on('exit', () => fs.rmSync(out, {recursive:true, force:true}))
 require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules),
-  world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
+  world:oldLand, catalog:path.join(game, lock.tiles)})
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 const errors = ts.getPreEmitDiagnostics(program)
@@ -33,7 +34,7 @@ assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileNam
 program.emit()
 
 const {api, client, timer, db, rolls, rules, survey, walk} = require(path.join(world, 'test-module.cjs'))(out)
-const {JUMP, HOLD, SPRINT, TICK_MICROS} = walk, {SECTION, unpackBlocks} = require(out + '/check/masonry.js'), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const {JUMP, HOLD, SPRINT, TICK_MICROS} = walk, {SECTION, unpackBlocks} = require(out + '/check/masonry.js'), pack = JSON.parse(fs.readFileSync(oldLand, 'utf8'))
 let clock = 5_000_000n
 const tab = n => { const c = client({name:n, isEqual(o) { return o === this }, toHexString() { return 'c0ffee' + n }}); c.timestamp.microsSinceUnixEpoch = clock; return c }
 const seed = survey.seedFor('alpha', 0), ids = {A:tab('A'), B:tab('B')}

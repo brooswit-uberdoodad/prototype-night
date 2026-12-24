@@ -16,7 +16,8 @@ const path = require('node:path')
 const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'network/world'), game = path.join(__dirname, '..')
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/jobs.test.cjs ENGINE_CHECKOUT')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
-const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const oldLand = require('./levelled.cjs')(path.join(game, lock.world)) // rooms begun before natural land
+const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(oldLand, 'utf8'))
 const def = pack.towns, NAMES = def.towns.map(t => t.name), notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-jobs-'))
 const unitOf = creature => def.towns.flatMap(t => t.units).find(u => u.creature === creature), roleOf = f => unitOf(f.unit).role
 const cell = v => Math.floor(v + .5), off = (p, q) => Math.hypot(p.x - q.x, p.z - q.z)
