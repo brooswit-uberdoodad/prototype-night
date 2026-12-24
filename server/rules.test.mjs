@@ -256,16 +256,16 @@ assert(total(odds(1 / 2, 0)) > total(odds(1 / 3, 0)), 'a bigger share of current
 for (const ratio of [0, 1 / 3, 1]) assert.deepEqual(odds(ratio, 2), odds(ratio, 0), 'Impact is the engine\'s to add')
 console.log('PASS sweep targets and placeholder reaction odds')
 
-// Items playtest goals (their own list; the default list stays the tower's):
+// Items playtest goals (their own list; the default list stays the towns'):
 // event goals use only events the engine raises from what the server
 // confirmed. There is no confirmed swing yet, so weapon use is an observation:
 // no selection or refused attack can tick it.
 const goals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsItems.json', import.meta.url)))
 assert.equal(goals.milestone, 'items-and-kits')
-assert.equal(JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url))).milestone, 'climbable-tower')
-// A town's land is a tower to the engine too, so the tower goals name the tower.
-for (const goal of JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoals.json', import.meta.url))).goals.filter(g => /^world\.(region|storey)/.test(g.event ?? '')))
-  assert(goal.where?.some(w => w.key === 'region' && w.value === 'tower'), `${goal.id} would tick in a town`)
+assert.equal(JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsTowns.json', import.meta.url))).milestone, 'rival-towns')
+// A town's land is a tower to the engine too, so the ledge goals name the lodge.
+for (const goal of JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLedges.json', import.meta.url))).goals.filter(g => /^world\.(region|storey)/.test(g.event ?? '')))
+  assert(goal.where?.some(w => w.key === 'region' && w.value === 'lodge'), `${goal.id} would tick in a town`)
 const confirmed = ['items.pickedUp', 'items.equipped', 'items.drawn', 'items.dropped', 'items.takenByOther']
 for (const goal of goals.goals)
   if (goal.kind === 'event') assert(confirmed.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing confirms`)
@@ -277,7 +277,7 @@ assert.deepEqual(looks.items.map(item => item.id).sort(), [...Object.keys(r.item
 const pack = JSON.parse(readFileSync(new URL('./world.json', import.meta.url)))
 const gathered = [...pack.towns.wood.trees.map(o => [o, 'wood']), [pack.towns.gold.mine, 'gold'], ...pack.towns.deposits.map(d => [d.object, d.resource])]
 assert.deepEqual(looks.nodes.flatMap(n => n.objects.map(o => [o, n.item])).sort((a, b) => a[0] - b[0]), gathered.sort((a, b) => a[0] - b[0]))
-// Combat goals, a list of their own: the default list stays the tower's, and
+// Combat goals, a list of their own: the default list stays the towns', and
 // event goals tick only on what this game raises from server frames.
 const combat = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsCombat.json', import.meta.url)))
 assert.equal(combat.milestone, 'melee-combat')
