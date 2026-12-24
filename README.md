@@ -1,5 +1,7 @@
 # Prototype Night
 
+**Day and night:** the visual world runs through a whole day in 24 real minutes (one game hour per minute). The server timestamp already sent on join sets the phase, so looking away, late join, and reconnect do not start a new day. Sunrise, sunset, sun and moon light, stars, sky and distant fog share the same phase; night keeps enough ambient light to read terrain and characters. This is cosmetic only. `bash tools/controls/day-cycle-check.sh STATIC_VOID_CHECKOUT` tests the complete cycle and shared clock offline.
+
 A small game that exercises the [Static Void](https://github.com/brooswit-uberdoodad/static-void) engine. Build with Unity 6000.3.30f1 and its Web module.
 
 - **Engine:** `Packages/manifest.json` pulls `com.brooswit.staticvoid` from Static Void at the commit in `staging/static-void-package.lock.json`. Change both together.

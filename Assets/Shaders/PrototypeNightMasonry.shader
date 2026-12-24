@@ -19,6 +19,7 @@ Shader "Prototype Night/Masonry"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "PrototypeNightDaylight.cginc"
             #include "Packages/com.brooswit.staticvoid/Runtime/StaticVoidLand.cginc"
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; fixed4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; fixed4 color : COLOR; };
@@ -89,7 +90,7 @@ Shader "Prototype Night/Masonry"
                 float stripe = step(.72,frac(uv.y*6.0));
                 float3 clothColor = color*(.91+close*(.08*stripe+.06*(chips-.5)));
                 float3 finish = lerp(lerp(dressed,lime,plaster),clothColor,cloth);
-                return finish*(.64+.42*saturate(dot(normal,normalize(float3(-.45,.75,.35)))));
+                return PNLightTint(finish*PNLight(normal,float3(-.45,.75,.35),.64,.42));
             }
 
             fixed4 frag(v2f i) : SV_Target
@@ -102,7 +103,7 @@ Shader "Prototype Night/Masonry"
                     float3 craft = townCraft(coord, normal, i.color.rgb);
                     float townHaze = _StaticVoidView > 0 ? StaticVoidHaze(i.world) :
                         saturate(distance(i.world,_WorldSpaceCameraPos)/_FogEnd)*.65;
-                    return fixed4(lerp(craft,_Fog.rgb,townHaze),1);
+                    return fixed4(lerp(craft,PNFog(_Fog.rgb),townHaze),1);
                 }
                 // Quarter-cube courses, with longer overlapping bricks on walls.
                 float strong = max(i.color.r, max(i.color.g, i.color.b));
@@ -123,13 +124,13 @@ Shader "Prototype Night/Masonry"
                 float nearEnough = 1-saturate(max(footprint.x,footprint.y)*4);
                 float shade = .93 + .18*stoneHash(brick)*(1-plain) + .09*plain + grain*.12*nearEnough;
                 float topRim = (smoothstep(.045,.08,inBrick.y)-smoothstep(.08,.14,inBrick.y)) * (1-plain);
-                float lit = .58 + .46*saturate(dot(normal,normalize(float3(-.45,.75,.35))));
+                float lit = PNLight(normal,float3(-.45,.75,.35),.58,.46);
                 float3 stone = i.color.rgb * (shade + topRim*.12*nearEnough) * lit;
                 float3 grout = i.color.rgb * float3(.47,.52,.62) * lit;
                 float3 finalColor = lerp(stone, lerp(grout,stone,edge), nearEnough);
                 float distanceToEye = distance(i.world,_WorldSpaceCameraPos);
                 float haze = _StaticVoidView > 0 ? StaticVoidHaze(i.world) : saturate(distanceToEye/_FogEnd)*.65;
-                return fixed4(lerp(finalColor,_Fog.rgb,haze),1);
+                return fixed4(lerp(PNLightTint(finalColor),PNFog(_Fog.rgb),haze),1);
             }
             ENDCG
         }

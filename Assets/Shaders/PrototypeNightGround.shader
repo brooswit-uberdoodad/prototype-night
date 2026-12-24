@@ -25,6 +25,7 @@ Shader "Prototype Night/Ground"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
+            #include "PrototypeNightDaylight.cginc"
             #include "Packages/com.brooswit.staticvoid/Runtime/StaticVoidLand.cginc"
             #include "PrototypeNightCoast.cginc"
 
@@ -46,16 +47,16 @@ Shader "Prototype Night/Ground"
             fixed4 frag(v2f i) : SV_Target
             {
                 float3 normal = normalize(i.normal);
-                float light = _Ambient + (1 - _Ambient) * saturate(dot(normal, normalize(_Sun.xyz)));
+                float light = PNLight(normal,_Sun.xyz,_Ambient,1-_Ambient);
                 float dist = distance(i.world, _WorldSpaceCameraPos);
                 float3 paint = i.color.rgb;
                 if (_StaticVoidView > 0) paint = PrototypeNightCoast(paint, i.world, normal, dist);
-                float3 c = paint * light * 1.25;
+                float3 c = PNLightTint(paint * light * 1.25);
                 // Tiles sit on whole cells; lines run between them, on the half cells.
                 float2 cell = abs(frac(i.world.xz + 0.5) - 0.5) / fwidth(i.world.xz);
                 float gridLine = 1 - saturate(min(cell.x, cell.y));
                 c *= 1 - _Grid * gridLine * saturate(1 - dist / _GridFade);
-                c = lerp(c, _Fog.rgb, _StaticVoidView > 0 ? StaticVoidHaze(i.world) : saturate(dist / _FogEnd) * 0.75);
+                c = lerp(c, PNFog(_Fog.rgb), _StaticVoidView > 0 ? StaticVoidHaze(i.world) : saturate(dist / _FogEnd) * 0.75);
                 return fixed4(c, 1);
             }
             ENDCG
