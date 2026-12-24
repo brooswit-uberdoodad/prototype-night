@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 22,
+  "version": 23,
   "title": "Prototype Night: jump, crouch, slides, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
@@ -92,7 +92,7 @@
       "id": "wallrun-hands",
       "title": "A drawn weapon or shield ends a wallrun",
       "kind": "observation",
-      "prompt": "Draw a sword (1 or 2), jump beside a tall plain wall and hold Shift: you rise and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and Space doesn't leap. Is the change smooth, with no snap?"
+      "prompt": "Draw a sword (F), jump beside a tall plain wall and hold Shift: you rise and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and Space doesn't leap. Is the change smooth, with no snap?"
     },
     {
       "id": "wallrun-lean",
@@ -140,7 +140,7 @@
       "id": "space-not-attack",
       "title": "Space only jumps, and a click only attacks",
       "kind": "observation",
-      "prompt": "Put the bow in kit 2 on the equipment screen (I) and press 2 to draw it. Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Open the equipment screen (I) or the Goals panel (G) and click around in it: nothing fires. Try the same with the sword."
+      "prompt": "Put the bow in kit 2 on the equipment screen (I), press Q until kit 2 is the active one and F to draw it. Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Open the equipment screen (I) or the Goals panel (G) and click around in it: nothing fires. Try the same with the sword."
     },
     {
       "id": "shoot-from-view",
@@ -156,15 +156,15 @@
     },
     {
       "id": "kit-shortcuts",
-      "title": "1 and 2 draw your real kits, F frees your hands",
+      "title": "F draws your real kit and frees your hands, Q swaps kits",
       "kind": "observation",
-      "prompt": "Put a sword in kit 1 and the bow in kit 2 (I). Press 1: the sword is drawn and shows in your hand. Press 2: the bow. Press F: it goes away and your hands are empty. With empty kits, 1 and 2 give you no weapon at all."
+      "prompt": "Put a sword in kit 1 and the bow in kit 2 (I). Press F: the sword is drawn and shows in your hand. Press Q and then F: the bow. Press F again: it goes away and your hands are empty. With empty kits, F gives you no weapon at all, and 1 and 2 never draw one."
     },
     {
       "id": "mantle-hands",
       "title": "A drawn weapon stops a mantle",
       "kind": "observation",
-      "prompt": "Draw a kit (1 or 2) and try the two-cube wall with Space held: you can't pull yourself up. Press F to holster and try again: now you can. Do it once more and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
+      "prompt": "Draw a kit (F) and try the two-cube wall with Space held: you can't pull yourself up. Press F to holster and try again: now you can. Do it once more and press F halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
     },
     {
       "id": "climb-tagged",
@@ -182,7 +182,7 @@
       "id": "climb-let-go",
       "title": "Letting go drops you",
       "kind": "observation",
-      "prompt": "Partway up a ladder, let go of Space: a moment later you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press 1 or 2 halfway up: nothing is drawn and you keep climbing. With a kit drawn you can't start a climb at all."
+      "prompt": "Partway up a ladder, let go of Space: a moment later you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press F halfway up: nothing is drawn and you keep climbing. With a kit drawn you can't start a climb at all."
     },
     {
       "id": "climb-leap",
@@ -212,7 +212,7 @@
       "id": "ledge-drop",
       "title": "C lets go of a ledge, and a drawn weapon can't catch one",
       "kind": "observation",
-      "prompt": "While hanging, press C: you let go and fall, and you don't catch that same ledge again until you have caught another or landed. Draw a kit (1 or 2) and jump at the wall: your hands don't catch it. Press F to holster and try again: now they do. Pressing 1 or 2 while hanging draws nothing."
+      "prompt": "While hanging, press C: you let go and fall, and you don't catch that same ledge again until you have caught another or landed. Draw a kit (F) and jump at the wall: your hands don't catch it. Press F to holster and try again: now they do. Pressing F while hanging draws nothing."
     },
     {
       "id": "duck-drop",
@@ -282,9 +282,9 @@
     },
     {
       "id": "hear-ledges",
-      "title": "Hands on a ledge, and a short breath once you are up",
+      "title": "Hands on a ledge, and again as you get up on it",
       "kind": "observation",
-      "prompt": "Jump at a three-cube wall and catch the edge: one slap of the hands as they take hold. Hold Space and let go halfway: nothing more. Hold it all the way: a short humph, only as you stand on top. Climb a ladder: a hand is heard for each hold, and none while you hang still."
+      "prompt": "Jump at a three-cube wall and catch the edge: one slap of the hands as they take hold. Let go of Space, press it again and let go halfway: nothing more. Press it and hold it all the way: palms and cloth, a little softer, only as you stand on top, and no voice. Climb a ladder: a hand is heard for each hold, and none while you hang still."
     },
     {
       "id": "hear-others",

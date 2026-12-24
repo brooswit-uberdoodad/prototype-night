@@ -142,9 +142,10 @@ console.log('PASS no loadout weapons, kits only, encounter choices')
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.
 const placed = r.roomItems({x:0, z:0}, ground)
-assert.equal(placed.length, 17)
+const usable = new Set(JSON.parse(readFileSync(new URL('world.json', import.meta.url), 'utf8')).usables.map(u => u.id))
+assert.equal(placed.length, 22)
 for (const p of placed) {
-  assert(r.items[p.item], `unknown item ${p.item}`)
+  assert(r.items[p.item] || usable.has(p.item), `unknown item ${p.item}`)
   assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)
 }
 assert.equal(new Set(placed.map(p => p.x + ',' + p.z)).size, placed.length, 'one item per cell')
@@ -225,7 +226,7 @@ for (const goal of goals.goals)
 assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
 // Every item has a look, and every look is an item.
 const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
-assert.deepEqual(looks.items.map(item => item.id).sort(), Object.keys(r.items).sort())
+assert.deepEqual(looks.items.map(item => item.id).sort(), [...Object.keys(r.items), ...usable].sort())
 // Combat goals, a list of their own: the default list stays the tower's, and
 // event goals tick only on what this game raises from server frames.
 const combat = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsCombat.json', import.meta.url)))
@@ -246,10 +247,10 @@ assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) &&
   'the goal asks for a tap, a hold while switching strafe, then letting go')
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'knockback-wall', 'knockback-crowd', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
-// Tower stays the default list; Combat, Movement, Landscape and Towns are picked under the open panel, never in its place.
+// Tower stays the default list; the others are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding'], ['Items', 'PlaytestGoalsItems']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -265,6 +266,9 @@ for (const [name, resource] of offered) {
   assert(!milestones.has(list.milestone), `${name} shares a milestone with another offered list`)
   milestones.add(list.milestone)
 }
+// The five quick slot goals are on a list a tester can pick, and say where the first items are.
+for (const id of ['quick-use', 'quick-offhand', 'quick-same-item', 'quick-recharge', 'quick-keys']) assert(goals.goals.some(g => g.id === id), `the offered items list lacks ${id}`)
+assert.match(goals.goals.find(g => g.id === 'quick-use').prompt, /fresh one \(Play solo in the desktop app, or staging’s playtest room\)/, 'the first quick slot goal sends testers to a fresh room')
 const movementList = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsMovement.json', import.meta.url)))
 for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others'])
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
