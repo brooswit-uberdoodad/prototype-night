@@ -71,7 +71,8 @@ export function stock(text, building, wares) {
   return out
 }
 
-// How many pieces lie on a shop's shelf where its building says nothing, and how many of them its flagships may take: the rest is for what takes turns.
+// How many pieces lie on a shop's shelf where its building says nothing, and how many of them its flagships may take at most, on a smaller shelf
+// no more than lie there: the rest is for what takes turns.
 const SHELF = 24, FLAGSHIPS = 16
 
 /** What keeps a shop from always having what it is to have, in words; none when all is well. A flagship is an entry with `flagship: true`. */
@@ -80,15 +81,17 @@ export function shops(world, entries) {
   for (const [name, b] of Object.entries(towns.buildings)) {
     const mine = entries.filter(e => e.building === name && e.recipe?.target), pieces = list => list.reduce((n, e) => n + e.recipe.target, 0), shelf = b.shelf ?? SHELF
     if (!mine.length) continue
-    if (pieces(mine.filter(e => e.flagship)) > FLAGSHIPS) bad.push(`${name}: its flagships are ${pieces(mine.filter(e => e.flagship))} pieces, more than ${FLAGSHIPS}`)
+    const always = pieces(mine.filter(e => e.flagship)), most = Math.min(FLAGSHIPS, shelf)
+    if (always > most) bad.push(`${name}: its flagships are ${always} pieces, more than ${most}`)
     // The rest take turns, by the day, in the room the flagships leave (`staple` in the engine): each has to fit there.
-    for (const e of mine) if (!e.flagship && e.recipe.target > shelf - pieces(mine.filter(e => e.flagship))) bad.push(`${name}: no room for ${e.recipe.target} of ${e.id} beside its flagships`)
+    for (const e of mine) if (!e.flagship && e.recipe.target > shelf - always) bad.push(`${name}: no room for ${e.recipe.target} of ${e.id} beside its flagships`)
     const {levels, tileset} = towns.structures[b.structure]
     const places = new Set(levels.flatMap(l => towns.tilesets[tileset].tiles.filter(t => t.room && l.groups.includes(t.group) && l.rooms?.includes(t.room)).flatMap(t => t.stations ?? [])).map(s => s.kind))
     for (const e of mine) if (!e.recipe.station.some(kind => places.has(kind))) bad.push(`${name}: no ${e.recipe.station.join(' or ')} to make ${e.id} at`)
     if (!places.has('counter')) bad.push(`${name}: no counter to sell at`)
     for (const t of towns.towns) if (!t.units.some(u => u.role === 'shopkeeper' && (u.at === name || b.jobs?.[u.creature]))) bad.push(`${name}: nobody in ${t.name} keeps shop there`)
   }
+  for (const e of entries) if (!Object.hasOwn(towns.buildings, e.building ?? '')) bad.push(`${e.id}: no building ${e.building ?? 'named'} to make and sell it`)
   for (const e of entries) if (e.flagship && !e.recipe?.target) bad.push(`${e.id}: a flagship that no shop makes`)
   return bad
 }
