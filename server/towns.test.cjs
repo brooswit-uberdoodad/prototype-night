@@ -682,7 +682,7 @@ let veteran, foe
   const camp = name => ({name, structure:name + '-camp', enemies:NAMES.filter(n => n !== name), muster:[{x:-1, z:-2}, {x:0, z:-2}, {x:1, z:-2}],
     wave:[{creature:name + '-fighter', equipment:'sword', count:2, health:3, pace:.5, rest:1.2, gear:def.towns.find(t => t.name === name).units.find(u => u.creature === name + '-fighter').gear}], first:1, every:25, cap:6})
   // Its world had the camps, under these numbers (31 and 32 on staging once), and no lodge, which has 31 now.
-  const old = build(p => { delete p.towns; delete p.ridables; p.camps = NAMES.map(camp)
+  const old = build(p => { delete p.towns; delete p.ridables; delete p.conjured; delete p.callings; p.camps = NAMES.map(camp)
     p.structures = p.structures.filter(s => s.name !== 'lodge')
     p.structures.push(...NAMES.map((n, i) => ({id:31 + i, name:n + '-camp', root:true, radius:5, landmark:{min:14, max:18}, flatten:true, object:205}))) })
   people.length = 0
