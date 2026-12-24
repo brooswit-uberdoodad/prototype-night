@@ -199,6 +199,13 @@ crossbow.fill('w', x0=6, x1=6, y0=7, y1=15, z0=2, z1=2)
 crossbow.fill('u', x0=5, x1=7, y0=7, y1=7, z0=2, z1=2)
 crossbow.fill('M', x0=6, x1=6, y0=16, y1=16, z0=2, z1=2)
 crossbow.fill('m', x0=6, x1=6, y0=17, y1=17, z0=2, z1=2)
+# The scattergun stands along its stock the same way: a short, wide barrel with a
+# flared mouth. A plain placeholder too.
+scattergun = add(Model('scattergun', 5, 18, 3, [2.5, 7, 1.5]))
+scattergun.fill('W', x0=2, x1=2, y0=0, y1=9, z0=1, z1=1).fill('W', x0=2, x1=2, y0=0, y1=3, z0=0, z1=0)      # stock
+scattergun.fill('i', x0=2, x1=2, y0=5, y1=5, z0=0, z1=0).fill('g', x0=2, x1=2, y0=6, y1=6, z0=2, z1=2)       # trigger, lock
+scattergun.fill('I', x0=1, x1=3, y0=7, y1=15, z0=1, z1=2).fill('g', x0=1, x1=3, y0=10, y1=10, z0=1, z1=2)    # barrel, band
+scattergun.fill('i', x0=0, x1=4, y0=16, y1=17).fill('e', x0=1, x1=3, y0=17, y1=17, z0=1, z1=1)               # mouth
 
 # The rest of the melee kit, so a sword, an axe, a mace and a shield read apart
 # at a glance in the hand and on the back.
@@ -913,6 +920,7 @@ items = [
     {'id': 'longbow', 'held': 'longbow', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     # Held level at the shoulder; the other hand is at its trigger.
     {'id': 'crossbow', 'held': 'crossbow', 'grip': 2, 'socket': 'crossbow.l', 'holster': 'back', 'pose': 'bowReady'},
+    {'id': 'scattergun', 'held': 'scattergun', 'grip': 2, 'socket': 'crossbow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The crews' siege sling, the same way as the menders' staff.
     {'id': 'sling', 'held': 'sling', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The menders' staff, held out like a bow in the same hand; the other draws
