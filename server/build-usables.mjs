@@ -20,7 +20,25 @@ const SCHOOLS = [
 ]
 const brews = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school))
 const BREWS = brews.map(e => e.id), BUILDING = new Map(brews.map(e => [e.id, e.building]))
-export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...BREWS])]
+// Throwables, devices and artifacts that are in the game, beside one of each below that a new room starts with (tools/usables/throwables-artifacts).
+const THROWABLES = [
+  'briar_thorn', 'changeling_dagger', 'cinder_axe', 'drowse_dart', 'fan_of_knives', 'gale_axe', 'hook_axe',
+  'hunters_mark', 'hush_dart', 'kind_dart', 'lantern_dart', 'long_needle', 'red_thimble', 'reed_dart', 'rime_shiv',
+  'rootbound_axe', 'shield_biter', 'splitting_axe', 'throwing_axe',
+]
+const DEVICES = [
+  'bramble_seed', 'chime_thread', 'dull_glass', 'ember_pot', 'gathering_star', 'jar_of_wind', 'leaping_plate',
+  'mercy_censer', 'rime_rune', 'scatter_pod', 'shelter_stone', 'sleeping_bell', 'snapper', 'snare_vine',
+  'spring_plate', 'tell_tale_rune', 'thunder_bell', 'watch_candle', 'wildfire_lantern', 'winter_flask',
+]
+const ARTIFACTS = [
+  'boar_grips', 'captains_pin', 'cat_charm', 'clear_water_ring', 'climbers_gloves', 'couriers_sash', 'cutpurse_ring',
+  'echo_ring', 'falcon_eye', 'fencers_gloves', 'first_bite_ring', 'fletchers_tab', 'glass_heart', 'grudge_coin',
+  'hoarfrost_ring', 'ironbark_sash', 'jugglers_gloves', 'kite_belt', 'last_candle', 'menders_gloves', 'peddlers_belt',
+  'quiet_bell', 'red_garnet_ring', 'sand_locket', 'second_wind_belt', 'shared_cup_ring', 'spark_ring', 'storm_medal',
+  'swift_ring', 'thorn_girdle', 'tinkers_bandolier',
+]
+export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...DEVICES, ...ARTIFACTS, ...BREWS])]
 // The shops of potions and scrolls that are open, by building: what is theirs is made and sold there. Until a building has the
 // counter, the shopkeeper, the bench and the materials it takes (shops() below, and the recipes), its items are in the game's
 // data and on nobody's shelf.
