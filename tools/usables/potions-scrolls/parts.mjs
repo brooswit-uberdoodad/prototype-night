@@ -31,11 +31,14 @@ export const FORMS = {
 // ---- when Static Void can do it: the steps in ../contract.md section 10. A word it doesn't name is in none.
 const words = t => t.split(' ')
 export const STEPS = {
-  A:words('self bolt lob lance nova trap harm mend push burst zone halo reveal breach veil has cleanse strip burning poisoned regrowing slowed shelled steadfast unburnt brittle marked keen forceful withered silenced'),
-  B:words('inside when user after cone touch fan coat spot line aura lift pull clumsy dulled exposed disarmed charged arrowproof mirrored piercing sweeping hasty leeching thorny primed'),
-  C:words('blink scatter swap anchor leap hook fetch chain seeker returning volley rooted quick swift springy feathered wallborne slippery slight ghostly nimble grounded'),
-  D:words('raise call decoy noise taunt quit tether lamp'),
+  A1:words('self bolt lob lance nova trap harm mend push burst has cleanse strip burning poisoned regrowing shelled steadfast unburnt brittle marked keen forceful withered silenced'),
+  A2:words('zone halo reveal breach veil slowed'),
+  B:words('inside when user after fell spread steal hand cone touch fan coat spot line aura lift pull bleeding dazed cowed surefooted clearheaded unyielding hushed farsighted clumsy dulled exposed disarmed charged arrowproof mirrored piercing sweeping hasty leeching thorny primed'),
+  C:words('blink scatter swap anchor leap hook fetch chain seeker returning volley asleep linked rooted quick swift springy feathered wallborne slippery slight ghostly nimble grounded climbing blocking sprinted duel'),
+  D:words('raise call decoy noise taunt quit tether lamp lit maddened'),
 }
+// What a burst can hold from the first step on; anything else inside a part is `inside`, step B.
+export const IN_BURST = words('harm mend push burst has cleanse strip')
 
 // ---- what it does
 export const PARTS = {
@@ -96,7 +99,7 @@ export const CONDITIONS = {
   marked:     {bad:true,  rule:'can\'t hide, and the next hit on it does 1 more harm, which ends this'},
   exposed:    {bad:true,  rule:'no shield, ward or guard takes anything for it'},
   dulled:     {bad:true,  rule:'its next hit does no harm, which ends this'},
-  clumsy:     {bad:true,  rule:'winds up and recovers half as slowly again'},
+  clumsy:     {bad:true,  rule:'winds up and recovers half again as slowly'},
   disarmed:   {bad:true,  rule:'its weapon is put away and can\'t be drawn'},
   silenced:   {bad:true,  rule:'can\'t use quick items, a staff or a wand'},
   dazed:      {bad:true,  rule:'sees nobody further than 4 cells off'},
@@ -108,7 +111,6 @@ export const CONDITIONS = {
   swift:      {bad:false, rule:'sprints faster and gets there sooner'},
   nimble:     {bad:false, rule:'loses no speed in a turn'},
   springy:    {bad:false, rule:'jumps twice as high'},
-  feathered:  {bad:false, rule:'falls slowly for as long as jump is held'},
   wallborne:  {bad:false, rule:'can wallrun for as long as this lasts'},
   surefooted: {bad:false, rule:'takes no harm from a landing'},
   slight:     {bad:false, rule:'is as low as when crouched, at full speed'},
@@ -126,9 +128,9 @@ export const CONDITIONS = {
   piercing:   {bad:false, rule:'its hits pass through one more body'},
   sweeping:   {bad:false, rule:'its swings are 2 Cleave wider'},
   hasty:      {bad:false, rule:'winds up and recovers a third quicker'},
-  leeching:   {bad:false, rule:'every second hit it lands mends it 1'},
+  leeching:   {bad:false, rule:'mends it 1 with every second hit that does harm'},
   thorny:     {bad:false, rule:'whoever strikes it in melee takes 1'},
-  hushed:     {bad:false, rule:'makes no sound and is noticed at half the distance'},
+  hushed:     {bad:false, rule:'makes no sound, and no enemy notices it from further than 7 cells'},
   farsighted: {bad:false, rule:'its side sees everybody within 10 cells of it, hidden or not'},
   lit:        {bad:false, rule:'gives light for 6 cells round it'},
   primed:     {bad:false, rule:'its next scroll needs no wind-up'},

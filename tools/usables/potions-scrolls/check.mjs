@@ -6,15 +6,18 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createRequire} from 'node:module'
-import {catalog, STATION, WORTH, walk} from './build.mjs'
-import {FORMS, PARTS, CONDITIONS, TESTS, STEPS} from './parts.mjs'
+import {catalog, STATION, WORTH, walk, FLAGSHIPS, SHARE} from './build.mjs'
+import {FORMS, PARTS, CONDITIONS, TESTS, STEPS, IN_BURST} from './parts.mjs'
 const WHOLE = false
+const HURTS = ['burning', 'poisoned', 'bleeding']
 const all = [...catalog.potions, ...catalog.scrolls], num = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, bad = []
 const no = (ok, e, why) => ok || bad.push(`${e.id}: ${why}`)
 
 // What an entry does with every name, word, color and NUMBER taken out: form, side, and the tree of parts,
 // conditions and tests. Two entries alike here differ only in name or number, so one of them has to go.
-const shape = d => d.do === 'has' ? d.is : `${d.do}${d.if ? `?${d.if}${d.ends ? '!' : ''}` : ''}${d.act || d.shape || d.kind ? `=${d.act || d.shape || d.kind}` : ''}${d.who ? `@${d.who}` : ''}${d.then ? `(${d.then.map(shape).sort()})` : ''}`
+// Straight up, ahead and back are three different leaps.
+const way = d => d.do === 'leap' ? d.out < 0 ? ' back' : d.out ? ' ahead' : ' up' : ''
+const shape = d => d.do === 'has' ? d.is : `${d.do}${way(d)}${d.if ? `?${d.if}${d.ends ? '!' : ''}` : ''}${d.act || d.shape || d.kind ? `=${d.act || d.shape || d.kind}` : ''}${d.who ? `@${d.who}` : ''}${d.then ? `(${d.then.map(shape).sort()})` : ''}`
 export const signature = (e, drop = '') => `${e.form.kind}@${e.form.who}:${e.does.filter(d => d.do !== drop).map(shape).sort().join('+')}`
 const seen = new Map(), bare = new Map(), pay = new Map(), ids = new Set(), names = new Set(), texts = new Set(), used = new Set(), asked = new Set()
 for (const e of all) {
@@ -29,6 +32,7 @@ for (const e of all) {
   no(Number.isInteger(e.charges) && num(e.charges, 1, 8) && num(e.every, 1, 86400) && num(e.cast, 0, 3) && num(e.recover, 0.2, 5), e, 'charges or timing')
   no(Object.entries(e.recipe.from).every(([r, n]) => WORTH[r] && r !== 'gold' && Number.isInteger(n) && num(n, 1, 100)), e, 'recipe')
   no(STATION[e.building] === e.recipe.station[0], e, 'station')
+  no(Number.isInteger(e.recipe.target) && num(e.recipe.target, 1, 3), e, 'target')
   no(e.price >= Object.entries(e.recipe.from).reduce((n, [r, c]) => n + WORTH[r] * c, 0) && Number.isInteger(e.price), e, 'price under its materials')
   no(FORMS[e.form.kind] && ['self', 'foes', 'friends'].includes(e.form.who), e, 'form')
   // ../contract.md, sections 1 and 5, and John's free offhand.
@@ -54,6 +58,9 @@ for (const e of all) {
     if (d.do === 'user') no(e.form.kind !== 'self' || inside, e, 'user inside self')
   })
   no(ground < 3, e, 'zones')
+  // Friends may be any player there is no quarrel with (Static Void #179): nothing that reaches them may hurt. What is for the user or a foe inside it may.
+  const kind = (does, who) => { for (const d of does) { if (who === 'friends') no(!['harm', 'push', 'pull'].includes(d.do) && !HURTS.includes(d.is), e, `${d.is ?? d.do} is not for friends`); if (d.then) kind(d.then, d.do === 'user' ? 'self' : d.who ?? who) } }
+  kind(e.does, f.who)
   if (e.kind === 'potion') no(['self', 'coat'].includes(e.form.kind), e, 'a potion is drunk or put on a weapon')
 }
 for (const [load, who] of pay) if (who.length > 6) bad.push(`${load}: carried by ${who.length} entries: ${who}`)
@@ -78,6 +85,12 @@ if (sv) {
   const arrow = createRequire(import.meta.url)(path.resolve(sv, 'arrow.js'))
   for (const e of ready) { let ok = false, why = ''; try { ok = arrow.checkShot(toShot(e)) } catch (x) { why = x.message } no(ok, e, `the engine refuses this shot ${why}`) }
   engine = `checkShot takes ${ready.length} of ${ready.length}`
+}
+// Flagships: each one's name is an entry of that shop, and all of a shop's together fit these files' share of its shelf.
+for (const [b, names] of Object.entries(FLAGSHIPS)) {
+  const mine = all.filter(e => e.flagship && e.building === b), pieces = mine.reduce((n, e) => n + e.recipe.target, 0)
+  if (WHOLE && mine.length !== names.length) bad.push(`${b}: a flagship that is no entry of that shop`)
+  if (pieces > SHARE) bad.push(`${b}: its flagships are ${pieces} pieces, and there is room for ${SHARE}`)
 }
 if (bad.length) { console.log(bad.join('\n')); console.log(`${bad.length} to fix`); process.exitCode = 1 }
 

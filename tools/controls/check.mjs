@@ -143,7 +143,7 @@ assert.match(rules, /export function equipmentFor\([^)]*\) \{ return ''; \}/, 'l
 
 // First-person timing is independent of the server's 20 ms cut.
 const feel = read('Assets/Scripts/PrototypeNightCombatFeel.cs')
-assert.match(feel, /PoseViewRelease\(viewRig, t, t.feet\(\), t.stopProgress, visualAge\)/)
+assert.match(feel, /PoseViewRelease\(viewRig, t, t.feet\(\), t.stopProgress, visualAge, left\)/)
 assert.match(feel, /float visualAge = t.launched \? now - t.smearShownAt : 0;/)
 // The swipe is the swing's crescent projectile (Static Void sweep.ts), drawn
 // from its own row where the server has it, and the only swipe: nothing is
