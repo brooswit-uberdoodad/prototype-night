@@ -60,7 +60,7 @@ const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   // Who rode a beast or a catapult was a soldier like the rest, and nobody went along to guard the pilot.
   for (const o of t.towns) { o.units = o.units.filter(u => u.role !== 'escort'); for (const u of o.units) if (['rider', 'pilot'].includes(u.role)) u.role = 'soldier' }
   delete t.deposits; delete t.land
-  if (t.outposts) { delete t.buildings[t.outposts.building]; delete t.outposts }
+  delete t.grades; delete t.streets; if (t.outposts) { delete t.buildings[t.outposts.building]; delete t.outposts }
   t.start = {gold:900, wood:900, food:120, metal:3000, built:4, workers:10}
   for (const b of Object.values(t.blocks)) if (!b.wood) { delete b.stone; delete b.gems; b.gold = 1 }
   for (const b of Object.values(t.buildings)) { delete b.makes; for (const p of b.forges ?? []) delete p.cost.metal }
