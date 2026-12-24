@@ -106,6 +106,23 @@ S('Mass Vanish', 4, nova({who:'friends', radius:5}), veil(6))
 school = 'war'
 S('Keen Edge', 1, self(), c.keen(12))
 S('Rallying Cry', 3, nova({who:'friends', radius:7}), c.keen(8), c.steadfast(8))
+S('Mark for Death', 2, bolt({range:24}), c.marked(8), c.exposed(8))
+S('Sundering Strike', 1, coat(), c.exposed(6))
+S('Battle Trance', 2, self(), c.hasty(8), c.leeching(8))
+S('Blade Fan', 2, fan({count:7, arc:90, range:6}), harm(1))
+S('Whirling Steel', 3, aura({radius:2.2, seconds:5, every:1}), harm(1))
+S('Execution', 2, touch(), when('hurt', harm(2)), when('down', harm(1)))
+S('Giant Slayer', 2, bolt(), when('whole', harm(2)), when('mounted', harm(1)))
+S('Disarming Word', 2, bolt(), c.disarmed(3))
+S('Shield Wall', 3, line({who:'friends', length:5}), c.shelled(5), c.steadfast(5))
+S('Blood Oath', 2, self(), harm(1), c.keen(10), c.leeching(10))
+S('Sweeping Stance', 1, self(), c.sweeping(10), c.piercing(10))
+S('War Drum', 3, aura({who:'friends', radius:6}), c.quick(2.5), c.forceful(2.5))
+S('Finisher', 1, coat({hits:1}), when('down', harm(2)), user(c.quick(3)))
+S('Rain of Spears', 4, spot({delay:1.3, radius:3.5}), harm(2), c.grounded(3), c.bleeding(4))
+S('Hold the Line', 2, spot({who:'friends', delay:0.4}), zone(3, 8, 1, c.steadfast(1.5), c.forceful(1.5)))
+S('Vengeance', 2, touch(F), fell(12, {...burst(4, harm(2), push(2)), who:'foes'}))
+S('Trophy Hunter', 2, bolt(), harm(1), fell(6, user(mend(1), c.keen(8))))
 
 // ---- Rift: places, and who stands in them ---------------------------------------------------
 school = 'rift'
