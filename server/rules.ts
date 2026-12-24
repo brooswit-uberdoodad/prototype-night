@@ -294,7 +294,9 @@ export const fall = {safe:10, full:20, damage:3, curve:1};
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
 const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield'];
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield',
+  // One usable item of each kind and an artifact, for whoever comes first (server/build-usables.mjs).
+  'potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)

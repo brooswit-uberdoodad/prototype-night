@@ -126,9 +126,10 @@ console.log('PASS no loadout weapons, kits only, encounter choices')
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.
 const placed = r.roomItems({x:0, z:0}, ground)
-assert.equal(placed.length, 16)
+const usable = new Set(JSON.parse(readFileSync(new URL('world.json', import.meta.url), 'utf8')).usables.map(u => u.id))
+assert.equal(placed.length, 21)
 for (const p of placed) {
-  assert(r.items[p.item], `unknown item ${p.item}`)
+  assert(r.items[p.item] || usable.has(p.item), `unknown item ${p.item}`)
   assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)
 }
 assert.equal(new Set(placed.map(p => p.x + ',' + p.z)).size, placed.length, 'one item per cell')
