@@ -10342,6 +10342,153 @@
     "IukukM/IukukM/IukukI/MukukI",
     ".ukuk./IukukI/IukukI/.ukuk."
    ]
+  },
+  {
+   "id": "use_ember_rune",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "K=#6c6964",
+    "o=#ef8533",
+    "q=#a7a196",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "..qqqqqqq../..qqqqqqq../..qqqqqqq..",
+    ".qKKKoKKKq./.qKKKoKKKq./.qKKKoKKKq.",
+    "qKKoKoKoKKq/qKKoKoKoKKq/qKKoKoKoKKq",
+    "qKKKoooKKKq/qKKKoooKKKq/qKKKoooKKKq",
+    "qoooyyyoooq/qoooyyyoooq/qoooyyyoooq",
+    "qKKKoooKKKq/qKKKoooKKKq/qKKKoooKKKq",
+    "qKKoKoKoKKq/qKKoKoKoKKq/qKKoKoKoKKq",
+    "qKoKKoKKoKq/qKoKKoKKoKq/qKoKKoKKoKq",
+    ".qKKKKKKKq./.qKKKKKKKq./.qKKKKKKKq.",
+    "..qqqqqqq../..qqqqqqq../..qqqqqqq.."
+   ]
+  },
+  {
+   "id": "use_phoenix_feather",
+   "voxel": 0.02625,
+   "pivot": [
+    4.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "R=#8a2927",
+    "g=#d3a83e",
+    "o=#ef8533",
+    "r=#cf4433",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "........./.....g.../.........",
+    "........./....g..../.........",
+    "........./...gG..../.........",
+    "........./...yR..../.........",
+    "........./..ryRr.../.........",
+    "........./.oryrR.../.........",
+    "........./.ooyrrR../.........",
+    "........./.yorooRr./.........",
+    "........./..ooyrr../.........",
+    "........./..yooorr./.........",
+    "........./...yyoor./.........",
+    "........./.....yoo./.........",
+    "........./......yo./........."
+   ]
+  },
+  {
+   "id": "use_potion_healing_draught",
+   "voxel": 0.02625,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "1=#e2524a",
+    "2=#9c2c34",
+    "Z=#7fa9ad",
+    "g=#d3a83e",
+    "x=#c9ad6e",
+    "z=#bfe0e0"
+   ],
+   "layers": [
+    "........./........./..zzzzz../........./........./.........",
+    "........./..12221../.z12221z./..12221../........./.........",
+    "..21112../.1211121./z1211121z/.1211121./..21112../....g....",
+    "..11111../.1111111./z1111111z/.1111111./..11111../...ggg...",
+    "..11111../.1111111./z1111111z/.1111111./..11111../...ggg...",
+    "..11111../.z11111z./zz11111zz/.z11111z./..11111../.........",
+    "...111.../..z111z../.zz111zz./..z111z../...111.../.........",
+    "....z..../...zzz.../..ZzzzZ../...zzz.../....z..../.........",
+    "........./....z..../...zzz.../....z..../........./.........",
+    "........./....z..../...zzz.../....z..../........./.........",
+    "........./........./....x..../........./........./.........",
+    "........./........./....x..../........./........./........."
+   ]
+  },
+  {
+   "id": "use_scroll_ember_dart",
+   "voxel": 0.03125,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "3=#a8321c",
+    "W=#644427",
+    "g=#d3a83e",
+    "p=#e4d3a6"
+   ],
+   "layers": [
+    "gWWWWWWWWWg/gWWWWWWWWWg/gWWWWWWWWWg/...........",
+    ".........../.ppppppppp./.........../...........",
+    ".........../.ppppppppp./.....3...../.....3.....",
+    ".........../.ppppppppp./...3...3.../...3...3...",
+    ".........../.ppppppppp./.....3...../.....3.....",
+    ".........../.ppppppppp./.....3...../.....3.....",
+    ".........../.ppppppppp./...33333.../...33333...",
+    ".........../.ppppppppp./.........../...........",
+    ".........../.ppppppppp./.........../...........",
+    "gWWWWWWWWWg/gWWWWWWWWWg/gWWWWWWWWWg/..........."
+   ]
+  },
+  {
+   "id": "use_throwing_knife",
+   "voxel": 0.03438,
+   "pivot": [
+    1.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "L=#4d331f",
+    "M=#97a4b0",
+    "g=#d3a83e",
+    "l=#7d5534",
+    "m=#d4dde4"
+   ],
+   "layers": [
+    ".../.g./...",
+    ".../.l./...",
+    ".../.L./...",
+    ".../.l./...",
+    ".G./gGg/.G.",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../.m./..."
+   ]
   }
  ],
  "rigs": [
@@ -38380,6 +38527,31 @@
      "model": "dusk_helm_expedition"
     }
    ]
+  },
+  {
+   "id": "ember_rune",
+   "held": "use_ember_rune",
+   "grip": 1
+  },
+  {
+   "id": "phoenix_feather",
+   "held": "use_phoenix_feather",
+   "grip": 1
+  },
+  {
+   "id": "potion_healing_draught",
+   "held": "use_potion_healing_draught",
+   "grip": 1
+  },
+  {
+   "id": "scroll_ember_dart",
+   "held": "use_scroll_ember_dart",
+   "grip": 1
+  },
+  {
+   "id": "throwing_knife",
+   "held": "use_throwing_knife",
+   "grip": 1
   }
  ],
  "kinds": [

@@ -35,6 +35,7 @@ node "$game/server/guard.test.cjs" "$work/engine"
 node "$game/server/sprint.test.cjs" "$work/engine"
 # Usable items and artifacts: the world pack has those in the game as server/usables has them, and each works, for a player and for somebody of a town.
 node "$game/server/build-usables.mjs"
+node "$game/tools/items/usables.mjs"
 node "$game/server/usables.test.cjs" "$work/engine"
 # Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that of the towns only Rogues can.
 node "$game/server/wallrun.test.cjs" "$work/engine"

@@ -210,7 +210,7 @@ for (const goal of goals.goals)
 assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
 // Every item has a look, and every look is an item.
 const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
-assert.deepEqual(looks.items.map(item => item.id).sort(), Object.keys(r.items).sort())
+assert.deepEqual(looks.items.map(item => item.id).sort(), [...Object.keys(r.items), ...usable].sort())
 // Combat goals, a list of their own: the default list stays the tower's, and
 // event goals tick only on what this game raises from server frames.
 const combat = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsCombat.json', import.meta.url)))
