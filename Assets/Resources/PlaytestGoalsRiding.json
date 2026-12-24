@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "riding",
-  "version": 1,
+  "version": 2,
   "title": "Prototype Night: catapults and beasts to ride",
   "goals": [
     {
@@ -59,6 +59,12 @@
       "title": "Watch a pilot go to war",
       "kind": "observation",
       "prompt": "Follow a raid from a town with a Siege works. Does its pilot walk to the catapult that stands there, get on, and drive it out with the others, slower than those on foot? Does it stop well back and throw at the other town's buildings?"
+    },
+    {
+      "id": "pilot-escort",
+      "title": "Get past the pilot's escort",
+      "kind": "observation",
+      "prompt": "A Siege works also takes on one escort with a mace and a shield: a Slagshield in Emberhold, a Surfshield in Tidewatch, a Stumpshield in Briarfell, a Bellshield in Duskmoor. On a raid, do they stay a few steps from the pilot, go for you only once you come close to one of the two, and return to the pilot after? If the pilot falls, do they walk home to their town, and leave others alone on the way?"
     },
     {
       "id": "riderless",
