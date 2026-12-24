@@ -6,22 +6,21 @@ namespace PrototypeNight
 {
     // A compact compass strip at the top of the screen: N/E/S/W around the camera's
     // heading (north is +Z, east is +X, one cell per unit). While the playtest goal
-    // that names a landmark ("Reach the tower's entrance") is tracked and not yet
+    // that names a landmark ("Find the lodge") is tracked and not yet
     // met, it also shows a labeled tick for the nearest such region the server
-    // streamed, with its distance in cells. The region (still called the keep in
-    // this file) comes only from the server's chunk regions, so it follows a seed
+    // streamed, with its distance in cells. The region comes only from the server's chunk regions, so it follows a seed
     // change. In a world with rival towns, each has a tick of its own all the time,
     // since they stand far out of sight of each other, and beside its distance the
     // score it keeps for this player, where the server keeps any. Players start at a
-    // town there, so while a goal list is tracked and the tower is not near, a gray
+    // town there, so while a goal list is tracked and the lodge is not near, a gray
     // tick shows the way to the open ground it stands by. Display only: it reads the
     // camera and the world, and changes nothing in the game or on the server.
     public sealed class PrototypeNightCompass : MonoBehaviour
     {
-        // The goal whose target the keep tick points at, and the fields it matches.
-        public const string KeepGoal = "reach-building";
+        // The goal whose target the lodge tick points at, and the fields it matches.
+        public const string LodgeGoal = "reach-lodge";
         const float Span = 60f; // degrees either side of the heading shown on the strip
-        const float TowerNear = 48f; // cells from the world's origin, which the tower stands 20 to 24 from
+        const float LodgeNear = 64f; // the lodge is 40 to 48 cells from the origin
 
         StaticVoidRoomSession session;
         StreamedWorld world;
@@ -83,15 +82,15 @@ namespace PrototypeNight
         public static float Turn(float heading, float fromX, float fromZ, float toX, float toZ) =>
             Mathf.DeltaAngle(heading, Mathf.Atan2(toX - fromX, toZ - fromZ) * Mathf.Rad2Deg);
 
-        // The keep goal's target while it is the tracked, unmet goal; otherwise false.
-        bool KeepTarget(out string name, out string kind, out string title)
+        // The lodge goal's target while it is the tracked, unmet goal; otherwise false.
+        bool LodgeTarget(out string name, out string kind, out string title)
         {
             name = kind = title = null;
             if (goals == null) goals = FindAnyObjectByType<PlaytestGoals>();
             var run = goals != null ? goals.Run : null;
             if (run == null || !run.State.tracking) return false;
-            var goal = Array.Find(run.List.goals, g => g.id == KeepGoal);
-            var result = run.ResultOf(KeepGoal);
+            var goal = Array.Find(run.List.goals, g => g.id == LodgeGoal);
+            var result = run.ResultOf(LodgeGoal);
             if (goal == null || result == null || result.status != PlaytestRun.Pending) return false;
             foreach (var f in goal.where ?? Array.Empty<PlaytestField>())
             {
@@ -124,29 +123,28 @@ namespace PrototypeNight
 
             var at = world.transform.InverseTransformPoint(eye.transform.position);
             int row = 0;
-            bool towered = false;
-            if (KeepTarget(out var name, out var kind, out var title))
+            bool markedLodge = false;
+            bool wantsLodge = LodgeTarget(out var name, out var kind, out var title);
+            if (wantsLodge)
             {
                 int px = Mathf.RoundToInt(at.x), pz = Mathf.RoundToInt(at.z);
-                var keep = Nearest(chunks, name, kind, px, pz);
-                if (keep != null)
+                var lodge = Nearest(chunks, name, kind, px, pz);
+                if (lodge != null)
                 {
-                    towered = true;
-                    Tick(strip, labelsAbove, row++, title, keep.Distance(px, pz), new Color(1f, .74f, .2f, 1f),
-                        Turn(heading, at.x, at.z, (keep.minX + keep.maxX) * .5f, (keep.minZ + keep.maxZ) * .5f));
+                    markedLodge = true;
+                    Tick(strip, labelsAbove, row++, title, lodge.Distance(px, pz), new Color(1f, .74f, .2f, 1f),
+                        Turn(heading, at.x, at.z, (lodge.minX + lodge.maxX) * .5f, (lodge.minZ + lodge.maxZ) * .5f));
                 }
             }
             if (session == null) return;
-            bool scored = false;
             foreach (var t in session.Towns)
             {
-                scored |= t.Scored;
                 Tick(strip, labelsAbove, row++, t.label, Mathf.RoundToInt(new Vector2(t.x - at.x, t.z - at.z).magnitude),
                     Colour(t.name), Turn(heading, at.x, at.z, t.x, t.z), t.Scored ? "  " + Score(t, true) : "");
             }
             int start = Mathf.RoundToInt(new Vector2(at.x, at.z).magnitude);
-            if (scored && !towered && start > TowerNear && goals != null && goals.Run != null && goals.Run.State.tracking)
-                Tick(strip, labelsAbove, row, "Tower", start, new Color(.78f, .78f, .78f, 1f), Turn(heading, at.x, at.z, 0, 0));
+            if (wantsLodge && !markedLodge && start > LodgeNear)
+                Tick(strip, labelsAbove, row, "Lodge vicinity", start, new Color(.78f, .78f, .78f, 1f), Turn(heading, at.x, at.z, 0, 0));
         }
 
         /// What a town makes of this player, with its sign: +20, 0 or -40. With colour, a

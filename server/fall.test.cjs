@@ -20,7 +20,7 @@ const world = path.join(engine, 'network/world')
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/fall.test.cjs ENGINE_CHECKOUT')
 const game = path.join(__dirname, '..')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
-const oldLand = require('./levelled.cjs')(path.join(game, lock.world)) // rooms begun before natural land
+const oldLand = require('./levelled.cjs')(require('./legacy-world.cjs')(path.join(game, lock.world))) // rooms begun before natural land
 const ts = require(path.join(world, 'node_modules/typescript'))
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-fall-'))

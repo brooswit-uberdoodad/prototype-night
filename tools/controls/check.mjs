@@ -300,18 +300,18 @@ const lock = read('Assets/Scripts/PrototypeNightPointerLock.cs')
 assert.match(lock, /public static bool Captured =>\s*current != null && current\.wanted && current\.held && !current\.GoalsOpen\(\) && !current\.InventoryOpen\(\) && !current\.TradingOpen\(\);/,
   'Captured needs the lock held and no panel open')
 
-// The tower goals stay this milestone's list; movement goals are a list of their own.
+// The town goals stay this milestone's list; movement goals are a list of their own.
 const goalList = file => JSON.parse(read(`Assets/Resources/${file}`))
-const tower = goalList('PlaytestGoals.json'), movement = goalList('PlaytestGoalsMovement.json')
-assert.equal(tower.milestone, 'climbable-tower')
+const town = goalList('PlaytestGoalsTowns.json'), movement = goalList('PlaytestGoalsMovement.json')
+assert.equal(town.milestone, 'rival-towns')
 assert.equal(movement.milestone, 'jump-and-crouch')
-const towerIds = new Set(tower.goals.map(g => g.id))
+const townIds = new Set(town.goals.map(g => g.id))
 for (const id of ['jump', 'crouch', 'crouch-air', 'step-down', 'duck-drop', 'ledge-leap', 'others-see-moves', 'space-not-attack', 'shoot-from-view', 'mantle', 'kit-shortcuts', 'mantle-hands',
   'climb-tagged', 'climb-plain', 'climb-let-go', 'climb-leap', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others', 'sprint', 'sprint-build-up', 'sprint-turn', 'sprint-no-attack', 'sprint-others', 'slide', 'slide-ends', 'slide-others', 'wallrun', 'wallrun-hands', 'wallrun-lean', 'walljump', 'wallslide', 'wall-poses', 'feather', 'feather-wallrun',
   'hear-steps', 'hear-landings', 'hear-walls', 'hear-ledges', 'hear-others',
   'fall-safe', 'fall-damage', 'fall-slowed', 'land-on-head']) {
   assert(movement.goals.some(g => g.id === id), `movement goals lack ${id}`)
-  assert(!towerIds.has(id), `tower goals carry movement goal ${id}`)
+  assert(!townIds.has(id), `town goals carry movement goal ${id}`)
 }
 assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt))
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt

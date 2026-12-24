@@ -49,11 +49,11 @@ namespace PrototypeNight
             // terrain.profile): the engine's shaders in this game's light and dusk.
             StaticVoidSessionMenu.Distant(Resources.Load<Material>("PrototypeNightDistant"),
                 Resources.Load<Material>("PrototypeNightSea"));
-            // The opt-in goals panel (G): the tower list by default, or another
+            // The opt-in goals panel (G): the town list by default, or another
             // milestone's list (Combat) picked under the open panel.
             PrototypeNightGoalLists.Install();
             // Display only: the tile pieces the engine doesn't draw, and the compass strip
-            // (with the rival towns, and the tower while that goal is tracked).
+            // (with the rival towns, and the lodge while that goal is tracked).
             PrototypeNightLandmarks.Install();
             PrototypeNightCompass.Install();
             // A short notice near a rival town, and the Towns goal list's events.
