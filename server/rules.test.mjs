@@ -16,7 +16,7 @@ assert.equal(r.primaryAction({x:0, z:0, equipment:'sword'}, creature(2, 0), grou
 // flies, so walls and range are the engine's to check.
 for (const equipment of ['bow', 'staff', 'wand', 'sling']) assert.equal(r.primaryAction({x:0, z:0, equipment}, creature(1, 0), ground), 3)
 // Each melee weapon swings under its own name, so a confirmed swing says which one.
-for (const id of ['sword', 'knife', 'mace', 'club', 'handaxe', 'battleaxe', 'greatsword', 'katana']) {
+for (const id of ['sword', 'knife', 'mace', 'club', 'handaxe', 'battleaxe', 'greataxe', 'greatsword', 'katana']) {
   assert.equal(r.items[id].equipment, id, `the ${id} swings as ${id}`)
   assert.deepEqual(r.primaryAction({x:0, z:0, equipment:id}, creature(1, 0), ground), {health:2, cooldownMicros:500_000n}, `the ${id} hits`)
 }
@@ -25,8 +25,8 @@ assert.equal(r.items.katana.twoHandedEquipment, 'katana')
 // in the wind-up and recovery: light blades quickest, one-handed weapons in
 // the middle, two-handed weapons slowest. The cut itself stays a quick woosh
 // (at most 150 ms) and shorter than either side of it.
-const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace', 'club'], heavy = ['greatsword', 'battleaxe']
-const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'greatstaff', 'greatwand', 'sling', 'catapult'].includes(d.equipment)).map(([id]) => id)
+const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace', 'club'], heavy = ['greatsword', 'battleaxe', 'greataxe']
+const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'crossbow', 'scattergun', 'arbalest', 'thunderer', 'staff', 'wand', 'greatstaff', 'greatwand', 'sling', 'catapult'].includes(d.equipment)).map(([id]) => id)
 assert.deepEqual([...swinging].sort(), [...light, ...oneHanded, ...heavy].sort(), 'every swing-capable weapon is classed')
 const ms = v => Number(v) / 1000
 for (const id of swinging) {
@@ -58,7 +58,7 @@ assert.equal(r.projectile({x:0, z:0, equipment:'bow boots_leather'}), bow, 'boot
 assert.equal(r.projectile({x:0, z:0, equipment:'sword'}), undefined, 'swords don\'t shoot')
 assert.equal(r.projectile({x:0, z:0, equipment:''}), undefined)
 // Within what the engine flies (arrow.ts MAX_SPEED, MAX_RANGE, MAX_PIERCE, MAX_GRAVITY).
-for (const equipment of ['bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'greatstaff', 'greatwand', 'sling', 'catapult']) {
+for (const equipment of ['bow', 'longbow', 'crossbow', 'scattergun', 'arbalest', 'thunderer', 'staff', 'wand', 'greatstaff', 'greatwand', 'sling', 'catapult']) {
   const s = r.projectile({x:0, z:0, equipment})
   assert(s.speed <= 120 && s.range <= 64 && (s.pierce ?? 0) <= 15 && s.gravity <= 100, equipment)
   assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
@@ -75,6 +75,12 @@ const scattergun = r.projectile({x:0, z:0, equipment:'scattergun'})
 assert(scattergun.range < bow.range && scattergun.cooldownMicros > crossbow.cooldownMicros && scattergun.burst.radius > 0 && scattergun.burst.damage < scattergun.damage)
 assert((scattergun.damage + scattergun.burst.damage) / Number(scattergun.cooldownMicros) <= bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
 assert.equal(r.items.scattergun.worth, r.items.bow.worth, 'no archer swaps its bow for one'); assert.equal(r.items.scattergun.swing, undefined)
+// What their masters carry: more in one shot, not more over time than an arrow, and the greataxe the same beside the battle axe.
+const arbalest = r.projectile({x:0, z:0, equipment:'arbalest'}), thunderer = r.projectile({x:0, z:0, equipment:'thunderer'})
+for (const [better, plain] of [[arbalest, crossbow], [thunderer, scattergun]]) assert(better.damage > plain.damage && better.range > plain.range && better.cooldownMicros > plain.cooldownMicros)
+for (const shot of [arbalest, thunderer]) assert((shot.damage + (shot.burst?.damage ?? 0)) / Number(shot.cooldownMicros) <= bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
+for (const [better, plain] of [['arbalest', 'crossbow'], ['thunderer', 'scattergun'], ['greataxe', 'battleaxe']]) assert(r.items[better].price > r.items[plain].price && r.items[better].worth > r.items[plain].worth, better)
+assert(r.items.greataxe.pierce > r.items.battleaxe.pierce && r.items.greataxe.swing.windupMicros > r.items.battleaxe.swing.windupMicros)
 // The staff shoots by the same rules, straight, and mends where a bow hurts.
 const staff = r.projectile({x:0, z:0, equipment:'staff'})
 assert(Number.isInteger(staff.mends) && staff.mends > 0 && staff.damage === 0 && staff.gravity === 0)

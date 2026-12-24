@@ -39,7 +39,8 @@ for (const seed of pack.seeds) for (const t of townsOf(seed)) t.plan.works.forEa
   assert.equal(new Set(stations.map(s => [s.x, s.z, s.y].join())).size, stations.length, what + ': one cell each')
   for (const s of stations) assert(s.x > Math.min(...xs) && s.x < Math.max(...xs) && s.z > Math.min(...zs) && s.z < Math.max(...zs), what + ': indoors')
   for (const [u] of jobs) assert(stations.some(s => u.station.includes(s.name)), `${what} has a place for a ${u.creature}`)
-  const set = jobs.filter(([, many]) => many), all = set.reduce((n, [, many]) => n + many, 0)
+  // Who heads a job has the one place for that, whichever job of the building's it is.
+  const set = jobs.filter(([, many]) => many), all = set.reduce((n, [u, many]) => u.master ? n : n + many, set.some(([u]) => u.master) ? 1 : 0)
   assert(stations.filter(s => set.some(([u]) => u.station.includes(s.name))).length >= all, `${what} has one each for ${all}`)
   least[w.name] = Math.min(least[w.name] ?? Infinity, stations.length)
 })
@@ -59,8 +60,9 @@ function run(seconds, look = () => {}) {
   }
 }
 const until = (done, seconds, what, look) => { let s = 0; for (; s < seconds && !done(); s++) run(1, look); assert(done(), what + ' within ' + seconds + ' s'); return s }
+const heads = new Set(def.towns.flatMap(t => t.units).filter(u => u.master).map(u => u.creature)) // who heads a job is one of them, but not one of its places
 const body = key => db.npcBody.key.find(key), living = f => db.npc.key.find(f.key)?.health > 0
-const folk = (n, role) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && living(f) && (!role || roleOf(f) === role))
+const folk = (n, role) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && living(f) && (!role || roleOf(f) === role && !heads.has(f.unit)))
 const work = (n, name) => [...db.townWork.iter()].find(w => w.town === room + '/' + n && w.name === name)
 const spotOf = r => JSON.parse(db.townPlan.key.find(r.work).spots).filter(s => s.name === 'station:' + r.kind)[r.n]
 const isAt = r => { const b = body(r.key), s = r.kind && spotOf(r); return !!s && cell(b.x) === s.x && cell(b.z) === s.z && Math.abs(b.y - s.y) < 1 }

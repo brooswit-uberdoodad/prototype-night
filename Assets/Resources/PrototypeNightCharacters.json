@@ -716,6 +716,84 @@
    ]
   },
   {
+   "id": "arbalest",
+   "pivot": [
+    7.5,
+    9,
+    1.5
+   ],
+   "palette": [
+    "L=#47363a",
+    "M=#dde4dc",
+    "W=#64443c",
+    "g=#d8a764",
+    "u=#ece0ba",
+    "w=#a06a45"
+   ],
+   "layers": [
+    ".......W......./.......W......./...............",
+    ".......W......./.......W......./...............",
+    ".......W......./.......W......./...............",
+    ".......W......./.......W......./...............",
+    ".......W......./.......W......./...............",
+    ".............../.......W......./...............",
+    ".......g......./.......W......./...............",
+    ".............../.......W......./...............",
+    ".......L......./......uWu....../.......w.......",
+    ".......L......./.....u.W.u...../.......w.......",
+    ".......L......./....u..W..u..../.......w.......",
+    ".......L......./...u...W...u.../.......w.......",
+    ".............../..u....W....u../.......w.......",
+    ".............../.u.....W.....u./.......w.......",
+    ".............../ug.....W.....gu/.......w.......",
+    ".............../gggg...W...gggg/.......w.......",
+    ".............../gggggg.W.gggggg/.......w.......",
+    ".............../..gggggWggggg../.......w.......",
+    ".............../....gggWggg..../.......w.......",
+    ".............../......gWg....../.......M.......",
+    ".............../.............../.......M......."
+   ]
+  },
+  {
+   "id": "thunderer",
+   "pivot": [
+    3.5,
+    8,
+    1.5
+   ],
+   "palette": [
+    "I=#414353",
+    "J=#546c82",
+    "W=#64443c",
+    "e=#212431",
+    "g=#d8a764",
+    "i=#758794"
+   ],
+   "layers": [
+    "...W.../...W.../.......",
+    "...W.../...W.../.......",
+    "...W.../...W.../.......",
+    "...W.../...W.../.......",
+    "...W.../...W.../.......",
+    "......./...W.../.......",
+    "...g.../...W.../.......",
+    "...g.../...W.../.......",
+    "......./..III../..III..",
+    "......./..III../..III..",
+    "......./..III../..III..",
+    "......./..ggg../..ggg..",
+    "......./..III../..III..",
+    "......./..III../..III..",
+    "......./..III../..III..",
+    "......./..ggg../..ggg..",
+    "......./..III../..III..",
+    "......./..III../..III..",
+    ".Jiiii./.iiiii./.iiiii.",
+    "ggggggg/ggggggg/ggggggg",
+    "ggggggg/ggeeegg/ggggggg"
+   ]
+  },
+  {
    "id": "knife",
    "pivot": [
     0.5,
@@ -896,6 +974,49 @@
     "MM/iJ/../../KW/../../iJ/MM",
     "MM/../../../WW/../../../MM",
     "../../../../WW/../../../.."
+   ]
+  },
+  {
+   "id": "greataxe",
+   "pivot": [
+    1,
+    2,
+    5.5
+   ],
+   "palette": [
+    "J=#546c82",
+    "M=#dde4dc",
+    "W=#64443c",
+    "g=#d8a764",
+    "i=#758794"
+   ],
+   "layers": [
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "../../../../../WW/../../../../..",
+    "MM/../../../../WW/../../../../MM",
+    "MM/ii/../../../WW/../../../ii/MM",
+    "MM/ii/ii/../../WW/../../Ji/ii/MM",
+    "MM/ii/ii/Ji/../gg/../iJ/Ji/ii/MM",
+    "MM/ii/ii/Ji/ii/gg/ii/iJ/Ji/ii/MM",
+    "MM/ii/ii/Ji/ii/gg/ii/iJ/Ji/ii/MM",
+    "MM/ii/ii/Ji/ii/gg/ii/iJ/Ji/ii/MM",
+    "MM/ii/ii/Ji/../gg/../iJ/Ji/ii/MM",
+    "MM/ii/ii/../../WW/../../Ji/ii/MM",
+    "MM/ii/../../../WW/../../../ii/MM",
+    "MM/../../../../WW/../../../../MM",
+    "../../../../../WW/../../../../.."
    ]
   },
   {
@@ -36854,6 +36975,12 @@
    "holster": "back"
   },
   {
+   "id": "greataxe",
+   "held": "greataxe",
+   "grip": 2,
+   "holster": "back"
+  },
+  {
    "id": "mace",
    "held": "mace",
    "grip": 1,
@@ -36904,6 +37031,22 @@
   {
    "id": "scattergun",
    "held": "scattergun",
+   "grip": 2,
+   "socket": "crossbow.l",
+   "holster": "back",
+   "pose": "bowReady"
+  },
+  {
+   "id": "arbalest",
+   "held": "arbalest",
+   "grip": 2,
+   "socket": "crossbow.l",
+   "holster": "back",
+   "pose": "bowReady"
+  },
+  {
+   "id": "thunderer",
+   "held": "thunderer",
    "grip": 2,
    "socket": "crossbow.l",
    "holster": "back",
@@ -37356,6 +37499,30 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-shopkeeper",
+   "rig": "ember_folk",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:ember-fence",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:ember-custodian",
+   "rig": "ember_worker",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ]
+  },
+  {
    "kind": "npc:ember-folk",
    "rig": "ember_folk",
    "worn": []
@@ -37518,6 +37685,30 @@
    "mainHand": "sword",
    "offHand": "shield",
    "drawn": true
+  },
+  {
+   "kind": "npc:tide-shopkeeper",
+   "rig": "tide_folk",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:tide-fence",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:tide-custodian",
+   "rig": "tide_worker",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ]
   },
   {
    "kind": "npc:tide-folk",
@@ -37684,6 +37875,30 @@
    "drawn": true
   },
   {
+   "kind": "npc:briar-shopkeeper",
+   "rig": "briar_folk",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:briar-fence",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:briar-custodian",
+   "rig": "briar_worker",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ]
+  },
+  {
    "kind": "npc:briar-folk",
    "rig": "briar_folk",
    "worn": []
@@ -37848,6 +38063,30 @@
    "drawn": true
   },
   {
+   "kind": "npc:dusk-shopkeeper",
+   "rig": "dusk_folk",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:dusk-fence",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:dusk-custodian",
+   "rig": "dusk_worker",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ]
+  },
+  {
    "kind": "npc:dusk-folk",
    "rig": "dusk_folk",
    "worn": []
@@ -37926,6 +38165,622 @@
    ],
    "mainHand": "knife",
    "offHand": "knife",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-worker-master",
+   "rig": "ember_worker",
+   "worn": [
+    "ember_helmet",
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-militia-master",
+   "rig": "ember_militia",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-guard-master",
+   "rig": "ember_guard",
+   "worn": [
+    "ember_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-fighter-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-archer-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_helmet",
+    "ember_coat",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "longbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-healer-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatstaff",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-caster-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatwand",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-rogue-master",
+   "rig": "ember_rogue",
+   "worn": [
+    "ember_helmet",
+    "ember_coat",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "offHand": "sword",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-escort-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-knight-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-veteran-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greataxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-crossbowman-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_helmet",
+    "plate",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "arbalest",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-scattergunner-master",
+   "rig": "humanoid",
+   "worn": [
+    "ember_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "thunderer",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-worker-master",
+   "rig": "tide_worker",
+   "worn": [
+    "tide_helmet",
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-militia-master",
+   "rig": "tide_militia",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-guard-master",
+   "rig": "tide_guard",
+   "worn": [
+    "tide_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-fighter-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-archer-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_helmet",
+    "tide_coat",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "longbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-healer-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatstaff",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-caster-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatwand",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-rogue-master",
+   "rig": "tide_rogue",
+   "worn": [
+    "tide_helmet",
+    "tide_coat",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "offHand": "sword",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-escort-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-knight-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-veteran-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greataxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-crossbowman-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_helmet",
+    "plate",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "arbalest",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-scattergunner-master",
+   "rig": "humanoid",
+   "worn": [
+    "tide_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "thunderer",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-worker-master",
+   "rig": "briar_worker",
+   "worn": [
+    "briar_helmet",
+    "briar_coat",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-militia-master",
+   "rig": "briar_militia",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ],
+   "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-guard-master",
+   "rig": "briar_guard",
+   "worn": [
+    "briar_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-fighter-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-archer-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_helmet",
+    "briar_coat",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "longbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-healer-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatstaff",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-caster-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatwand",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-rogue-master",
+   "rig": "briar_rogue",
+   "worn": [
+    "briar_helmet",
+    "briar_coat",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "offHand": "sword",
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-escort-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-knight-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-veteran-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greataxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-crossbowman-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_helmet",
+    "plate",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "arbalest",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-scattergunner-master",
+   "rig": "humanoid",
+   "worn": [
+    "briar_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "thunderer",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-worker-master",
+   "rig": "dusk_worker",
+   "worn": [
+    "dusk_helmet",
+    "dusk_coat",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-militia-master",
+   "rig": "dusk_militia",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ],
+   "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-guard-master",
+   "rig": "dusk_guard",
+   "worn": [
+    "dusk_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-fighter-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-archer-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_helmet",
+    "dusk_coat",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "longbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-healer-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatstaff",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-caster-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ],
+   "mainHand": "greatwand",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-rogue-master",
+   "rig": "dusk_rogue",
+   "worn": [
+    "dusk_helmet",
+    "dusk_coat",
+    "boots_leather"
+   ],
+   "mainHand": "sword",
+   "offHand": "sword",
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-escort-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "katana",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-knight-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-veteran-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "greataxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-crossbowman-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_helmet",
+    "plate",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "arbalest",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-scattergunner-master",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_helmet",
+    "plate",
+    "boots_leather"
+   ],
+   "mainHand": "thunderer",
+   "grip": 2,
    "drawn": true
   },
   {

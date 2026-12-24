@@ -238,7 +238,7 @@ namespace PrototypeNight
         // else the drawn kit's main-hand item, or nothing. Item ids and attack names agree for the bows and for the
         // staff, the wand, the sling and the catapult, which shoot too: one mends,
         // one bursts and two break walls.
-        static readonly string[] Bows = { "bow", "longbow", "crossbow", "scattergun", "staff", "wand", "greatstaff", "greatwand", "sling", "catapult" };
+        static readonly string[] Bows = { "bow", "longbow", "crossbow", "scattergun", "arbalest", "thunderer", "staff", "wand", "greatstaff", "greatwand", "sling", "catapult" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
         {

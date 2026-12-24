@@ -176,6 +176,23 @@ scattergun.fill('i', x0=2, x1=2, y0=5, y1=5, z0=0, z1=0).fill('g', x0=2, x1=2, y
 scattergun.fill('I', x0=1, x1=3, y0=7, y1=15, z0=1, z1=2).fill('g', x0=1, x1=3, y0=10, y1=10, z0=1, z1=2)    # barrel, band
 scattergun.fill('i', x0=0, x1=4, y0=16, y1=17).fill('e', x0=1, x1=3, y0=17, y1=17, z0=1, z1=1)               # mouth
 
+# Their masters' own: the same two, bigger, with gilt where the plain ones have
+# iron. Plain placeholders, for the art pass to finish.
+arbalest = add(Model('arbalest', 15, 21, 3, [7.5, 9, 1.5]))
+arbalest.fill('W', x0=7, x1=7, y0=0, y1=19, z0=1, z1=1).fill('W', x0=7, x1=7, y0=0, y1=4, z0=0, z1=0)        # stock
+arbalest.fill('g', x0=7, x1=7, y0=6, y1=6, z0=0, z1=0).fill('L', x0=7, x1=7, y0=8, y1=11, z0=0, z1=0)        # trigger, wrap
+for out in range(1, 8):                                          # the bow, two deep
+    for x in (7 - out, 7 + out):
+        arbalest.fill('g', x0=x, x1=x, y0=17 - out // 2, y1=19 - out // 2, z0=1, z1=1)
+        arbalest.fill('u', x0=x, x1=x, y0=7 + out, y1=7 + out, z0=1, z1=1)                                   # string
+arbalest.fill('w', x0=7, x1=7, y0=8, y1=18, z0=2, z1=2).fill('M', x0=7, x1=7, y0=19, z0=2, z1=2)             # bolt
+thunderer = add(Model('thunderer', 7, 21, 3, [3.5, 8, 1.5]))
+thunderer.fill('W', x0=3, x1=3, y0=0, y1=10, z0=1, z1=1).fill('W', x0=3, x1=3, y0=0, y1=4, z0=0, z1=0)       # stock
+thunderer.fill('g', x0=3, x1=3, y0=6, y1=7, z0=0, z1=0).fill('I', x0=2, x1=4, y0=8, y1=17, z0=1, z1=2)       # trigger, barrel
+for y in (11, 15):
+    thunderer.fill('g', x0=2, x1=4, y0=y, y1=y, z0=1, z1=2)
+thunderer.fill('i', x0=1, x1=5, y0=18, y1=18).fill('g', x0=0, x1=6, y0=19, y1=20).fill('e', x0=2, x1=4, y0=20, y1=20, z0=1, z1=1)  # mouth
+
 # The rest of the melee kit, so a sword, an axe, a mace and a shield read apart
 # at a glance in the hand and on the back.
 knife = add(Model('knife', 1, 9, 3, [0.5, 2, 1.5]))
@@ -196,6 +213,13 @@ battleaxe.fill('W', y1=22, z0=4, z1=4)
 for z, (y0, y1) in [(0, (13, 21)), (1, (14, 20)), (2, (15, 19)), (3, (16, 18)), (5, (16, 18)), (6, (15, 19)), (7, (14, 20)), (8, (13, 21))]:
     battleaxe.fill('M' if z in (0, 8) else 'i', y0=y0, y1=y1, z0=z, z1=z)
 battleaxe.fill('I', y0=16, y1=18, z0=4, z1=4)
+# A veteran's master's: wider and gilt at its middle. A plain placeholder.
+greataxe = add(Model('greataxe', 2, 26, 11, [1, 2, 5.5]))
+greataxe.fill('W', y1=25, z0=5, z1=5)
+for out, (y0, y1) in enumerate([(18, 20), (17, 21), (16, 22), (15, 23), (14, 24)], 1):
+    for z in (5 - out, 5 + out):
+        greataxe.fill('M' if out == 5 else 'i', y0=y0, y1=y1, z0=z, z1=z)
+greataxe.fill('g', y0=17, y1=21, z0=5, z1=5)
 # The mace: a short haft and a heavy flanged iron head.
 mace = add(Model('mace', 3, 12, 3, [1.5, 1, 1.5]))
 mace.fill('w', x0=1, x1=1, y1=7, z0=1, z1=1).fill('I', y0=8, y1=11).fill('i', x0=1, x1=1, y0=8, y1=11)
@@ -899,6 +923,7 @@ items = [
     {'id': 'greatsword', 'held': 'greatsword', 'grip': 2, 'holster': 'back'},
     {'id': 'handaxe', 'held': 'handaxe', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     {'id': 'battleaxe', 'held': 'battleaxe', 'grip': 2, 'holster': 'back'},
+    {'id': 'greataxe', 'held': 'greataxe', 'grip': 2, 'holster': 'back'},
     {'id': 'mace', 'held': 'mace', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     {'id': 'club', 'held': 'club', 'grip': 1, 'holster': 'back', 'holsterOff': 'back.l'},
     # Carried low in the off hand until block raises it.
@@ -910,6 +935,8 @@ items = [
     # Held level at the shoulder; the other hand is at its trigger.
     {'id': 'crossbow', 'held': 'crossbow', 'grip': 2, 'socket': 'crossbow.l', 'holster': 'back', 'pose': 'bowReady'},
     {'id': 'scattergun', 'held': 'scattergun', 'grip': 2, 'socket': 'crossbow.l', 'holster': 'back', 'pose': 'bowReady'},
+    {'id': 'arbalest', 'held': 'arbalest', 'grip': 2, 'socket': 'crossbow.l', 'holster': 'back', 'pose': 'bowReady'},
+    {'id': 'thunderer', 'held': 'thunderer', 'grip': 2, 'socket': 'crossbow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The crews' siege sling, the same way as the menders' staff.
     {'id': 'sling', 'held': 'sling', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
     # The menders' staff, held out like a bow in the same hand; the other draws
@@ -993,6 +1020,9 @@ for camp in CAMP_PALETTES:
          'mainHand': 'club', 'drawn': True},
         {'kind': f'npc:{camp}-guard', 'rig': defenders[camp,'guard']['id'], 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'offHand': 'shield', 'drawn': True},
+        # Who minds the town's trade and picks up what lies about: its coat, and bare hands.
+        *({'kind': f'npc:{camp}-{role}', 'rig': rig, 'worn': [f'{camp}_coat', 'boots_leather']}
+          for role, rig in (('shopkeeper', folk[camp]['id']), ('fence', 'humanoid'), ('custodian', workers[camp]['id']))),
         # Townfolk have clothing built into their base body, not lootable equipment.
         {'kind': f'npc:{camp}-folk', 'rig': folk[camp]['id'], 'worn': []},
     ]
@@ -1026,6 +1056,18 @@ for camp in CAMP_PALETTES:
     rogues[camp] = rogue_rig(humanoid, camp, parts)
     kinds.append({'kind': f'npc:{camp}-rogue', 'rig': rogues[camp]['id'], 'worn': [f'{camp}_coat', 'boots_leather'],
                   'mainHand': 'knife', 'offHand': 'knife', 'drawn': True})
+
+# The masters of the towns' jobs (server/world.json: units with `master`): the body
+# of whom they were, in the first set they are given.
+grips = {i['id']: i.get('grip', 1) for i in items}
+for town in json.loads((Path(__file__).resolve().parents[2] / 'server/world.json').read_text())['towns']['towns']:
+    for unit in town['units']:
+        if 'master' not in unit:
+            continue
+        kit, was = dict(unit['kit'][0]), next(k for k in kinds if k['kind'] == 'npc:' + unit['master'])
+        main, off = kit.pop('kit0.mainHand'), kit.pop('kit0.offHand', None)
+        kinds.append({'kind': 'npc:' + unit['creature'], 'rig': was['rig'], 'worn': list(kit.values()), 'mainHand': main,
+                      **({'offHand': off} if off else {}), **({'grip': 2} if grips[main] == 2 else {}), 'drawn': True})
 
 # What they ride, with nobody up (ridables.py). A town's rider on its own beast is
 # the pair's rig from above; on foot, off it, a person of the town's.

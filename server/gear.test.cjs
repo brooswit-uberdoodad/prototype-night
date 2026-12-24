@@ -4,6 +4,8 @@
 //   1. Every piece in a kit is made by somebody, out of what a town can come by. Training itself takes only gold,
 //      and nobody begins with fiber or cloth.
 //   2. The ways to go further: each at a building of its own, with real gear, and a while between two.
+//      One master for each job but the riders' and crews', in better gear; a shopkeeper wherever a job is learnt,
+//      a fence and a custodian at the hall and each outpost.
 //   3. From one of the townsfolk in an empty hall a town comes to every job and every piece. So do towns saved
 //      from any game before this one with no room for more, but for the jobs of buildings they never had.
 //   4. In every town on every seed each building has a place for all that is made and learnt there, and a counter
@@ -20,7 +22,7 @@ assert(fs.existsSync(path.join(world, 'stage.cjs')), 'usage: node server/gear.te
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
 const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
 const def = pack.towns, notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-gear-'))
-const inTown = [...new Set(def.order)].filter(n => def.buildings[n]), short = u => u.creature.split('-')[1]
+const inTown = [...new Set(def.order)].filter(n => def.buildings[n]), short = u => u.creature.slice(u.creature.indexOf('-') + 1), lead = u => 'master' in u || u.role === 'shopkeeper'
 
 // ---- 1. Every piece is made ----
 const makes = (names = inTown) => names.flatMap(n => (def.buildings[n].recipes ?? []).map(r => ({...r, at: n})))
@@ -37,12 +39,33 @@ const priced = new Map([...fs.readFileSync(path.join(game, lock.rules), 'utf8').
 for (const item of made.keys()) assert(priced.get(item) >= 4, item + ' has a price')
 
 // ---- 2. Going further ----
-const paths = Object.fromEntries(def.towns[0].units.filter(u => u.from).map(u => [short(u), [u.from.map(f => f.split('-')[1]).join(), u.at]]))
+const paths = Object.fromEntries(def.towns[0].units.filter(u => u.from && !lead(u)).map(u => [short(u), [u.from.map(f => f.split('-')[1]).join(), u.at]]))
 assert.deepEqual(paths, {guard: ['militia', 'guardhouse'], knight: ['fighter', 'smith'], veteran: ['fighter', 'tower'], crossbowman: ['archer', 'mill'], scattergunner: ['archer', 'smelter']})
-for (const t of def.towns) for (const u of t.units.filter(u => u.from)) {
+for (const t of def.towns) for (const u of t.units.filter(u => u.from && !lead(u))) {
   const before = t.units.find(o => o.creature === u.from[0]), new_ = Object.values(u.kit[0]).filter(i => !Object.values(before.kit[0]).includes(i))
   assert(new_.length && u.cooldown >= 60 && !u.least, u.creature + ' gets better gear, all of it, and the next one waits')
   assert(new_.some(i => made.get(i).from.metal), u.creature + ' takes metal')
+}
+
+// ---- 2b. Who heads each job, and who minds the trade ----
+const worthOf = new Map([...fs.readFileSync(path.join(game, lock.rules), 'utf8').matchAll(/^  (\w+):\s*\{(?:price:\d+, )?worth:(\d+), /gm)].map(m => [m[1], Number(m[2])]))
+const TRADES = ['shopkeeper', 'fence', 'custodian'], MOUNTED = ['rider', 'pilot'] // no master yet: the engine makes one ridable for each building
+for (const t of def.towns) {
+  const one = role => { const all = t.units.filter(u => u.role === role); assert.equal(all.length, 1, t.name + ' has one kind of ' + role); return all[0] }
+  for (const u of t.units.filter(u => !('master' in u) && u.role !== 'folk' && !TRADES.includes(u.role) && !MOUNTED.includes(u.role))) {
+    const heads = t.units.filter(m => m.master === u.creature), m = heads[0], what = u.creature + "'s master"
+    assert.equal(heads.length, 1, what); assert.deepEqual([m.from, m.role, m.at, m.needs, m.station, m.places], [[u.creature], u.role, u.at, u.needs, ['master'], 1], what + ' is one of them, at the same building')
+    const [had, has] = [u, m].map(o => o.kit[0]), value = k => Object.values(k).reduce((n, i) => n + priced.get(i), 0)
+    assert(value(has) > value(had) && worthOf.get(has['kit0.mainHand']) >= worthOf.get(had['kit0.mainHand']) && JSON.stringify(has) !== JSON.stringify(had), what + ' carries better gear')
+    assert.deepEqual([m.health, m.pace], [u.health, u.pace], what + ' is no stronger but for what they carry')
+    // Wherever that job is offered, it has a place for its master.
+    for (const b of Object.values(def.buildings)) if (b.jobs?.[u.creature]) assert.equal(b.jobs[m.creature], 1, what + ' wherever the job is')
+    if (def.outposts.jobs[u.creature]) assert.equal(def.outposts.jobs[m.creature], 1, what + ' at an outpost')
+  }
+  const [keeper, fence, custodian] = TRADES.map(one)
+  assert.deepEqual([keeper.from, keeper.station], [[t.name + '-worker'], ['counter']], 'a shopkeeper was a worker')
+  for (const n of inTown) { const b = def.buildings[n], teaches = n === def.hall || t.units.some(u => u.at === n && u.kit); assert.equal(n === keeper.at ? keeper.places : b.jobs?.[keeper.creature] ?? 0, teaches ? 1 : 0, `${n} has ${teaches ? 'one shopkeeper' : 'no shop'}`) }
+  for (const u of [fence, custodian]) { assert.deepEqual([u.at, u.places, def.outposts.jobs[u.creature]], [def.hall, 1, 1], u.creature + ' at the hall and at each outpost'); assert(!u.equipment, u.creature + ' has no weapon') }
 }
 
 // ---- 3. Nothing a town can't get out of ----

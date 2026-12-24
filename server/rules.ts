@@ -111,6 +111,9 @@ const bows: Record<string, Shot> = {
   crossbow: {speed:40, range:20, gravity:3, damage:2, cooldownMicros:2_400_000n},
   // One heavy load that spreads where it lands and hardly flies past a room.
   scattergun: {speed:36, range:7, gravity:2, damage:2, cooldownMicros:3_200_000n, burst:{radius:1.2, damage:1}},
+  // What their masters carry: a farther bolt, and a load that hits harder where it lands.
+  arbalest: {speed:44, range:24, gravity:3, damage:3, cooldownMicros:3_200_000n},
+  thunderer: {speed:38, range:8, gravity:2, damage:3, cooldownMicros:4_200_000n, burst:{radius:1.4, damage:1}},
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
   wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
   // What the masters of the chapel and the spire carry: the same spells, stronger.
@@ -175,12 +178,16 @@ export const items: Record<string, ItemDef> = {
   club:       {price:24, worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380)},
   handaxe:    {price:40, worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
   battleaxe:  {price:140, worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
+  // A veteran's master's: a battle axe with more to it, and slower for it.
+  greataxe:   {price:240, worth:7, hand:'two', equipment:'greataxe', pierce:4, cleave:2, swing:swing(420, 20, 680)},
   greatsword: {price:160, worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
   katana:     {price:140, worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
   bow:        {price:48, worth:1, hand:'two', equipment:'bow'},
   longbow:    {price:100, worth:2, hand:'two', equipment:'longbow', pierce:1},
   crossbow:   {price:120, worth:1, hand:'two', equipment:'crossbow'},
   scattergun: {price:160, worth:1, hand:'two', equipment:'scattergun'},
+  arbalest:   {price:220, worth:2, hand:'two', equipment:'arbalest'},
+  thunderer:  {price:290, worth:2, hand:'two', equipment:'thunderer'},
   staff:      {price:160, worth:1, hand:'two', equipment:'staff'},
   wand:       {price:180, worth:1, hand:'two', equipment:'wand'},
   greatstaff: {price:320, worth:2, hand:'two', equipment:'greatstaff'},

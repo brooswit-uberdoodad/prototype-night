@@ -82,8 +82,10 @@ until(() => NAMES.every(n => PLACES.every(p => work(n, p)?.finished)), 120, 'bot
 // The hall takes on some of each too.
 const many = ['militia', 'guard'].map(r => unit('ember', r)[0].places + (def.buildings.hall.jobs?.['ember-' + r] ?? 0))
 const first = new Map() // what each had on their first day: a guard may fetch a better blade from the smithy later
-const filled = until(() => NAMES.every(n => held(n).every((all, i) => all.length === many[i])), 900, 'every place is filled', () => {
-  for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key)) first.set(f.key, [f.unit, carried(f), body(f).equipment])
+// Some go on from there to another job, or to head theirs, and leave a place to the next: each is filled at one time or another.
+const most = Object.fromEntries(NAMES.map(n => [n, [0, 0]]))
+const filled = until(() => NAMES.every(n => most[n].every((had, i) => had >= many[i])), 900, 'every place is filled', () => {
+  for (const n of NAMES) held(n).forEach((all, i) => { most[n][i] = Math.max(most[n][i], all.length); for (const f of all) if (!first.has(f.key)) first.set(f.key, [f.unit, carried(f), body(f).equipment]) })
 })
 for (const [who, had, wields] of first.values()) {
   const u = def.towns.flatMap(t => t.units).find(u => u.creature === who)
