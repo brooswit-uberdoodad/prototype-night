@@ -146,8 +146,7 @@ export function encounterRequest(choice:number) {
 type Hand = 'one' | 'versatile' | 'two' | 'off';
 type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number,
-  resource?:string, stack?:number, hundred?:number};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number};
 // Melee swing timing (Static Void's network/world/README.md, "Telegraphed
 // melee"): one press winds up for windupMicros where everyone can read it,
 // the blade crosses the arc in activeMicros (a quick woosh, the same short
@@ -169,18 +168,10 @@ export const backpackSize = 24;
 // what it has and needs. A stroke takes as much of anything, gold too, so what costs
 // 100 is worth a gold miner's time only where a town is short of it, and the few
 // gems there are pay best. PLACEHOLDER prices for John to tune.
-const resource = (what:string, hundred?:number):Record<string, ItemDef> =>
+type Units = {resource?:string, stack?:number, hundred?:number};
+const resource = (what:string, hundred?:number):Record<string, Units> =>
   ({[what]: hundred ? {resource:what, stack:150, hundred} : {resource:what, stack:1000}});
-export const items: Record<string, ItemDef> = {
-  ...resource('gold'),
-  ...resource('wood', 100),
-  ...resource('stone', 100),
-  ...resource('food', 100),
-  ...resource('ore', 120),
-  ...resource('fiber', 120),
-  ...resource('metal', 300),
-  ...resource('cloth', 300),
-  ...resource('gems', 400),
+export const items: Record<string, ItemDef & Units> = {
   sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
   knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
   shield:     {hand:'off', block:true},
@@ -215,6 +206,15 @@ export const items: Record<string, ItemDef> = {
   briar_helmet: {slots:['head']},
   dusk_coat:    {slots:['chest']},
   dusk_helmet:  {slots:['head']},
+  ...resource('gold'),
+  ...resource('wood', 100),
+  ...resource('stone', 100),
+  ...resource('food', 100),
+  ...resource('ore', 120),
+  ...resource('fiber', 120),
+  ...resource('metal', 300),
+  ...resource('cloth', 300),
+  ...resource('gems', 400),
 };
 
 // The melee swing (Static Void's network/world/README.md, "The front-arc
