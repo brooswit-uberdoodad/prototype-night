@@ -36,6 +36,7 @@ school = 'ember'
 S('Ember Dart', 1, bolt(), harm(1), c.burning(4))
 S('Fireball', 3, lob(), harm(1), burst(2, harm(1)), push(1))
 S('Ember Bed', 2, lob(), zone(1.8, 8, 2, harm(1)))
+S('Hot Coals', 2, trap(), burst(1.8, c.burning(6)))
 
 // ---- Frost: slows, holds and makes fragile ----------------------------------------------
 school = 'frost'

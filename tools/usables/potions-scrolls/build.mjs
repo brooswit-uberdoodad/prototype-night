@@ -9,6 +9,7 @@ import {potions} from './potions.mjs'
 // Placeholders for John, by weight 1..4. `every` is one charge, in seconds, as the quick bar asked.
 const PACE = [null, {charges:4, every:10, cast:0.4, recover:0.3}, {charges:3, every:18, cast:0.7, recover:0.4},
   {charges:2, every:30, cast:1.0, recover:0.6}, {charges:1, every:60, cast:1.6, recover:0.8}]
+// `recipe` is the shop's own `wares` row; its `target` is how many the shelf keeps while the shop offers it: two of the plain ones, one of the strong.
 const DRINK = {cast:0.8, recover:0.3}, SECONDS = [0, 8, 12, 18, 30]
 // What a school is written or brewed with besides cloth (the page) or food (the drink) and gems,
 // and the building whose own station makes and sells it. No new resource, building or station.
@@ -104,7 +105,7 @@ const finish = kind => raw => {
   const terms = []; walk(does, d => { const t = d.do === 'has' ? d.is : d.do === 'when' && CONDITIONS[d.if] ? d.if : ''; if (t && !terms.includes(t)) terms.push(t) })
   const price = Math.ceil(Object.entries(from).reduce((n, [r, c]) => n + WORTH[r] * c, 0) / 4) * 4
   return {id, name:raw.name, kind, school, text:wordsOf(form, does, terms), terms, form, does, ...PACE[weight], ...(kind === 'potion' ? DRINK : {}), motion:motionOf(kind, form), ...lookOf(school, form), ...(aiOf(form, does) ? {ai:aiOf(form, does)} : {}), price, building,
-    recipe:{name:id.replaceAll('_', '-'), from, items:{[id]:1}, seconds:SECONDS[weight], station:[STATION[building]]}, needs:lacks(form, does)}
+    recipe:{name:id.replaceAll('_', '-'), from, items:{[id]:1}, seconds:SECONDS[weight], station:[STATION[building]], target:weight > 2 ? 1 : 2}, needs:lacks(form, does)}
 }
 export const catalog = {scrolls:scrolls.map(finish('scroll')), potions:potions.map(finish('potion'))}
 export const OUT = new URL('../../../server/usables/', import.meta.url)

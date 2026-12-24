@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {createRequire} from 'node:module'
 import {catalog, STATION, WORTH, walk} from './build.mjs'
-import {FORMS, PARTS, CONDITIONS, TESTS, STEPS} from './parts.mjs'
+import {FORMS, PARTS, CONDITIONS, TESTS, STEPS, IN_BURST} from './parts.mjs'
 const WHOLE = false
 const all = [...catalog.potions, ...catalog.scrolls], num = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, bad = []
 const no = (ok, e, why) => ok || bad.push(`${e.id}: ${why}`)
@@ -29,6 +29,7 @@ for (const e of all) {
   no(Number.isInteger(e.charges) && num(e.charges, 1, 8) && num(e.every, 1, 86400) && num(e.cast, 0, 3) && num(e.recover, 0.2, 5), e, 'charges or timing')
   no(Object.entries(e.recipe.from).every(([r, n]) => WORTH[r] && r !== 'gold' && Number.isInteger(n) && num(n, 1, 100)), e, 'recipe')
   no(STATION[e.building] === e.recipe.station[0], e, 'station')
+  no(Number.isInteger(e.recipe.target) && num(e.recipe.target, 1, 3), e, 'target')
   no(e.price >= Object.entries(e.recipe.from).reduce((n, [r, c]) => n + WORTH[r] * c, 0) && Number.isInteger(e.price), e, 'price under its materials')
   no(FORMS[e.form.kind] && ['self', 'foes', 'friends'].includes(e.form.who), e, 'form')
   // ../contract.md, sections 1 and 5, and John's free offhand.
