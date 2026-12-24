@@ -234,7 +234,12 @@ for (const rig of rigs.values()) if (rig.sockets.length) {
   assert.equal(staff.bone, bow.bone)
   assert.deepEqual(staff.offset, bow.offset)
   assert.equal(staff.rotation[0] - bow.rotation[0], 180)
+  // A crossbow is held by the same hand, its stock ahead and its bow level.
+  const crossbow = rig.sockets.find(s => s.name === 'crossbow.l')
+  assert.deepEqual({...crossbow, name:bow.name, rotation:bow.rotation}, bow)
+  assert.deepEqual(crossbow.rotation, [0, 0, 180])
 }
+assert.equal(items.get('crossbow').socket, 'crossbow.l')
 
 // What there is to ride (ridables.py): a rig for each kind with nobody up, that
 // stands, goes, is hurt and falls; one with a weapon winds up and looses it too,
@@ -301,11 +306,23 @@ for (const state of ['flinch', 'stagger', 'knockdown']) for (const kind of ['pla
 for (const state of ['block', 'bash', 'kick', 'swing_rl', 'swing_lr']) assert(stateOf('player', state), `player has no ${state} clip`)
 for (const state of ['swing_rl', 'swing_lr']) assert(stateOf('viewmodel', state), `viewmodel has no ${state} clip`)
 const view = rigs.get(kinds.get('viewmodel').rig)
+// Using a quick slot's item: every person and the first-person arms have a socket for it
+// and all four motions, each with its moment of use, and a person's ends at rest.
+for (const rig of rigs.values()) if (rig.sockets.length) {
+  assert(rig.sockets.some(s => s.name === 'use.l'), `${rig.id} has nowhere to show an item in use`)
+  for (const state of ['useDrink', 'useRead', 'useThrow', 'usePlace']) {
+    const clip = clips.get(rig.states.find(s => s.state === state)?.clip)
+    assert(clip && !clip.loop && clip.active > 0 && clip.active < clip.length, `${rig.id} ${state}`)
+    assert(clip.tracks.some(t => t.bone === 'hand.l') && !clip.tracks.some(t => t.bone.endsWith('.r')), `${rig.id} ${state} is the off hand's`)
+    if (rig.id !== 'viewmodel') for (const t of clip.tracks) assert.deepEqual([...t.rotations.slice(0, 3), ...t.rotations.slice(-3)], [0, 0, 0, 0, 0, 0], `${state} ${t.bone} starts and ends at rest`)
+  }
+}
+for (const m of models.values()) assert(m.voxel === undefined || m.voxel > 0, `model ${m.id} voxel size`)
 assert(view.bones.some(b => b.name === view.swingBone), 'the viewmodel sweeps one of its own bones')
 // The block clip poses only the arms, so a raised shield never stops the legs.
 for (const t of clips.get(stateOf('player', 'block').clip).tracks) assert(/^(arm|forearm|hand)\./.test(t.bone), `block poses ${t.bone}`)
 // Every item a hand can hold shows in the hand: a sword, axe, mace, club and shield look different.
-const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'club', 'shield', 'bow', 'longbow', 'staff', 'wand', 'sling']
+const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'club', 'shield', 'bow', 'longbow', 'crossbow', 'staff', 'wand', 'sling']
 for (const id of held) assert(items.get(id)?.held, `${id} has no held model`)
 // The militia's club is all wood: nothing on it is drawn in a metal's colour.
 assert(!/[mMiIJU]/.test(models.get('club').layers.join('')), 'metal on the wooden club')
@@ -336,4 +353,20 @@ for (const town of worldPack.towns.towns) {
     assert(rig.parts.find(p => p.name === slot).model.startsWith(rig.id + '_'), rig.id + ' distinct ' + slot)
 }
 assert.equal(new Set(held.map(id => items.get(id).held)).size, held.length, 'two held items share a model')
+// What goes in a quick slot or works while worn (tools/characters/usables.py): each has art, thinnest
+// front to back so its picture shows its face, and no two are one shape in another colour.
+const gameItems = JSON.parse(readFileSync(new URL('../../Assets/Resources/PrototypeNightItems.json', import.meta.url), 'utf8')).items
+const usables = gameItems.filter(i => i.kind)
+const shapes = new Map()
+for (const {id} of usables) {
+  const look = items.get(id)
+  assert(look?.held, `${id} has no art`)
+  const mesh = models.get(look.held), rows = mesh.layers[0].split('/')
+  assert(rows.length <= rows[0].length && rows.length <= mesh.layers.length, `${id} is deeper than it is wide or tall`)
+  const outline = mesh.layers.join('|').replace(/[^./|]/g, '#')
+  assert(!shapes.has(outline), `${id} is ${shapes.get(outline)} in another colour: give it a number in AGAIN (usables.py)`)
+  shapes.set(outline, id)
+}
+const drawn = new Set(usables.map(i => `use_${i.id}`))
+for (const id of models.keys()) assert(!id.startsWith('use_') || drawn.has(id), `${id} is art for an item the game doesn't have`)
 console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)

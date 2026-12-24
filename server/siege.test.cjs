@@ -1,4 +1,4 @@
-// This game's siege works, catapults, pilots and stones (server/world.json towns
+// This game's siege works, catapults, pilots, their escorts and stones (server/world.json towns
 // and ridables, server/rules.ts breaks), with the pinned engine's real reducers over
 // in-memory tables and this game's rules, world and tile catalog.
 // node server/siege.test.cjs ENGINE_CHECKOUT
@@ -6,9 +6,13 @@
 //      themselves, a player walks from the road through its forge and
 //      up its stairs to the room above, with room to fight on both floors.
 //   2. Each builds one catapult there and then trains one pilot, who carries what the data
-//      gives them. When Emberhold raids, its pilot drives it to the nearest rival, stays a good way off, and
+//      gives them, and one escort. Two of the towns were saved by the game in which a pilot was a
+//      soldier and nobody went along: theirs keep their catapult, their place and what they carry,
+//      and take on an escort. When Emberhold raids, a rider rides out, its escort stays by the pilot all the way, and its pilot drives it to the nearest rival, stays a good way off, and
 //      its stones break blocks of that town's, whose soldiers are gone, and of nobody else's. Called
 //      home it stops, and that town's workers put every block back.
+//      On the next raid the pilot falls on the way: the escort goes home on foot, whatever the others do,
+//      and is given the next pilot there.
 //   3. A siege sling left from before breaks blocks for a player; no bow, staff or wand does.
 'use strict'
 const assert = require('node:assert/strict')
@@ -27,15 +31,19 @@ const before = (() => { // how many works a town has up to and with its siege wo
   assert.equal(new Set(plan).size, 1, 'after the same works: ' + plan); return plan[0]
 })()
 def.start = {...def.start, gold:4000, wood:4000, built:before}; def.raid = {...def.raid, first:36_000}
-const made = stage(out + '/room', pack), {survey, SECTION, unpackBlocks, findPath, flood, steer} = made, {api, client, timer, db, rolls} = made
-function stage(dir, data) {
+// The first two towns begin under the game as it was: riders and pilots were soldiers, and there were no escorts.
+const OLD = NAMES.slice(0, 2), past = JSON.parse(JSON.stringify(pack))
+for (const t of past.towns.towns) if (OLD.includes(t.name)) { t.units = t.units.filter(u => u.role !== 'escort'); for (const u of t.units) if (['rider', 'pilot'].includes(u.role)) u.role = 'soldier' }
+let made = stage(out + '/past', past), {api, client, timer, rolls} = made
+const {survey, unpackBlocks, findPath, flood, steer, db} = made
+function stage(dir, data, tables) {
   fs.mkdirSync(dir); fs.writeFileSync(dir + '/World.json', JSON.stringify(data))
   require(path.join(world, 'stage.cjs')).stage(dir, {rules:path.join(game, lock.rules), world:dir + '/World.json', catalog:path.join(game, lock.tiles)})
   const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => dir + '/src/' + f + '.ts'),
     {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:dir + '/check'})
   assert.equal(ts.getPreEmitDiagnostics(program).length, 0); program.emit()
   const from = f => require(dir + '/check/' + f + '.js')
-  return {...require(path.join(world, 'test-module.cjs'))(dir), survey:from('survey'), ...from('masonry'), ...from('nav')}
+  return {...require(path.join(world, 'test-module.cjs'))(dir, tables), survey:from('survey'), ...from('masonry'), ...from('nav')}
 }
 
 // ---- A room with one player, and the towns' works, stones and losses as they come ----
@@ -82,30 +90,47 @@ until(() => NAMES.every(n => work(n, 'siege')?.finished), 120, 'every siege work
 const machines = n => [...db.ridable.iter()].filter(r => r.kind === 'catapult' && r.health && r.home.startsWith(`${room}/${n}/`))
 
 // ---- 2. Crews ----
-const trained = until(() => NAMES.every(n => folk(n, 'crew').length), 900, 'a pilot trained in each', () => {
-  for (const n of NAMES) { assert(machines(n).length <= 1 && folk(n, 'crew').length <= 1, 'one of each at most'); assert(!folk(n, 'crew').length || machines(n).length, 'built before anybody is trained for it') }
+const given = new Map() // what each pilot and escort had when first seen: later they may fetch a better blade from the smithy
+const meet = () => { for (const n of NAMES) for (const f of [...folk(n, 'crew'), ...folk(n, 'escort')]) if (!given.has(f.key)) given.set(f.key, {unit:f.unit, had:carried(f)}) }
+const trained = until(() => NAMES.every(n => folk(n, 'crew').length && (OLD.includes(n) || folk(n, 'escort').length)), 900, 'a pilot trained in each, and an escort where there are any', () => {
+  meet()
+  for (const n of NAMES) { assert(machines(n).length <= 1 && folk(n, 'crew').length <= 1 && folk(n, 'escort').length <= 1, 'one of each at most'); assert(!folk(n, 'crew').length || machines(n).length, 'built before anybody is trained for it') }
   // A full house has no bed for one: a fighter goes, as fallen ones do, so the town pays for somebody else.
-  if (ticks % 600 === 0) for (const n of NAMES) if (!folk(n, 'crew').length) { const f = folk(n, 'fighter')[0]; if (f) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+  if (ticks % 600 === 0) for (const n of NAMES) if (!folk(n, 'crew').length || !OLD.includes(n) && !folk(n, 'escort').length) { const f = folk(n, 'fighter')[0]; if (f) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 })
-for (const n of NAMES) for (const f of folk(n, 'crew')) assert.deepEqual(carried(f), Object.fromEntries(Object.entries(def.towns.find(t => t.name === n).units.find(u => u.creature === f.unit).gear[0]).sort()))
+// The game with these jobs goes on with that room: whoever there is keeps all they have.
+const kept = () => ['folk', 'npc', 'item', 'ridable', 'townWork', 'townBlocks', 'training', 'town', 'townStock'].map(t => [t, [...db[t].iter()].map(r => ({...r}))])
+const was = kept(), pilots = OLD.map(n => [folk(n, 'crew')[0].key, machines(n)[0].key])
+made = stage(out + '/room', pack, db); ({api, client, timer, rolls} = made); a = {...client(id), connectionId:a.connectionId}; a.timestamp.microsSinceUnixEpoch = clock
+assert.deepEqual(kept(), was, 'the update changes nothing')
+const joined = until(() => OLD.every(n => folk(n, 'escort').length), 900, 'an escort where there was none before', () => {
+  meet()
+  assert.deepEqual(OLD.map(n => [folk(n, 'crew')[0]?.key, machines(n)[0]?.key]), pilots, 'the pilots and catapults there were, and no others')
+  for (const n of NAMES) assert(folk(n, 'escort').length <= 1, 'one at most')
+  if (ticks % 600 === 0) for (const n of OLD) if (!folk(n, 'escort').length) { const f = folk(n, 'fighter')[0]; if (f) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+})
+for (const {unit, had} of given.values()) assert.deepEqual(had, Object.fromEntries(Object.entries(def.towns.flatMap(t => t.units).find(u => u.creature === unit).gear[0]).sort()))
+assert.equal(new Set([...given.values()].map(g => g.unit)).size, NAMES.length * 2, 'a pilot and an escort of every town')
 for (const n of NAMES) assert(machines(n)[0].parked && !machines(n)[0].rider, 'it waits in its bay')
 assert.equal(stones.size, 0, 'nobody shells anything at home')
 db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n})
 // Its soldiers take metal, so a squad may still have to be armed before it sets out, the crew with it.
 const armedAfter = until(() => folk('ember', 'crew').some(f => f.raid), 900, 'a squad with a crew in it sets out')
 const whole = state(rival)
-const from = clock; let drove = 0
+const from = clock; let drove = 0, rode = 0; const beside = []  // how far the escort was from the pilot, while both were out
 // What the crews do is the subject, not who wins: nobody armed is left to meet them, and none who march along get
 // there to break anything by hand.
 const armed = new Set(def.towns.find(t => t.name === rival).units.filter(u => !['folk', 'worker'].includes(u.role ?? 'worker')).map(u => u.creature))
 // Nor does anybody mend it meanwhile: a block that takes two stones would be whole again before the second.
 const mender = new Set(def.towns.find(t => t.name === rival).units.filter(u => u.role === 'worker' || !u.role).map(u => u.creature))
-const unheld = () => { for (const f of folk(rival)) if (mender.has(f.unit)) db.folk.key.update({...db.folk.key.find(f.key), nextAt:clock + 1_000_000n}); for (const f of [...folk(rival).filter(f => armed.has(f.unit)), ...folk('ember').filter(f => f.raid && f.unit !== 'ember-crew' && Math.hypot(body(f).x - sites[0].site.x, body(f).z - sites[0].site.z) > 150)]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+const unheld = () => { for (const f of folk(rival)) if (mender.has(f.unit)) db.folk.key.update({...db.folk.key.find(f.key), nextAt:clock + 1_000_000n}); for (const f of [...folk(rival).filter(f => armed.has(f.unit)), ...folk('ember').filter(f => f.raid && !['ember-crew', 'ember-escort'].includes(f.unit) && Math.hypot(body(f).x - sites[0].site.x, body(f).z - sites[0].site.z) > 150)]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 const breach = () => [...state(rival)].reduce((n, [k, s]) => !whole.has(k) ? n : n + [...s].filter((c, i) => c === '0' && whole.get(k)[i] !== '0').length, 0)
 // Its wall goes first where that is in the way, from right before it; a building is shelled from afar.
 const ring = new Set(works(rival).filter(w => w.name === 'ring').map(w => w.key)), far = () => hits.filter(h => whole.has(h.key) && !ring.has(h.key.slice(0, h.key.lastIndexOf('/'))))
-until(() => broke[rival] >= 6 && breach() && far().length, 400, `blocks of what stood in ${rival} are broken, one right out and one from afar`, () => { unheld(); if (machines('ember')[0]?.rider) drove++ })
-assert(drove, 'the pilot drove it there')
+until(() => broke[rival] >= 6 && breach() && far().length, 400, `blocks of what stood in ${rival} are broken, one right out and one from afar`, () => { unheld(); if (machines('ember')[0]?.rider) drove++; rode += folk('ember', 'rider').some(r => r.raid && [...db.ridable.iter()].some(m => m.kind !== 'catapult' && m.rider === 'npc:' + r.key)); const [p] = folk('ember', 'crew'), [e] = folk('ember', 'escort'); if (p?.raid && e?.raid) beside.push(Math.hypot(body(p).x - body(e).x, body(p).z - body(e).z)) })
+assert(drove, 'the pilot drove it there'); assert(rode, 'and a rider rode out')
+const close = [...beside].sort((p, q) => p - q)[Math.floor(beside.length / 2)]
+assert(beside.length > 20 && close < 8 && Math.max(...beside) < 14, `its escort went along, ${close} cells off and ${Math.max(...beside)} at most`)
 const own = () => [...stones.values()].filter(p => p.by?.startsWith(`npc:${room}/town:ember`)).length // the rival's crews lob theirs at the raiders
 const took = Number((clock - from) / 1_000_000n), mine = own(); assert(mine, 'by its own stones'); assert(NAMES.every(n => n === rival || !broke[n]), "and nobody else's are touched, nor its own")
 const gone = breach()
@@ -120,7 +145,28 @@ const left = until(() => away() && !own(), 120, 'the crew is on its way home', (
 const hit = broke[rival]
 const mended = left + until(() => !lost(whole, state(rival)), 900, 'every block is back', () => { if (town(rival).gold < 500 || town(rival).wood < 500) db.town.key.update({...town(rival), gold:4000, wood:4000}) })
 assert.equal(broke[rival], hit, 'and nobody breaks more of it meanwhile')
-notes.push(`pilots trained after ${trained} s and set out after ${armedAfter} more; ${broke[rival]} blocks of ${rival}'s hit by ${mine} stones, ${gone} of them right out, ${took} s into a raid, from ${nearest.toFixed(1)} cells or more from its door, and ${holes} mended in ${mended} s`)
+notes.push(`pilots trained after ${trained} s, escorts in the towns saved before after ${joined}, and all set out after ${armedAfter} more, the escort ${close.toFixed(1)} cells from its pilot as a rule and ${Math.max(...beside).toFixed(1)} at most; ${broke[rival]} blocks of ${rival}'s hit by ${mine} stones, ${gone} of them right out, ${took} s into a raid, from ${nearest.toFixed(1)} cells or more from its door, and ${holes} mended in ${mended} s`)
+// Out again, and this time their pilot falls on the way. The escort is off the raid at once, on foot and with nobody
+// else to follow, while the rest go on; it is back in town before it goes with anybody, and then that is the next pilot.
+{
+  const on = f => db.folk.key.find(f.key)?.raid, up = f => !!db.npc.key.find(f.key)?.health, ward = f => db.minding.key.find(f.key)?.who, {site} = sites[0]
+  const off = f => Math.hypot(Math.max(site.x - body(f).x, 0, body(f).x - site.x - site.size), Math.max(site.z - body(f).z, 0, body(f).z - site.z - site.size))
+  const quiet = () => { for (const f of folk(rival)) if (armed.has(f.unit)) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+  until(() => folk('ember', 'crew').some(p => !on(p)) && folk('ember', 'escort').some(e => !on(e) && ward(e) === 'npc:' + folk('ember', 'crew')[0].key), 900, 'pilot and escort are home, and together')
+  db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n})
+  until(() => [...folk('ember', 'crew'), ...folk('ember', 'escort')].filter(f => on(f) && off(f) > 100).length === 2, 900, 'both far out', quiet)
+  const [pilot] = folk('ember', 'crew'), [escort] = folk('ember', 'escort'), start = off(escort); assert.equal(ward(escort), 'npc:' + pilot.key)
+  db.npc.key.update({...db.npc.key.find(pilot.key), health:0}); run(2, quiet)
+  assert(up(escort) && !on(escort) && !ward(escort), 'the escort is off the raid and minds nobody'); assert(folk('ember').some(f => on(f)), 'which goes on')
+  let most = start
+  const back = 2 + until(() => off(escort) === 0, 600, 'the escort is back in town', () => {
+    quiet(); assert(up(escort), 'alive'); if (off(escort)) { assert(!on(escort) && !ward(escort), 'with nobody else before they are home'); most = Math.max(most, off(escort)) }
+  })
+  assert(most < start + 30, `straight home, never on towards the rival: ${most} cells out after ${start}`)
+  db.town.key.update({...town('ember'), raidUntil:clock, raidAt:clock + 36_000_000_000n})
+  const next = until(() => folk('ember', 'crew').some(p => p.key !== pilot.key && ward(escort) === 'npc:' + p.key), 1200, 'a new pilot, and the same escort by them', () => { quiet(); if (town('ember').gold < 500) db.town.key.update({...town('ember'), gold:4000, wood:4000}) })
+  assert(up(escort), 'the same one'); notes.push(`its pilot dead ${start.toFixed(0)} cells from home, the escort was back in town ${back} s later, and by the next pilot after ${next} more`)
+}
 
 // ---- 1. Inside, with a player's own input ----
 const {site, plan} = sites[0], works0 = work('ember', 'siege'), front = plan.works[works0.index].front, door = {x:site.x + front.x, z:site.z + front.z, y:site.base}

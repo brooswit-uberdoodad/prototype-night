@@ -1682,6 +1682,10 @@
    "728": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
    "729": {"stone": 1, "hits": 5, "strength": 6, "bears": false},
    "747": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
+   "770": {"wood": 1, "hits": 3, "strength": 4},
+   "771": {"wood": 1, "hits": 3, "strength": 4},
+   "772": {"stone": 1, "hits": 5, "strength": 4},
+   "773": {"stone": 1, "hits": 5, "strength": 4},
    "748": {"stone": 1, "hits": 5, "strength": 6, "bears": false},
    "749": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
    "750": {"wood": 1, "hits": 3, "strength": 6, "bears": false},
@@ -1698,7 +1702,7 @@
   "road": 707,
   "hall": "hall",
   "buildings": {
-   "hall": {"structure": "hall", "label": "Great hall", "homes": 14, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1}},
+   "hall": {"structure": "hall", "label": "Great hall", "homes": 15, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1}},
    "farm": {"structure": "farm", "label": "Farmstead", "homes": 4, "grows": {"each": 60, "again": 90, "room": "granary"}},
    "house": {"structure": "house", "label": "Cottage", "homes": 7},
    "yard": {"structure": "yard", "label": "Militia yard", "needs": ["farm"]},
@@ -1740,7 +1744,7 @@
    "footing": 700, "deep": 3, "after": 12, "again": 300,
    "jobs": {"ember-worker": 2, "ember-militia": 1, "ember-guard": 1, "tide-worker": 2, "tide-militia": 1, "tide-guard": 1,
     "briar-worker": 2, "briar-militia": 1, "briar-guard": 1, "dusk-worker": 2, "dusk-militia": 1, "dusk-guard": 1},
-   "grows": {"order": ["farm", "house", "yard", "house", "mill", "guardhouse"], "most": 4, "near": 40, "gap": 2, "after": 16, "each": 2}
+   "grows": {"order": ["farm", "house", "yard", "house", "mill", "guardhouse"], "most": 4, "near": 40, "gap": 2, "after": 43, "each": 2, "hall": 3}
   },
   "start": {"gold": 900, "wood": 900, "stone": 300, "food": 120, "metal": 300, "built": 4, "workers": 10},
   "folk": {"start": 2, "hands": 4, "near": 120, "idle": 3, "meals": 15, "wages": 4, "quiet": 20, "digs": true, "wanders": true, "shelters": true},
@@ -1753,6 +1757,17 @@
    {"object": 763, "resource": "food", "count": 4, "each": 40, "again": 240}
   ],
   "land": {"road": {"gold": 2}, "plot": {"gold": 10}},
+  "grades": {"footing": 700, "stair": 703, "deep": 3, "steps": 4},
+  "streets": {"road": {"size": 4, "rises": 2}, "path": {"size": 2, "rises": 1, "most": 4}, "every": 3, "fences": [
+    {"name": "none", "tall": 0, "weight": 3},
+    {"name": "low picket", "tall": 1, "weight": 1, "block": 770},
+    {"name": "picket", "tall": 2, "weight": 1, "block": 770},
+    {"name": "low plank", "tall": 1, "weight": 1, "block": 771},
+    {"name": "plank", "tall": 2, "weight": 1, "block": 771},
+    {"name": "low brick", "tall": 1, "weight": 1, "block": 772},
+    {"name": "brick", "tall": 2, "weight": 1, "block": 772},
+    {"name": "low stone", "tall": 1, "weight": 1, "block": 773},
+    {"name": "stone", "tall": 2, "weight": 1, "block": 773}]},
   "load": 150,
   "bite": 30,
   "workers": 12,
@@ -1863,7 +1878,7 @@
       "creature": "ember-rider",
       "station": ["groom"],
       "label": "Cinderstrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -1910,7 +1925,7 @@
       "creature": "ember-crew",
       "station": ["bench"],
       "label": "Slagbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -1937,6 +1952,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "ember-escort",
+      "label": "Slagshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [
@@ -2074,7 +2104,7 @@
       "creature": "tide-rider",
       "station": ["groom"],
       "label": "Heronrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2121,7 +2151,7 @@
       "creature": "tide-crew",
       "station": ["bench"],
       "label": "Surfbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -2148,6 +2178,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "tide-escort",
+      "label": "Surfshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [
@@ -2285,7 +2330,7 @@
       "creature": "briar-rider",
       "station": ["groom"],
       "label": "Fernstrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2332,7 +2377,7 @@
       "creature": "briar-crew",
       "station": ["bench"],
       "label": "Stumpbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -2359,6 +2404,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "briar-escort",
+      "label": "Stumpshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [
@@ -2496,7 +2556,7 @@
       "creature": "dusk-rider",
       "station": ["groom"],
       "label": "Crowstrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2543,7 +2603,7 @@
       "creature": "dusk-crew",
       "station": ["bench"],
       "label": "Bellbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -2570,6 +2630,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "dusk-escort",
+      "label": "Bellshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [
@@ -2603,5 +2678,12 @@
     ]
    }
   ]
- }
+ },
+ "usables": [
+  {"id": "potion_healing_draught", "kind": "potion", "form": {"kind": "self", "who": "self"}, "does": [{"do": "mend", "n": 2}], "charges": 4, "every": 10, "cast": 0.8, "recover": 0.3, "motion": "drink", "ai": "hurt", "price": 36},
+  {"id": "scroll_ember_dart", "kind": "scroll", "form": {"kind": "bolt", "who": "foes", "speed": 20, "range": 18}, "does": [{"do": "harm", "n": 1}, {"do": "has", "is": "burning", "seconds": 4}], "charges": 4, "every": 10, "cast": 0.4, "recover": 0.3, "motion": "read", "look": "arcane", "ai": "foe", "price": 36},
+  {"id": "throwing_knife", "kind": "throwable", "charges": 3, "every": 5, "cast": 0.1, "recover": 0.35, "motion": "throw", "form": {"kind": "lob", "who": "foes", "speed": 26, "range": 14, "gravity": 4}, "does": [{"do": "harm", "n": 1}], "ai": "foe", "price": 40},
+  {"id": "ember_rune", "kind": "device", "charges": 1, "every": 24, "cast": 0.6, "recover": 0.4, "motion": "place", "form": {"kind": "trap", "who": "foes", "arm": 1.5, "seconds": 90, "reach": 1}, "does": [{"do": "burst", "radius": 2, "who": "foes", "then": [{"do": "harm", "n": 1}]}], "price": 88},
+  {"id": "phoenix_feather", "kind": "artifact", "slots": ["amulet"], "on": "falling", "cooldown": 1800, "does": [{"do": "revive", "n": 2, "down": 1.5}], "shares": "falling", "price": 352}
+ ]
 }

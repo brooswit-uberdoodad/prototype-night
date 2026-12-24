@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using StaticVoid;
 using UnityEngine;
 
@@ -29,6 +30,10 @@ namespace PrototypeNight
             session.SwingsChanged += encounter.Swung;
             session.HitsChanged += encounter.Hit;
             session.ItemsChanged += encounter.ItemsChanged;
+            // The quick slots' keys are the game's only while it is played:
+            // not in a panel, not with the pointer elsewhere, not while down.
+            StaticVoidQuickBar.Blocked = encounter.NotPlaying;
+            StaticVoidQuickBar.Pressed += encounter.Use;
         }
 
         private void OnDestroy()
@@ -38,7 +43,11 @@ namespace PrototypeNight
             session.SwingsChanged -= Swung;
             session.HitsChanged -= Hit;
             session.ItemsChanged -= ItemsChanged;
+            StaticVoidQuickBar.Pressed -= Use;
+            if (StaticVoidQuickBar.Blocked == NotPlaying) StaticVoidQuickBar.Blocked = null;
         }
+
+        private bool NotPlaying() => !joined || me.health == 0 || PrototypeNightPointerLock.PanelOpen || !PrototypeNightPointerLock.InPlay;
 
         private void Apply(StaticVoidRoomSnapshot snapshot)
         {
@@ -57,9 +66,10 @@ namespace PrototypeNight
         private void Update()
         {
             if (session == null || !session.IsConnected || !joined) return;
-            // 1 and 2 draw that real weapon kit (kit 1 or kit 2 on the equipment
-            // screen); F holsters it. There is no other weapon, so a holstered
-            // kit always leaves the hands free to mantle.
+            // F draws and holsters the active weapon kit and Q swaps kits (the
+            // engine's equipment keys); 1 to 4 use the quick slots
+            // (StaticVoidQuickBar). There is no weapon outside the kits, so a
+            // holstered one always leaves the hands free to mantle.
             if (PrototypeNightPointerLock.PanelOpen)
             {
                 // A note or key binding in a panel must not draw a kit,
@@ -69,8 +79,6 @@ namespace PrototypeNight
                 return;
             }
             if (Input.GetKeyDown(KeyCode.H)) showControls = !showControls;
-            if (Input.GetKeyDown(KeyCode.Alpha1)) DrawKit(0);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) DrawKit(1);
             // Attack is the left mouse button, and only once the game has the
             // pointer; Space is the engine's jump and never attacks.
             bool captured = PrototypeNightPointerLock.Captured;
@@ -108,15 +116,6 @@ namespace PrototypeNight
             if (Input.GetKeyDown(KeyCode.L)) Send(NewWorld);
         }
 
-        // Make a kit active and draw it, through the engine's own stance
-        // reducers, which apply them in order. The server refuses a draw that
-        // would fill the hands mid-mantle.
-        private void DrawKit(int kit)
-        {
-            if (!session.TryStance(session.Identity, out var stance) || stance.activeKit != kit) session.SetKit(kit);
-            if (!session.TryStance(session.Identity, out stance) || !stance.drawn || stance.activeKit != kit) session.SetDrawn(true);
-        }
-
         // The server takes exactly the next number in this player's sequence
         // (PrototypeNightSequence): a chained press counts on the ones just
         // sent, and a gap left by a send that never arrived closes half a
@@ -127,9 +126,15 @@ namespace PrototypeNight
         private void Send(uint choice) => session.SendActionIntent(NextSeq(), choice);
 
         // A bow releases an arrow where the camera looks; the server flies it
-        // (server/rules.ts projectile) and every client draws it. Arrows are
+        // (server/rules.ts projectile) and every client draws it. A crossbow
+        // that isn't loaded yet is loaded instead, by the same press. Arrows are
         // unlimited: the quiver is a worn look, never a count.
         private void Shoot() => session.SendShoot(NextSeq(), View.forward);
+
+        // 1 to 4 use the very item that was in that quick slot, toward where the
+        // camera looks. The server decides: a hand that is taken, a sprint or no
+        // charge left is its answer, which the quick bar says, and costs nothing.
+        private void Use(int slot, StaticVoidItemState item) => session.SendUse(NextSeq(), slot, item.id, View.forward);
 
         // T gets on the nearest mount or catapult that would have this player
         // (StaticVoidRoomSession.TryMountable), and off whatever they are up on.
@@ -238,7 +243,7 @@ namespace PrototypeNight
         // else the drawn kit's main-hand item, or nothing. Item ids and attack names agree for the bows and for the
         // staff, the wand, the sling and the catapult, which shoot too: one mends,
         // one bursts and two break walls.
-        static readonly string[] Bows = { "bow", "longbow", "staff", "wand", "sling", "catapult" };
+        static readonly string[] Bows = { "bow", "longbow", "crossbow", "staff", "wand", "sling", "catapult" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
         {
@@ -252,6 +257,11 @@ namespace PrototypeNight
                 return null;
             }
         }
+
+        // What a click does with a bow in hand. A crossbow is loaded by the first
+        // one and shot by the next, as the server says (TryLoading).
+        string ShootPrompt => !session.TryLoading(out var load) || load.weapon != Wielded ? "Left click to shoot" :
+            load.loaded ? "Loaded: left click to shoot" : load.loading ? "Loading: you walk slower" : "Left click to load";
 
         // The drawn kit's off hand holds the shield (only the shield blocks).
         bool ShieldDrawn
@@ -406,6 +416,13 @@ namespace PrototypeNight
             return key == KeyCode.None ? fallback : key.ToString();
         }
 
+        // The quick slots' keys as this player has them: "1 2 3 4".
+        string QuickKeys => string.Join(" ", new[] { 0, 1, 2, 3 }.Select(slot =>
+            QuickWords.Key(Key(StaticVoidInventory.QuickAction(slot), "Alpha" + (slot + 1)))));
+
+        // How much of the bottom of the screen the quick slots take.
+        float BarHeight => inventory != null && inventory.bar != null ? inventory.bar.Height : 0;
+
         string ItemName(string id)
         {
             if (string.IsNullOrEmpty(id)) return "Hands free";
@@ -427,33 +444,36 @@ namespace PrototypeNight
             string pick = Key("pickUp", "E"), bag = Key("inventory", "I"), holster = Key("drawHolster", "F");
             string weapon = Wielded;
             bool packed = false;
-            int readyKit = 0;
+            // The kit with a weapon in it, the active one first.
+            int activeKit = session.TryStance(session.Identity, out var stance) ? (int)stance.activeKit + 1 : 1, readyKit = 0;
             if (weapon == null && session.Items?.items != null)
                 foreach (var item in session.Items.items)
                 {
                     if (item.owner != session.Identity) continue;
                     packed = true;
-                    if (item.slot == "kit0.mainHand") readyKit = 1;
-                    else if (readyKit == 0 && item.slot == "kit1.mainHand") readyKit = 2;
+                    int kit = item.slot == "kit0.mainHand" ? 1 : item.slot == "kit1.mainHand" ? 2 : 0;
+                    if (kit != 0 && (readyKit == 0 || kit == activeKit)) readyKit = kit;
                 }
             bool captured = PrototypeNightPointerLock.Captured;
             bool riding = session.TryRiding(out var under, out var mount);
             var text = me.health == 0 ? "R to stand up." :
                 !captured ? "Click the world to look around. Esc frees the mouse." :
                 riding ? (string.IsNullOrEmpty(mount.weapon) ? "" : "Left click to launch  •  ") + "T to get off" :
-                weapon != null ? (Ranged ? $"Left click to shoot  •  {holster} to holster" : $"Click to swing, hold to keep swinging  •  {holster} to holster") :
-                readyKit > 0 ? $"Press {readyKit} to draw your weapon. Holster it to climb." :
+                weapon != null ? (Ranged ? $"{ShootPrompt}  •  {holster} to holster" : $"Click to swing, hold to keep swinging  •  {holster} to holster") :
+                readyKit > 0 ? (readyKit == activeKit ? $"Press {holster} to draw your weapon. Holster it to climb." :
+                    $"Press {Key("swapKit", "Q")} to swap to your weapon, then {holster} to draw it.") :
                 packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
                 $"Walk up to gear and press {pick} to pick it up.";
             if (captured && me.health > 0 && !riding && Beside(out var near))
                 text = $"T to get on the {RidableName(near.kind)}\n" + text;
             if (captured && me.health > 0 && !showControls)
-                text += riding ? "\nWASD move" : $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
+                text += riding ? "\nWASD move" : $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move";
             if (showControls)
-                text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches" +
+                text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move" +
                     "\nNo attacks or guard while sprinting or just after." +
                     $"\nHold Space + forward to climb with hands free." +
                     $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +
+                    $"\n{QuickKeys} use the quick slots, with the off hand free" +
                     "\nRight mouse guards with a shield  •  B bashes or kicks" +
                     "\nT gets on a mount or catapult, and off it" +
                     "\nG playtest goals  •  Esc releases mouse" +
@@ -475,8 +495,8 @@ namespace PrototypeNight
             if (message == null) return;
             resultText.normal.textColor = !captured ? Warm : Time.time < feedbackUntil ? feedbackColor : Shield;
             float messageWidth = Mathf.Min(380, Screen.width - 24);
-            float y = Mathf.Max(top + headingHeight + copyHeight + 32, Screen.height - 147);
-            if (y + 36 > Screen.height - 96) return; // keep clear of equipment hints at the bottom
+            float y = Mathf.Max(top + headingHeight + copyHeight + 32, Screen.height - 147 - BarHeight);
+            if (y + 36 > Screen.height - 96 - BarHeight) return; // keep clear of the quick slots and equipment hints at the bottom
             var area = new Rect((Screen.width - messageWidth) / 2, y, messageWidth, 36);
             Backplate(area);
             GUI.Label(area, message, resultText);
