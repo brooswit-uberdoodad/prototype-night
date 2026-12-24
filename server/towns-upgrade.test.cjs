@@ -31,6 +31,7 @@ const path = require('node:path')
 const [, , engine = '', oldEngine = engine, oldGame] = process.argv, game = path.join(__dirname, '..')
 assert(fs.existsSync(path.join(engine, 'network/world/test-module.cjs')), 'usage: node server/towns-upgrade.test.cjs ENGINE_CHECKOUT [OLD_ENGINE OLD_GAME]')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
+const {levelled} = require('./levelled.cjs') // the game before knew no natural land
 const ts = require(path.resolve(engine, 'network/world/node_modules/typescript')), made = []
 
 function build(engine, game, change) {
@@ -38,7 +39,7 @@ function build(engine, game, change) {
   made.push(out)
   let file = path.join(game, lock.world)
   const pack = JSON.parse(fs.readFileSync(file, 'utf8'))
-  if (change) { change(pack.towns); file = out + '/World.json'; fs.writeFileSync(file, JSON.stringify(pack)) }
+  if (change) { levelled(pack); change(pack.towns); file = out + '/World.json'; fs.writeFileSync(file, JSON.stringify(pack)) }
   require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:file, catalog:path.join(game, lock.tiles)})
   const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
     {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
@@ -86,7 +87,7 @@ const room = (seed, name, works, was, why) => {
 }
 const place = w => ({name:w.name, structure:w.structure, seed:w.seed, tx:w.tx, tz:w.tz, turns:w.turns, cells:w.cells})
 let cuts = 0, twice = 0
-for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf(seed).slice(0, names.length).entries()) {
+for (const seed of old.pack.seeds) for (const [i, today] of next.survey.townsOf(seed).slice(0, names.length).entries()) {
   assert.deepEqual([today.name, today.site], [names[i], old.survey.townsOf(seed)[i].site], `seed ${seed}: ${names[i]} stands where it stood`)
   const was = old.survey.townsOf(seed)[i].plan.works
   for (let until = 1; until <= was.length; until++, cuts++) {
@@ -103,7 +104,7 @@ for (const seed of next.pack.seeds) for (const [i, today] of next.survey.townsOf
     }
   }
 }
-notes.push(`room for ${fresh.join(', ')} and all they were still to have in ${cuts + twice} towns stopped anywhere on ${next.pack.seeds.length} seeds, ${twice} of them changed once before; but no smeltery in ${[...tight].join() || 'none'}`)
+notes.push(`room for ${fresh.join(', ')} and all they were still to have in ${cuts + twice} towns stopped anywhere on ${old.pack.seeds.length} seeds, ${twice} of them changed once before; but no smeltery in ${[...tight].join() || 'none'}`)
 
 // ---- 2. A grown room ----
 let clock = 1_000_000n, ticks = 0, dice = 2463534242

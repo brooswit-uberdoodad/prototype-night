@@ -4,6 +4,8 @@
   "c2002db55b8111ff94042c6f0c19f7adb9f47c793f24f4b5a9f1c4932cc1e17d"
  ],
  "seeds": [
+  117,
+  127,
   21,
   4242,
   1337,
@@ -25,6 +27,8 @@
    "name": "coast-to-summit",
    "version": 1,
    "seeds": [
+    117,
+    127,
     21,
     4242
    ],
@@ -1312,6 +1316,12 @@
       "rotate": true
      },
      {
+      "name": "postern",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"]
+     },
+     {
       "name": "walk",
       "group": "walk",
       "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
@@ -1717,6 +1727,32 @@
      {"level": 1, "side": 1, "at": 0, "socket": "open", "name": "walk-east"}
     ]
    },
+   "rampart": {
+    "tileset": "town",
+    "width": 3,
+    "depth": 1,
+    "border": "solid",
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
+   },
+   "bulwark": {
+    "tileset": "town",
+    "width": 2,
+    "depth": 1,
+    "border": "solid",
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
+   },
+   "sentry": {
+    "tileset": "town",
+    "width": 1,
+    "depth": 1,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["postern"], "frame": "wall"}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
+   },
    "corner": {
     "tileset": "town",
     "width": 1,
@@ -1825,7 +1861,10 @@
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege", "yard", "house", "guardhouse", "house"]
   ],
-  "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4},
+  "natural": {"seeds": [117, 127],
+   "first": ["temple", "arcane", "siege", "barracks", "smith", "stable", "mill", "tower", "yard", "house", "guardhouse", "smelter"]},
+  "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4,
+   "land": {"runs": ["rampart", "bulwark", "sentry"], "gates": 3, "deep": 8}},
   "outposts": {
    "building": "outpost", "plot": 12, "margin": 2, "far": 130, "apart": 80, "walk": 260, "most": 2, "saves": 40, "gains": 40,
    "footing": 700, "deep": 3, "after": 12, "again": 300,

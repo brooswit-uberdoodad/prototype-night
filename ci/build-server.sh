@@ -73,13 +73,14 @@ check 26 node "$game/server/rogue.test.cjs" "$work/engine"
 # They gather stone, ore, gems and berries round them, smelt ore, and arm soldiers with the metal of it.
 check 63 node "$game/server/resources.test.cjs" "$work/engine"
 # A player gathers from the same mines, deposits and trees as the towns' workers, into the backpack.
-check 10 node "$game/server/gather.test.cjs" "$work/engine"
+check 10 node "$game/server/gather.test.cjs" "$work/engine"; check 10 node "$game/server/gather.test.cjs" "$work/engine" natural
 # The towns' outposts: a place for each on every seed that stands by itself, and a saved room that builds, staffs and uses them and grows round them.
 check 280 node "$game/server/outposts.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
 check 275 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
-# A whole room saved from the game as it was on staging, seed 4242 with outposts and buildings round them, goes on under this one.
-check 23 node "$game/server/saved-room.test.cjs" "$work/engine"
+# A whole room saved from the game as it was on staging, seed 4242 with outposts and buildings round them, goes on under this one,
+# and so does one of seed 21, the last from before towns took the land as they find it.
+check 60 node "$game/server/saved-room.test.cjs" "$work/engine"
 # The floor a storey stands on is laid with the tiles of those above, in the tower, the ruins and the towns, and towns saved without them keep all they have.
 check 178 node "$game/server/floors.test.cjs" "$work/engine"
 # Every building of the towns is held up by what is under and beside it, and a player brings down what is not.
@@ -87,6 +88,9 @@ check 52 node "$game/server/support.test.cjs" "$work/engine"
 # The playtest room: only in staging's database, by the same module as everywhere. Two testers join one
 # room there, whoever comes first, and leave every other row as it was.
 check 32 node "$game/server/playtest.test.cjs" "$work/engine"
+# Towns on land left as it is: the older seeds and saved rooms keep theirs levelled, and on each new one every
+# town has its wall, gates you walk out of, no gap a person fits through beside them, and room for its order.
+for part in old 117 127; do check 100 node "$game/server/natural.test.cjs" "$work/engine" $part; done
 # The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
 check 11 node "$game/server/landscape.test.cjs" "$work/engine"
 # Ground too steep to stand on cuts nothing off: every tower, town and ruin in all six worlds is reached and left on foot.
