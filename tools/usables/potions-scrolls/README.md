@@ -1,7 +1,7 @@
 # Potions and scrolls
 
-`server/usables/potions.json` and `scrolls.json` are written from the files here. Nothing reads them yet: the game
-gets quick slots and effects with a later engine pin, and `server/build-usables.mjs` then takes what that engine can do.
+`server/usables/potions.json` and `scrolls.json` are written from the files here. `server/build-usables.mjs` names those
+that are in the game (`IN_GAME`) and those a shop sells (`SOLD`). The rest are data only.
 
 | File | What it is |
 |---|---|
@@ -13,5 +13,6 @@ gets quick slots and effects with a later engine pin, and `server/build-usables.
 **No recolors.** The check takes every name, word and number out of an entry and compares what is left. Two entries alike
 there fail, and so does the same thing with some damage on top.
 
-Entries come in batches, in the order the engine learns to do them. This is the first: what needs only the engine's first
-step of usable items. Every number is a placeholder to tune.
+Entries come in batches, in the order the engine learns to do them. These are the 18 potions and 44 scrolls that Static
+Void can do whole since 727f2aa. Each has a retail `target`, and `flagship` marks what its shop is never to be without.
+Every number is a placeholder to tune.

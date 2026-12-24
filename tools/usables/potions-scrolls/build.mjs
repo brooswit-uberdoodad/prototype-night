@@ -9,17 +9,26 @@ import {potions} from './potions.mjs'
 // Placeholders for John, by weight 1..4. `every` is one charge, in seconds, as the quick bar asked.
 const PACE = [null, {charges:4, every:10, cast:0.4, recover:0.3}, {charges:3, every:18, cast:0.7, recover:0.4},
   {charges:2, every:30, cast:1.0, recover:0.6}, {charges:1, every:60, cast:1.6, recover:0.8}]
+// `recipe` is the shop's own `wares` row; its `target` is how many the shelf keeps while the shop offers it: two of the plain ones, one of the strong.
 const DRINK = {cast:0.8, recover:0.3}, SECONDS = [0, 8, 12, 18, 30]
 // What a school is written or brewed with besides cloth (the page) or food (the drink) and gems,
 // and the building whose own station makes and sells it. No new resource, building or station.
 const SCHOOL = {
   ember:[{wood:2}, 'arcane'], frost:[{stone:2}, 'arcane'], storm:[{metal:1}, 'arcane'], shade:[{fiber:2}, 'arcane'], rift:[{gems:1}, 'arcane'],
   light:[{food:2}, 'temple'], thorn:[{fiber:3}, 'temple'], mind:[{food:1}, 'temple'],
-  stone:[{stone:4}, 'siege'], wind:[{wood:1, fiber:1}, 'tower'], war:[{metal:2}, 'smith'],
+  stone:[{stone:4}, 'siege'], wind:[{wood:1, fiber:1}, 'arcane'], war:[{metal:2}, 'smith'],
   recovery:[{fiber:2}, 'temple'], resistance:[{stone:2}, 'temple'], movement:[{fiber:2}, 'hall'],
   utility:[{wood:1}, 'hall'], battle:[{metal:1}, 'smith'], oils:[{metal:1}, 'smith'],
 }
-export const STATION = {arcane:'sigil-bench', temple:'sigil-bench', siege:'bench', tower:'rack', smith:'bench', hall:'workbench'}
+export const STATION = {arcane:'sigil-bench', temple:'sigil-bench', siege:'bench', smith:'bench', hall:'workbench'}
+// What each shop always keeps: things its trade is known for, that this engine can do. Everything else takes turns on the rest of the shelf.
+// A shelf holds 24 pieces of all kinds. Flagships of every file take 16 at most, these two files' 10 (SHARE); the numbers are each recipe's `target`.
+export const SHARE = 10, FLAGSHIPS = {
+  temple:['Healing Draught', 'Antidote', 'Slow Mending Tonic', 'Bulwark Ale', 'Mending Light'],
+  arcane:['Ember Dart', 'Ice Shard', 'Shell of Ice', 'Veil of Dusk', 'Fireball', 'Void Lance'],
+  smith:['Bull\'s Blood', 'Glass Dagger', 'Keen Edge', 'Firebelly', 'Rallying Cry'],
+  hall:['Clean Slate', 'Chameleon Milk', 'Dream Tea'], siege:['Hurled Rock', 'Granite Skin', 'Boulder', 'Siege Drill'],
+}
 // The same worth per resource as ../throwables-artifacts/check.mjs: never sold under its materials.
 export const WORTH = {gold:1, wood:2, stone:2, ore:3, metal:9, gems:12, food:2, fiber:4, cloth:8}
 
@@ -104,7 +113,7 @@ const finish = kind => raw => {
   const terms = []; walk(does, d => { const t = d.do === 'has' ? d.is : d.do === 'when' && CONDITIONS[d.if] ? d.if : ''; if (t && !terms.includes(t)) terms.push(t) })
   const price = Math.ceil(Object.entries(from).reduce((n, [r, c]) => n + WORTH[r] * c, 0) / 4) * 4
   return {id, name:raw.name, kind, school, text:wordsOf(form, does, terms), terms, form, does, ...PACE[weight], ...(kind === 'potion' ? DRINK : {}), motion:motionOf(kind, form), ...lookOf(school, form), ...(aiOf(form, does) ? {ai:aiOf(form, does)} : {}), price, building,
-    recipe:{name:id.replaceAll('_', '-'), from, items:{[id]:1}, seconds:SECONDS[weight], station:[STATION[building]]}, needs:lacks(form, does)}
+    recipe:{name:id.replaceAll('_', '-'), from, items:{[id]:1}, seconds:SECONDS[weight], station:[STATION[building]], target:weight > 2 ? 1 : 2}, ...(FLAGSHIPS[building].includes(raw.name) ? {flagship:true} : {}), needs:lacks(form, does)}
 }
 export const catalog = {scrolls:scrolls.map(finish('scroll')), potions:potions.map(finish('potion'))}
 export const OUT = new URL('../../../server/usables/', import.meta.url)
