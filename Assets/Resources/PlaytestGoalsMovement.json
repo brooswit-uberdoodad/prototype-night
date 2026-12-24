@@ -282,9 +282,9 @@
     },
     {
       "id": "hear-ledges",
-      "title": "Hands on a ledge, and a short breath once you are up",
+      "title": "Hands on a ledge, and again as you get up on it",
       "kind": "observation",
-      "prompt": "Jump at a three-cube wall and catch the edge: one slap of the hands as they take hold. Hold Space and let go halfway: nothing more. Hold it all the way: a short humph, only as you stand on top. Climb a ladder: a hand is heard for each hold, and none while you hang still."
+      "prompt": "Jump at a three-cube wall and catch the edge: one slap of the hands as they take hold. Let go of Space, press it again and let go halfway: nothing more. Press it and hold it all the way: palms and cloth, a little softer, only as you stand on top, and no voice. Climb a ladder: a hand is heard for each hold, and none while you hang still."
     },
     {
       "id": "hear-others",
