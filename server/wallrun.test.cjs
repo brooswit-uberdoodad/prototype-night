@@ -34,7 +34,7 @@ const errors = ts.getPreEmitDiagnostics(program)
 assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileName:f => f, getCurrentDirectory:() => out, getNewLine:() => '\n'}))
 program.emit()
 
-const {api, client, db, rules, survey, walk} = require(path.join(world, 'test-module.cjs'))(out)
+const {api, client, db, rules, survey, walk, timer} = require(path.join(world, 'test-module.cjs'))(out)
 const {JUMP, HOLD, SPRINT, TICK_MICROS, TICK_SECONDS, cellOf} = walk
 const seconds = rules.skills.wallrun, all = Math.round(seconds / TICK_SECONDS)
 assert.deepEqual([...api.wallrunRulesView({db})].map(r => r.seconds), [seconds], 'every client is told the seconds')
@@ -224,7 +224,18 @@ const put = (def, slot) => {
   assert(it, `a ${def} lies on the ground`)
   db.item.id.update({...it, owner:p.sender.toHexString(), slot, x:0, z:0})
 }
-const drawn = (kit, on) => { api.setKit(p, {kit}); api.setDrawn(p, {drawn:on}); assert.equal(db.stance.identity.find(p.sender).handsFree, !on) }
+const free = () => db.stance.identity.find(p.sender).handsFree
+const drawn = (kit, on) => {
+  api.setKit(p, {kit}); api.setDrawn(p, {drawn:on})
+  assert.equal(free(), false, 'no hand for a wall while it is drawn, or still being put away')
+  if (on) return
+  // Until it is put away (server/rules.ts hold), in ticks of the hands' clock.
+  for (let row, i = 0; i < 40 && (row = db.gearClock.roomId.find('alpha')); i++) {
+    p.timestamp.microsSinceUnixEpoch = clock += TICK_MICROS
+    api.gearTurn(timer(clock), {clock:row})
+  }
+  assert.equal(free(), true, 'put away')
+}
 put('sword', 'kit0.mainHand'); put('shield', 'kit1.offHand')
 for (const [kit, what] of [[0, 'a sword'], [1, 'only a shield']]) {
   drawn(kit, true)

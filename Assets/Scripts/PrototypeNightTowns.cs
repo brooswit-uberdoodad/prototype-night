@@ -187,9 +187,10 @@ namespace PrototypeNight
             float width = Mathf.Min(320, Screen.width - 24);
             float height = 30 + body.CalcHeight(new GUIContent(text), width - 24) + 10;
             // Bottom left, over the equipment hints; on a narrow screen it also
-            // clears the line that says what a click did, in the middle there.
+            // clears the line that says what a click did and the quick slots
+            // under it, in the middle there.
             bool narrow = Screen.width / 2 - 200 < 12 + width;
-            float y = Screen.height - (narrow ? 158 : 24) - height;
+            float y = Screen.height - (narrow ? 248 : 24) - height;
             var area = new Rect(12, y, width, height);
             var old = GUI.color;
             GUI.color = new Color(.055f, .07f, .09f, .78f);

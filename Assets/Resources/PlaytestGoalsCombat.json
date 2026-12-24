@@ -19,7 +19,7 @@
           "value": "contact"
         }
       ],
-      "prompt": "Pick up a sword just north of where the first player in the room came in (E), put it in Kit 1 (I), press 1 to draw it and click the game to capture the mouse. The creature waits by the tower: follow the gray Tower mark on the compass, walk up to it and click: a green line reads Contact: sword hit 1.",
+      "prompt": "Pick up a sword just north of where the first player in the room came in (E), put it in Kit 1 (I), press F to draw it and click the game to capture the mouse. The creature waits by the tower: follow the gray Tower mark on the compass, walk up to it and click: a green line reads Contact: sword hit 1.",
       "evidence": [
         "weapon",
         "result",
