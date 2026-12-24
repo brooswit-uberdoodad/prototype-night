@@ -91,6 +91,7 @@ check 32 node "$game/server/playtest.test.cjs" "$work/engine"
 # Towns on land left as it is: the older seeds and saved rooms keep theirs levelled, and on each new one every
 # town has its wall, gates you walk out of, no gap a person fits through beside them, and room for its order.
 for part in old 117 127; do check 100 node "$game/server/natural.test.cjs" "$work/engine" $part; done
+check 15 node "$game/server/wall-variants.test.cjs" "$work/engine"
 # The coast worlds: everything stands on dry ground, and a walk from the water to the snow.
 check 11 node "$game/server/landscape.test.cjs" "$work/engine"
 # Ground too steep to stand on cuts nothing off: every tower, town and ruin in all six worlds is reached and left on foot.
