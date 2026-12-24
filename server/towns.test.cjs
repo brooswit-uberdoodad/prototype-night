@@ -155,7 +155,8 @@ const unitOf = f => { const t = def.towns.find(t => f.town === room + '/' + t.na
 const learnt = name => def.towns.find(t => t.name === name).studies.filter(s => db.training.key.find(room + '/' + name + '/study/' + s.name)?.unit === 'known:' + s.name)
 const wholeOf = f => unitOf(f).health + learnt(f.town.split('/')[1]).reduce((n, s) => n + (s.units.includes(f.unit) ? s.health ?? 0 : 0), 0)
 const carried = key => [...db.item.iter()].filter(i => i.owner === 'npc:' + key)
-const setOf = key => text(Object.fromEntries(carried(key).map(i => [i.slot, i.def]).sort()))
+const personalGold = i => i.def === 'gold' && /^pack:[0-9]+$/.test(i.slot) && Number(i.slot.slice(5)) >= 3
+const setOf = key => text(Object.fromEntries(carried(key).filter(i => !personalGold(i)).map(i => [i.slot, i.def]).sort()))
 const sorted = g => text(Object.fromEntries(Object.entries(g).sort()))
 const told = p => text([api.townsInMyRoom(p), api.worksInMyWindow(p), api.masonryInMyWindow(p), api.stumpsInMyWindow(p)])
 // Two players can't stand on one spot, so the one nearer somebody at the edge of
@@ -190,6 +191,7 @@ const plans = new Map(), blocksOf = work => { if (!plans.has(work)) plans.set(wo
 const nothing = () => ({gold:0, wood:0, stone:0, ore:0, metal:0, gems:0, food:0, blocks:0, people:0, jobs:0, rides:0, land:0}), spent = Object.fromEntries(NAMES.map(n => [n, nothing()])), first = {}
 const before = new Map(), landed = new Set(), trained = new Set(), making = new Set(), kitted = new Set(), known = new Set()
 const start = Object.fromEntries(NAMES.map(n => [n, undefined]))
+const payroll = new Map() // pay is a personal backpack stack, not the worker's carried mining gold
 let agreed = 0, fellWith = Object.fromEntries(NAMES.map(n => [n, {gold:0, wood:0}])), had = new Map()
 function books() {
   for (const w of db.townWork.iter()) if (!landed.has(w.key)) { // its ground, paid for once, before it is begun
@@ -226,6 +228,11 @@ function books() {
     trained.add(r.key + r.until)
     const name = r.town.split('/')[1], {cost} = def.towns.find(d => d.name === name).units.find(u => u.creature === r.unit)
     for (const [what, n] of Object.entries(cost)) spent[name][what] += n; spent[name].jobs++
+    const wages = (payroll.get(r.key) ?? 0) + (cost.gold ?? 0)
+    payroll.set(r.key, wages)
+    const purse = carried(r.key).filter(personalGold)
+    assert.equal(purse.reduce((n, i) => n + db.stack.id.find(i.id).amount, 0), wages, r.key + ' keeps the gold of each paid job, to the coin')
+    assert(purse.every(i => i.scope === 'pack:npc:' + r.key && !db.issued.id.find(i.id)), r.key + ' owns its wages, not town finds or issued gear')
   }
   const now = new Map([...db.folk.iter()].map(f => [f.key, f]))
   for (const [key, f] of had) if (!now.has(key)) { const n = f.town.split('/')[1]; fellWith[n].gold += f.gold; fellWith[n].wood += f.wood }
@@ -628,7 +635,7 @@ let veteran, foe
   for (const e of ends) {
     assert.equal(held(e.key).id, e.better.id, `it takes the ${e.better.def}`)
     assert.equal(db.npcBody.key.find(e.key).equipment, 'item:' + e.better.def, 'and has it in hand')
-    assert(carried(e.key).length >= 3, 'with the rest of its gear')
+    assert(carried(e.key).filter(i => !personalGold(i)).length >= 3, 'with the rest of its gear')
     const left = db.item.id.find(e.old.id), {x, z} = e.swapped
     assert(!left.owner && Math.hypot(left.x - x, left.z - z) < 3, `the ${e.old.def} it had lies where it traded`)
   }
@@ -655,7 +662,7 @@ let veteran, foe
   a = visit(a, 0, 0); b = visit(b, 6, 6)
 
   const v = veteran, set = carried(v.key).map(i => i.id).sort(), lying = () => [...db.item.iter()].filter(i => !i.owner).map(i => i.id)
-  assert(set.length >= 4 && set.includes(v.better.id))
+  assert(carried(v.key).filter(i => !personalGold(i)).length >= 4 && set.includes(v.better.id))
   for (let n = 0; n < 12 && db.npc.key.find(v.key)?.health; n++) {
     assert.equal(db.reputation.count(), 0, 'a wound alone turns nobody')
     db.npc.key.update({...db.npc.key.find(v.key), x:0, z:1}); db.npcBody.key.update({...db.npcBody.key.find(v.key), x:0, z:1, y:0})
