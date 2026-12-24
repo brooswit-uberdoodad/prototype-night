@@ -54,6 +54,8 @@ def definitions():
             if shape in (714, 716):
                 made['boxes'] = boxes(look, look.bed if shape == 714 else look.banner)
                 made.update(shape='block', height=1, rgb=ink(look.INKS['cloth']))
+            elif shape == 880:
+                made.update(shape='block', height=1, rgb=ink(look.TILES['stone']), capRgb=ink(look.TILES['floor']))
             elif shape in (702, 707):
                 made.update(shape='floor', rgb=ink(look.TILES[PAINTED[shape]]))
             elif shape == 703:
@@ -74,7 +76,7 @@ def main():
     for line in lines[head + 1:tail]:
         line = line.rstrip(',')
         kept[json.loads(line)['id']] = line
-    body = [line for i, line in kept.items() if i not in own] + [own[i] for i in sorted(own)]
+    body = [own.get(i, line) for i, line in kept.items()] + [own[i] for i in sorted(own) if i not in kept]
     made = '\n'.join(lines[:head + 1] + [line + ',' for line in body[:-1]] + body[-1:] + lines[tail:]) + '\n'
     if '--check' in sys.argv:
         if made != text:
