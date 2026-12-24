@@ -26,6 +26,7 @@ from raised import raised_art
 from ridables import catapult_art, catapult_clips, catapult_rig, steed_rig
 from riders import rider_art, rider_clips, rider_joints, rider_states
 from rogues import rogue_art, rogue_rig
+from usables import usable_art
 from workers import worker_art, worker_rig
 
 V = 1 / 16  # world units per voxel
@@ -82,7 +83,7 @@ class Model:
         return {
             'id': self.id,
             'pivot': self.pivot,
-            'palette': [f'{ch}={self.dye.get(ch, PALETTE[ch])}' for ch in used],
+            'palette': [f'{ch}={self.dye.get(ch) or PALETTE[ch]}' for ch in used],
             'layers': ['/'.join(''.join(row) for row in layer) for layer in self.grid],
         }
 
@@ -970,6 +971,12 @@ for camp in CAMP_PALETTES:
 models.extend(map(finish, catapult_art(Model)))
 catapult = catapult_rig(v, bone, part)
 kinds.append({'kind': 'ridable:catapult', 'rig': catapult['id']})
+
+# Potions, scrolls, throwables, devices and artifacts: whichever the game has.
+game_items = json.loads((Path(__file__).resolve().parents[2] / 'Assets/Resources/PrototypeNightItems.json').read_text())['items']
+art, looks = usable_art(Model, game_items)
+models.extend(art)
+items += looks
 
 SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *folk.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values(), *rogues.values(), *steeds.values(), catapult],
        'clips': clips, 'items': items, 'kinds': kinds}

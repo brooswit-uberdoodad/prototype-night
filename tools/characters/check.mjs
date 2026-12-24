@@ -336,4 +336,20 @@ for (const town of worldPack.towns.towns) {
     assert(rig.parts.find(p => p.name === slot).model.startsWith(rig.id + '_'), rig.id + ' distinct ' + slot)
 }
 assert.equal(new Set(held.map(id => items.get(id).held)).size, held.length, 'two held items share a model')
+// What goes in a quick slot or works while worn (tools/characters/usables.py): each has art, thinnest
+// front to back so its picture shows its face, and no two are one shape in another colour.
+const gameItems = JSON.parse(readFileSync(new URL('../../Assets/Resources/PrototypeNightItems.json', import.meta.url), 'utf8')).items
+const usables = gameItems.filter(i => i.kind)
+const shapes = new Map()
+for (const {id} of usables) {
+  const look = items.get(id)
+  assert(look?.held, `${id} has no art`)
+  const mesh = models.get(look.held), rows = mesh.layers[0].split('/')
+  assert(rows.length <= rows[0].length && rows.length <= mesh.layers.length, `${id} is deeper than it is wide or tall`)
+  const outline = mesh.layers.join('|').replace(/[^./|]/g, '#')
+  assert(!shapes.has(outline), `${id} is ${shapes.get(outline)} in another colour: give it a number in AGAIN (usables.py)`)
+  shapes.set(outline, id)
+}
+const drawn = new Set(usables.map(i => `use_${i.id}`))
+for (const id of models.keys()) assert(!id.startsWith('use_') || drawn.has(id), `${id} is art for an item the game doesn't have`)
 console.log(`PASS character set: ${models.size} models, ${rigs.size} rigs, ${clips.size} clips, ${items.size} items`)
