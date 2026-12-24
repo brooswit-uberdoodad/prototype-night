@@ -169,9 +169,9 @@ export const backpackSize = 24;
 // 100 is worth a gold miner's time only where a town is short of it, and the few
 // gems there are pay best. PLACEHOLDER prices for John to tune.
 type Units = {resource?:string, stack?:number, hundred?:number};
-const resource = (what:string, hundred?:number):Record<string, Units> =>
+const resource = (what:string, hundred?:number):Record<string, ItemDef & Units> =>
   ({[what]: hundred ? {resource:what, stack:150, hundred} : {resource:what, stack:1000}});
-export const items: Record<string, ItemDef & Units> = {
+export const items: Record<string, ItemDef> = {
   sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
   knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
   shield:     {hand:'off', block:true},
