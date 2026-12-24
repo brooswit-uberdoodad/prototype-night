@@ -31,11 +31,14 @@ export const FORMS = {
 // ---- when Static Void can do it: the steps in ../contract.md section 10. A word it doesn't name is in none.
 const words = t => t.split(' ')
 export const STEPS = {
-  A:words('self bolt lob lance nova trap harm mend push burst zone halo reveal breach veil has cleanse strip burning poisoned regrowing slowed shelled steadfast unburnt brittle marked keen forceful withered silenced'),
-  B:words('inside when user after cone touch fan coat spot line aura lift pull clumsy dulled exposed disarmed charged arrowproof mirrored piercing sweeping hasty leeching thorny primed'),
-  C:words('blink scatter swap anchor leap hook fetch chain seeker returning volley rooted quick swift springy feathered wallborne slippery slight ghostly nimble grounded'),
-  D:words('raise call decoy noise taunt quit tether lamp'),
+  A1:words('self bolt lob lance nova trap harm mend push burst has cleanse strip burning poisoned regrowing shelled steadfast unburnt brittle marked keen forceful withered silenced'),
+  A2:words('zone halo reveal breach veil slowed'),
+  B:words('inside when user after fell spread steal hand cone touch fan coat spot line aura lift pull bleeding dazed cowed surefooted clearheaded unyielding hushed farsighted clumsy dulled exposed disarmed charged arrowproof mirrored piercing sweeping hasty leeching thorny primed'),
+  C:words('blink scatter swap anchor leap hook fetch chain seeker returning volley asleep linked rooted quick swift springy feathered wallborne slippery slight ghostly nimble grounded climbing blocking sprinted duel'),
+  D:words('raise call decoy noise taunt quit tether lamp lit maddened'),
 }
+// What a burst can hold from the first step on; anything else inside a part is `inside`, step B.
+export const IN_BURST = words('harm mend push burst has cleanse strip')
 
 // ---- what it does
 export const PARTS = {

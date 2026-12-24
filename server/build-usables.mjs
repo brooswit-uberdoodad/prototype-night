@@ -4,7 +4,7 @@
 // is server/usables/*.json. What only the client or a shop needs (name, tooltip,
 // school, building, recipe) stays out of the pack: tools/items/usables.mjs gives
 // the client its rows from the same files.
-// An entry with a `recipe` is also made and sold by its building: `wares` there
+// One that is in SOLD too is made and sold by its building: `wares` there
 // ("What a shop makes to sell" in the engine's network/world/README.md), never part
 // of anybody's kit.
 // Without --write it fails when the pack differs. server/usables.test.cjs asks the
@@ -14,6 +14,9 @@ import {pathToFileURL} from 'node:url'
 
 // One of each kind to begin with. Add an id here once the pinned engine can do it.
 export const IN_GAME = ['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather']
+// Those of them a shop makes and sells: each needs a recipe with a target, and a shop that shops() below passes. None
+// can be here before the towns have shopkeepers and counters for them.
+export const SOLD = []
 
 const NOT_THE_SERVERS = ['name', 'text', 'school', 'family', 'terms', 'building', 'recipe', 'flagship']
 
@@ -85,9 +88,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const all = catalog(), missing = IN_GAME.filter(id => !all.has(id))
   if (missing.length) throw Error(`not in server/usables: ${missing.join(', ')}`)
   const file = new URL('world.json', import.meta.url), was = readFileSync(file, 'utf8')
-  const inGame = IN_GAME.map(id => all.get(id)), made = inGame.filter(e => e.recipe?.target)
+  const inGame = IN_GAME.map(id => all.get(id)), made = inGame.filter(e => SOLD.includes(e.id) && e.recipe?.target)
   const now = Object.keys(JSON.parse(was).towns.buildings).reduce((text, b) => stock(text, b, made.filter(e => e.building === b).map(e => e.recipe)), merge(was, inGame.map(forEngine)))
-  const bad = shops(JSON.parse(now), inGame)
+  const bad = [...SOLD.filter(id => !made.some(e => e.id === id)).map(id => `${id}: a shop can't sell what isn't in the game or has no target`),
+    ...shops(JSON.parse(now), made)]
   if (bad.length) { console.error('FAIL ' + bad.join('\nFAIL ')); process.exit(1) }
   if (process.argv.includes('--write')) writeFileSync(file, now)
   else if (now !== was) {

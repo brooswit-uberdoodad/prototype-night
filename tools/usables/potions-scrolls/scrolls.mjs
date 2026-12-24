@@ -36,13 +36,24 @@ school = 'ember'
 S('Ember Dart', 1, bolt(), harm(1), c.burning(4))
 S('Fireball', 3, lob(), harm(1), burst(2, harm(1)), push(1))
 S('Ember Bed', 2, lob(), zone(1.8, 8, 2, harm(1)))
+S('Flashpoint', 2, bolt(), ends('burning', burst(2.2, harm(2), push(1))))
+S('Hot Coals', 2, trap(), burst(1.8, c.burning(6)))
+S('Fire Eater', 1, self(), ends('burning', mend(1), c.forceful(8)))
 
 // ---- Frost: slows, holds and makes fragile ----------------------------------------------
 school = 'frost'
 S('Ice Shard', 1, bolt(), harm(1), c.slowed(4))
 S('Frost Lance', 2, lance(), harm(1), c.brittle(6))
 S('Hoarfrost', 2, nova(), c.slowed(5))
+S('Shatter', 2, bolt(), ends('brittle', burst(2.5, harm(2))))
+S('Winter Garden', 3, lob(), zone(3, 10, 2, when('slowed', c.brittle(4)), c.slowed(3)))
 S('Shell of Ice', 2, self(), c.shelled(12), c.slowed(4))
+
+// ---- Storm: jumps from one to the next, and catches people in the act --------------------
+school = 'storm'
+S('Interrupting Jolt', 1, bolt({speed:36}), when('winding', harm(1), push(2)))
+S('Overload', 2, bolt(), when('aided', harm(2), strip))
+S('Ground Current', 2, lob(), zone(3, 6, 1, when('slowed', harm(1))))
 
 // ---- Stone: weight, walls and the ground itself ------------------------------------------
 school = 'stone'
@@ -50,10 +61,13 @@ S('Hurled Rock', 1, lob({gravity:12}), harm(1), push(2))
 S('Boulder', 3, lob({gravity:14}), harm(2), push(3), breach(3))
 S('Granite Skin', 2, self(), c.steadfast(10), c.shelled(10))
 S('Siege Drill', 3, lance({through:1, speed:14}), breach(4), harm(1))
+S('Anvil Drop', 2, bolt(), when('airborne', harm(3), push(3)))
 
 // ---- Thorn: traps, poison, and roots that hold -------------------------------------------
 school = 'thorn'
 S('Poison Spit', 1, lob(), c.poisoned(9))
+S('Spore Cloud', 3, lob(), zone(2.8, 10, 2, c.poisoned(4)))
+S('Festering', 2, bolt(), when('ailing', harm(1), c.withered(8)))
 S('Rot', 2, lance(), c.withered(8), c.poisoned(6))
 S('Thicket Walk', 2, self(), veil(6), c.unburnt(6))
 
@@ -64,8 +78,11 @@ S('Sanctuary', 3, bolt(F), mend(1), halo(4, 8))
 S('Purify', 2, bolt(F), cleanse)
 S('Radiant Burst', 3, nova(F), mend(1))
 S('Watchful Eye', 1, lob(), reveal(14, 12))
+S('Judgement', 2, bolt(), when('marked', harm(2), push(2)))
 S('Beacon', 1, bolt({range:24}), c.marked(10), reveal(4, 10))
 S('Truth Flash', 2, nova({radius:6}), strip, reveal(6, 4))
+S('Blessed Ground', 3, self(), zone(3, 10, 1, c.regrowing(4)))
+S('Searing Truth', 2, bolt(), when('aided', harm(2)), c.marked(5))
 
 // ---- Shade: hides, blinds, quiets and takes away ------------------------------------------
 school = 'shade'
@@ -78,7 +95,12 @@ S('Mass Vanish', 4, nova({who:'friends', radius:5}), veil(6))
 school = 'war'
 S('Keen Edge', 1, self(), c.keen(12))
 S('Rallying Cry', 3, nova({who:'friends', radius:7}), c.keen(8), c.steadfast(8))
+S('Giant Slayer', 2, bolt(), when('whole', harm(2)), when('mounted', harm(1)))
 
 // ---- Rift: places, and who stands in them ---------------------------------------------------
 school = 'rift'
 S('Void Lance', 3, lance(), harm(1), strip)
+
+// ---- Mind: what people believe, want and fear ------------------------------------------------
+school = 'mind'
+S('Mind Spike', 2, bolt({speed:30}), when('winding', c.silenced(5)), when('aided', harm(1)))
