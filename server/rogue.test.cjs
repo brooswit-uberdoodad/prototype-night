@@ -50,7 +50,7 @@ require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.ru
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'leaps', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 assert.equal(ts.getPreEmitDiagnostics(program).length, 0); program.emit()
-const nav = require(out + '/check/nav.js'), survey = require(out + '/check/survey.js'), {api, client, timer, db, rolls} = require(path.join(world, 'test-module.cjs'))(out)
+const nav = require(out + '/check/nav.js'), survey = require(out + '/check/survey.js'), {api, holdings, client, timer, db, rolls} = require(path.join(world, 'test-module.cjs'))(out)
 const room = 'alpha', id = {name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }}
 let clock = 1_000_000n, ticks = 0, dice = 2463534242, a = client(id)
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
@@ -71,8 +71,13 @@ a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'
 const sites = survey.townsOf(survey.seedFor(room, 0)), home = sites.find(t => t.name === RAIDERS)
 const rival = (() => { const off = s => Math.hypot(s.site.x - home.site.x, s.site.z - home.site.z); return sites.filter(t => t !== home).reduce((p, q) => off(q) < off(p) ? q : p) })()
 run(1); for (const n of NAMES) if (n !== RAIDERS && n !== rival.name) db.town.key.update({...town(n), nextAt:clock + 36_000_000_000n})
+// The raid is the subject, not the making of gear, and a town with this much gold hires for every job at once. So until the
+// Rogues have come the barracks' shelf, for fighters and Rogues, is kept by hand at one set for each place there is, which is
+// what a town keeps by. Every other building has to make its own. That towns make all of it is in crafts.test.cjs.
+const lay = () => { for (const w of [...db.townWork.iter()].filter(w => w.name === 'barracks' && w.finished))
+  for (const [item, floor] of Object.entries(api.inside.people.floors(a, w.town, w.key))) for (let i = holdings.onShelf(a, w.town, w.key, item).length; i < floor; i++) holdings.made(a, room, w.town, item, w.key) }
 const learning = new Set(), came = new Map(); let took = 0
-for (; took < 400 && folk(RAIDERS, 'rogue').length < 3; took++) run(1, () => {
+for (; took < 400 && folk(RAIDERS, 'rogue').length < 3; took++, lay()) run(1, () => {
   for (const r of db.hiring.iter()) if (r.unit === RAIDERS + '-rogue' && r.until) learning.add(r.key + r.until)
   for (const f of folk(RAIDERS, 'rogue')) if (!came.has(f.key)) came.set(f.key, carried(f))
 })
