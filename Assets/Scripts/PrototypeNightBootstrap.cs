@@ -76,6 +76,9 @@ namespace PrototypeNight
             // and climbing, from Resources/PrototypeNightMovementSounds.json
             // (Resources/MovementSounds).
             StaticVoidMovementSounds.Install(Resources.Load<TextAsset>("PrototypeNightMovementSounds"));
+            // And what every character draws, stows, swaps, puts on, takes off
+            // and moves, from Resources/PrototypeNightGearSounds.json.
+            StaticVoidGearSounds.Install(Resources.Load<TextAsset>("PrototypeNightGearSounds"));
         }
 
         private static StaticVoidSessionMenu.BrowserRoute Route()
