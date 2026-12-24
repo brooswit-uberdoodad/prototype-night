@@ -1,0 +1,18 @@
+{
+ "ember": [
+  {"creature": "ember-rider-master", "label": "Master Cinderstrider", "role": "rider", "from": ["ember-rider"], "master": "ember-rider", "at": "stable", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 20, "equipment": "katana", "kit": [{"kit0.mainHand": "katana", "head": "ember_helmet", "chest": "plate"}], "health": 5, "pace": 0.8, "rest": 1.2},
+  {"creature": "ember-crew-master", "label": "Master Slagbreaker", "role": "pilot", "from": ["ember-crew"], "master": "ember-crew", "at": "siege", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 24, "equipment": "battleaxe", "kit": [{"kit0.mainHand": "battleaxe", "head": "ember_helmet", "chest": "plate", "feet": "boots_leather"}], "health": 5, "pace": 0.95, "rest": 1.2}
+ ],
+ "tide": [
+  {"creature": "tide-rider-master", "label": "Master Heronrider", "role": "rider", "from": ["tide-rider"], "master": "tide-rider", "at": "stable", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 20, "equipment": "katana", "kit": [{"kit0.mainHand": "katana", "head": "tide_helmet", "chest": "plate"}], "health": 5, "pace": 0.8, "rest": 1.2},
+  {"creature": "tide-crew-master", "label": "Master Surfbreaker", "role": "pilot", "from": ["tide-crew"], "master": "tide-crew", "at": "siege", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 24, "equipment": "battleaxe", "kit": [{"kit0.mainHand": "battleaxe", "head": "tide_helmet", "chest": "plate", "feet": "boots_leather"}], "health": 5, "pace": 0.95, "rest": 1.2}
+ ],
+ "briar": [
+  {"creature": "briar-rider-master", "label": "Master Fernstrider", "role": "rider", "from": ["briar-rider"], "master": "briar-rider", "at": "stable", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 20, "equipment": "katana", "kit": [{"kit0.mainHand": "katana", "head": "briar_helmet", "chest": "plate"}], "health": 5, "pace": 0.8, "rest": 1.2},
+  {"creature": "briar-crew-master", "label": "Master Stumpbreaker", "role": "pilot", "from": ["briar-crew"], "master": "briar-crew", "at": "siege", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 24, "equipment": "battleaxe", "kit": [{"kit0.mainHand": "battleaxe", "head": "briar_helmet", "chest": "plate", "feet": "boots_leather"}], "health": 5, "pace": 0.95, "rest": 1.2}
+ ],
+ "dusk": [
+  {"creature": "dusk-rider-master", "label": "Master Crowstrider", "role": "rider", "from": ["dusk-rider"], "master": "dusk-rider", "at": "stable", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 20, "equipment": "katana", "kit": [{"kit0.mainHand": "katana", "head": "dusk_helmet", "chest": "plate"}], "health": 5, "pace": 0.8, "rest": 1.2},
+  {"creature": "dusk-crew-master", "label": "Master Bellbreaker", "role": "pilot", "from": ["dusk-crew"], "master": "dusk-crew", "at": "siege", "station": ["master"], "places": 1, "cost": {"gold": 120}, "seconds": 24, "equipment": "battleaxe", "kit": [{"kit0.mainHand": "battleaxe", "head": "dusk_helmet", "chest": "plate", "feet": "boots_leather"}], "health": 5, "pace": 0.95, "rest": 1.2}
+ ]
+}
