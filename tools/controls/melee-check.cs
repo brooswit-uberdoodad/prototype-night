@@ -170,7 +170,7 @@ static class MeleeCheck
         Expect(swap.S.Strikes.Count == 1, "weapon change: the held loop ends (got " + swap.S.Strikes.Count + ")");
         var bow = new Game { Wielded = null };
         bow.Press(); bow.Run(2);
-        Expect(bow.S.Strikes.Count == 0 && bow.Presses == 0, "a bow (or nothing drawn) never sends a melee press");
+        Expect(bow.S.Strikes.Count == 0 && bow.Presses == 0, "a bow (or hands that hold on to something) never sends a melee press");
 
         // Going down ends the loop.
         var down = new Game();
