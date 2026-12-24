@@ -448,9 +448,9 @@ namespace PrototypeNight
             if (captured && me.health > 0 && !riding && Beside(out var near))
                 text = $"T to get on the {RidableName(near.kind)}\n" + text;
             if (captured && me.health > 0 && !showControls)
-                text += riding ? "\nWASD move" : $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
+                text += riding ? "\nWASD move" : $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move";
             if (showControls)
-                text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches" +
+                text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move" +
                     "\nNo attacks or guard while sprinting or just after." +
                     $"\nHold Space + forward to climb with hands free." +
                     $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +
