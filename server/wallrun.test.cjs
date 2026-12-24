@@ -27,7 +27,7 @@ const ts = require(path.join(world, 'node_modules/typescript'))
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-wallrun-'))
 require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules),
-  world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
+  world:require('./legacy-world.cjs')(path.join(game, lock.world)), catalog:path.join(game, lock.tiles)})
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 const errors = ts.getPreEmitDiagnostics(program)
@@ -45,7 +45,7 @@ assert.deepEqual([...api.walljumpRulesView({db})].map(({up, out, push, grace}) =
   [{...leap, push:Math.round(leap.push / TICK_SECONDS), grace:Math.round(leap.grace / TICK_SECONDS)}], 'and the numbers of a leap, its times in ticks')
 
 // Of those the pack puts in the world only the towns' Rogues have any (rogue.test.cjs).
-const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const pack = JSON.parse(fs.readFileSync(require('./legacy-world.cjs')(path.join(game, lock.world)), 'utf8'))
 const units = pack.towns.towns.flatMap(t => [...t.units, ...t.called ?? []])
 assert(units.length, 'the towns have people')
 assert(units.every(u => u.creature.endsWith('-rogue') || (!u.skills?.wallrun && !u.skills?.feather)), 'nobody but a Rogue wallruns or feathers')
