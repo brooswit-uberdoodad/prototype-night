@@ -43,6 +43,7 @@ export const throwables = [
   T('axe', 'shield_biter', 'Shield biter', 'For 3 seconds, no ward or magic shell protects whoever it hits.', [1, 12, 0.4, 0.6], lob(18, 11, 12),
     [harm(1), has('exposed', 3)], {wood: 6, metal: 8}, 'smith', 16, FOE),
   T('axe', 'cinder_axe', 'Cinder axe', 'Whoever it hits burns for 4 seconds: 1 more damage every 2 seconds.', [1, 12, 0.35, 0.6], lob(18, 12, 12), [harm(1), has('burning', 4)], {wood: 6, metal: 6, gems: 4}, 'smith', 16, FOE),
+  T('axe', 'rootbound_axe', 'Rootbound axe', 'Holds whoever it hits where they stand for 1.5 seconds. They can still fight.', [1, 13, 0.35, 0.6], lob(18, 11, 12), [harm(1), has('rooted', 1.5)], {wood: 14, metal: 5, gems: 3}, 'barracks', 16, FOE),
   T('axe', 'gale_axe', 'Gale axe', 'Knocks whoever it hits down, and 2 cells back.', [1, 10, 0.4, 0.6], lob(20, 12, 10), [harm(1), push(3)], {wood: 6, metal: 6, gems: 3}, 'barracks', 16, FOE),
 ]
 
@@ -66,6 +67,8 @@ export const devices = [
   D('trap', 'ember_rune', 'Ember rune', 'Bursts when a foe comes close. 1 damage to foes within 2 cells.', [1, 24, 0.6, 0.4], trap(1.5, 90, 1), [burst(2, 'foes', harm(1))], {stone: 8, gems: 6}, 'arcane', 18),
   D('trap', 'rime_rune', 'Rime rune', 'Slows every foe within 3 cells by half for 4 seconds.', [1, 22, 0.6, 0.4], trap(1.5, 90, 1), [burst(3, 'foes', has('slowed', 4))], {stone: 8, gems: 5}, 'arcane', 16),
   D('trap', 'spring_plate', 'Spring plate', 'Throws the first foe who steps on it high into the air.', [1, 20, 0.5, 0.4], trap(1, 90, 0.7), [lift(10)], {wood: 8, metal: 9}, 'siege', 18),
+  D('trap', 'snare_vine', 'Snare vine', 'Holds the first foe who steps on it for 2.5 seconds.', [2, 18, 0.5, 0.4], trap(1, 120, 0.7), [has('rooted', 2.5)], {wood: 10, fiber: 15}, 'siege', 12),
+  D('trap', 'leaping_plate', 'Leaping plate', 'You and your friends jump twice as high from it. It lasts 45 seconds.', [1, 40, 0.5, 0.4], trap(0.5, 45, 0.7, {who: 'friends', keeps: true}), [has('springy', 0.5)], {wood: 12, metal: 8, gems: 2}, 'siege', 18),
   D('trap', 'chime_thread', 'Chime thread', 'When a foe crosses it, your side sees everybody within 8 cells for 8 seconds.', [2, 20, 0.4, 0.3], trap(0.5, 240, 1.5), [reveal(8, 8)], {metal: 3, fiber: 10}, 'siege', 10),
   D('trap', 'bramble_seed', 'Bramble seed', 'A patch of thorns for 20 seconds. Foes in it walk at half speed.', [1, 30, 0.6, 0.4], trap(1, 20, 2, {keeps: true}), [has('slowed', 0.5)], {wood: 12, food: 8, gems: 2}, 'siege', 14),
   D('trap', 'sleeping_bell', 'Sleeping bell', 'Rings when a foe steps on it, and knocks every foe within 2 cells off balance.', [1, 24, 0.6, 0.4], trap(1.5, 90, 0.8), [burst(2, 'foes', push(2))], {metal: 10, stone: 5}, 'siege', 16),
@@ -107,7 +110,11 @@ export const artifacts = [
   // Moving
   A('amulet', 'cat_charm', 'Cat charm', 'The first hard landing does you no harm.', on('landing', 60, [{do: 'absorb'}]), {cloth: 4, gems: 6}, 'arcane', 16),
   A('hands', 'climbers_gloves', 'Climber\u2019s gloves', 'While you climb or hang from a ledge, foes notice you from half as far.', {while: [has('hushed')], if: 'climbing'}, {cloth: 6, metal: 3}, 'hall', 14),
+  A('belt', 'couriers_sash', 'Courier\u2019s sash', 'You lose no speed when you turn.', {while: [has('nimble')]}, {cloth: 8, fiber: 10}, 'hall', 14),
+  A('belt', 'kite_belt', 'Kite belt', 'At half health or less, you jump twice as high.', {while: [has('springy')], if: 'hurt'}, {cloth: 10, wood: 6, gems: 4}, 'hall', 20),
+  A('ring', 'swift_ring', 'Swift ring', 'Bringing down a foe makes you walk half as fast again for 2 seconds.', on('felled', 8, [has('quick', 2)]), {metal: 4, gems: 7}, 'smith', 18),
   // With others
+  A('amulet', 'captains_pin', 'Captain\u2019s pin', 'Bringing down a foe lets you and friends within 6 cells sprint faster for 5 seconds.', on('felled', 20, [burst(6, 'friends', has('swift', 5))]), {gold: 30, metal: 5, cloth: 3}, 'barracks', 18),
   A('ring', 'shared_cup_ring', 'Shared cup ring', 'When you drink a potion, the nearest hurt friend within 4 cells gets 1 health.', on('drank', 20, [{...burst(4, 'others', mend(1)), most: 1}]), {metal: 4, food: 15, gems: 6}, 'temple', 20),
   // Getting by
   A('belt', 'peddlers_belt', 'Peddler\u2019s belt', 'Your potions recharge a tenth faster while you wear it.', {while: [{do: 'recharge', what: 'potion', by: 0.1}]}, {cloth: 10, food: 10}, 'hall', 20),

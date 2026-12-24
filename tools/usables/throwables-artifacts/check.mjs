@@ -8,11 +8,11 @@ import {throwables, devices, artifacts, FLAGSHIPS} from './items.mjs'
 // The station each building with a shopkeeper has (nobody keeps a shop in a mill, tower or smelter), and what a resource is worth in gold. Nothing sells for less than its materials.
 const STATION = {hall: 'workbench', smith: 'bench', barracks: 'rack', temple: 'sigil-bench', arcane: 'sigil-bench', siege: 'bench'}
 export const WORTH = {gold: 1, wood: 2, stone: 2, ore: 3, metal: 9, gems: 12, food: 2, fiber: 4, cloth: 8}
-// What these items ask of the engine. A new word goes in here once the pinned engine can do it.
+// What these items ask of the engine. A new word goes in here once Static Void main can do it; README.md names the items the pin is too old for.
 const FORMS = ['self', 'bolt', 'lob', 'lance', 'nova', 'trap', 'fan']
 const PARTS = ['harm', 'mend', 'push', 'burst', 'zone', 'halo', 'reveal', 'veil', 'has', 'cleanse', 'strip', 'revive', 'pull', 'lift', 'after', 'user', 'other', 'linger', 'absorb', 'refund', 'recharge']
 const CONDITIONS = ['burning', 'poisoned', 'regrowing', 'slowed', 'shelled', 'steadfast', 'unburnt', 'brittle', 'marked', 'keen', 'forceful', 'withered', 'silenced',
-  'clumsy', 'exposed', 'dazed', 'unyielding', 'hasty', 'piercing', 'primed', 'hushed']
+  'clumsy', 'exposed', 'dazed', 'unyielding', 'hasty', 'piercing', 'primed', 'hushed', 'rooted', 'quick', 'swift', 'nimble', 'springy']
 const EVENTS = ['falling', 'struck', 'felled', 'low', 'afflicted', 'blocked', 'bashed', 'hit', 'shotHit', 'thrownHit', 'usedScroll', 'gaveHealth', 'drank', 'landing']
 // What an artifact may ask before it works: of its wearer, or of the other one in the event.
 const TESTS = ['hurt', 'climbing'], OF_THE_OTHER = ['whole'], CAUSES = ['strike']
@@ -40,7 +40,7 @@ const shape = d => d.do === 'has' ? d.is : d.do + (d.do === 'push' ? (d.n > 2 ? 
 const does = (e, drop) => `${e.form ? `${e.form.kind}@${e.form.who}${e.form.keeps ? ' keeps' : ''}` : e.on ? [e.on, e.cause, e.if?.other] : `while ${e.if}`}: ${parts(e).filter(d => d.do !== drop).map(shape).sort().join('+')}`
 
 // Friends are allies and any player who is no foe, so what is for them never hurts them or takes something good away.
-const HURTS = ['harm', 'push', 'pull', 'lift', 'strip', 'steal'], BAD = ['burning', 'poisoned', 'slowed', 'brittle', 'marked', 'withered', 'silenced']
+const HURTS = ['harm', 'push', 'pull', 'lift', 'strip', 'steal'], BAD = ['burning', 'poisoned', 'slowed', 'brittle', 'marked', 'withered', 'silenced', 'rooted']
 const kindTo = (l, who, what) => { for (const d of l) { const to = d.do === 'other' ? 'foes' : d.who ?? who
   if (['friends', 'others'].includes(to)) assert(!HURTS.includes(d.do) && !BAD.includes(d.is), `${what}: ${d.is ?? d.do} is not for friends`)
   if (d.then) kindTo(d.then, to, what) } }
