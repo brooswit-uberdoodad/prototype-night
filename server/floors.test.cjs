@@ -31,7 +31,7 @@ const ts = require(path.resolve(engine, 'network/world/node_modules/typescript')
 function build(engine, game, change) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-floors-')), world = path.resolve(engine, 'network/world')
   made.push(out)
-  let file = require('./levelled.cjs')(path.join(game, lock.world)) // rooms begun before natural land
+  let file = require('./levelled.cjs')(require('./legacy-world.cjs')(path.join(game, lock.world))) // rooms begun before natural land
   const pack = JSON.parse(fs.readFileSync(file, 'utf8'))
   if (change) { change(pack); file = out + '/World.json'; fs.writeFileSync(file, JSON.stringify(pack)) }
   require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:file, catalog:path.join(game, lock.tiles)})

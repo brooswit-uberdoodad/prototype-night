@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace PrototypeNight
 {
-    // Which playtester goal list the engine's Goals panel (G) shows. Tower stays
+    // Which playtester goal list the engine's Goals panel (G) shows. Towns is
     // the default; while the panel is open, a row of buttons under it switches to
     // another milestone's list (Combat, Movement with jump, crouch, mantle and
     // climbing, Ledges round and in the lodge, Landscape from the beach to the snow,
@@ -17,12 +17,11 @@ namespace PrototypeNight
         // Name on the button, and the Resources goal list it loads. The first is the default.
         public static readonly (string name, string resource)[] Lists =
         {
-            ("Tower", "PlaytestGoals"),
+            ("Towns", "PlaytestGoalsTowns"),
             ("Combat", "PlaytestGoalsCombat"),
             ("Movement", "PlaytestGoalsMovement"),
             ("Ledges", "PlaytestGoalsLedges"),
             ("Landscape", "PlaytestGoalsLandscape"),
-            ("Towns", "PlaytestGoalsTowns"),
             ("Riding", "PlaytestGoalsRiding"),
             ("Items", "PlaytestGoalsItems"),
         };
@@ -55,8 +54,8 @@ namespace PrototypeNight
             return lists;
         }
 
-        // The default list is the panel's own resource; the others are passed in.
-        TextAsset Asset(int i) => i == 0 ? null : Resources.Load<TextAsset>(Lists[i].resource);
+        // All current goals, including the default, use their own resource.
+        TextAsset Asset(int i) => Resources.Load<TextAsset>(Lists[i].resource);
 
         bool Open => panel != null && OpenField != null && (bool)OpenField.GetValue(panel);
 
