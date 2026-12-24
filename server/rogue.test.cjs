@@ -57,7 +57,8 @@ let clock = 1_000_000n, ticks = 0, dice = 2463534242, a = client(id)
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
 const town = n => db.town.key.find(room + '/' + n), body = f => db.npcBody.key.find(f.key), npc = f => db.npc.key.find(f.key)
 const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && npc(f)?.health && (!unit || f.unit === n + '-' + unit))
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
+// What they have on. What an earlier job left them is theirs too, and in their backpack.
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !i.slot.startsWith('pack:')).map(i => [i.slot, i.def]).sort())
 function run(seconds, look = () => {}) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
@@ -118,8 +119,9 @@ db.town.key.update({...town(RAIDERS), raidAt:clock, raidUntil:0n})
 run(85, () => {
   t += .05
   for (const w of works()) if (!aims.has(w.key)) db.townWork.key.update({...w, missing:w.total})
-  // None of theirs who fight, and nobody out before the walls, where a raider would stop for them: the way in is the subject.
-  for (const f of folk(rival.name)) if (armed.has(f.unit) || !grounds(body(f))) db.npc.key.update({...npc(f), health:0})
+  // None of theirs who fight, and nobody in a gate or out before the walls, workers with their axes among them, where a raider
+  // would stop for them: the way in is the subject.
+  for (const f of folk(rival.name)) if (armed.has(f.unit) || !grounds(body(f)) || togate(body(f)) < 8) db.npc.key.update({...npc(f), health:0})
   for (const f of folk(RAIDERS)) if (f.raid) {
     const b = body(f), was = seen.get(f.key) ?? {unit:f.unit.slice(RAIDERS.length + 1), bare:true, first:t}; seen.set(f.key, was)
     const move = JSON.parse(db.route.key.find(f.key)?.legs ?? '[]')[4 * f.leg + 3]

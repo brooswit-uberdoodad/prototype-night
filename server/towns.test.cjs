@@ -155,7 +155,9 @@ const unitOf = f => { const t = def.towns.find(t => f.town === room + '/' + t.na
 const learnt = name => def.towns.find(t => t.name === name).studies.filter(s => db.training.key.find(room + '/' + name + '/study/' + s.name)?.unit === 'known:' + s.name)
 const wholeOf = f => unitOf(f).health + learnt(f.town.split('/')[1]).reduce((n, s) => n + (s.units.includes(f.unit) ? s.health ?? 0 : 0), 0)
 const carried = key => [...db.item.iter()].filter(i => i.owner === 'npc:' + key)
-const setOf = key => text(Object.fromEntries(carried(key).map(i => [i.slot, i.def]).sort()))
+// What they have on. What an earlier job left them, and their pay, is theirs too and in their backpack.
+const worn = key => carried(key).filter(i => !i.slot.startsWith('pack:'))
+const setOf = key => text(Object.fromEntries(worn(key).map(i => [i.slot, i.def]).sort()))
 const sorted = g => text(Object.fromEntries(Object.entries(g).sort()))
 const told = p => text([api.townsInMyRoom(p), api.worksInMyWindow(p), api.masonryInMyWindow(p), api.stumpsInMyWindow(p)])
 // Two players can't stand on one spot, so the one nearer somebody at the edge of
@@ -238,7 +240,7 @@ const meet = () => {
   for (const f of db.folk.iter()) if (!known.has(f.key + f.unit) && db.npc.key.find(f.key)?.health) {
     known.add(f.key + f.unit); kitted.add(f.unit)
     // A job that names the least it starts with may begin with that and more of the same set, for as long as the town is short; every other comes with all of one.
-    const {kit, gear = kit ?? [{}], least} = unitOf(f), has = Object.fromEntries(carried(f.key).map(i => [i.slot, i.def]))
+    const {kit, gear = kit ?? [{}], least} = unitOf(f), has = Object.fromEntries(worn(f.key).map(i => [i.slot, i.def]))
     if (least) assert(least.every(slot => has[slot]) && gear.some(g => Object.entries(has).every(([slot, d]) => g[slot] === d)), f.unit + ' came with ' + text(has))
     else assert(gear.map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
     if (f.unit.endsWith('-archer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'mill' && w.finished), 'bowyers need the sawmill')
@@ -642,7 +644,7 @@ let veteran, foe
   for (const e of ends) {
     assert.equal(held(e.key).id, e.better.id, `it takes the ${e.better.def}`)
     assert.equal(db.npcBody.key.find(e.key).equipment, 'item:' + e.better.def, 'and has it in hand')
-    assert(carried(e.key).length >= 3, 'with the rest of its gear')
+    assert(worn(e.key).length >= 3, 'with the rest of its gear')
     const left = db.item.id.find(e.old.id), {x, z} = e.swapped
     assert(!left.owner && Math.hypot(left.x - x, left.z - z) < 3, `the ${e.old.def} it had lies where it traded`)
   }

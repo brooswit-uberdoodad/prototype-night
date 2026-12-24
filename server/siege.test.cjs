@@ -55,7 +55,8 @@ const town = n => db.town.key.find(room + '/' + n), body = f => db.npcBody.key.f
 const works = n => [...db.townWork.iter()].filter(w => w.town === room + '/' + n).sort((p, q) => p.index - q.index)
 const work = (n, name) => works(n).find(w => w.name === name)
 const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && db.npc.key.find(f.key)?.health && (!unit || f.unit === n + '-' + unit))
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
+// What they have on. What an earlier job left them is theirs too, and in their backpack.
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !i.slot.startsWith('pack:')).map(i => [i.slot, i.def]).sort())
 const state = n => { const all = new Map(); for (const s of db.townBlocks.iter()) if (s.work.split('/')[1] === n) all.set(s.key, s.state); return all }
 const lost = (was, now) => { let n = 0; for (const [k, s] of was) { const t = now.get(k); if (t !== s) for (let i = 0; i < s.length; i++) n += parseInt(t[i], 36) < parseInt(s[i], 36) } return n }
 const stones = new Map(), broke = Object.fromEntries(NAMES.map(n => [n, 0])), hits = []  // hits: how far Emberhold's pilot was from the door of each of the rival's works as a block of it was hit
@@ -73,7 +74,9 @@ function run(seconds, look = () => {}, people = true) {
       const now = state(n); if (!lost(was[k], now)) return
       broke[n] += lost(was[k], now); if (n !== rival) return
       for (const [key, s] of was[k]) if (now.get(key) !== s) for (let i = 0; i < s.length; i++) if (parseInt(now.get(key)[i], 36) < parseInt(s[i], 36)) {
-        const at = sites.find(t => t.name === rival), {front} = at.plan.works[db.townWork.key.find(db.townBlocks.key.find(key).work).index], q = {x:at.site.x + front.x, z:at.site.z + front.z}
+        // What a town builds at an outpost isn't in its own plan, so it has no door in there to measure from. A stone may meet it on the way.
+        const at = sites.find(t => t.name === rival), w = db.townWork.key.find(db.townBlocks.key.find(key).work), hit = at.plan.works[w.index]; if (!hit) continue
+        const {front} = hit, q = {x:at.site.x + front.x, z:at.site.z + front.z}
         hits.push({key, off:Math.min(...folk('ember', 'crew').filter(f => f.raid).map(f => Math.hypot(q.x - body(f).x, q.z - body(f).z)))})
       }
     })

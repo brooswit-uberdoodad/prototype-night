@@ -52,7 +52,9 @@ function look() {
   const fresh = {}
   for (const i of db.item.iter()) {
     if (db.issued.id.find(i.id)) continue
-    if (i.owner.startsWith('npc:')) (wears.get(i.owner) ?? wears.set(i.owner, []).get(i.owner)).push(i.def)
+    // Their pay came out of the town's gold, not off a bench. What an earlier job left them is in their backpack.
+    if (i.def === 'gold' && i.owner.startsWith('npc:')) continue
+    if (i.owner.startsWith('npc:') && !i.slot.startsWith('pack:')) (wears.get(i.owner) ?? wears.set(i.owner, []).get(i.owner)).push(i.def)
     // On the ground: the world's own, or somebody's who fell. Whoever finds it may keep it.
     if (!/^(stock|aside|npc):/.test(i.owner)) { seen.set(i.id, i.def); continue }
     if (!seen.has(i.id)) { const key = i.owner.replace(/^\w+:/, '') + ' ' + i.def; fresh[key] = (fresh[key] ?? 0) + 1; crafted++ }

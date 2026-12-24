@@ -64,7 +64,9 @@ const work = (n, name) => [...db.townWork.iter()].find(w => w.town === room + '/
 const folk = (n, name) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && npc(f)?.health && (!name || f.unit === n + '-' + name))
 // Whom the town itself has: an outpost of theirs has its own.
 const held = n => ['militia', 'guard'].map(k => folk(n, k).filter(f => !db.posted.key.find(f.key))), off = (p, q) => Math.hypot(p.x - q.x, p.z - q.z)
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
+// What they have on. What an earlier job left them is theirs too, and in their backpack.
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !i.slot.startsWith('pack:')).map(i => [i.slot, i.def]).sort())
+const packed = f => [...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && i.slot.startsWith('pack:') && def.towns.some(t => t.units.some(u => u.gear?.some(g => Object.values(g).includes(i.def))))).map(i => i.def)
 function run(seconds, look = () => {}, people = true) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
@@ -85,14 +87,17 @@ until(() => NAMES.every(n => PLACES.every(p => work(n, p)?.finished)), 120, 'bot
 const many = ['militia', 'guard'].map(r => unit('ember', r)[0].places + (def.buildings.hall.jobs?.['ember-' + r] ?? 0))
 const first = new Map() // what each had on their first day in each job, militia who become guards too: a guard may fetch a better blade from the smithy later
 const filled = until(() => NAMES.every(n => held(n).every((all, i) => all.length === many[i])), 900, 'every place is filled', () => {
-  for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key + f.unit)) first.set(f.key + f.unit, [f.unit, carried(f), body(f).equipment])
+  for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key + f.unit)) first.set(f.key + f.unit, [f.unit, carried(f), body(f).equipment, packed(f)])
 })
-for (const [who, had, wields] of first.values()) {
+for (const [who, had, wields, kept] of first.values()) {
   const u = def.towns.flatMap(t => t.units).find(u => u.creature === who)
   // Militia may begin with the least their job names, a club, and with more of the same set where there is some: workers
   // wear those coats and boots as well. A guard has all of theirs, the coat and boots they wore before among it.
   if (u.role === 'militia') assert(u.least.every(slot => had[slot]) && Object.entries(had).every(([slot, item]) => u.gear[0][slot] === item), who + ' carries some of what they are given: ' + JSON.stringify(had))
-  else assert.deepEqual(had, Object.fromEntries(Object.entries(u.gear[0]).sort()), who + ' carries what they are given')
+  else {
+    assert.deepEqual(had, Object.fromEntries(Object.entries(u.gear[0]).sort()), who + ' carries what they are given')
+    assert(kept.includes('club'), who + ' keeps the club they had: ' + kept)
+  }
   assert.equal(wields, 'item:' + u.equipment)
 }
 for (const n of NAMES) assert.equal([...first.values()].filter(([who]) => who === n + '-guard').length, many[1], n + ': every guard was looked at on their first day')
