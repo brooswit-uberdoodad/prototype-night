@@ -1065,7 +1065,10 @@
      "o": {"id": 703, "y": 3, "turns": 2},
      "X": {"id": 700, "tall": 4},
      "L": {"id": 704, "tall": 4},
-     "v": {"void": true}
+     "v": {"void": true},
+     "-": {"id":784,"y":2,"turns":1},
+     "|": {"id":784,"y":2},
+     "=": {"id":900,"y":2,"turns":1}
     },
     "frames": {
      "house": {
@@ -1093,6 +1096,38 @@
       "entry": [[706, 706, 706, 706], [700, 700, 700, 700], [0, 0, 0, 706], [0, 0, 0, 706], [700, 700, 700, 700], [706, 706, 706, 706]],
       "part": [[701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701], [701, 701, 701, 701]],
       "door": [[701, 701, 701, 701], [701, 701, 701, 701], [0, 0, 0, 701], [0, 0, 0, 701], [701, 701, 701, 701], [701, 701, 701, 701]]
+     },
+     "timber-eaves": {
+      "solid": [[706,782,706,706],[700,782,701,701],[700,782,0,701],[700,782,0,701],[700,782,701,701],[706,782,706,706]],
+      "entry": [[706,782,706,706],[700,782,701,701],[0,0,0,706],[0,0,0,706],[700,782,701,701],[706,782,706,706]],
+      "part": [[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701]],
+      "door": [[701,701,701,701],[701,701,701,701],[0,0,0,701],[0,0,0,701],[701,701,701,701],[701,701,701,701]]
+     },
+     "stone-gallery": {
+      "solid": [[700,700,780,700],[700,700,780,700],[700,700,0,700],[700,700,0,700],[700,700,780,700],[700,700,780,700]],
+      "entry": [[700,700,780,700],[700,700,780,700],[0,0,0,700],[0,0,0,700],[700,700,780,700],[700,700,780,700]],
+      "gate": [[700,700,780,700],[0,0,0,700],[0,0,0,700],[0,0,0,700],[0,0,0,700],[700,700,780,700]],
+      "part": [[700,700,700,700],[700,700,700,700],[700,700,700,700],[700,700,700,700],[700,700,700,700],[700,700,700,700]],
+      "door": [[700,700,700,700],[700,700,700,700],[0,0,0,700],[0,0,0,700],[700,700,700,700],[700,700,700,700]]
+     },
+     "temple-cornice": {
+      "solid": [[706,780,780,706],[700,780,0,700],[700,780,780,701],[700,780,780,701],[700,780,0,700],[706,780,780,706]],
+      "entry": [[706,780,780,706],[700,780,780,700],[0,0,0,706],[0,0,0,706],[700,780,780,700],[706,780,780,706]],
+      "part": [[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701]],
+      "door": [[701,701,701,701],[701,701,701,701],[0,0,0,701],[0,0,0,701],[701,701,701,701],[701,701,701,701]]
+     },
+     "arcane-courses": {
+      "solid": [[706,780,780,706],[700,780,780,700],[700,780,0,701],[700,780,0,701],[700,780,780,700],[706,780,780,706]],
+      "entry": [[706,780,780,706],[700,780,780,700],[0,0,0,706],[0,0,0,706],[700,780,780,700],[706,780,780,706]],
+      "part": [[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701],[701,701,701,701]],
+      "door": [[701,701,701,701],[701,701,701,701],[0,0,0,701],[0,0,0,701],[701,701,701,701],[701,701,701,701]]
+     },
+     "high-rampart": {
+      "solid": [[700,700,700,780],[700,700,700,780],[700,700,0,780],[700,700,0,780],[700,700,700,780],[700,700,700,780]],
+      "entry": [[700,700,700,780],[700,700,700,780],[0,0,0,780],[0,0,0,780],[700,700,700,780],[700,700,700,780]],
+      "gate": [[700,700,700,780],[0,0,0,780],[0,0,0,780],[0,0,0,780],[0,0,0,780],[700,700,700,780]],
+      "part": [[700,700,700,700],[700,700,700,700],[700,700,700,700],[700,700,700,700],[700,700,700,700],[700,700,700,700]],
+      "door": [[700,700,700,700],[700,700,700,700],[0,0,0,700],[0,0,0,700],[700,700,700,700],[700,700,700,700]]
      }
     },
     "tiles": [
@@ -1543,7 +1578,70 @@
       "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
       "rows": ["......", ".B..R.", "......", "......", ".C..G.", "......"],
       "weight": 2
-     }
+     },
+     {"name":"room-bridge","group":"room","sockets":["open","open","open","open"],"rows":["......",".P..P.","......","......",".P..P.","......"],"over":["......","..--..","......","......","..--..","......"],"rotate":true,"weight":4},
+     {"name":"room-long-beams","group":"room","sockets":["open","open","open","open"],"rows":["......",".P..P.","......","......",".P..P.","......"],"over":["......","......",".|..|.",".|..|.","......","......"],"rotate":true,"weight":4},
+     {"name":"gallery-bridge","group":"gallery","sockets":["solid","open","solid","open"],"rows":["......",".P..P.","......","......",".P..P.","......"],"over":["......","..--..","......","......","..--..","......"],"rotate":true,"weight":4},
+     {"name":"gallery-long-beams","group":"gallery","sockets":["solid","open","solid","open"],"rows":["......",".P..P.","......","......",".P..P.","......"],"over":["......","......",".|..|.",".|..|.","......","......"],"rotate":true,"weight":4},
+     {"name":"council-side-aisle","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".N..T.",".N..T.",".T..T.",".TTTT.","......"],"rotate":true,"room":"council","stations":[{"kind":"desk","x":2,"z":4},{"kind":"desk","x":2,"z":3},{"kind":"post","x":3,"z":2}],"weight":2},
+     {"name":"council-alcoves","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".N..T.",".T..T.",".T..T.",".TNTT.","......"],"rotate":true,"room":"council","stations":[{"kind":"desk","x":2,"z":4},{"kind":"desk","x":2,"z":3},{"kind":"post","x":3,"z":2}],"weight":2},
+     {"name":"stores-side-aisle","group":"hall","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".S..B.",".F..S.",".C..S.",".FCSB.","......"],"rotate":true,"room":"stores","stations":[{"kind":"desk","x":2,"z":4},{"kind":"post","x":2,"z":3},{"kind":"post","x":3,"z":2}],"weight":2},
+     {"name":"stores-alcoves","group":"hall","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".F..B.",".B..S.",".S..C.",".FSSC.","......"],"rotate":true,"room":"stores","stations":[{"kind":"desk","x":2,"z":4},{"kind":"post","x":2,"z":3},{"kind":"post","x":3,"z":2}],"weight":2},
+     {"name":"chamber-side-aisle","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".F..T.",".C..K.",".B..T.",".KFKF.","......"],"rotate":true,"room":"chamber","weight":2},
+     {"name":"chamber-alcoves","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".C..T.",".F..T.",".K..F.",".KFKB.","......"],"rotate":true,"room":"chamber","weight":2},
+     {"name":"armory-side-aisle","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".R..B.",".R..C.",".R..R.",".RRRR.","......"],"rotate":true,"room":"armory","stations":[{"kind":"drill","x":2,"z":4},{"kind":"drill","x":2,"z":3},{"kind":"drill","x":3,"z":2}],"weight":2},
+     {"name":"armory-alcoves","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".R..B.",".R..R.",".C..R.",".RRRR.","......"],"rotate":true,"room":"armory","stations":[{"kind":"drill","x":2,"z":4},{"kind":"drill","x":2,"z":3},{"kind":"drill","x":3,"z":2}],"weight":2},
+     {"name":"bunks-side-aisle","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".K..K.",".K..K.",".C..K.",".CCKC.","......"],"rotate":true,"room":"bunks","weight":2},
+     {"name":"bunks-alcoves","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".K..K.",".C..K.",".K..C.",".CKKC.","......"],"rotate":true,"room":"bunks","weight":2},
+     {"name":"granary-side-aisle","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".Z..B.",".Z..Y.",".Y..Z.",".BYZY.","......"],"rotate":true,"room":"granary","weight":2},
+     {"name":"granary-alcoves","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".Z..B.",".Y..Z.",".Y..Y.",".BZZY.","......"],"rotate":true,"room":"granary","weight":2},
+     {"name":"tools-side-aisle","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".B..C.",".R..Y.",".Y..C.",".RTRT.","......"],"rotate":true,"room":"tools","stations":[{"kind":"drill","x":2,"z":4},{"kind":"drill","x":2,"z":3},{"kind":"drill","x":3,"z":2}],"weight":2},
+     {"name":"tools-alcoves","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".R..C.",".T..C.",".Y..T.",".RBRY.","......"],"rotate":true,"room":"tools","stations":[{"kind":"drill","x":2,"z":4},{"kind":"drill","x":2,"z":3},{"kind":"drill","x":3,"z":2}],"weight":2},
+     {"name":"log-stores-side-aisle","group":"mill","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".O..B.",".O..O.",".O..O.",".COOO.","......"],"rotate":true,"room":"stores","weight":2},
+     {"name":"log-stores-alcoves","group":"mill","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".O..B.",".O..O.",".O..O.",".COOO.","......"],"rotate":true,"room":"stores","weight":2},
+     {"name":"saw-floor-side-aisle","group":"mill","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".W..C.",".O..O.",".W..T.",".FOTO.","......"],"rotate":true,"room":"saws","weight":2},
+     {"name":"saw-floor-alcoves","group":"mill","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".O..C.",".O..T.",".O..O.",".FWTW.","......"],"rotate":true,"room":"saws","weight":2},
+     {"name":"forge-side-aisle","group":"smith","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".B..Y.",".A..R.",".Y..H.",".AHFH.","......"],"rotate":true,"room":"forge","stations":[{"kind":"bench","x":2,"z":4},{"kind":"bench","x":2,"z":3}],"weight":2},
+     {"name":"forge-alcoves","group":"smith","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".A..Y.",".H..H.",".R..H.",".ABFY.","......"],"rotate":true,"room":"forge","stations":[{"kind":"bench","x":2,"z":4},{"kind":"bench","x":2,"z":3}],"weight":2},
+     {"name":"stalls-side-aisle","group":"stable","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".U..U.",".U..U.",".D..E.",".DDED.","......"],"rotate":true,"room":"stalls","stations":[{"kind":"groom","x":2,"z":4},{"kind":"groom","x":2,"z":3}],"weight":2},
+     {"name":"stalls-alcoves","group":"stable","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".U..U.",".D..E.",".U..D.",".DUED.","......"],"rotate":true,"room":"stalls","stations":[{"kind":"groom","x":2,"z":4},{"kind":"groom","x":2,"z":3}],"weight":2},
+     {"name":"tack-room-side-aisle","group":"stable","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".J..C.",".E..J.",".J..E.",".BJTJ.","......"],"rotate":true,"room":"tack","stations":[{"kind":"groom","x":2,"z":4},{"kind":"groom","x":2,"z":3}],"weight":2},
+     {"name":"tack-room-alcoves","group":"stable","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".E..C.",".J..E.",".J..J.",".BJTJ.","......"],"rotate":true,"room":"tack","stations":[{"kind":"groom","x":2,"z":4},{"kind":"groom","x":2,"z":3}],"weight":2},
+     {"name":"altar-side-aisle","group":"temple","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".p..g.",".p..e.",".p..e.",".p..g.","......"],"rotate":true,"room":"altar","stations":[{"kind":"tend","x":2,"z":4},{"kind":"tend","x":2,"z":3}],"weight":2},
+     {"name":"altar-alcoves","group":"temple","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".p..g.",".g..e.",".e..p.",".p..p.","......"],"rotate":true,"room":"altar","stations":[{"kind":"tend","x":2,"z":4},{"kind":"tend","x":2,"z":3}],"weight":2},
+     {"name":"ward-side-aisle","group":"temple","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".K..K.",".K..K.",".h..K.",".ghKF.","......"],"rotate":true,"room":"ward","stations":[{"kind":"tend","x":2,"z":4}],"weight":2},
+     {"name":"ward-alcoves","group":"temple","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".K..K.",".F..K.",".K..h.",".gKKh.","......"],"rotate":true,"room":"ward","stations":[{"kind":"tend","x":2,"z":4}],"weight":2},
+     {"name":"scriptorium-side-aisle","group":"scripts","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".F..g.",".l..F.",".F..F.",".llFl.","......"],"rotate":true,"room":"scriptorium","weight":2},
+     {"name":"scriptorium-alcoves","group":"scripts","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".l..g.",".l..F.",".F..l.",".lFFF.","......"],"rotate":true,"room":"scriptorium","weight":2},
+     {"name":"council-beam-bay","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".N..T.",".N..T.",".T..T.",".P..P.","......"],"rotate":true,"room":"council","stations":[{"kind":"desk","x":2,"z":4},{"kind":"desk","x":2,"z":3},{"kind":"post","x":3,"z":2}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"stores-beam-bay","group":"hall","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".S..B.",".F..S.",".C..S.",".P..P.","......"],"rotate":true,"room":"stores","stations":[{"kind":"desk","x":2,"z":4},{"kind":"post","x":2,"z":3},{"kind":"post","x":3,"z":2}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"chamber-beam-bay","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".P..P.",".C..K.",".B..T.",".KFKF.","......"],"rotate":true,"room":"chamber","weight":3,"over":["......","..--..","......","......","......","......"]},
+     {"name":"armory-beam-bay","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".R..B.",".R..C.",".R..R.",".P..P.","......"],"rotate":true,"room":"armory","stations":[{"kind":"drill","x":2,"z":4},{"kind":"drill","x":2,"z":3},{"kind":"drill","x":3,"z":2}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"bunks-beam-bay","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".P..P.",".K..K.",".C..K.",".CCKC.","......"],"rotate":true,"room":"bunks","weight":3,"over":["......","..--..","......","......","......","......"]},
+     {"name":"granary-beam-bay","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".P..P.",".Z..Y.",".Y..Z.",".BYZY.","......"],"rotate":true,"room":"granary","weight":3,"over":["......","..--..","......","......","......","......"]},
+     {"name":"tools-beam-bay","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".B..C.",".R..Y.",".Y..C.",".P..P.","......"],"rotate":true,"room":"tools","stations":[{"kind":"drill","x":2,"z":4},{"kind":"drill","x":2,"z":3},{"kind":"drill","x":3,"z":2}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"log-stores-beam-bay","group":"mill","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".P..P.",".O..O.",".O..O.",".COOO.","......"],"rotate":true,"room":"stores","weight":3,"over":["......","..--..","......","......","......","......"]},
+     {"name":"saw-floor-beam-bay","group":"mill","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".P..P.",".O..O.",".W..T.",".FOTO.","......"],"rotate":true,"room":"saws","weight":3,"over":["......","..--..","......","......","......","......"]},
+     {"name":"forge-beam-bay","group":"smith","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".B..Y.",".A..R.",".Y..H.",".P..P.","......"],"rotate":true,"room":"forge","stations":[{"kind":"bench","x":2,"z":4},{"kind":"bench","x":2,"z":3}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"stalls-beam-bay","group":"stable","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".U..U.",".U..U.",".D..E.",".P..P.","......"],"rotate":true,"room":"stalls","stations":[{"kind":"groom","x":2,"z":4},{"kind":"groom","x":2,"z":3}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"tack-room-beam-bay","group":"stable","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".J..C.",".E..J.",".J..E.",".P..P.","......"],"rotate":true,"room":"tack","stations":[{"kind":"groom","x":2,"z":4},{"kind":"groom","x":2,"z":3}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"altar-beam-bay","group":"temple","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".p..g.",".p..e.",".p..e.",".P..P.","......"],"rotate":true,"room":"altar","stations":[{"kind":"tend","x":2,"z":4},{"kind":"tend","x":2,"z":3}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"ward-beam-bay","group":"temple","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".K..K.",".K..K.",".h..K.",".P..P.","......"],"rotate":true,"room":"ward","stations":[{"kind":"tend","x":2,"z":4}],"weight":3,"over":["......","......","......","......","..--..","......"]},
+     {"name":"scriptorium-beam-bay","group":"scripts","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".P..P.",".l..F.",".F..F.",".llFl.","......"],"rotate":true,"room":"scriptorium","weight":3,"over":["......","..--..","......","......","......","......"]},
+     {"name":"armory-iron-girders","group":"room","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".R..R.",".R..R.",".B..C.",".P..P.","......"],"rotate":true,"room":"armory","stations":[{"kind":"drill","x":2,"z":4},{"kind":"drill","x":2,"z":3},{"kind":"drill","x":3,"z":2}],"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"forge-iron-girders","group":"smith","sockets":["open|door","part|solid","part|solid","part|solid"],"rows":["......",".B..A.",".Y..A.",".Y..R.",".P..P.","......"],"rotate":true,"room":"forge","stations":[{"kind":"bench","x":2,"z":4},{"kind":"bench","x":2,"z":3}],"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"guardroom-iron-girders","group":"gallery","sockets":["solid","open|door","solid","door"],"rows":["......",".R..B.","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"lookout-iron-girders","group":"walk","sockets":["solid","open","solid","open"],"rows":["......",".C..B.","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"watch-post-iron-girders","group":"watch","sockets":["open|solid","open|solid","open|solid","open|solid"],"rows":["......",".V..Q.","......","......",".P..P.","......"],"rotate":true,"room":"lookout","weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"stillroom-iron-girders","group":"arcane","sockets":["open|door","open|part|solid","part|solid","open|part|solid"],"rows":["......",".t..t.","......","......",".P..P.","......"],"rotate":true,"room":"stillroom","stations":[{"kind":"study","x":2,"z":4}],"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"library-iron-girders","group":"scrolls","sockets":["open|door","open|part|solid","part|solid","open|part|solid"],"rows":["......",".u..u.","......","......",".P..P.","......"],"rotate":true,"room":"library","weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"study-iron-girders","group":"stars","sockets":["open|door","open|part|solid","part|solid","open|part|solid"],"rows":["......",".r..r.","......","......",".P..P.","......"],"rotate":true,"room":"study","stations":[{"kind":"study","x":2,"z":4},{"kind":"study","x":2,"z":3}],"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"sigils-iron-girders","group":"arcane","sockets":["open","open|solid","open|solid","open|solid"],"rows":["......",".t..r.","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"benches-iron-girders","group":"arcane","sockets":["open","open|solid","solid","open|solid"],"rows":["......","......","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"scrolls-iron-girders","group":"scrolls","sockets":["open","open|solid","solid","open|solid"],"rows":["......","......","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"stacks-iron-girders","group":"scrolls","sockets":["open","open|solid","open|solid","open|solid"],"rows":["......",".u..u.","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"orrery-iron-girders","group":"stars","sockets":["open","open|solid","solid","open|solid"],"rows":["......","......","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]},
+     {"name":"star-charts-iron-girders","group":"stars","sockets":["open","open|solid","solid","open|solid"],"rows":["......","......","......","......",".P..P.","......"],"rotate":true,"weight":3,"over":["......","......","......","......","..==..","......"]}
     ],
     "links": [
      {"kind": "stairs", "foot": "stair-foot", "head": "stair-head", "enter": 2, "leave": 0, "from": {"x": 2, "z": 0}, "to": {"x": 2, "z": 5}},
@@ -1562,8 +1660,8 @@
     "roof": true,
     "links": ["stairs", "spiral"],
     "levels": [
-     {"groups": ["room", "stair", "hall"], "frame": "house", "rooms": ["council", "stores"]},
-     {"groups": ["room", "stair"], "frame": "house", "rooms": ["chamber", "council"]}
+     {"groups": ["room", "stair", "hall"], "frame": "timber-eaves", "rooms": ["council", "stores"]},
+     {"groups": ["room", "stair"], "frame": "timber-eaves", "rooms": ["chamber", "council"]}
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
@@ -1574,7 +1672,7 @@
     "border": "solid",
     "roof": true,
     "links": ["stairs", "spiral"],
-    "levels": [{"groups": ["room", "stair"], "frame": "house", "rooms": ["armory"]}, {"groups": ["room", "stair"], "frame": "house", "rooms": ["bunks"]}],
+    "levels": [{"groups": ["room", "stair"], "frame": "timber-eaves", "rooms": ["armory"]}, {"groups": ["room", "stair"], "frame": "timber-eaves", "rooms": ["bunks"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "mill": {
@@ -1584,7 +1682,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room", "mill"], "frame": "house", "rooms": ["stores", "saws"]}],
+    "levels": [{"groups": ["room", "mill"], "frame": "timber-eaves", "rooms": ["stores", "saws"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "smith": {
@@ -1594,7 +1692,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room", "smith"], "frame": "house", "rooms": ["forge", "armory"]}],
+    "levels": [{"groups": ["room", "smith"], "frame": "timber-eaves", "rooms": ["forge", "armory"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "stable": {
@@ -1604,7 +1702,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room", "stable"], "frame": "house", "rooms": ["stalls", "tack"]}],
+    "levels": [{"groups": ["room", "stable"], "frame": "timber-eaves", "rooms": ["stalls", "tack"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "tower": {
@@ -1614,8 +1712,8 @@
     "border": "solid",
     "links": ["stairs", "spiral"],
     "levels": [
-     {"groups": ["room", "stair"], "frame": "house", "rooms": ["armory"]},
-     {"groups": ["room", "stair"], "frame": "house"},
+     {"groups": ["room", "stair"], "frame": "stone-gallery", "rooms": ["armory"]},
+     {"groups": ["room", "stair"], "frame": "stone-gallery"},
      {"groups": ["walk", "stair", "watch"], "frame": "walk", "rooms": ["lookout"]}
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
@@ -1628,8 +1726,8 @@
     "roof": true,
     "links": ["stairs", "spiral"],
     "levels": [
-     {"groups": ["temple", "bare", "stair"], "frame": "chapel", "rooms": ["altar", "ward"]},
-     {"groups": ["bare", "scripts", "stair"], "frame": "chapel", "rooms": ["scriptorium"]}
+     {"groups": ["temple", "bare", "stair"], "frame": "temple-cornice", "rooms": ["altar", "ward"]},
+     {"groups": ["bare", "scripts", "stair"], "frame": "temple-cornice", "rooms": ["scriptorium"]}
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
@@ -1641,9 +1739,9 @@
     "roof": true,
     "links": ["stairs", "spiral"],
     "levels": [
-     {"groups": ["arcane", "bare", "stair"], "frame": "spire", "rooms": ["stillroom"]},
-     {"groups": ["bare", "scrolls", "stair"], "frame": "spire", "rooms": ["library"]},
-     {"groups": ["bare", "stars", "stair"], "frame": "spire", "rooms": ["study"]}
+     {"groups": ["arcane", "bare", "stair"], "frame": "arcane-courses", "rooms": ["stillroom"]},
+     {"groups": ["bare", "scrolls", "stair"], "frame": "arcane-courses", "rooms": ["library"]},
+     {"groups": ["bare", "stars", "stair"], "frame": "arcane-courses", "rooms": ["study"]}
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
@@ -1655,8 +1753,8 @@
     "roof": true,
     "links": ["stairs", "spiral"],
     "levels": [
-     {"groups": ["mill", "room", "smith", "stair"], "frame": "house", "rooms": ["forge"]},
-     {"groups": ["room", "stair"], "frame": "house"}
+     {"groups": ["mill", "room", "smith", "stair"], "frame": "stone-gallery", "rooms": ["forge"]},
+     {"groups": ["room", "stair"], "frame": "stone-gallery"}
     ],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
@@ -1667,7 +1765,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room", "stair"], "frame": "house", "rooms": ["granary"]}],
+    "levels": [{"groups": ["room", "stair"], "frame": "timber-eaves", "rooms": ["granary"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "house": {
@@ -1677,7 +1775,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room"], "frame": "house", "rooms": ["bunks"]}],
+    "levels": [{"groups": ["room"], "frame": "timber-eaves", "rooms": ["bunks"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "yard": {
@@ -1687,7 +1785,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room"], "frame": "house", "rooms": ["tools"]}],
+    "levels": [{"groups": ["room"], "frame": "timber-eaves", "rooms": ["tools"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "guardhouse": {
@@ -1697,7 +1795,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room"], "frame": "house", "rooms": ["armory"]}],
+    "levels": [{"groups": ["room"], "frame": "stone-gallery", "rooms": ["armory"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "smelter": {
@@ -1707,7 +1805,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room", "smith"], "frame": "house", "rooms": ["forge"]}],
+    "levels": [{"groups": ["room", "smith"], "frame": "stone-gallery", "rooms": ["forge"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "outpost": {
@@ -1717,7 +1815,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["room", "hall"], "frame": "house", "rooms": ["stores"]}],
+    "levels": [{"groups": ["room", "hall"], "frame": "stone-gallery", "rooms": ["stores"]}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "door"}]
    },
    "gate": {
@@ -1725,7 +1823,7 @@
     "width": 4,
     "depth": 2,
     "border": "solid",
-    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "stair"], "frame": "high-rampart"}, {"groups": ["walk", "stair"], "frame": "walk"}],
     "openings": [
      {"level": 0, "side": 2, "at": 1, "socket": "gate", "name": "outside"},
      {"level": 0, "side": 0, "at": 1, "socket": "gate", "name": "inside"},
@@ -1741,7 +1839,7 @@
     "depth": 1,
     "border": "solid",
     "climb": false,
-    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "stair"], "frame": "high-rampart"}, {"groups": ["walk", "stair"], "frame": "walk"}],
     "openings": [
      {"level": 0, "side": 3, "at": 0, "socket": "open", "name": "gallery-west"},
      {"level": 0, "side": 1, "at": 0, "socket": "open", "name": "gallery-east"},
@@ -1754,7 +1852,7 @@
     "width": 3,
     "depth": 2,
     "border": "solid",
-    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "stair"], "frame": "high-rampart"}, {"groups": ["walk", "stair"], "frame": "walk"}],
     "openings": [
      {"level": 0, "side": 3, "at": 0, "socket": "open", "name": "gallery-west"},
      {"level": 0, "side": 1, "at": 0, "socket": "open", "name": "gallery-east"},
@@ -1767,7 +1865,7 @@
     "width": 3,
     "depth": 1,
     "border": "solid",
-    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "high-rampart"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
    },
    "bulwark": {
@@ -1775,7 +1873,7 @@
     "width": 2,
     "depth": 1,
     "border": "solid",
-    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "high-rampart"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
    },
    "sentry": {
@@ -1785,7 +1883,7 @@
     "border": "solid",
     "roof": true,
     "links": [],
-    "levels": [{"groups": ["postern"], "frame": "wall"}],
+    "levels": [{"groups": ["postern"], "frame": "high-rampart"}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
    },
    "corner": {
@@ -1794,7 +1892,7 @@
     "depth": 1,
     "border": "solid",
     "climb": false,
-    "levels": [{"groups": ["gallery", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "stair"], "frame": "high-rampart"}, {"groups": ["walk", "stair"], "frame": "walk"}],
     "openings": [
      {"level": 0, "side": 0, "at": 0, "socket": "open", "name": "gallery-north"},
      {"level": 0, "side": 1, "at": 0, "socket": "open", "name": "gallery-east"},
@@ -1853,7 +1951,12 @@
    "785": {"wood": 1, "hits": 3, "strength": 6},
    "786": {"wood": 1, "hits": 3, "strength": 6},
    "787": {"wood": 1, "hits": 3, "strength": 6},
-   "788": {"wood": 1, "hits": 3, "strength": 6}
+   "788": {"wood": 1, "hits": 3, "strength": 6},
+   "900": {"metal":1,"hits":5,"strength":7},
+   "901": {"metal":1,"hits":5,"strength":7},
+   "902": {"metal":1,"hits":5,"strength":7},
+   "903": {"metal":1,"hits":5,"strength":7},
+   "904": {"metal":1,"hits":5,"strength":7}
   },
   "size": 20,
   "distance": {"min": 145, "max": 185},
