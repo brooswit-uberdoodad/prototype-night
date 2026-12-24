@@ -102,15 +102,23 @@ for (const [handler, event] of [['Swung', 'SwingsChanged'], ['Hit', 'HitsChanged
   assert(encounter.includes(`session.${event} += encounter.${handler};`), `${handler} listens to ${event}`)
 for (const raised of encounter.matchAll(/PlaytestEvents\.Raise\("([\w.]+)"/g))
   assert(['combat.swing', 'combat.reaction', 'combat.bash', 'combat.block', 'ride.ended'].includes(raised[1]), `raises ${raised[1]}`)
-const update = encounter.slice(encounter.indexOf('private void Update()'), encounter.indexOf('private void DrawKit'))
+const update = encounter.slice(encounter.indexOf('private void Update()'), encounter.indexOf('uint NextSeq()'))
 assert(!/PlaytestEvents/.test(update), 'a key press raises a playtest event')
 
-// 1 and 2 draw the real kits through the engine's stance reducers; there are
+// F and Q work the kits (the engine's equipment keys) and 1 to 4 are the quick
+// slots', which do nothing in a panel, out of play or while down; there are
 // no loadout weapons, so a holstered kit always leaves the hands free to mantle.
-assert.match(encounter, /GetKeyDown\(KeyCode\.Alpha1\)\) DrawKit\(0\);/, '1 draws kit 1')
-assert.match(encounter, /GetKeyDown\(KeyCode\.Alpha2\)\) DrawKit\(1\);/, '2 draws kit 2')
-assert.match(encounter, /session\.SetKit\(kit\)/)
-assert.match(encounter, /session\.SetDrawn\(true\)/)
+assert(!/KeyCode\.Alpha\d/.test(encounter), 'the fight still listens to a number key')
+assert(!/session\.Set(Kit|Drawn)\(/.test(encounter), 'the fight works the kits itself')
+assert.match(encounter, /StaticVoidQuickBar\.Blocked = encounter\.NotPlaying;/)
+// A press is asked for once, naming the very item that was shown in the slot.
+assert.match(encounter, /StaticVoidQuickBar\.Pressed \+= encounter\.Use;/)
+assert.match(encounter, /StaticVoidQuickBar\.Pressed -= Use;/)
+assert.match(encounter, /void Use\(int slot, StaticVoidItemState item\) => session\.SendUse\(NextSeq\(\), slot, item\.id, View\.forward\);/)
+assert.match(encounter, /bool NotPlaying\(\) => !joined \|\| me\.health == 0 \|\| PrototypeNightPointerLock\.PanelOpen \|\| !PrototypeNightPointerLock\.InPlay;/)
+assert.match(encounter, /\{QuickKeys\} use the quick slots/, 'the key help names the quick slots as bound')
+for (const doc of ['README.md', 'Assets/Resources/PlaytestGoalsMovement.json', 'Assets/Resources/PlaytestGoalsCombat.json', 'Assets/Resources/PlaytestGoalsItems.json'])
+  assert(!/[Pp]ress(ing)? [12]\b(?! to 4)|\([12] or [12]\)|\*\*1 \/ 2/.test(read(doc)), `${doc} still draws a kit with 1 or 2`)
 assert(!/\b(Sword|Bow|UseSword|UseBow)\b\s*[=,)]/.test(encounter.replace(/\/\/.*$/gm, '')), 'the fight still sends loadout picks')
 assert(!/me\.equipment/.test(encounter), 'the fight reads the old loadout equipment')
 const rules = read('server/rules.ts')
@@ -303,7 +311,7 @@ for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.
 // The HUD guides a real pickup/equip/draw loop without covering or controlling panels.
-assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[\s\S]*?return;\s*\}[\s\S]*?DrawKit\(0\)/)
+assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[\s\S]*?return;\s*\}[\s\S]*?Swing\(\)/)
 assert.match(encounter, /\|\| PrototypeNightPointerLock\.PanelOpen \|\|\s*!PrototypeNightPointerLock\.InPlay\) return;/)
 assert.match(encounter, /inventory\.KeyFor\(action\)/, 'equipment prompts follow custom bindings')
 assert.match(encounter, /GetKeyDown\(KeyCode\.H\)\) showControls = !showControls;/)
@@ -320,5 +328,5 @@ if (engine) {
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
   assert.match(player, /\((?:!up && )?Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 to 4 are left to the quick slots, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
 if (silent.length) console.log(`NO CLIP YET: ${silent.join(', ')} (silent until PrototypeNightMovementSounds.json names one)`)

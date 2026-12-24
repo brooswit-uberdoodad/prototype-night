@@ -41,6 +41,10 @@ check 4 node "$game/server/crossbow.test.cjs" "$work/engine"
 check 4 node "$game/server/guard.test.cjs" "$work/engine"
 # Sprinting with these rules: how fast, and nothing attacks during it or just after.
 check 4 node "$game/server/sprint.test.cjs" "$work/engine"
+# Usable items and artifacts: the world pack has those in the game as server/usables has them, and each works, for a player and for somebody of a town.
+node "$game/server/build-usables.mjs"
+node "$game/tools/items/usables.mjs"
+check 30 node "$game/server/usables.test.cjs" "$work/engine"
 # Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that of the towns only Rogues can.
 check 4 node "$game/server/wallrun.test.cjs" "$work/engine"
 # Falls with these rules: what each height takes, landing on somebody, and a town hall floor broken under a player and an NPC.

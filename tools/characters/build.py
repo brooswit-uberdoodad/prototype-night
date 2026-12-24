@@ -26,6 +26,8 @@ from raised import raised_art
 from ridables import catapult_art, catapult_clips, catapult_rig, steed_rig
 from riders import rider_art, rider_clips, rider_joints, rider_states
 from rogues import rogue_art, rogue_rig
+from usables import usable_art
+from use_motions import use_clips, use_states
 from workers import worker_art, worker_rig
 
 V = 1 / 16  # world units per voxel
@@ -56,6 +58,8 @@ class Model:
         self.grid = [[['.'] * w for _ in range(d)] for _ in range(h)]
         self.dye = {}  # colours this model shows instead of PALETTE's
 
+    size = 1  # of one of its voxels, against the set's
+
     def fill(self, ch, x0=0, x1=None, y0=0, y1=None, z0=0, z1=None):
         """Paint the inclusive box (defaults: the whole model) with ch ('.' clears)."""
         x1 = self.w - 1 if x1 is None else x1
@@ -81,8 +85,9 @@ class Model:
         used = sorted({ch for layer in self.grid for row in layer for ch in row if ch != '.'})
         return {
             'id': self.id,
+            **({'voxel': round(V * self.size, 5)} if self.size != 1 else {}),
             'pivot': self.pivot,
-            'palette': [f'{ch}={self.dye.get(ch, PALETTE[ch])}' for ch in used],
+            'palette': [f'{ch}={self.dye.get(ch) or PALETTE[ch]}' for ch in used],
             'layers': ['/'.join(''.join(row) for row in layer) for layer in self.grid],
         }
 
@@ -410,6 +415,7 @@ MOVES = ['block', 'bash', 'kick', 'swing_rl', 'swing_lr']
 # Held poses (items' pose/offPose), the blocked-strike recoil (an additive
 # jolt) and a bow's release, recovery, nock and draw.
 HELD = ['shieldRest', 'blockHit', 'bowReady', 'shoot']
+# The off hand using a quick slot's item: useDrink, useRead, useThrow, usePlace.
 
 
 def states(*extra):
@@ -454,10 +460,12 @@ SOCKETS = [
     ('staff.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
     # A crossbow in the same hand: its stock pointing ahead, its bow level.
     ('crossbow.l', 'hand.l', v(0, -1.5, 0.5), (0, 0, 180)),
+    # A quick slot's item in use: upright, its face to the user (a scroll's writing).
+    ('use.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 180)),
 ]
 QUIVER_OFFSET = v(3, 2, -3.5)
 # The animation contract: every state, on every character.
-CONTRACT = states(REACTIONS, MOVES, HELD)
+CONTRACT = states(REACTIONS, MOVES, HELD) + use_states()
 
 
 def character_rig(rig_id, joints, models, rest=None, sockets=None, quiver=QUIVER_OFFSET):
@@ -619,13 +627,14 @@ viewmodel = {
         socket('bow.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 0)),
         socket('staff.l', 'hand.l', v(0, -1.5, 0.5), (90, 0, 0)),
         socket('crossbow.l', 'hand.l', v(0, -1.5, 0.5), (0, 0, 180)),
+        socket('use.l', 'hand.l', v(0, -1.5, 0.5), (-90, 0, 180)),
     ],
     'states': [{'state': 'idle', 'clip': 'view.idle'}, {'state': 'walk', 'clip': 'view.walk'},
                {'state': 'attack', 'clip': 'view.attack'},
                {'state': 'swing_rl', 'clip': 'view.swing_rl'}, {'state': 'swing_lr', 'clip': 'view.swing_lr'},
                {'state': 'block', 'clip': 'view.block'}, {'state': 'blockHit', 'clip': 'view.blockHit'},
                {'state': 'shieldRest', 'clip': 'view.shieldRest'},
-               {'state': 'bowReady', 'clip': 'view.bowReady'}, {'state': 'shoot', 'clip': 'view.shoot'}],
+               {'state': 'bowReady', 'clip': 'view.bowReady'}, {'state': 'shoot', 'clip': 'view.shoot'}, *use_states('view.')],
     # A confirmed swing turns the whole view across its arc, so the held blade
     # sweeps the screen from one side to the other and stops where the server
     # says it met something.
@@ -880,6 +889,7 @@ clips = [
 ]
 clips += rider_clips(clip, track)
 clips += catapult_clips(clip, track)
+clips += use_clips(clip, track)
 
 # ---------------------------------------------------------------- items and kinds
 items = [
@@ -1020,6 +1030,12 @@ for camp in CAMP_PALETTES:
 models.extend(map(finish, catapult_art(Model)))
 catapult = catapult_rig(v, bone, part)
 kinds.append({'kind': 'ridable:catapult', 'rig': catapult['id']})
+
+# Potions, scrolls, throwables, devices and artifacts: whichever the game has.
+game_items = json.loads((Path(__file__).resolve().parents[2] / 'Assets/Resources/PrototypeNightItems.json').read_text())['items']
+art, looks = usable_art(Model, game_items)
+models.extend(art)
+items += looks
 
 SET = {'format': 1, 'voxel': V, 'models': [m.data() for m in models], 'rigs': [humanoid, creature, viewmodel, *workers.values(), *folk.values(), *riders.values(), *crews.values(), *defenders.values(), *called.values(), *raised.values(), *rogues.values(), *steeds.values(), catapult],
        'clips': clips, 'items': items, 'kinds': kinds}

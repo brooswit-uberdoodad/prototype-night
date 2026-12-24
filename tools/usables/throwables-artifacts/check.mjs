@@ -1,0 +1,76 @@
+// node tools/usables/throwables-artifacts/check.mjs [--write]
+// Holds items.mjs to its rules, then to server/usables/throwables.json, devices.json and artifacts.json. --write writes those.
+// It proves the DATA. Whether an item works is for a test that uses it through the engine.
+import assert from 'node:assert/strict'
+import {readFileSync, writeFileSync} from 'node:fs'
+import {throwables, devices, artifacts} from './items.mjs'
+
+// The station each building has, and what a resource is worth in gold. Nothing sells for less than its materials.
+const STATION = {hall: 'workbench', mill: 'woodbench', smith: 'bench', barracks: 'rack', tower: 'rack', temple: 'sigil-bench', arcane: 'sigil-bench', smelter: 'bench', siege: 'bench'}
+export const WORTH = {gold: 1, wood: 2, stone: 2, ore: 3, metal: 9, gems: 12, food: 2, fiber: 4, cloth: 8}
+// What the engine's first step of usable items can do. This batch uses nothing else; the next batch adds to these lists.
+const FORMS = ['self', 'bolt', 'lob', 'lance', 'nova', 'trap']
+const PARTS = ['harm', 'mend', 'push', 'burst', 'zone', 'halo', 'reveal', 'veil', 'has', 'cleanse', 'strip', 'revive']
+const CONDITIONS = ['burning', 'poisoned', 'regrowing', 'slowed', 'shelled', 'steadfast', 'unburnt', 'brittle', 'marked', 'keen', 'forceful', 'withered', 'silenced']
+const EVENTS = ['falling', 'struck', 'felled']
+
+const num = (v, min, max) => Number.isFinite(v) && v >= min && v <= max
+const finish = ({family, from, building, seconds, id, name, kind, text, ...rest}) => {
+  const terms = [...new Set(rest.does.filter(d => d.do === 'has').map(d => d.is))]
+  const price = Math.ceil(Object.entries(from).reduce((s, [r, n]) => s + WORTH[r] * n, 0) / 4) * 4
+  return {id, name, kind, family, text, ...(terms.length ? {terms} : {}), ...rest, price, building,
+    recipe: {name: id.replaceAll('_', '-'), from, items: {[id]: 1}, seconds, station: [STATION[building]]}}
+}
+const files = {throwables: throwables.map(finish), devices: devices.map(finish), artifacts: artifacts.map(finish)}
+
+// What an item does without its name and numbers. Two alike would be recolors, and so is the same thing with damage on top.
+// Only the plain knife and the plain dart may be alike.
+const PLAIN = ['throwing_knife', 'reed_dart']
+const shape = d => d.do === 'has' ? d.is : d.do + (d.do === 'push' ? (d.n > 2 ? ' down' : ' off balance') : '') + (d.who ? '@' + d.who : '') + (d.then ? `(${d.then.map(shape).sort()})` : '')
+const does = (e, drop) => `${e.form ? `${e.form.kind}@${e.form.who}${e.form.keeps ? ' keeps' : ''}` : e.on}: ${e.does.filter(d => d.do !== drop).map(shape).sort().join('+')}`
+
+const ids = new Set(), seen = new Map(), bare = new Map(), all = Object.values(files).flat()
+for (const e of all) {
+  const what = e.id, art = e.kind === 'artifact'
+  assert(/^[a-z][a-z_]{0,47}$/.test(what) && !ids.has(what), what + ': id'); ids.add(what)
+  assert.equal(what, e.name.replace(/\u2019/g, '').toLowerCase().replace(/[^a-z]+/g, '_'), 'an id is its name')
+  assert(e.text.length <= 125 && e.text.endsWith('.'), `${what}: tooltip of ${e.text.length}`)
+  if (!PLAIN.includes(what)) {
+    const whole = does(e), less = does(e, 'harm')
+    assert(!seen.has(whole), `${what} does what ${seen.get(whole)} does`); seen.set(whole, what)
+    if (!less.endsWith(': ')) { assert(!bare.has(less), `${what} is ${bare.get(less)} with or without damage`); bare.set(less, what) }
+  }
+  // A recipe stays small: a few resources towns have, and gold only for artifacts.
+  const from = Object.entries(e.recipe.from), units = from.reduce((s, [r, n]) => s + (r === 'gold' ? 0 : n), 0)
+  assert(from.length <= 4 && from.every(([r, n]) => WORTH[r] && Number.isInteger(n) && n > 0) && units <= 34 && (e.recipe.from.gold ?? 0) <= (art ? 80 : 0), what + ': recipe')
+  assert(e.recipe.station[0] && num(e.recipe.seconds, 5, 60), what + ': station')
+
+  for (const list of [e.does, ...e.does.filter(d => d.then).map(d => d.then)]) for (const d of list) {
+    assert(PARTS.includes(d.do), `${what}: ${d.do}`)
+    if (d.do === 'has') assert(CONDITIONS.includes(d.is) && num(d.seconds, 0.5, 60), `${what}: ${d.is}`)
+    if (d.do === 'harm' || d.do === 'mend') assert(Number.isInteger(d.n) && num(d.n, 1, 3), what + ': whole health')
+    if (d.then) assert(d.then.every(t => t.do === 'harm') && num(d.radius, 0.5, 6), what + ': bursts and patches only do damage so far')
+  }
+  if (art) {
+    // Worn: it asks for no hand and has no charges.
+    assert(!e.motion && !e.charges && !e.form && e.slots.length && EVENTS.includes(e.on) && num(e.cooldown, 1, 604800), what + ': artifact')
+    assert.equal(e.shares, e.on === 'falling' ? 'falling' : undefined, what + ': one deadline for all that stop a fall')
+    if (e.on === 'falling') assert(e.cooldown >= 1200, what + ': comes back too soon')
+  } else {
+    const f = e.form
+    assert(FORMS.includes(f.kind) && ['foes', 'friends', 'self'].includes(f.who), what + ': form')
+    // It is seen used in the free offhand. That the offhand has to be free is the engine's one rule for all, so no field here says so.
+    assert(e.motion === (['trap', 'self'].includes(f.kind) ? 'place' : 'throw') && !('hands' in e), what + ': motion')
+    assert(Number.isInteger(e.charges) && num(e.charges, 1, 8) && num(e.every, 1, 86400) && num(e.cast, 0, 3) && num(e.recover, 0.2, 5), what + ': charges')
+    if (f.speed) assert(num(f.speed, 0.1, 120) && num(f.range, 0.1, 64) && num(f.gravity ?? 0, 0, 100) && num(f.through ?? 0, 0, 15), what + ': flight')
+    if (f.kind === 'trap') assert(num(f.arm, 0.5, 5) && num(f.seconds, 5, 600) && num(f.reach, 0.5, 3), what + ': trap')
+  }
+}
+
+for (const [name, list] of Object.entries(files)) {
+  const url = new URL(`../../../server/usables/${name}.json`, import.meta.url)
+  const text = '{"items":[\n' + [...list].sort((a, b) => a.id < b.id ? -1 : 1).map(e => JSON.stringify(e)).join(',\n') + '\n]}\n'
+  if (process.argv.includes('--write')) writeFileSync(url, text)
+  assert.equal(readFileSync(url, 'utf8'), text, `${name}.json is not what items.mjs says: run this with --write`)
+}
+console.log(Object.entries(files).map(([k, l]) => `${l.length} ${k}`).join(', ') + ': data in order')

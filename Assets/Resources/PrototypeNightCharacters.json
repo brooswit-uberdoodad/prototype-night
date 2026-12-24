@@ -10384,6 +10384,153 @@
     "IukukM/IukukM/IukukI/MukukI",
     ".ukuk./IukukI/IukukI/.ukuk."
    ]
+  },
+  {
+   "id": "use_ember_rune",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "K=#6c6964",
+    "o=#ef8533",
+    "q=#a7a196",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "..qqqqqqq../..qqqqqqq../..qqqqqqq..",
+    ".qKKKoKKKq./.qKKKoKKKq./.qKKKoKKKq.",
+    "qKKoKoKoKKq/qKKoKoKoKKq/qKKoKoKoKKq",
+    "qKKKoooKKKq/qKKKoooKKKq/qKKKoooKKKq",
+    "qoooyyyoooq/qoooyyyoooq/qoooyyyoooq",
+    "qKKKoooKKKq/qKKKoooKKKq/qKKKoooKKKq",
+    "qKKoKoKoKKq/qKKoKoKoKKq/qKKoKoKoKKq",
+    "qKoKKoKKoKq/qKoKKoKKoKq/qKoKKoKKoKq",
+    ".qKKKKKKKq./.qKKKKKKKq./.qKKKKKKKq.",
+    "..qqqqqqq../..qqqqqqq../..qqqqqqq.."
+   ]
+  },
+  {
+   "id": "use_phoenix_feather",
+   "voxel": 0.02625,
+   "pivot": [
+    4.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "R=#8a2927",
+    "g=#d3a83e",
+    "o=#ef8533",
+    "r=#cf4433",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "........./.....g.../.........",
+    "........./....g..../.........",
+    "........./...gG..../.........",
+    "........./...yR..../.........",
+    "........./..ryRr.../.........",
+    "........./.oryrR.../.........",
+    "........./.ooyrrR../.........",
+    "........./.yorooRr./.........",
+    "........./..ooyrr../.........",
+    "........./..yooorr./.........",
+    "........./...yyoor./.........",
+    "........./.....yoo./.........",
+    "........./......yo./........."
+   ]
+  },
+  {
+   "id": "use_potion_healing_draught",
+   "voxel": 0.02625,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "1=#e2524a",
+    "2=#9c2c34",
+    "Z=#7fa9ad",
+    "g=#d3a83e",
+    "x=#c9ad6e",
+    "z=#bfe0e0"
+   ],
+   "layers": [
+    "........./........./..zzzzz../........./........./.........",
+    "........./..12221../.z12221z./..12221../........./.........",
+    "..21112../.1211121./z1211121z/.1211121./..21112../....g....",
+    "..11111../.1111111./z1111111z/.1111111./..11111../...ggg...",
+    "..11111../.1111111./z1111111z/.1111111./..11111../...ggg...",
+    "..11111../.z11111z./zz11111zz/.z11111z./..11111../.........",
+    "...111.../..z111z../.zz111zz./..z111z../...111.../.........",
+    "....z..../...zzz.../..ZzzzZ../...zzz.../....z..../.........",
+    "........./....z..../...zzz.../....z..../........./.........",
+    "........./....z..../...zzz.../....z..../........./.........",
+    "........./........./....x..../........./........./.........",
+    "........./........./....x..../........./........./........."
+   ]
+  },
+  {
+   "id": "use_scroll_ember_dart",
+   "voxel": 0.03125,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "3=#a8321c",
+    "W=#644427",
+    "g=#d3a83e",
+    "p=#e4d3a6"
+   ],
+   "layers": [
+    "gWWWWWWWWWg/gWWWWWWWWWg/gWWWWWWWWWg/...........",
+    ".........../.ppppppppp./.........../...........",
+    ".........../.ppppppppp./.....3...../.....3.....",
+    ".........../.ppppppppp./...3...3.../...3...3...",
+    ".........../.ppppppppp./.....3...../.....3.....",
+    ".........../.ppppppppp./.....3...../.....3.....",
+    ".........../.ppppppppp./...33333.../...33333...",
+    ".........../.ppppppppp./.........../...........",
+    ".........../.ppppppppp./.........../...........",
+    "gWWWWWWWWWg/gWWWWWWWWWg/gWWWWWWWWWg/..........."
+   ]
+  },
+  {
+   "id": "use_throwing_knife",
+   "voxel": 0.03438,
+   "pivot": [
+    1.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "L=#4d331f",
+    "M=#97a4b0",
+    "g=#d3a83e",
+    "l=#7d5534",
+    "m=#d4dde4"
+   ],
+   "layers": [
+    ".../.g./...",
+    ".../.l./...",
+    ".../.L./...",
+    ".../.l./...",
+    ".G./gGg/.G.",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../MmM/...",
+    ".../.m./..."
+   ]
   }
  ],
  "rigs": [
@@ -10811,6 +10958,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -10897,6 +11058,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -11324,6 +11501,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -11410,6 +11601,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     },
     {
      "state": "windup",
@@ -11611,6 +11818,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -11653,6 +11874,22 @@
     {
      "state": "shoot",
      "clip": "view.shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "view.use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "view.use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "view.use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "view.use_place"
     }
    ],
    "swingBone": "view",
@@ -12083,6 +12320,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -12169,6 +12420,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -12596,6 +12863,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -12682,6 +12963,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -13109,6 +13406,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -13195,6 +13506,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -13622,6 +13949,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -13708,6 +14049,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -14135,6 +14492,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -14221,6 +14592,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -14648,6 +15035,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -14734,6 +15135,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -15161,6 +15578,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -15247,6 +15678,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -15674,6 +16121,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -15760,6 +16221,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -16187,6 +16664,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -16273,6 +16764,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -16700,6 +17207,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -16786,6 +17307,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -17213,6 +17750,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -17299,6 +17850,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -17726,6 +18293,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -17812,6 +18393,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -18239,6 +18836,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -18325,6 +18936,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -18752,6 +19379,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -18838,6 +19479,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -19265,6 +19922,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -19351,6 +20022,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -19778,6 +20465,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -19864,6 +20565,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -20291,6 +21008,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -20377,6 +21108,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -20804,6 +21551,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -20890,6 +21651,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -21317,6 +22094,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -21403,6 +22194,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -21830,6 +22637,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -21916,6 +22737,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -22343,6 +23180,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -22429,6 +23280,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -22856,6 +23723,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -22942,6 +23823,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -23369,6 +24266,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -23455,6 +24366,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -23882,6 +24809,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -23968,6 +24909,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -24395,6 +25352,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -24481,6 +25452,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -24908,6 +25895,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -24994,6 +25995,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -25421,6 +26438,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -25507,6 +26538,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -25934,6 +26981,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -26020,6 +27081,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -26447,6 +27524,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -26533,6 +27624,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -26960,6 +28067,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -27046,6 +28167,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -27473,6 +28610,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -27559,6 +28710,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -27986,6 +29153,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -28072,6 +29253,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -28499,6 +29696,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -28585,6 +29796,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -29012,6 +30239,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -29098,6 +30339,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -29525,6 +30782,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -29611,6 +30882,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -30038,6 +31325,20 @@
       0,
       180
      ]
+    },
+    {
+     "name": "use.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      -90,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -30124,6 +31425,22 @@
     {
      "state": "shoot",
      "clip": "shoot"
+    },
+    {
+     "state": "useDrink",
+     "clip": "use_drink"
+    },
+    {
+     "state": "useRead",
+     "clip": "use_read"
+    },
+    {
+     "state": "useThrow",
+     "clip": "use_throw"
+    },
+    {
+     "state": "usePlace",
+     "clip": "use_place"
     }
    ]
   },
@@ -36515,6 +37832,999 @@
      ]
     }
    ]
+  },
+  {
+   "name": "use_drink",
+   "length": 1.2,
+   "loop": false,
+   "active": 0.72,
+   "tracks": [
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.3,
+      0.5,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -42,
+      22,
+      0,
+      -65,
+      45,
+      -4,
+      -86,
+      22,
+      23,
+      -87,
+      21,
+      23,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.3,
+      0.5,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -74,
+      0,
+      0,
+      -96,
+      0,
+      0,
+      -55,
+      0,
+      0,
+      -55,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.3,
+      0.5,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      28,
+      0,
+      0,
+      44,
+      0,
+      0,
+      -7,
+      0,
+      0,
+      -12,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "head",
+     "times": [
+      0,
+      0.4,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -22,
+      0,
+      0,
+      -26,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -6,
+      0,
+      0,
+      -7,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "use_read",
+   "length": 1.2,
+   "loop": false,
+   "active": 0.72,
+   "tracks": [
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.24,
+      0.6,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -46,
+      0,
+      24,
+      -48,
+      0,
+      24,
+      -84,
+      0,
+      12,
+      -82,
+      0,
+      12,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.24,
+      0.6,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -58,
+      0,
+      0,
+      -60,
+      0,
+      0,
+      -14,
+      0,
+      0,
+      -16,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.24,
+      0.6,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      18,
+      0,
+      0,
+      18,
+      0,
+      0,
+      8,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "head",
+     "times": [
+      0,
+      0.24,
+      0.42,
+      0.6,
+      0.72,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      18,
+      -12,
+      0,
+      20,
+      -2,
+      0,
+      20,
+      -14,
+      0,
+      -4,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.6,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      6,
+      14,
+      0,
+      6,
+      12,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "use_throw",
+   "length": 0.8,
+   "loop": false,
+   "active": 0.36,
+   "tracks": [
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.12,
+      0.24,
+      0.36,
+      0.48,
+      0.8
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -60,
+      0,
+      -30,
+      -150,
+      0,
+      -34,
+      -92,
+      0,
+      0,
+      -38,
+      0,
+      24,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.12,
+      0.24,
+      0.36,
+      0.48,
+      0.8
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -80,
+      0,
+      0,
+      -78,
+      0,
+      0,
+      -8,
+      0,
+      0,
+      -12,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.24,
+      0.36,
+      0.8
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -20,
+      0,
+      0,
+      26,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.24,
+      0.36,
+      0.48,
+      0.8
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -8,
+      -28,
+      0,
+      10,
+      22,
+      0,
+      14,
+      26,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "head",
+     "times": [
+      0,
+      0.24,
+      0.36,
+      0.48,
+      0.8
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      4,
+      22,
+      0,
+      -4,
+      -16,
+      0,
+      -6,
+      -18,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "use_place",
+   "length": 1.1,
+   "loop": false,
+   "active": 0.66,
+   "tracks": [
+    {
+     "bone": "arm.l",
+     "times": [
+      0,
+      0.28,
+      0.66,
+      0.78,
+      1.1
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -40,
+      0,
+      14,
+      -58,
+      0,
+      10,
+      -60,
+      0,
+      10,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.28,
+      0.66,
+      0.78,
+      1.1
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -60,
+      0,
+      0,
+      -8,
+      0,
+      0,
+      -8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.28,
+      0.66,
+      0.78,
+      1.1
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      10,
+      0,
+      0,
+      -20,
+      0,
+      0,
+      -34,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "spine",
+     "times": [
+      0,
+      0.28,
+      0.66,
+      0.78,
+      1.1
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      46,
+      10,
+      0,
+      46,
+      10,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "bone": "head",
+     "times": [
+      0,
+      0.28,
+      0.66,
+      0.78,
+      1.1
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      10,
+      0,
+      0,
+      -12,
+      0,
+      0,
+      -12,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "view.use_drink",
+   "length": 1.2,
+   "loop": false,
+   "active": 0.72,
+   "tracks": [
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.22,
+      0.36,
+      0.58,
+      0.72,
+      0.84,
+      0.98,
+      1.2
+     ],
+     "rotations": [
+      10,
+      0,
+      0,
+      4,
+      0,
+      6,
+      0,
+      0,
+      6,
+      -28,
+      0,
+      4,
+      -36,
+      0,
+      2,
+      -38,
+      0,
+      2,
+      -6,
+      0,
+      6,
+      10,
+      0,
+      0
+     ],
+     "positions": [
+      -0.04,
+      -0.1202,
+      -0.1104,
+      0.0341,
+      0.1742,
+      -0.0172,
+      0.0545,
+      0.1603,
+      -0.0392,
+      0.128,
+      -0.0278,
+      -0.0422,
+      0.1598,
+      -0.0204,
+      -0.0009,
+      0.1601,
+      -0.0077,
+      0.0165,
+      0.0448,
+      0.0882,
+      -0.0381,
+      -0.04,
+      -0.1202,
+      -0.1104
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.22,
+      0.36,
+      0.58,
+      0.72,
+      0.84,
+      0.98,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -6,
+      0,
+      0,
+      -30,
+      0,
+      0,
+      -46,
+      0,
+      0,
+      -52,
+      0,
+      0,
+      -10,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "view.use_read",
+   "length": 1.2,
+   "loop": false,
+   "active": 0.72,
+   "tracks": [
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.2,
+      0.36,
+      0.56,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      14,
+      0,
+      0,
+      -20,
+      0,
+      0,
+      -26,
+      0,
+      3,
+      -26,
+      0,
+      -3,
+      -30,
+      0,
+      0,
+      -29,
+      0,
+      0,
+      14,
+      0,
+      0
+     ],
+     "positions": [
+      -0.04,
+      -0.0974,
+      -0.1027,
+      0.1,
+      0.0272,
+      -0.0424,
+      0.1368,
+      0.0351,
+      -0.0747,
+      0.1232,
+      0.0401,
+      -0.0747,
+      0.14,
+      0.0885,
+      0.1035,
+      0.14,
+      0.0825,
+      0.0925,
+      -0.04,
+      -0.0974,
+      -0.1027
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.2,
+      0.36,
+      0.56,
+      0.72,
+      0.86,
+      1.2
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      10,
+      0,
+      0,
+      12,
+      0,
+      0,
+      12,
+      0,
+      0,
+      34,
+      0,
+      0,
+      30,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "view.use_throw",
+   "length": 0.8,
+   "loop": false,
+   "active": 0.36,
+   "tracks": [
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.12,
+      0.24,
+      0.36,
+      0.48,
+      0.8
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      -24,
+      0,
+      8,
+      -52,
+      0,
+      14,
+      -34,
+      12,
+      -4,
+      -12,
+      20,
+      -14,
+      10,
+      0,
+      0
+     ],
+     "positions": [
+      -0.04,
+      -0.1791,
+      -0.1227,
+      -0.0978,
+      0.0487,
+      -0.0465,
+      -0.1681,
+      0.0175,
+      0.0228,
+      0.0753,
+      0.2046,
+      0.2143,
+      0.2737,
+      0.142,
+      0.2424,
+      -0.04,
+      -0.1202,
+      -0.1104
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.12,
+      0.24,
+      0.36,
+      0.48,
+      0.8
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -24,
+      0,
+      0,
+      58,
+      0,
+      0,
+      62,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "view.use_place",
+   "length": 1.1,
+   "loop": false,
+   "active": 0.66,
+   "tracks": [
+    {
+     "bone": "forearm.l",
+     "times": [
+      0,
+      0.24,
+      0.4,
+      0.66,
+      0.78,
+      1.1
+     ],
+     "rotations": [
+      6,
+      0,
+      0,
+      -20,
+      0,
+      4,
+      -22,
+      0,
+      2,
+      -4,
+      8,
+      0,
+      -2,
+      8,
+      0,
+      10,
+      0,
+      0
+     ],
+     "positions": [
+      -0.04,
+      -0.1435,
+      -0.1166,
+      0.0557,
+      0.0407,
+      -0.0424,
+      0.0878,
+      0.062,
+      -0.0017,
+      0.1494,
+      0.0379,
+      0.1993,
+      0.1482,
+      0.03,
+      0.1764,
+      -0.04,
+      -0.1202,
+      -0.1104
+     ]
+    },
+    {
+     "bone": "hand.l",
+     "times": [
+      0,
+      0.24,
+      0.4,
+      0.66,
+      0.78,
+      1.1
+     ],
+     "rotations": [
+      0,
+      0,
+      0,
+      12,
+      0,
+      0,
+      14,
+      0,
+      0,
+      30,
+      0,
+      0,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
   }
  ],
  "items": [
@@ -36813,6 +39123,31 @@
      "model": "dusk_helm_expedition"
     }
    ]
+  },
+  {
+   "id": "ember_rune",
+   "held": "use_ember_rune",
+   "grip": 1
+  },
+  {
+   "id": "phoenix_feather",
+   "held": "use_phoenix_feather",
+   "grip": 1
+  },
+  {
+   "id": "potion_healing_draught",
+   "held": "use_potion_healing_draught",
+   "grip": 1
+  },
+  {
+   "id": "scroll_ember_dart",
+   "held": "use_scroll_ember_dart",
+   "grip": 1
+  },
+  {
+   "id": "throwing_knife",
+   "held": "use_throwing_knife",
+   "grip": 1
   }
  ],
  "kinds": [
