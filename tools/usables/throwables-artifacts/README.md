@@ -9,4 +9,4 @@ The game has the ones named in `IN_GAME` in `server/build-usables.mjs`. The shop
 - **Shops:** `recipe` is an entry for the `wares` of its `building`: shop goods, apart from the building's `recipes` and from every job kit. `target` is how many the shop keeps.
 - **Where:** only buildings with a shopkeeper. `FLAGSHIPS` in `items.mjs` names what a shop always wants to have, at most 6 pieces of a shelf's 24 in each building; check.mjs writes them as `"flagship": true`, which server/build-usables.mjs reads. Everything else takes turns from day to day.
 
-These are the 32 the pinned engine can do. Every number is a placeholder to tune.
+These are the 65 the pinned engine can do: 18 throwables, 19 devices and 28 artifacts. Every number is a placeholder to tune.
