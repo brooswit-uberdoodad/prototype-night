@@ -42,9 +42,10 @@ let stand = false
 const seen = new Map(), was = new Map(), been = new Map(), took = new Map(), at = Object.fromEntries(NAMES.map(n => [n, {}]))
 let busy = new Map(), crafted = 0, further = 0
 function look() {
-  if (!stand && NAMES.every(n => db.town.key.find(room + '/' + n)?.next >= BUILT)) {
+  // The first day is over once people live there. All but the wall stands then: that goes up afterwards, on open ground.
+  if (!stand && NAMES.every(n => db.town.key.find(room + '/' + n)?.born)) {
     stand = true
-    for (const n of NAMES) for (const b of new Set(def.order)) assert([...db.townWork.iter()].some(w => nameOf(w.town) === n && w.name === b && w.finished), `${n} begins with its ${b}`)
+    for (const n of NAMES) for (const b of new Set(def.order)) if (b !== 'ring') assert([...db.townWork.iter()].some(w => nameOf(w.town) === n && w.name === b && w.finished), `${n} begins with its ${b}`)
   }
   const people = [...db.folk.iter()], wears = new Map()
   // What was made, and where it is.
@@ -74,7 +75,7 @@ function look() {
     if (old && old !== f.unit) {
       const what = `${f.key}, ${old} and now ${f.unit}, at ${now()} s`, on = wears.get('npc:' + f.key) ?? [], sets = u.kit?.map(k => sorted(Object.values(k)))
       assert(u.from ? u.from.includes(old) : units.get(old).role === 'folk', what + ': out of the job before')
-      if (sets && !u.least) assert(sets.includes(sorted(on)), `${what}: has all they need: ${on}`)
+      if (sets && (!u.least || u.role === 'guard')) assert(sets.includes(sorted(on)), `${what}: has all they need: ${on}`)
       if (sets?.includes(sorted(on))) at[n][short(f.unit)] ??= now()
       if (u.least) for (const slot of u.least) assert(u.kit.some(k => on.includes(k[slot])), what + ': nobody starts without their ' + slot)
       if (u.from) {

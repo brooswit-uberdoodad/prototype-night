@@ -44,7 +44,7 @@ const before = (() => { // how many works a town has once both stand
   return Math.max(...survey.townsOf(pack.seeds[0]).map(last)) + 1
 })()
 def.start = {...def.start, gold:4000, wood:4000, metal:1000, food:1000, built:before}; def.raid = {...def.raid, first:36_000}
-const {survey, unpackBlocks, findPath, flood, steer, api, holdings, client, timer, db, rolls} = stage(out + '/room', pack)
+const {survey, unpackBlocks, findPath, flood, steer, api, client, timer, db, rolls} = stage(out + '/room', pack)
 function stage(dir, data) {
   fs.mkdirSync(dir); fs.writeFileSync(dir + '/World.json', JSON.stringify(data))
   require(path.join(world, 'stage.cjs')).stage(dir, {rules:path.join(game, lock.rules), world:dir + '/World.json', catalog:path.join(game, lock.tiles)})
@@ -80,29 +80,27 @@ const sites = survey.townsOf(survey.seedFor(room, 0))
 /** Whom Emberhold raids: the nearest of the others. */
 const rival = (() => { const [{site:from}, ...rest] = sites, off = s => Math.hypot(s.site.x - from.x, s.site.z - from.z); return rest.reduce((p, q) => off(q) < off(p) ? q : p).name })()
 until(() => NAMES.every(n => PLACES.every(p => work(n, p)?.finished)), 120, 'both buildings stand in every town')
-// Towns begin here with everything built and nothing on any shelf, as no town that built it all by itself ever is. What
-// militia and guards do is the subject, so each building has one set laid out by hand for each place there is, which is what
-// a town keeps by before it sells any. That towns make all of it by themselves is in crafts.test.cjs.
-for (const w of [...db.townWork.iter()].filter(w => w.finished))
-  for (const [item, floor] of Object.entries(api.inside.people.floors(a, w.town, w.key))) for (let i = holdings.onShelf(a, w.town, w.key, item).length; i < floor; i++) holdings.made(a, room, w.town, item, w.key)
+// Every shelf is empty then. Nobody gets anything here but what the towns make.
 // The hall takes on some of each too.
 const many = ['militia', 'guard'].map(r => unit('ember', r)[0].places + (def.buildings.hall.jobs?.['ember-' + r] ?? 0))
-const first = new Map() // what each had on their first day: a guard may fetch a better blade from the smithy later
+const first = new Map() // what each had on their first day in each job, militia who become guards too: a guard may fetch a better blade from the smithy later
 const filled = until(() => NAMES.every(n => held(n).every((all, i) => all.length === many[i])), 900, 'every place is filled', () => {
-  for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key)) first.set(f.key, [f.unit, carried(f), body(f).equipment])
+  for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key + f.unit)) first.set(f.key + f.unit, [f.unit, carried(f), body(f).equipment])
 })
 for (const [who, had, wields] of first.values()) {
   const u = def.towns.flatMap(t => t.units).find(u => u.creature === who)
   // Militia may begin with the least their job names, a club, and with more of the same set where there is some: workers
-  // wear those coats and boots as well. A guard comes with all of theirs, as every job does that names no least.
-  if (u.least) assert(u.least.every(slot => had[slot]) && Object.entries(had).every(([slot, item]) => u.gear[0][slot] === item), who + ' carries some of what they are given: ' + JSON.stringify(had))
+  // wear those coats and boots as well. A guard has all of theirs, the coat and boots they wore before among it.
+  if (u.role === 'militia') assert(u.least.every(slot => had[slot]) && Object.entries(had).every(([slot, item]) => u.gear[0][slot] === item), who + ' carries some of what they are given: ' + JSON.stringify(had))
   else assert.deepEqual(had, Object.fromEntries(Object.entries(u.gear[0]).sort()), who + ' carries what they are given')
   assert.equal(wields, 'item:' + u.equipment)
 }
+for (const n of NAMES) assert.equal([...first.values()].filter(([who]) => who === n + '-guard').length, many[1], n + ': every guard was looked at on their first day')
 for (const n of NAMES) for (const f of held(n)[0]) assert.equal(carried(f)['kit0.mainHand'], 'club', 'militia keep to their clubs')
 notes.push(`${many[0]} militia with clubs and ${many[1]} guards with shields in each after ${filled} s`)
 
 // ---- 4. They hold the town ----
+const armed = until(() => folk('ember').filter(f => unit('ember', ...RAID).some(u => u.creature === f.unit)).length >= def.raid.size, 900, 'Emberhold has a band to send'); notes.push(`a band to send ${armed} s later`)
 db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); let marched = 0
 until(() => folk('ember').some(f => f.raid), 120, 'Emberhold marches')
 run(60, () => { marched += held('ember').flat().filter(f => now(f)?.raid).length })

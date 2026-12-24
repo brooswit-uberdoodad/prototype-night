@@ -45,7 +45,7 @@ for (const t of def.towns) for (const u of t.units.filter(u => u.from)) {
   assert(new_.length && u.cooldown >= 60, u.creature + ' gets better gear, and the next one waits')
   // Only what they come in wearing already may be missing as they set out: never a piece that is new to them, and nothing
   // where the job before may itself begin with less than its set.
-  if (u.least) for (const [slot, item] of Object.entries(u.kit[0])) assert(u.least.includes(slot) || !before.least && before.kit[0][slot] === item, `${u.creature} would go without ${item}`)
+  if (u.least) for (const [slot, item] of Object.entries(u.kit[0])) assert(u.least.includes(slot) || (before.least ?? Object.keys(before.kit[0])).includes(slot) && before.kit[0][slot] === item, `${u.creature} would go without ${item}`)
   assert(new_.some(i => made.get(i).from.metal), u.creature + ' takes metal')
 }
 
