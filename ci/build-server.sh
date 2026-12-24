@@ -29,6 +29,8 @@ NODE_PATH="$STATIC_VOID_SDK_ROOT" node "$work/engine/network/world/upgrade.test.
 node "$game/server/legacy-resume.test.cjs" "$work/engine"
 # The engine's sweep, Bash and reaction odds with these rules and items.
 node "$game/server/combat.test.cjs" "$work/engine"
+# The crossbow: one click loads it, slowing the walk, and the next one shoots, with no bolt ever counted.
+node "$game/server/crossbow.test.cjs" "$work/engine"
 # A raised shield against front, rear and lowered strikes, reactions and arrows.
 node "$game/server/guard.test.cjs" "$work/engine"
 # Sprinting with these rules: how fast, and nothing attacks during it or just after.
@@ -37,6 +39,8 @@ node "$game/server/sprint.test.cjs" "$work/engine"
 node "$game/server/wallrun.test.cjs" "$work/engine"
 # Falls with these rules: what each height takes, landing on somebody, and a town hall floor broken under a player and an NPC.
 node "$game/server/fall.test.cjs" "$work/engine"
+# The creature by the tower, in a room saved before it had a body: as it was left, and it falls and is landed on like a player.
+node "$game/server/creature.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 node "$game/server/climb.test.cjs" "$work/engine"
 # The rival towns: where they stand on every seed, both growing and raiding with nobody near, on foot in their

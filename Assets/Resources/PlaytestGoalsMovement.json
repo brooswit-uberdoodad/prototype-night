@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 22,
-  "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
+  "version": 23,
+  "title": "Prototype Night: jump, crouch, slides, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
       "id": "jump",
@@ -14,7 +14,7 @@
       "id": "crouch",
       "title": "Crouch and stand up again",
       "kind": "observation",
-      "prompt": "Hold C. Your view drops to about half height and you move at half speed. Hold C and W together: you walk forward crouched and the browser tab stays open. You can't jump while crouched. Crouching is only for the ground (the next goal). Let go and you stand up, unless something low is over your head."
+      "prompt": "Stand still. Hold C: your view drops to about half height. Keep it held and press W, so C and W together: you walk forward crouched at half speed and the browser tab stays open. You can't jump while crouched. Crouching is only for the ground (the next goal). Let go and you stand up, unless something low is over your head."
     },
     {
       "id": "crouch-air",
@@ -32,7 +32,25 @@
       "id": "sprint",
       "title": "Hold Shift to sprint",
       "kind": "observation",
-      "prompt": "Hold Shift while you move: you go half as fast again at once, and faster the longer you keep going. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump in the open and into a wall on the ground, then with C held (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back?"
+      "prompt": "Hold Shift while you move: you go half as fast again at once, and faster the longer you keep going. Let go, or stop, and you walk or stand at once. Try it up stairs, through a jump in the open and into a wall on the ground, then with C held from a standstill (you only crouch) and up a ladder (you climb as usual). Does it feel smooth, with no snapping back?"
+    },
+    {
+      "id": "slide",
+      "title": "Press C on the move to slide",
+      "kind": "observation",
+      "prompt": "Walk and press C, and keep it held: you go down and slide on a little over a cell, slowing evenly until you stop, crouched. Do it from a sprint: you slide about three cells just after setting off and about twelve at full speed. Let go of the keys, press others or look around on the way: you slide on just the same. Let go of C: you stand up, and run on if Shift and W are still down. Does it start at the speed you had, with no jerk or snap back?"
+    },
+    {
+      "id": "slide-ends",
+      "title": "What a slide runs into",
+      "kind": "observation",
+      "prompt": "Slide into a wall: you stop there. Slide along one: you go on beside it, a little slower. Slide under something low and let go of C: you stay down until there is room. With your hands free, slide off a deep edge: you are let down into a hang from it. With a weapon drawn you go over and fall, standing up. Jump and keep C held as you land: you only crouch. Did you ever stick, go through anything or slide when you didn't mean to?"
+    },
+    {
+      "id": "slide-others",
+      "title": "Others slide too",
+      "kind": "observation",
+      "prompt": "With two players in the room, take turns sliding past each other. Does the other one go down low, scrape along while they move and get up where they are, without jumping about?"
     },
     {
       "id": "sprint-build-up",
