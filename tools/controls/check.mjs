@@ -159,9 +159,14 @@ for (const event of ['swing', 'flesh', 'block', 'wall'])
   assert.equal(heard.sounds.filter(s => s.event === event && s.weapon === '').length, 1, `${event} has one sound for any weapon`)
 for (const s of heard.sounds) {
   assert(['swing', 'flesh', 'block', 'wall'].includes(s.event), `${s.event} is no combat sound`)
-  assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event}: volume over 0 to 1, near over 0, far beyond near`)
+  // Volume 0 is a weapon whose clips are still to be made (fists): silent, as
+  // a row without clips would play the one for any weapon.
+  assert((s.volume > 0 || s.volume === 0 && s.weapon) && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event}: volume over 0 to 1, near over 0, far beyond near`)
   clipsThere(s)
 }
+// A punch never sounds like a blade: all four are its own.
+for (const event of ['swing', 'flesh', 'block', 'wall'])
+  assert.equal(heard.sounds.filter(s => s.event === event && s.weapon === 'fists').length, 1, `a punch has its own ${event}`)
 function clipsThere(s) {
   assert(s.clips.length, `${s.event} names no clip`)
   for (const clip of s.clips) {
