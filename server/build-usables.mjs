@@ -17,6 +17,7 @@ const every = file => JSON.parse(readFileSync(new URL('usables/' + file, import.
 // sold by its shop. What the engine can't do yet is not written into the files at all (tools/usables/potions-scrolls).
 const SCHOOLS = [
   'recovery', 'resistance', 'light',   // temple
+  'thorn', 'mind',   // temple
 ]
 const brews = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school))
 const BREWS = brews.map(e => e.id), BUILDING = new Map(brews.map(e => [e.id, e.building]))
