@@ -27,6 +27,21 @@ static class SprintCheck
         Block = PrototypeNightControls.Block, Shift = PrototypeNightControls.Sprint;
 
     static int failures;
+    // The panel's words for a click with a crossbow in hand, by what the server says of it.
+    static void Prompts()
+    {
+        var g = new Game("crossbow", true);
+        Expect(g.Prompt == "Left click to shoot", "a server without loading shoots at once");
+        Func<string, bool, bool, string> told = (weapon, loading, loaded) => { g.Loading(weapon, loading, loaded); return g.Prompt; };
+        Expect(told("crossbow", false, false) == "Left click to load", "it has to be loaded first");
+        Expect(told("crossbow", true, false).StartsWith("Loading"), "it is being loaded");
+        Expect(told("crossbow", false, true).StartsWith("Loaded"), "it is loaded");
+        Expect(told("other", false, false) == "Left click to shoot", "what the server says of another weapon isn't said of this one");
+        int sent = g.Count(Shoot);
+        g.Loading("crossbow", false, false); g.Tap(Click); g.Run(.3f);
+        Expect(g.Count(Shoot) == sent + 1, "the click that loads is a shot like any other to the server");
+    }
+
     static void Expect(bool ok, string what) { if (!ok) { Console.Error.WriteLine("FAIL " + what); failures++; } }
 
     const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -93,6 +108,10 @@ static class SprintCheck
             rows = new[] { new StaticVoidMotionState { identity = "me", roomId = session.roomId, x = x, z = z, sequence = sequence } } });
         void Attack(uint seq, string phase) => session.ApplyAttacks(new StaticVoidAttackFrame { roomId = session.roomId,
             rows = new[] { new StaticVoidAttack { target = "player", who = "me", roomId = session.roomId, seq = seq, phase = phase } } });
+
+        public string Prompt => (string)typeof(PrototypeNightEncounter).GetProperty("ShootPrompt", Hidden).GetValue(encounter);
+        public void Loading(string weapon, bool loading, bool loaded) => session.ApplyLoading(new StaticVoidLoadingFrame {
+            rows = new[] { new StaticVoidLoading { weapon = weapon, part = .4, takes = 2.1e6, cools = 3e5, loading = loading, loaded = loaded } } });
 
         void Tell(Action act) => down.Add(new Msg { at = Time.time + Delay, act = act });
         void TellAttack() { uint seq = attack; var now = phase; Tell(() => Attack(seq, now)); }
@@ -373,8 +392,9 @@ static class SprintCheck
         // Unity runs the two scripts in either order.
         Cases(true);
         Cases(false);
+        Prompts();
         if (failures > 0) return 1;
-        Console.WriteLine("Sprint checks passed: a held click, a bow, a wand and a bash send nothing and use up no number while sprinting or recovering, and the first press after it is the server's next number and is taken. A melee button still held as the recovery ends swings on; one let go or lost doesn't.");
+        Console.WriteLine("Sprint checks passed: a held click, a bow, a wand and a bash send nothing and use up no number while sprinting or recovering, and the first press after it is the server's next number and is taken. A melee button still held as the recovery ends swings on; one let go or lost doesn't. The panel says whether a click loads a crossbow or shoots it.");
         return 0;
     }
 }

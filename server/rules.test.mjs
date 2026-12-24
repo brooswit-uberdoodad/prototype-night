@@ -64,10 +64,13 @@ for (const equipment of ['bow', 'longbow', 'crossbow', 'staff', 'wand', 'sling',
   assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
   assert.equal(r.items[equipment].pierce ?? 0, s.pierce ?? 0, `item data and the shot agree on ${equipment} Pierce`)
 }
-// The crossbow: quicker, flatter and harder than an arrow, with a longer cooldown. It never runs out.
+// The crossbow: quicker, flatter and harder than an arrow, loaded before each shot. It never runs out.
 const crossbow = r.projectile({x:0, z:0, equipment:'crossbow'})
-assert(crossbow.speed > bow.speed && crossbow.gravity < bow.gravity && crossbow.damage > bow.damage && crossbow.cooldownMicros > bow.cooldownMicros)
-assert(crossbow.damage / Number(crossbow.cooldownMicros) < bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
+assert(crossbow.speed > bow.speed && crossbow.gravity < bow.gravity && crossbow.damage > bow.damage)
+assert(crossbow.loads > 0 && crossbow.loads < 1, 'whoever loads it walks slower, and still walks')
+assert(['bow', 'longbow', 'staff', 'wand', 'sling', 'catapult'].every(equipment => r.projectile({x:0, z:0, equipment}).loads === undefined), 'nothing else is loaded')
+const between = Number(crossbow.windupMicros + crossbow.cooldownMicros)
+assert(between > Number(bow.cooldownMicros) && crossbow.damage / between < bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
 assert.equal(crossbow.kind, bow.kind); assert.equal(r.items.crossbow.worth, r.items.bow.worth, 'no archer swaps its bow for one')
 assert.equal(r.items.crossbow.swing, undefined)
 // The staff shoots by the same rules, straight, and mends where a bow hurts.
