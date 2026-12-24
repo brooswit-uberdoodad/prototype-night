@@ -16,8 +16,10 @@ const every = file => JSON.parse(readFileSync(new URL('usables/' + file, import.
 // The schools of potions and scrolls that are in the game: every entry of those two files that is of one of them is made and
 // sold by its shop. What the engine can't do yet is not written into the files at all (tools/usables/potions-scrolls).
 const SCHOOLS = [
+  'recovery', 'resistance', 'light',   // temple
 ]
-const BREWS = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school)).map(e => e.id)
+const brews = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school))
+const BREWS = brews.map(e => e.id), BUILDING = new Map(brews.map(e => [e.id, e.building]))
 // Throwables, devices and artifacts that are in the game, beside one of each below that a new room starts with (tools/usables/throwables-artifacts).
 const THROWABLES = [
   'briar_thorn', 'changeling_dagger', 'cinder_axe', 'drowse_dart', 'fan_of_knives', 'gale_axe', 'hook_axe',
@@ -37,8 +39,12 @@ const ARTIFACTS = [
   'swift_ring', 'thorn_girdle', 'tinkers_bandolier',
 ]
 export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...DEVICES, ...ARTIFACTS, ...BREWS])]
+// The shops of potions and scrolls that are open, by building: what is theirs is made and sold there. Until a building has the
+// counter, the shopkeeper, the bench and the materials it takes (shops() below, and the recipes), its items are in the game's
+// data and on nobody's shelf.
+const OPEN = []
 // Those of them a shop makes and sells: each needs a recipe with a target, and a shop that shops() below passes.
-export const SOLD = [...BREWS]
+export const SOLD = BREWS.filter(id => OPEN.includes(BUILDING.get(id)))
 
 const NOT_THE_SERVERS = ['name', 'text', 'school', 'family', 'terms', 'building', 'recipe', 'flagship']
 

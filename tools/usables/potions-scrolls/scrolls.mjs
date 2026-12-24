@@ -60,12 +60,24 @@ S('Thicket Walk', 2, self(), veil(6), c.unburnt(6))
 // ---- Light: mends, wards and shows --------------------------------------------------------
 school = 'light'
 S('Mending Light', 1, bolt(F), mend(1))
+S('Healing Rain', 3, spot({who:'friends', delay:0.5, radius:3}), zone(3, 6, 2, mend(1)))
 S('Sanctuary', 3, bolt(F), mend(1), halo(4, 8))
 S('Purify', 2, bolt(F), cleanse)
 S('Radiant Burst', 3, nova(F), mend(1))
+S('Sunbeam', 2, lance(), harm(1), c.dazed(3))
 S('Watchful Eye', 1, lob(), reveal(14, 12))
+S('Halo Shield', 2, touch(F), c.shelled(10))
+S('Second Dawn', 4, touch(F), c.unyielding(5), mend(1))
+S('Judgement', 2, bolt(), when('marked', harm(2), push(2)))
 S('Beacon', 1, bolt({range:24}), c.marked(10), reveal(4, 10))
 S('Truth Flash', 2, nova({radius:6}), strip, reveal(6, 4))
+S('Ward of Clarity', 2, touch(F), cleanse, c.clearheaded(8))
+S('Blessed Ground', 3, self(), zone(3, 10, 1, c.regrowing(4)))
+S('Blinding Halo', 2, aura({every:3}), c.dazed(1.5), c.marked(3))
+S('Searing Truth', 2, bolt(), when('aided', harm(2)), c.marked(5))
+S('Martyrdom', 3, nova({who:'friends', radius:6}), mend(2), user(harm(1)))
+S('Aegis Line', 3, line({who:'friends', seconds:10}), c.arrowproof(4))
+S('Daybreak', 4, spot({delay:1.2, radius:4}), strip, harm(1), c.dazed(4))
 
 // ---- Shade: hides, blinds, quiets and takes away ------------------------------------------
 school = 'shade'
