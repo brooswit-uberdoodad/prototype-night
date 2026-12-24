@@ -97,8 +97,20 @@ S('Ground Current', 2, lob(), zone(3, 6, 1, when('slowed', harm(1))))
 school = 'stone'
 S('Hurled Rock', 1, lob({gravity:12}), harm(1), push(2))
 S('Boulder', 3, lob({gravity:14}), harm(2), push(3), breach(3))
+S('Upheaval', 2, spot(), lift(10))
+S('Tremor', 2, nova({radius:5}), push(1), c.grounded(4))
+S('Leaden Feet', 1, bolt(), c.grounded(8), c.slowed(3))
+S('Sinkhole', 3, spot({radius:3}), pull(3), c.rooted(2))
+S('Avalanche', 4, cone({reach:8, arc:45}), harm(2), push(3), c.slowed(4))
+S('Quarry Hammer', 2, spot({delay:1.2, range:8}), breach(6, 1.5))
 S('Granite Skin', 2, self(), c.steadfast(10), c.shelled(10))
+S('Rockslide Trap', 2, trap(), lift(7), after(1, harm(1), push(1)))
+S('Keystone', 2, touch(F), c.steadfast(10), halo(3, 6))
+S('Fault Line', 3, line({seconds:4}), lift(7), push(1))
+S('Heavy Blows', 1, coat(), push(1), c.grounded(4))
 S('Siege Drill', 3, lance({through:1, speed:14}), breach(4), harm(1))
+S('Dust Veil', 2, spot({delay:0.3, radius:3}), zone(3, 8, 1, c.dazed(1.5)), user(veil(5)))
+S('Anvil Drop', 2, bolt(), when('airborne', harm(3), push(3)))
 
 // ---- Thorn: traps, poison, and roots that hold -------------------------------------------
 school = 'thorn'

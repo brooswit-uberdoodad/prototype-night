@@ -32,9 +32,26 @@ D('Cat\'s Milk', 1, c.surefooted(20))
 D('Troll Broth', 3, c.shelled(12), c.regrowing(12), c.clumsy(12))
 D('Brave Face', 2, when('hurt', c.shelled(10), c.steadfast(10)))
 
+school = 'movement'
+D('Fleetfoot', 1, c.quick(12))
+D('Runner\'s Reserve', 1, c.swift(20))
+D('Grasshopper', 1, c.springy(12))
+D('Feather Cordial', 1, c.nimble(10), c.surefooted(10))
+D('Wall Dancer', 2, c.wallborne(12), c.surefooted(12))
+D('Eel Oil', 1, c.nimble(15))
+D('Ghost Pepper', 2, c.ghostly(12))
+D('Bottled Door', 2, blink(6), anchor(5))
+D('Homesick Rum', 3, anchor(20), cleanse)
+D('Kangaroo Kick', 2, leap(12, 5), c.surefooted(6))
+D('Hare and Hound', 2, c.quick(10), c.marked(10))
+D('Wild Goose', 2, scatter(14))
+
 school = 'utility'
+D('Owl Eyes', 2, c.farsighted(20))
+D('Hush Syrup', 1, c.hushed(25))
 D('Chameleon Milk', 2, veil(12))
 D('Dream Tea', 2, reveal(16, 6))
+D('Scholar\'s Coffee', 2, c.primed(15))
 D('Clean Slate', 1, cleanse, strip)
 
 school = 'battle'
