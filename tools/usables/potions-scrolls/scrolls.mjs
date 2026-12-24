@@ -73,6 +73,26 @@ S('Cold Iron', 1, bolt(), c.brittle(5), c.exposed(5))
 S('Thaw', 2, nova(F), when('slowed', cleanse, c.quick(4)))
 S('Rime Orbit', 3, aura(), c.slowed(2.5), c.brittle(2.5))
 
+// ---- Storm: jumps from one to the next, and catches people in the act --------------------
+school = 'storm'
+S('Static', 1, bolt(), c.charged(8))
+S('Thunderclap', 2, nova({radius:3}), push(2), c.dazed(2))
+S('Lightning Rod', 2, trap({reach:3}), harm(2), c.charged(6))
+S('Interrupting Jolt', 1, bolt({speed:36}), when('winding', harm(1), push(2)))
+S('Storm Call', 4, lob(), zone(4, 8, 1.5, harm(1), when('charged', push(1))))
+S('Discharge', 2, nova({radius:7}), ends('charged', harm(2)))
+S('Live Wire', 2, line(), harm(1), c.clumsy(4))
+S('Storm Stride', 2, self(), blink(5), c.swift(5))
+S('Thunder Hammer', 2, coat({hits:1}), push(2), burst(2, harm(1)))
+S('Overload', 2, bolt(), when('aided', harm(2), strip))
+S('Crackling Skin', 2, self(), c.thorny(10), c.arrowproof(10))
+S('Rolling Thunder', 3, cone({reach:7, arc:40}), harm(1), push(2), c.charged(4))
+S('Sky Spear', 3, spot({delay:1, radius:1.2}), harm(3), when('mounted', push(4)))
+S('Galvanise', 2, touch(F), c.hasty(6), c.keen(6))
+S('Tempest Eye', 4, aura({radius:5}), push(1), when('airborne', harm(1)))
+S('Grounding Rod', 2, spot({radius:4}), c.grounded(6), when('airborne', harm(2)))
+S('Ground Current', 2, lob(), zone(3, 6, 1, when('slowed', harm(1))))
+
 // ---- Stone: weight, walls and the ground itself ------------------------------------------
 school = 'stone'
 S('Hurled Rock', 1, lob({gravity:12}), harm(1), push(2))
@@ -127,9 +147,25 @@ S('Daybreak', 4, spot({delay:1.2, radius:4}), strip, harm(1), c.dazed(4))
 // ---- Shade: hides, blinds, quiets and takes away ------------------------------------------
 school = 'shade'
 S('Veil of Dusk', 2, bolt(F), mend(1), veil(8))
+S('Shadow Cloak', 2, self(), veil(10), when('hurt', c.quick(4)))
+S('Blackout', 2, spot({radius:3}), c.dazed(5))
 S('Hush', 2, bolt(), c.silenced(5))
 S('Wither', 2, bolt(), harm(1), c.withered(8))
+S('Life Thief', 2, bolt(), harm(1), user(mend(1)))
+S('Night Edge', 1, coat({hits:1}), when('unaware', harm(3)))
+S('Curse Transfer', 2, bolt(), hand)
+S('Pickpocket Charm', 2, touch(), steal)
+S('Long Shadow', 2, line(), c.silenced(3), c.marked(5))
+S('Gloom', 3, aura(), c.dazed(2.5), c.dulled(2.5))
+S('Whisper Step', 1, self(), c.hushed(15), c.nimble(15))
+S('Ambush Ground', 2, trap(), c.silenced(4), c.exposed(6))
+S('Umbral Lance', 2, lance(), when('unaware', harm(2)), c.dulled(6))
+S('Dread Mark', 2, bolt(), c.marked(12), fell(12, user(veil(6))))
 S('Mass Vanish', 4, nova({who:'friends', radius:5}), veil(6))
+S('Shadow Hook', 2, bolt(), pull(4), c.dazed(3))
+S('Leech Field', 3, spot({delay:0.8}), zone(2.5, 8, 2, harm(1), user(mend(1))))
+S('Eclipse', 4, nova({radius:8}), c.dazed(4), c.silenced(4))
+S('Doubt', 1, bolt(), c.dulled(8), c.clumsy(4))
 
 // ---- War: weapons, warbands and marks ------------------------------------------------------
 school = 'war'
