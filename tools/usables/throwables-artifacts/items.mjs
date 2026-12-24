@@ -28,6 +28,7 @@ export const throwables = [
   T('knife', 'rime_shiv', 'Rime shiv', 'Whoever it hits walks at half speed for 3 seconds, and can\u2019t sprint.', [2, 8, 0.1, 0.4], lob(24, 13, 4), [harm(1), has('slowed', 3)], {metal: 4, gems: 3}, 'smith', 10, FOE),
   T('knife', 'hunters_mark', 'Hunter\u2019s mark', 'No damage. For 6 seconds they can\u2019t hide, and the next hit on them does 1 more damage.', [2, 9, 0.1, 0.4], lob(26, 14, 4), [has('marked', 6)], {metal: 3, gems: 4}, 'smith', 10, FOE),
   T('knife', 'red_thimble', 'Red thimble', 'If it hits, you get 1 health back.', [1, 20, 0.2, 0.6], lob(22, 9, 4), [harm(1), user(mend(1))], {metal: 4, gems: 8}, 'temple', 18, FOE),
+  T('knife', 'changeling_dagger', 'Changeling dagger', 'You and whoever it hits trade places, if both places are clear.', [1, 18, 0.25, 0.5], lob(22, 12, 4), [harm(1), {do: 'swap'}], {metal: 4, gems: 8}, 'arcane', 18),
   // Darts: light and far, mostly for what they carry.
   T('dart', 'reed_dart', 'Reed dart', 'Light, fast and easy to spare.', [5, 3, 0.05, 0.3], lob(34, 20, 6), [harm(1)], {wood: 10, metal: 1}, 'barracks', 6, FOE),
   T('dart', 'briar_thorn', 'Briar thorn', 'Two seconds after it hits, it does 1 more damage.', [3, 7, 0.05, 0.4], lob(32, 18, 6), [harm(1), {do: 'after', seconds: 2, then: [harm(1)]}], {wood: 8, fiber: 10}, 'barracks', 8, FOE),

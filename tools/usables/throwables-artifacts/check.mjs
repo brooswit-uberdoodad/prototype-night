@@ -10,7 +10,7 @@ const STATION = {hall: 'workbench', smith: 'bench', barracks: 'rack', temple: 's
 export const WORTH = {gold: 1, wood: 2, stone: 2, ore: 3, metal: 9, gems: 12, food: 2, fiber: 4, cloth: 8}
 // What these items ask of the engine. A new word goes in here once Static Void main can do it; README.md names the items the pin is too old for.
 const FORMS = ['self', 'bolt', 'lob', 'lance', 'nova', 'trap', 'fan']
-const PARTS = ['harm', 'mend', 'push', 'burst', 'zone', 'halo', 'reveal', 'veil', 'has', 'cleanse', 'strip', 'revive', 'pull', 'lift', 'after', 'user', 'other', 'linger', 'absorb', 'refund', 'recharge']
+const PARTS = ['harm', 'mend', 'push', 'burst', 'zone', 'halo', 'reveal', 'veil', 'has', 'cleanse', 'strip', 'revive', 'pull', 'lift', 'after', 'user', 'other', 'linger', 'absorb', 'refund', 'recharge', 'swap']
 const CONDITIONS = ['burning', 'poisoned', 'regrowing', 'slowed', 'shelled', 'steadfast', 'unburnt', 'brittle', 'marked', 'keen', 'forceful', 'withered', 'silenced',
   'clumsy', 'exposed', 'dazed', 'unyielding', 'hasty', 'piercing', 'primed', 'hushed', 'rooted', 'quick', 'swift', 'nimble', 'springy']
 const EVENTS = ['falling', 'struck', 'felled', 'low', 'afflicted', 'blocked', 'bashed', 'hit', 'shotHit', 'thrownHit', 'usedScroll', 'gaveHealth', 'drank', 'landing']
