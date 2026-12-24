@@ -101,9 +101,15 @@ static class SprintCheck
             session.StaticVoidSession_OnSnapshot("");
         }
         void Items(bool blocking) { this.blocking = blocking; session.ApplyItems(new StaticVoidItemsFrame { roomId = session.roomId,
-            items = new[] { new StaticVoidItemState { id = "1", def = weapon, owner = "me", slot = "kit0.mainHand" },
-                new StaticVoidItemState { id = "2", def = "shield", owner = "me", slot = "kit0.offHand" } },
-            stances = new[] { new StaticVoidStanceState { identity = "me", roomId = session.roomId, drawn = true, blocking = blocking } } }); }
+            items = off == "" ? new[] { new StaticVoidItemState { id = "1", def = weapon, owner = "me", slot = "kit0.mainHand" } } :
+                new[] { new StaticVoidItemState { id = "1", def = weapon, owner = "me", slot = "kit0.mainHand" },
+                new StaticVoidItemState { id = "2", def = off, owner = "me", slot = "kit0.offHand" } },
+            stances = new[] { new StaticVoidStanceState { identity = "me", roomId = session.roomId, drawn = drawn, handsFree = !drawn,
+                twoHanded = twoHanded, blocking = blocking } } }); }
+        string off = "shield";
+        bool drawn = true, twoHanded;
+        /// What the hands hold: the off hand's item ("" for none), both on the weapon, or the kit put away.
+        public void Hands(string offhand, bool both = false, bool ready = true) { off = offhand; twoHanded = both; drawn = ready; Items(false); Run(.1f); }
         void Row(double x, double z, uint sequence) => session.ApplyMotion(new StaticVoidMotionFrame { roomId = session.roomId,
             rows = new[] { new StaticVoidMotionState { identity = "me", roomId = session.roomId, x = x, z = z, sequence = sequence } } });
         void Attack(uint seq, string phase) => session.ApplyAttacks(new StaticVoidAttackFrame { roomId = session.roomId,
@@ -380,6 +386,26 @@ static class SprintCheck
         Expect(guard.GuardUps == ups, "guard: not raised while sprinting" + order);
         guard.Release(Shift); guard.Run(.1f); guard.Recover(); guard.Run(.6f);
         Expect(guard.GuardUps > ups, "guard: up again after the recovery" + order);
+
+        // The right button kicks, once a click, with a free off hand only.
+        foreach (var hand in new[] {
+            new { name = "a sword alone", off = "", both = false, drawn = true, kicks = 1 },
+            new { name = "a kit put away", off = "shield", both = false, drawn = false, kicks = 1 },
+            new { name = "a shield", off = "shield", both = false, drawn = true, kicks = 0 },
+            new { name = "a second blade", off = "knife", both = false, drawn = true, kicks = 0 },
+            new { name = "both hands on the weapon", off = "", both = true, drawn = true, kicks = 0 } })
+        {
+            var g = new Game("sword", walksFirst);
+            g.Hands(hand.off, hand.both, hand.drawn);
+            g.Press(Block); g.Run(.5f); g.Release(Block); g.Run(.2f);
+            Expect(g.Count(Bash) == hand.kicks && g.Stray == 0, "right click with " + hand.name + ": " + g.Count(Bash) + " kicks" + order);
+            Expect(g.GuardUps > 0 == (hand.off == "shield" && hand.drawn), "right click with " + hand.name + ": the shield" + order);
+        }
+
+        // Free hands punch, and so does a kit put away.
+        var bare = new Game("sword", walksFirst);
+        bare.Hands("", false, false);
+        First(bare, Click, WindUp, "bare hands" + order);
 
         // A server with no sprint: Shift changes nothing.
         var old = new Game("sword", walksFirst, sprints: false);

@@ -6,8 +6,8 @@ namespace PrototypeNight
     // jumps, C crouches and Shift sprints (the engine's StaticVoidFirstPerson reads them),
     // Attack, the left mouse button, shoots or swings (a press commits one
     // melee attack; held, it keeps attacking; PrototypeNightMeleeInput), Block, the right mouse
-    // button, holds a shield up, and B is the Bash control (a shield bash
-    // with the shield up, else a kick). A click only fights while the game
+    // button, holds a shield up, or kicks while the off hand is free, and B is the Bash
+    // control (a shield bash with the shield up, else a kick whatever is in hand). A click only fights while the game
     // already has the pointer: the click that captures it
     // (PrototypeNightPointerLock) does nothing else. Checked by
     // tools/controls/check.mjs.
@@ -46,6 +46,10 @@ namespace PrototypeNight
 
         /// Whether the shield should be up: Block held while the pointer is captured.
         public static bool Blocks(bool blockHeld, bool captured) => blockHeld && captured;
+
+        /// Whether this frame kicks: Block went down while the pointer was captured
+        /// and the off hand has nothing to do, a shield to raise included.
+        public static bool Kicks(bool blockDown, bool offhandFree, bool captured) => blockDown && offhandFree && captured;
 
         /// Whether this frame bashes: Bash went down while the pointer was captured.
         public static bool Bashes(bool bashDown, bool captured) => bashDown && captured;
