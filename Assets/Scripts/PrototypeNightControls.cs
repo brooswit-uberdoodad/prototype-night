@@ -36,6 +36,8 @@ namespace PrototypeNight
         public const KeyCode Bash = KeyCode.B;
         /// Gets on the mount or catapult beside the player, and off it again.
         public const KeyCode Ride = KeyCode.T;
+        /// Held: gathers at the tree, mine or deposit in reach that lies most the way you look, a stroke at a time.
+        public const KeyCode Gather = KeyCode.Y;
 
         /// The movement keys: none of them ever attacks.
         public static readonly KeyCode[] Movement = { Jump, Crouch, CrouchAlt, Sprint, SprintAlt };
@@ -52,6 +54,9 @@ namespace PrototypeNight
 
         /// Whether this frame gets on or off: Ride went down while the pointer was captured.
         public static bool Rides(bool rideDown, bool captured) => rideDown && captured;
+
+        /// Whether this frame gathers: Gather held while the pointer is captured.
+        public static bool Gathers(bool gatherHeld, bool captured) => gatherHeld && captured;
 
         /// Whether a key moves the player (and so must never attack).
         public static bool Moves(KeyCode key) => System.Array.IndexOf(Movement, key) >= 0;

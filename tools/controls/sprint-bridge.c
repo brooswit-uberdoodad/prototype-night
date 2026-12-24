@@ -28,3 +28,4 @@ void StaticVoidSession_Shoot(const char *o, unsigned int n, int ax, int ay, int 
 void StaticVoidSession_Bash(const char *o, unsigned int n, int ax, int az) { sent(7, n, 0); }
 void StaticVoidSession_Mount(const char *o, unsigned int n, const char *ridable) { sent(8, n, 0); }
 void StaticVoidSession_Dismount(const char *o, unsigned int n) { sent(9, n, 0); }
+void StaticVoidSession_Gather(const char *o, unsigned int n, int ax, int az) { sent(10, n, 0); }
