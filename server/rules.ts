@@ -170,6 +170,19 @@ const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
 const hold = (drawMs:number, stowMs:number) => ({drawMicros:BigInt(drawMs * 1000), stowMicros:BigInt(stowMs * 1000)});
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
+// What the towns live on, carried by the unit (Static Void's network/world/README.md,
+// "Gathering by hand"): a player takes gold, wood, stone, ore, gems and food from
+// the same trees, mines and deposits as the towns' workers, a stroke at a time, and
+// it is theirs until they sell it. One item is up to `stack` units and fills one place
+// in the backpack; gold packs closer, being what the others are paid in. Metal and
+// cloth lie nowhere: towns make them, of ore and of fiber, and nothing gives fiber yet. `hundred` is what a
+// hundred units usually cost in gold; what a town gives and asks moves round it with
+// what it has and needs. A stroke takes as much of anything, gold too, so what costs
+// 100 is worth a gold miner's time only where a town is short of it, and the few
+// gems there are pay best. PLACEHOLDER prices for John to tune.
+type Units = {resource?:string, stack?:number, hundred?:number};
+const resource = (what:string, hundred?:number):Record<string, ItemDef & Units> =>
+  ({[what]: hundred ? {resource:what, stack:150, hundred} : {resource:what, stack:1000}});
 export const items: Record<string, ItemDef> = {
   sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330), ...hold(350, 300)},
   knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220), ...hold(200, 150)},
@@ -207,6 +220,15 @@ export const items: Record<string, ItemDef> = {
   briar_helmet: {slots:['head']},
   dusk_coat:    {slots:['chest']},
   dusk_helmet:  {slots:['head']},
+  ...resource('gold'),
+  ...resource('wood', 100),
+  ...resource('stone', 100),
+  ...resource('food', 100),
+  ...resource('ore', 120),
+  ...resource('fiber', 120),
+  ...resource('metal', 300),
+  ...resource('cloth', 300),
+  ...resource('gems', 400),
 };
 
 // Bare hands (Static Void's network/world/README.md, "Telegraphed melee"):
