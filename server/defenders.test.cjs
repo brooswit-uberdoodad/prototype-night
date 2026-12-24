@@ -24,11 +24,12 @@ const def = pack.towns, NAMES = def.towns.map(t => t.name), PLACES = ['yard', 'g
 const unit = (n, ...roles) => def.towns.find(t => t.name === n).units.filter(u => roles.includes(u.role)), RAID = ['soldier', 'rider', 'pilot', 'escort']
 
 // ---- 1. What they cost ----
+const price = require('./kit-price.cjs')(def)
 for (const n of NAMES) {
   const [[militia], [guard]] = [unit(n, 'militia'), unit(n, 'guard')]
   assert.deepEqual([militia.at, guard.at], PLACES, n + ' trains each in its own building')
-  assert(militia.cost.gold && militia.cost.wood && !militia.cost.metal, n + "'s militia cost gold and wood, and no metal")
-  for (const u of [guard, ...unit(n, ...RAID)]) assert(u.cost.gold && u.cost.metal, u.creature + ' costs gold and metal')
+  const its = price(militia); assert(its.gold && its.wood && !its.metal, n + "'s militia cost gold and wood, and no metal")
+  for (const u of [guard, ...unit(n, ...RAID)]) assert(price(u).gold && price(u).metal, u.creature + ' costs gold and metal')
   assert(militia.equipment === 'club' && militia.gear.every(g => g['kit0.mainHand'] === 'club'), 'a wooden club')
   assert(guard.gear.every(g => g['kit0.offHand'] === 'shield'), 'a shield')
 }

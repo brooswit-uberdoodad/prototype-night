@@ -329,7 +329,9 @@ const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({..
   const rooms = all.filter(c => inside(hall, c)), up = rooms.filter(c => c.y >= base + def.tilesets.town.storeyHeight && c.y < base + 2 * def.tilesets.town.storeyHeight)
   const ground = rooms.filter(c => c.y < base + 1)
   assert(ground.length > 60 && up.length > 60, `room to fight in: ${ground.length} cells below, ${up.length} above`)
-  const far = list => list.reduce((p, q) => Math.hypot(q.x - door.x, q.z - door.z) > Math.hypot(p.x - door.x, p.z - door.z) ? q : p)
+  // Not to where somebody of the hall's stands and waits: they are not asked to move.
+  const stood = [...db.npcBody.iter()].filter(q => db.npc.key.find(q.key)?.health), free = c => !stood.some(q => Math.hypot(q.x - c.x, q.z - c.z) < 1.5 && Math.abs(q.y - c.y) < 3)
+  const far = list => list.filter(free).reduce((p, q) => Math.hypot(q.x - door.x, q.z - door.z) > Math.hypot(p.x - door.x, p.z - door.z) ? q : p)
   walkTo(a, far(ground), 'the back of the hall'); const climbed = walkTo(a, far(up), 'the second floor')
   assert(bodyOf(a).y >= base + def.tilesets.town.storeyHeight, 'upstairs')
   assert.equal(me(a).health, full)
@@ -342,6 +344,8 @@ const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({..
 const mended = {shots:new Map(), halos:new Map(), veils:new Set(), hidden:0}, spire = {}, begun = w => [...db.townBlocks.iter()].some(b => b.work === w.key && /[^0]/.test(b.state))
 const trade = {loads:0, made:new Map(), taken:new Set(), watch:new Set(), wall:new Set()}, held = key => carried(key).find(i => i.slot === 'kit0.mainHand')
 const roomOf = (w, name) => JSON.parse(db.townPlan.key.find(w.key).spots).find(s => s.name.includes(name))
+// An archer, or what one can become: somebody who shoots from where they stand.
+const looksOut = f => ['archer', 'crossbowman', 'scattergunner'].some(j => f.unit === 'ember-' + j)
 let wooden = new Map(), pieces = new Set([...db.item.iter()].map(i => i.id))
 function trades() {
   const mill = works('ember').find(w => w.name === 'mill' && w.finished), smith = works('ember').find(w => w.name === 'smith' && w.finished), now = new Map()
@@ -353,10 +357,10 @@ function trades() {
   if (ticks % 20) return
   if (!spire.after && works('ember').some(w => w.name === 'arcane' && begun(w))) { const ring = works('ember').filter(w => w.name === 'ring'); spire.after = {stood:ring.filter(w => w.finished).length, begun:ring.filter(begun).length} }
   meet()
-  for (const f of folk('ember')) if (f.job === 'watch' && db.npcBody.key.find(f.key).y > base + 2 * def.tilesets.town.storeyHeight) { assert(f.unit === 'ember-archer', f.unit + ' keeps no watch'); trade.watch.add(f.key) }
+  for (const f of folk('ember')) if (f.job === 'watch' && db.npcBody.key.find(f.key).y > base + 2 * def.tilesets.town.storeyHeight) { assert(looksOut(f), f.unit + ' keeps no watch'); trade.watch.add(f.key) }
   for (const f of folk('ember')) {
     const w = f.job === 'watch' && works('ember').find(w => w.name === 'ring' && f.at.startsWith(w.key + '#')), at = w && db.npcBody.key.find(f.key)
-    if (at && inside(w, at) && at.y > base + def.tilesets.town.storeyHeight - 0.2) { assert(f.unit === 'ember-archer', f.unit + ' keeps no watch'); trade.wall.add(f.key) }
+    if (at && inside(w, at) && at.y > base + def.tilesets.town.storeyHeight - 0.2) { assert(looksOut(f), f.unit + ' keeps no watch'); trade.wall.add(f.key) }
   }
   for (const i of db.item.iter()) if (!pieces.has(i.id)) {
     pieces.add(i.id); const at = smith && roomOf(smith, 'forge')

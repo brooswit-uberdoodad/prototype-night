@@ -24,10 +24,12 @@ const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.par
 const def = pack.towns, NAMES = def.towns.map(t => t.name), notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-resources-'))
 
 // ---- 1. What costs what ----
+// Somebody's own price is in gold. What they are fitted out with takes the rest, before they come.
+const price = require('./kit-price.cjs')(def)
 for (const {name, units, studies} of def.towns) {
   for (const u of units) {
-    assert.equal(!!u.cost.metal, ['soldier', 'rider', 'pilot', 'escort', 'guard'].includes(u.role), `${u.creature} and metal`)
-    assert.equal(!!u.cost.gems, ['temple', 'arcane'].includes(u.at), `${u.creature} and gems`)
+    assert.equal(!!price(u).metal, ['soldier', 'rider', 'pilot', 'escort', 'guard'].includes(u.role), `${u.creature} and metal`)
+    assert.equal(!!price(u).gems, ['temple', 'arcane'].includes(u.at), `${u.creature} and gems`)
     assert(u.role === 'folk' ? u.cost.food && !u.cost.gold : u.cost.gold, u.creature + ' costs food or gold')
   }
   for (const s of studies) assert(['temple', 'arcane'].includes(s.at) ? s.cost.gems : s.at !== 'smith' || s.cost.metal, `${name}'s ${s.name}`)
@@ -37,7 +39,7 @@ assert(def.land.road.gold && def.land.plot.gold)
 const makers = Object.keys(def.buildings).filter(n => def.buildings[n].makes)
 assert.deepEqual(makers, ['smith', 'smelter'])
 for (const n of makers) assert(def.buildings[n].makes.from.ore && def.buildings[n].makes.to.metal, n + ' makes metal of ore')
-const KINDS = def.deposits.map(d => d.resource); assert.deepEqual([...KINDS].sort(), ['food', 'gems', 'ore', 'stone'])
+const KINDS = def.deposits.map(d => d.resource); assert.deepEqual([...KINDS].sort(), ['fiber', 'food', 'gems', 'ore', 'stone'])
 
 // ---- 2. What lies round them ----
 const {survey} = stage('plan', pack)

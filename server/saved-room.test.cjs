@@ -31,9 +31,11 @@ function goesOn(file) {
   // ---- Looked at, with nobody's turn come yet ----
   const hold = () => { const turns = new Map([...w.db.folk.iter(), ...w.db.town.iter()].map(r => [r.key, r.nextAt])); for (const t of ['folk', 'town']) for (const r of [...w.db[t].iter()]) w.db[t].key.update({...r, nextAt: w.clock + 60_000_000n}); return turns }
   const free = turns => { for (const t of ['folk', 'town']) for (const r of [...w.db[t].iter()]) w.db[t].key.update({...r, nextAt: turns.get(r.key) ?? r.nextAt}) }
+  // A look may write down by which former order a town lies, once a later game has another: that is all a town's row gains.
+  const noted = (is, was) => is && is.replace(/("plan":"\d+:\d+)(?::[\d@,]+)?"/, (all, plan) => was.includes(plan + '"') ? plan + '"' : all)
   const look = why => {
     const turns = hold(), was = KEPT.map(rows); w.run(0.5)
-    KEPT.forEach((t, i) => { const is = rows(t); for (const [k, r] of was[i]) assert.equal(is.get(k), r, `${why} leaves ${k} of ${t} as it was`); assert.equal(is.size, was[i].size, `${why} adds nothing to ${t}`) })
+    KEPT.forEach((t, i) => { const is = rows(t); for (const [k, r] of was[i]) assert.equal(t === 'town' ? noted(is.get(k), r) : is.get(k), r, `${why} leaves ${k} of ${t} as it was`); assert.equal(is.size, was[i].size, `${why} adds nothing to ${t}`) })
     const back = w.player(); back.timestamp.microsSinceUnixEpoch = w.clock; w.api.leave(back); w.api.joinRoom(back, {roomId: 'alpha', intent: 'resume'}); free(turns)
   }
   look('the update')

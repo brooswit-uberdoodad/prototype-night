@@ -1,6 +1,6 @@
 """Plain working shapes for the workshops of issue #157, in 1/64-cell units like
-build-furnishings.py: a loom, a tailoring bench, bolts of cloth, a practice
-dummy, a bow and crossbow stand, a powder keg, and the flax fiber comes from.
+build-furnishings.py: a loom, a tailoring bench, bolts of cloth, and the flax
+fiber comes from.
 Placeholders for the art pass: a new shape may take the place of any of them, as
 long as its id stays. Writes only these objects; --check verifies the catalog."""
 import json, re, sys
@@ -32,17 +32,6 @@ for x in (-32,27): b(x,x+5,0,64,-28,28,'dark')
 for y in (0,30,59): b(-27,27,y,y+5,-29,29,'oak')
 for j,y in enumerate((5,35)):
     for k,x in enumerate((-25,-8,9)): b(x,x+15,y,y+14,-30,30,('linen','cream','bloom')[(j+k)%3]); b(x+5,x+10,y+5,y+9,-31,31,'dark')
-# Practice dummy: a post on a cross foot, a straw body in rope, and arms to strike at.
-b=model(793); b(-28,28,0,6,-5,5,'dark'); b(-5,5,0,6,-28,28,'dark'); b(-4,4,6,64,-4,4,'oak')
-b(-13,13,18,46,-10,10,'straw'); b(-14,14,24,27,-11,11,'dark'); b(-14,14,37,40,-11,11,'dark'); b(-32,32,41,45,-3,3,'oak'); b(-8,8,49,61,-8,8,'linen')
-# Stand with a bow and two crossbows on it.
-b=model(794); b(-31,31,0,6,-28,28,'dark'); b(-30,-24,6,64,-5,5,'oak'); b(24,30,6,64,-5,5,'oak'); b(-24,24,50,56,-4,4,'pale'); b(-24,24,18,23,-4,4,'pale')
-for z in (-11,8): b(-2,2,12,54,z,z+3,'dark'); b(-17,17,46,49,z+1,z+4,'iron'); b(-20,-14,41,46,z+1,z+4,'iron'); b(14,20,41,46,z+1,z+4,'iron'); b(-3,3,24,27,z-1,z+4,'brass')
-# Powder keg: a small banded cask on its end on a tray, with a scoop.
-b=model(795); b(-30,30,0,5,-30,30,'dark')
-for x0,x1,z0,z1 in [(-18,18,-24,24),(-24,24,-18,18)]: b(x0,x1,5,56,z0,z1,'oak')
-for y in (12,42): b(-19,19,y,y+5,-26,26,'brass'); b(-26,26,y,y+5,-19,19,'brass')
-b(-16,16,56,59,-16,16,'pale'); b(-6,6,59,64,-6,6,'iron')
 # Flax: a bed of stalks in flower on the open ground, dug in like the berry bush.
 b=model(764); b(-32,32,-64,6,-32,32,'moss')
 for i,(x,z) in enumerate([(-24,-22),(-8,-26),(10,-20),(22,-6),(-20,-4),(0,-4),(-26,14),(-6,14),(12,12),(24,22),(4,26),(-14,28)]):

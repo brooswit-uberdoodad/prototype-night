@@ -25,16 +25,17 @@ const def = pack.towns, NAMES = def.towns.map(t => t.name), RAIDERS = 'briar', n
 
 // ---- 1. The data ----
 const plain = (n, u) => JSON.parse(JSON.stringify({...u, label:''}).replaceAll(n + '-', '').replaceAll(n + '_', ''))
+const price = require('./kit-price.cjs')(def)
 const rogueOf = n => def.towns.find(t => t.name === n).units.find(u => u.creature === n + '-rogue')
 for (const {name, units} of def.towns) {
   const u = rogueOf(name); assert(u?.label, name + ' has a Rogue')
   assert.deepEqual(plain(name, u), plain(NAMES[0], rogueOf(NAMES[0])), 'the same in every town')
   assert.deepEqual([u.role, u.at, u.needs, u.skills], ['soldier', 'barracks', ['smith'], {wallrun:4, feather:4}])
-  assert(u.cost.gold && u.cost.wood && u.cost.metal, 'paid for')
+  assert(price(u).gold && price(u).wood && price(u).metal, 'paid for')
   for (const g of u.gear) assert.deepEqual([g['kit0.mainHand'], g['kit0.offHand']], ['knife', 'knife'])
   assert.deepEqual(units.filter(o => o.skills), [u], 'and nobody else has a skill')
   const others = units.filter(o => o !== u && ['soldier', 'rider', 'pilot'].includes(o.role))
-  for (const [k, n] of Object.entries(u.cost)) assert(others.some(o => (o.cost[k] ?? 0) >= n), `no dearer in ${k} than every other soldier`)
+  for (const [k, n] of Object.entries(price(u))) assert(others.some(o => (price(o)[k] ?? 0) >= n), `no dearer in ${k} than every other soldier`)
 }
 assert.equal(new Set(NAMES.map(n => rogueOf(n).label)).size, NAMES.length, 'each by a name of its own')
 
@@ -126,7 +127,7 @@ for (const w of over) {
   assert(w.landed && w.landed - w.in < 15, 'and lands inside'); assert.equal(w.hurt, 0, 'unhurt by the leap'); assert(w.fell <= (w.drop ? 1 : 0), 'and by no more than a drop they chose after it'); assert(w.struck && !w.struck.bare && w.struck.holds, 'where they strike with what they hold again')
 }
 assert(foot.filter(w => w.unit === 'fighter').length > 1 && foot.every(w => w.gate < 10), 'everybody else goes in by a gate')
-const long = ways.filter(w => w[0] >= 50); assert(long.length && long.every(([there, round]) => there < round), 'because it is shorter: ' + long.join(' '))
+const long = ways.filter(w => w[1] >= 50); assert(long.length && long.every(([there, round]) => there < round), 'because it is shorter: ' + long.join(' '))
 const [there, round] = long.reduce((p, q) => q[0] / q[1] < p[0] / p[1] ? q : p); assert(there < round * .75, `by a quarter or more for some: ${there} steps against ${round}`)
 notes.push(`${over.length} of ${all.filter(w => w.unit === 'rogue').length} went over ${rival.name}'s wall ${Math.round(Math.min(...over.map(w => w.gate)))} cells or more from a gate, ${there} steps against ${round} on foot, in after ${over.map(w => Math.round(w.in)).join(' and ')} s; the ${foot.length} others went in by a gate`)
 fs.rmSync(out, {recursive:true, force:true})
