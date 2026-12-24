@@ -1739,6 +1739,7 @@
      {"name": "cloth", "from": {"fiber": 30}, "to": {"cloth": 15}, "station": ["handloom"], "seconds": 20, "keep": 20},
      {"name": "handaxe", "from": {"wood": 5, "stone": 5}, "items": {"handaxe": 1}, "station": ["workbench"], "seconds": 12},
      {"name": "club", "from": {"wood": 20}, "items": {"club": 1}, "station": ["workbench"], "seconds": 10},
+     {"name": "shield", "from": {"wood": 5, "metal": 5}, "items": {"shield": 1}, "station": ["workbench"], "seconds": 18},
      {"name": "ember-coat", "from": {"cloth": 4}, "items": {"ember_coat": 1}, "station": ["workbench", "handloom"], "seconds": 16},
      {"name": "tide-coat", "from": {"cloth": 4}, "items": {"tide_coat": 1}, "station": ["workbench", "handloom"], "seconds": 16},
      {"name": "briar-coat", "from": {"cloth": 4}, "items": {"briar_coat": 1}, "station": ["workbench", "handloom"], "seconds": 16},

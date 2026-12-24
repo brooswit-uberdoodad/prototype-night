@@ -8,7 +8,8 @@
 //      for walls, gold for ground. Militia, workers and townsfolk need none of it.
 //   2. Round every town on every seed lie stone, ore, gems and berries, clear of
 //      all it builds, and it has room for a smeltery.
-//   3. The towns with a smithy and no metal, stone or gems at all: workers carry
+//   3. The towns with a smithy and a temple, which has a use for gems, and no
+//      metal, stone or gems at all: workers carry
 //      ore home, the smithy makes metal of it, and only then is a soldier armed.
 //      Every bar of it comes from twice the ore.
 //   4. The towns with all their buildings smelt at the smeltery as well.
@@ -85,7 +86,7 @@ function play(name, built, seconds, done) {
 
 // ---- 3. From ore to a soldier ----
 {
-  const at = play('smithy', Math.max(...survey.townsOf(pack.seeds[0]).map(t => t.plan.works.findIndex(w => w.name === 'smith') + 1)), 1500, m => m.soldier && m.stone && m.gems)
+  const at = play('smithy', Math.max(...survey.townsOf(pack.seeds[0]).map(t => t.plan.works.findIndex(w => w.name === 'temple') + 1)), 1500, m => m.soldier && m.stone && m.gems)
   for (const n of NAMES) {
     const m = at[n]; assert(m.soldier && m.stone && m.gems, `${n} got there: ` + JSON.stringify({...m, batches:m.batches.size}))
     assert(m['carried ore'] <= m.ore && m.ore <= m.smith && m.smith < m.metal && m.metal <= m.soldier, `${n}: ore, then metal, then a soldier: ` + JSON.stringify(m))
