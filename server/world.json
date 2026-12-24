@@ -1785,7 +1785,7 @@
   "road": 707,
   "hall": "hall",
   "buildings": {
-   "hall": {"structure": "hall", "label": "Great hall", "homes": 14, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1}},
+   "hall": {"structure": "hall", "label": "Great hall", "homes": 15, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1}},
    "farm": {"structure": "farm", "label": "Farmstead", "homes": 4, "grows": {"each": 60, "again": 90, "room": "granary"}},
    "house": {"structure": "house", "label": "Cottage", "homes": 7},
    "yard": {"structure": "yard", "label": "Militia yard", "needs": ["farm"]},
@@ -1950,7 +1950,7 @@
       "creature": "ember-rider",
       "station": ["groom"],
       "label": "Cinderstrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -1997,7 +1997,7 @@
       "creature": "ember-crew",
       "station": ["bench"],
       "label": "Slagbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -2024,6 +2024,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "ember-escort",
+      "label": "Slagshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [
@@ -2161,7 +2176,7 @@
       "creature": "tide-rider",
       "station": ["groom"],
       "label": "Heronrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2208,7 +2223,7 @@
       "creature": "tide-crew",
       "station": ["bench"],
       "label": "Surfbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -2235,6 +2250,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "tide-escort",
+      "label": "Surfshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [
@@ -2372,7 +2402,7 @@
       "creature": "briar-rider",
       "station": ["groom"],
       "label": "Fernstrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2419,7 +2449,7 @@
       "creature": "briar-crew",
       "station": ["bench"],
       "label": "Stumpbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -2446,6 +2476,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "briar-escort",
+      "label": "Stumpshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [
@@ -2583,7 +2628,7 @@
       "creature": "dusk-rider",
       "station": ["groom"],
       "label": "Crowstrider",
-      "role": "soldier",
+      "role": "rider",
       "at": "stable",
       "cost": {"gold": 60, "metal": 10},
       "seconds": 10,
@@ -2630,7 +2675,7 @@
       "creature": "dusk-crew",
       "station": ["bench"],
       "label": "Bellbreaker",
-      "role": "soldier",
+      "role": "pilot",
       "at": "siege",
       "cost": {"gold": 60, "metal": 5},
       "seconds": 12,
@@ -2657,6 +2702,21 @@
       "pace": 0.8,
       "rest": 0.8,
       "skills": {"wallrun": 4, "feather": 4}
+     },
+     {
+      "creature": "dusk-escort",
+      "label": "Bellshield",
+      "role": "escort",
+      "at": "siege",
+      "station": ["bench"],
+      "places": 1,
+      "cost": {"gold": 60, "metal": 10},
+      "seconds": 10,
+      "equipment": "mace",
+      "gear": [{"kit0.mainHand": "mace", "kit0.offHand": "shield", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 5,
+      "pace": 0.8,
+      "rest": 1.2
      }
     ],
     "called": [

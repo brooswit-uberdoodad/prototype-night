@@ -26,7 +26,7 @@ const def = pack.towns, NAMES = def.towns.map(t => t.name), notes = [], out = fs
 // ---- 1. What costs what ----
 for (const {name, units, studies} of def.towns) {
   for (const u of units) {
-    assert.equal(!!u.cost.metal, ['soldier', 'guard'].includes(u.role), `${u.creature} and metal`)
+    assert.equal(!!u.cost.metal, ['soldier', 'rider', 'pilot', 'escort', 'guard'].includes(u.role), `${u.creature} and metal`)
     assert.equal(!!u.cost.gems, ['temple', 'arcane'].includes(u.at), `${u.creature} and gems`)
     assert(u.role === 'folk' ? u.cost.food && !u.cost.gold : u.cost.gold, u.creature + ' costs food or gold')
   }
