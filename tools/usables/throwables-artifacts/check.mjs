@@ -14,12 +14,15 @@ const PARTS = ['harm', 'mend', 'push', 'burst', 'zone', 'halo', 'reveal', 'veil'
 const CONDITIONS = ['burning', 'poisoned', 'regrowing', 'slowed', 'shelled', 'steadfast', 'unburnt', 'brittle', 'marked', 'keen', 'forceful', 'withered', 'silenced']
 const EVENTS = ['falling', 'struck', 'felled']
 
+// What a shop keeps on its shelf of each, made only out of what the town can spare. An item lasts and gets its charges back, so nobody needs many.
+const TARGET = {throwable: 2, device: 1, artifact: 1}
+
 const num = (v, min, max) => Number.isFinite(v) && v >= min && v <= max
 const finish = ({family, from, building, seconds, id, name, kind, text, ...rest}) => {
   const terms = [...new Set(rest.does.filter(d => d.do === 'has').map(d => d.is))]
   const price = Math.ceil(Object.entries(from).reduce((s, [r, n]) => s + WORTH[r] * n, 0) / 4) * 4
   return {id, name, kind, family, text, ...(terms.length ? {terms} : {}), ...rest, price, building,
-    recipe: {name: id.replaceAll('_', '-'), from, items: {[id]: 1}, seconds, station: [STATION[building]]}}
+    recipe: {name: id.replaceAll('_', '-'), from, items: {[id]: 1}, seconds, station: [STATION[building]], target: TARGET[kind]}}
 }
 const files = {throwables: throwables.map(finish), devices: devices.map(finish), artifacts: artifacts.map(finish)}
 
@@ -44,6 +47,7 @@ for (const e of all) {
   const from = Object.entries(e.recipe.from), units = from.reduce((s, [r, n]) => s + (r === 'gold' ? 0 : n), 0)
   assert(from.length <= 4 && from.every(([r, n]) => WORTH[r] && Number.isInteger(n) && n > 0) && units <= 34 && (e.recipe.from.gold ?? 0) <= (art ? 80 : 0), what + ': recipe')
   assert(e.recipe.station[0] && num(e.recipe.seconds, 5, 60), what + ': station')
+  assert(Number.isInteger(e.recipe.target) && e.recipe.target > 0, what + ': no shop would ever make one without a target')
 
   for (const list of [e.does, ...e.does.filter(d => d.then).map(d => d.then)]) for (const d of list) {
     assert(PARTS.includes(d.do), `${what}: ${d.do}`)
