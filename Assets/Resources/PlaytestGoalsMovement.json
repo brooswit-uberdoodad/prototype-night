@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 21,
+  "version": 22,
   "title": "Prototype Night: jump, crouch, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
@@ -68,13 +68,13 @@
       "id": "wallrun",
       "title": "Hold Shift beside a wall to rise higher and fall slower",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own slows your fall as well, but on its own time (the feathering goals). You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Let go of Shift with 1 second or less left and you fall as usual; with more you leap (the next goals). Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own slows your fall as well, but on its own time (the feathering goals). You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Let go of Shift at any time and you just fall as usual. A press of Space leaps, with more than 1 second left (the next goals). Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
     },
     {
       "id": "wallrun-hands",
       "title": "A drawn weapon or shield ends a wallrun",
       "kind": "observation",
-      "prompt": "Draw a sword (1 or 2), jump beside a tall plain wall and hold Shift: you rise and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and letting go of Shift doesn't leap. Is the change smooth, with no snap?"
+      "prompt": "Draw a sword (1 or 2), jump beside a tall plain wall and hold Shift: you rise and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and Space doesn't leap. Is the change smooth, with no snap?"
     },
     {
       "id": "wallrun-lean",
@@ -84,15 +84,15 @@
     },
     {
       "id": "walljump",
-      "title": "Let go of Shift in a wall run to leap up",
+      "title": "Press Space in a wall run to leap up",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run along a tall plain wall, jump and hold Shift, then let go of Shift while you still run along it. You leap up and keep going the way you went, not out from the wall, whichever keys you hold. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. Letting go of Space does nothing. Is the moment to let go easy to hit, is the leap too high or right, and does it ever happen when you didn't mean it or snap you back?"
+      "prompt": "With your weapon holstered, run along a tall plain wall, jump, let go of Space and hold Shift, then press Space again while you run along it. You leap up and keep going the way you went, not out from the wall, whichever keys you hold. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. One press is one leap: keep Space held and you only fall slower. Letting go of Shift ends the run and never leaps. Is the moment to press easy to hit, is the leap too high or right, and does it ever happen when you didn't mean it or snap you back?"
     },
     {
       "id": "wallslide",
-      "title": "Let go of Shift in a wall slide to leap out",
+      "title": "Press Space in a wall slide to leap out",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump straight up beside a tall plain wall and hold Shift without running along it. On the way down you slide. Let go of Shift: you leap straight out from the wall without pressing a key away from it. It uses 1 second as well. Then slide with a slow drift along the wall, and turn a slide into a run by speeding up along it: does the game pick the one you expect? Is the leap out too far, too short or right?"
+      "prompt": "With your weapon holstered, jump straight up beside a tall plain wall and hold Shift without running along it. On the way down you slide. Press Space: you leap straight out from the wall without pressing a key away from it. It uses 1 second as well. Slide again and only let go of Shift: you just fall, close to the wall. Then slide with a slow drift along the wall, and turn a slide into a run by speeding up along it: does the game pick the one you expect? Is the leap out too far, too short or right?"
     },
     {
       "id": "wall-poses",
@@ -110,7 +110,7 @@
       "id": "feather-wallrun",
       "title": "Hold Space and Shift beside a wall to rise highest",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a tall plain wall with Space and Shift both held: you rise about twice as high as with either alone, and come down slowly. Each has 3 seconds of its own. Let go of one and the other goes on, so try using up Shift's first, then Space's. Leap off the wall by letting go of Shift with Space still held: you float on from it. Is it too high, too low or right, and does it ever snap you back?"
+      "prompt": "With your weapon holstered, jump beside a tall plain wall with Space and Shift both held: you rise about twice as high as with either alone, and come down slowly. Each has 3 seconds of its own. Let go of one and the other goes on, so try using up Shift's first, then Space's. Let go of Space, press it again to leap off the wall and keep it held: you float on from it. Is it too high, too low or right, and does it ever snap you back?"
     },
     {
       "id": "others-see-moves",
@@ -132,9 +132,9 @@
     },
     {
       "id": "mantle",
-      "title": "Mantle onto a four-cube wall, but not five",
+      "title": "Get up a four-cube wall, but not five",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run at a wall four cubes high, jump and keep holding Space while you push into it. You pull yourself up and step onto the top. A five-cube or six-cube wall takes Shift held as well: the rest comes from the wallrun. A seven-cube wall stays out of reach. From standing still on the ground nothing happens, and you mantle only once per jump. Without Space held you catch the top edge and hang instead (the ledge goals below)."
+      "prompt": "With your weapon holstered, run at a wall two cubes high, jump and keep holding Space while you push into it: you pull yourself up and step onto the top in one go. Do the same at a wall four cubes high: your hands take the top edge and you hang there, however long you hold Space. Let go of it, then press it again and hold it: you climb over. A five-cube or six-cube wall takes Shift held as well: the rest comes from the wallrun. A seven-cube wall stays out of reach. Does it ever climb over without that second press, and does needing it feel right?"
     },
     {
       "id": "kit-shortcuts",
@@ -146,13 +146,13 @@
       "id": "mantle-hands",
       "title": "A drawn weapon stops a mantle",
       "kind": "observation",
-      "prompt": "Draw a kit (1 or 2) and try the four-cube mantle: you can't climb it. Press F to holster and try again: now you can. Start a mantle and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
+      "prompt": "Draw a kit (1 or 2) and try the two-cube wall with Space held: you can't pull yourself up. Press F to holster and try again: now you can. Do it once more and press 1 or 2 halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
     },
     {
       "id": "climb-tagged",
       "title": "Climb a ladder, vines or a brick face up the tower's outside",
       "kind": "observation",
-      "prompt": "Walk around the outside of the tower. Every stretch of outer wall has a ladder, vines and a brick face, each in its own colour. With your weapon holstered, walk into one and hold Space: you climb steadily, past three cubes, as far as the coloured face goes, and step onto the top of the wall. Inside the tower the stairs are still the way up."
+      "prompt": "Walk around the outside of the tower. Every stretch of outer wall has a ladder, vines and a brick face, each in its own colour. With your weapon holstered, walk into one and hold Space: you climb steadily, past three cubes, as far as the coloured face goes, and hang from the top edge. Inside the tower the stairs are still the way up."
     },
     {
       "id": "climb-plain",
@@ -182,13 +182,13 @@
       "id": "ledge-catch",
       "title": "Catch a three-cube ledge and hang, but not four",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump at a wall three cubes high without holding Space. As you come down your hands catch the top edge and you hang there, facing the wall. It works from any side, also jumping straight up while pressed against the wall. A four-cube wall stays out of reach."
+      "prompt": "With your weapon holstered, jump at a wall three cubes high. As you come down your hands catch the top edge and you hang there, facing the wall, also with Space held all the way: that changes nothing until you let go of it and press it again. It works from any side, also jumping straight up while pressed against the wall. A four-cube wall stays out of reach."
     },
     {
       "id": "ledge-pull-peek",
       "title": "Hold Space to get up from a ledge, let go to drop back to hanging",
       "kind": "observation",
-      "prompt": "Hang from the top of a wall, look at it and hold Space with W: you jump up off the block below the edge, pull yourself over and stand on top. Let go of Space before you reach the top: you come down and catch the edge again. Tap Space without W: you only jump up beside the wall and catch the edge on the way down. From an edge with nothing solid right under it, such as a floor that sticks out, holding Space pulls you up slowly instead, and letting go lowers you back down."
+      "prompt": "Hang from the top of a wall, look at it, press Space with W and hold them: you jump up off the block below the edge, pull yourself over and stand on top. Let go of Space before you reach the top: you come down and catch the edge again. Tap Space without W: you only jump up beside the wall and catch the edge on the way down. From an edge with nothing solid right under it, such as a floor that sticks out, pressing Space and holding it pulls you up slowly instead, and letting go lowers you back down."
     },
     {
       "id": "ledge-drop",
@@ -204,15 +204,15 @@
     },
     {
       "id": "ledge-leap",
-      "title": "Press Space on a ledge to leap the way you look",
+      "title": "Press Space on a ledge to leap the way you go",
       "kind": "observation",
-      "prompt": "Hang from the top of a wall at least three cubes high and press Space each time you look another way. Away from the wall: you leap straight out. Along the wall, to the left or right: you leap that way beside it. At the wall, or up: you jump up. Each needs a solid block right under the one you hold. Is it always the leap you meant, and are the directions easy to tell apart?"
+      "prompt": "Hang from the top of a wall at least three cubes high and press Space in different ways. Along the wall: hold A or D as you press it, or look along the wall and hold W, and you leap that way beside it, the same with both. Look away from the wall: you leap straight out. Look at the wall, or up: you jump up. With no direction key held, the way you look decides. Each needs a solid block right under the one you hold. Is it always the leap you meant, and are the directions easy to tell apart?"
     },
     {
       "id": "ledge-forward",
       "title": "Leap forward from under an open floor edge",
       "kind": "observation",
-      "prompt": "Hang from the edge of a floor or a wide roof with nothing above it and nothing solid under it, so you look in under the floor. Press Space with W while you look forward: you leap forward, in under the floor. Hold Space without W, or from before you catch it: you pull up as usual."
+      "prompt": "Hang from the edge of a floor or a wide roof with nothing above it and nothing solid under it, so you look in under the floor. Press Space with W while you look forward: you leap forward, in under the floor. Press Space without W and hold it: you pull up as usual. Held from before you catch the edge, it does nothing until you press it again."
     },
     {
       "id": "ledge-chain",
@@ -234,9 +234,9 @@
     },
     {
       "id": "ladder-top",
-      "title": "The top of a ladder is a ledge you climb over with Space",
+      "title": "The top of a ladder is a ledge a new press of Space climbs over",
       "kind": "observation",
-      "prompt": "Climb a ladder, vines or a brick face up the tower's outside. When your hands reach the top edge, let go of Space: you hang from the edge instead of falling. Hold Space again and you climb over onto the top. Inside the tower the stairs still lead all the way up."
+      "prompt": "Climb a ladder, vines or a brick face up the tower's outside. When your hands reach the top edge you hang from it, also with Space still held. Let go of Space and you go on hanging; press it again and hold it, and you climb over onto the top. Inside the tower the stairs still lead all the way up."
     },
     {
       "id": "ledge-others",
@@ -266,7 +266,7 @@
       "id": "hear-ledges",
       "title": "Hands on a ledge, and again as you get up on it",
       "kind": "observation",
-      "prompt": "Jump at a three-cube wall and catch the edge: one slap of the hands as they take hold. Hold Space and let go halfway: nothing more. Hold it all the way: palms and cloth, a little softer, only as you stand on top, and no voice. Climb a ladder: a hand is heard for each hold, and none while you hang still."
+      "prompt": "Jump at a three-cube wall and catch the edge: one slap of the hands as they take hold. Let go of Space, press it again and let go halfway: nothing more. Press it and hold it all the way: palms and cloth, a little softer, only as you stand on top, and no voice. Climb a ladder: a hand is heard for each hold, and none while you hang still."
     },
     {
       "id": "hear-others",
