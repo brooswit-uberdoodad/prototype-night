@@ -40,7 +40,7 @@ export const throwables = [
 export const devices = [
   // Thrown in an arc.
   D('bomb', 'ember_pot', 'Ember pot', 'Bursts where it lands. 1 damage to foes within 2 cells.', [2, 12, 0.3, 0.6], lob(13, 13, 14), [burst(2, 'foes', harm(1))], {stone: 5, metal: 4, wood: 5}, 'smelter', 12, FOE),
-  D('bomb', 'wildfire_lantern', 'Wildfire lantern', 'Burns the ground for 6 seconds.', [1, 20, 0.35, 0.6], lob(12, 12, 14), [zone(2, 6, 2, harm(1))], {metal: 5, gems: 4}, 'smelter', 16, FOE),
+  D('bomb', 'wildfire_lantern', 'Wildfire lantern', 'Burns the ground within 2 cells for 6 seconds.', [1, 20, 0.35, 0.6], lob(12, 12, 14), [zone(2, 6, 2, harm(1))], {metal: 5, gems: 4}, 'smelter', 16, FOE),
   // Laid at the user's feet. Only a foe sets one off, and none hurts a wall or a house.
   D('trap', 'snapper', 'Snapper', 'Does 1 damage to the first foe who steps on it. They walk at half speed for 4 seconds.', [2, 20, 0.5, 0.4], trap(1, 90, 0.6), [harm(1), has('slowed', 4)], {wood: 5, metal: 8}, 'smith', 16),
   D('trap', 'ember_rune', 'Ember rune', 'Bursts when a foe comes close. 1 damage to foes within 2 cells.', [1, 24, 0.6, 0.4], trap(1.5, 90, 1), [burst(2, 'foes', harm(1))], {stone: 8, gems: 6}, 'arcane', 18),

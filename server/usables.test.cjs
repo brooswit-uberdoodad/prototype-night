@@ -1,11 +1,15 @@
-// node server/usables.test.cjs ENGINE_CHECKOUT
+// node server/usables.test.cjs ENGINE_CHECKOUT [FILE.json ...]
 // The pinned engine's real reducers over in-memory tables (its
 // network/world/test-module.cjs), with this game's rules, world pack and tile
 // catalog, for the usable items that are in the game (server/build-usables.mjs):
 // the engine can do every one of them, a new room has one of each on the ground,
 // and they are picked up, put in a quick slot and used by a player, and by
-// somebody of a town the same way. What is gone comes back with time alone. The
-// engine's own usables.test.cjs has every refusal, saving and the rest.
+// somebody of a town the same way. What is gone comes back with time alone. Each
+// that leaves an area on the floor is used, and everybody is told to draw it as big
+// as its numbers and for as long. The engine's own usables.test.cjs has every
+// refusal, saving and the rest.
+// Entries of FILE.json that aren't in the game yet have their areas looked at too,
+// as far as this engine can do them.
 // The checkout needs network/world/node_modules (ci/engine.sh).
 'use strict'
 const assert = require('node:assert/strict')
@@ -21,8 +25,22 @@ const ts = require(path.join(world, 'node_modules/typescript'))
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-usables-'))
 process.on('exit', () => fs.rmSync(out, {recursive:true, force:true}))
+const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8')), given = pack.usables.map(e => e.id)
+const inside = does => (does ?? []).flatMap(d => [d, ...inside(d.then)]), zoneIn = e => inside(e.does).find(d => d.do === 'zone')
+const leaves = e => ['spot', 'line', 'aura'].includes(e.form?.kind) || !!zoneIn(e)
+const more = process.argv.slice(3).flatMap(file => JSON.parse(fs.readFileSync(file, 'utf8')).items).filter(e => leaves(e) && !given.includes(e.id)).map(e => require('./build-usables.mjs').forEngine(e))
+let words = more.length ? [...more] : []
+if (more.length) {
+  // What this engine can't do yet stays out: its own word for that is in usables.ts.
+  fs.mkdirSync(out + '/probe')
+  for (const file of fs.readdirSync(world).filter(f => /^[a-zA-Z]+\.ts$/.test(f) && f !== 'index.ts')) fs.writeFileSync(out + '/probe/' + file.replace('.ts', '.js'),
+    ts.transpileModule(fs.readFileSync(path.join(world, file), 'utf8'), {compilerOptions:{target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS}}).outputText)
+  const {missing} = require(out + '/probe/usables.js')
+  for (const e of more) if (missing(e).length) { words = words.filter(w => w !== e); console.log(`not yet, ${e.id}: ${missing(e).join(', ')}`) }
+  fs.writeFileSync(out + '/world-in.json', JSON.stringify({...pack, usables:[...pack.usables, ...words]}))
+}
 require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules),
-  world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
+  world:words.length ? out + '/world-in.json' : path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'usables', 'effects'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 const errors = ts.getPreEmitDiagnostics(program)
@@ -31,8 +49,8 @@ program.emit()
 
 const {api, client, timer, db, rules, survey, walk} = require(path.join(world, 'test-module.cjs'))(out)
 const {checkUsables, chargesLeft} = require(out + '/check/usables.js')
-const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8')), S = 1_000_000n, TICK = walk.TICK_MICROS
-const entries = checkUsables(pack.usables, rules.equipmentSlots), entry = id => entries.get(id)
+const S = 1_000_000n, TICK = walk.TICK_MICROS
+const entries = checkUsables([...pack.usables, ...words], rules.equipmentSlots), entry = id => entries.get(id)
 let clock = 5n * S
 const tab = n => client({name:n, isEqual(o) { return o === this }, toHexString() { return 'c0ffee' + n }})
 const A = tab('A'), B = tab('B'), seed = survey.seedFor('alpha', 0)
@@ -50,7 +68,7 @@ const land = (x, z) => { for (const {key, cx, cz} of survey.windowFor({roomId:'a
 
 // 1. A new room has one of each on the ground.
 const item = def => [...db.item.iter()].find(i => i.def === def)
-for (const id of entries.keys()) assert(item(id)?.owner === '', `a ${id} lies on the ground of a new room`)
+for (const id of given) assert(item(id)?.owner === '', `a ${id} lies on the ground of a new room`)
 // Level open ground, away from where people arrive (no trap can lie there): nothing between two who stand a few steps apart on it.
 const chunks = new Map(), of = (x, z) => { const [cx, cz] = [x, z].map(v => Math.floor(v / survey.size)), k = cx + ':' + cz
   if (!chunks.has(k)) chunks.set(k, survey.materialize('alpha', seed, cx, cz)); return chunks.get(k) }
@@ -130,4 +148,33 @@ const span = e => BigInt(Math.round((e.cast + e.recover) * 1e6)) + 2n * TICK
   assert.equal(api.inside.perform(timer(clock), api.inside.characterOf(timer(clock), b.key), {act:'use', slot:0, ax:1000, ay:0, az:0}), '')
   wait(S); assert.equal(chargesLeft({max:3, every:5n * S}, db.usableCharge.id.find('item:' + mine.id).full, clock), 2, 'one of its three is gone')
 }
-console.log(`PASS usables: ${entries.size} in the game, one of each on a new room's ground; a potion, a scroll, a knife and a trap used and coming back, the feather once in half an hour, and a town's own throws a knife the same way`)
+
+// 5. What an item leaves on the floor is drawn from fieldsInMyRoom, for everybody alike: its kind, its size, whose it is and when it ends.
+const areas = [...entries.values()].filter(leaves)
+{
+  assert(!areas.length || api.fieldsInMyRoom, 'an item leaves an area, and this engine tells nobody where')
+  const near = (a, b, by, why) => assert(Math.abs(a - b) <= by, `${why}: ${a}, not ${b}`), secs = micros => Number(micros) / 1e6
+  const whole = () => { for (const t of ['condition', 'field', 'projectile', 'flight', 'spark', 'left', 'usableCharge']) for (const r of [...db[t]?.iter() ?? []]) db[t].id.delete(r.id) }
+  for (const e of areas) {
+    for (const i of [...db.item.iter()]) if (i.owner === A.sender.toHexString() && i.slot === 'quick:0') db.item.id.delete(i.id)
+    later(120n * S); whole(); b.set(at.x + 4, at.z); a.set(at.x, at.z)
+    db.item.insert({...db.item.id.find(potion) ?? [...db.item.iter()][0], id:0n, def:e.id, owner:A.sender.toHexString(), slot:'quick:0', scope:'alpha'})
+    const seen = new Map(), friend = e.form.who === 'friends'
+    const aim = friend || zoneIn(e) && e.form.kind === 'lob' ? {ax:900, ay:-436, az:0} : {ax:1000, ay:0, az:0}
+    assert.equal(a.use(0, aim), '', `${e.id} is used`)
+    for (let i = 0; i < 200; i++) { wait(TICK)
+      const rows = api.fieldsInMyRoom(B); assert.deepEqual(rows, api.fieldsInMyRoom(A), `${e.id}: both see the same`)
+      for (const r of rows) if (r.def === e.id && !seen.has(r.kind)) seen.set(r.kind, {...r, from:clock}) }
+    const {form:f} = e, zone = zoneIn(e), kinds = [...(['spot', 'line', 'aura'].includes(f.kind) ? [f.kind] : []), ...(zone ? ['zone'] : [])]
+    assert.deepEqual([...seen.keys()].sort(), kinds.sort(), `${e.id} leaves ${kinds.join(' and ')}`)
+    for (const r of seen.values()) {
+      const why = `${e.id}'s ${r.kind}`, slack = .2
+      assert.equal(r.who, a.key, why)
+      if (r.kind === 'zone') { near(r.radius, zone.radius, 1e-6, why + ' radius'); near(secs(r.until - r.from), zone.seconds, slack, why + ' time') }
+      else if (r.kind === 'line') { near(r.length, f.length, 1e-6, why + ' length'); near(secs(r.until - r.from), f.seconds, slack, why + ' time') }
+      else { near(r.radius, f.radius, 1e-6, why + ' radius'); near(secs(r.until - r.from), r.kind === 'spot' ? f.delay : f.seconds, slack, why + ' time') }
+      if (r.kind === 'spot') near(secs(r.at - r.from), f.delay, slack, why + ' going off')
+    }
+  }
+}
+console.log(`PASS usables: ${given.length} in the game, one of each on a new room's ground; a potion, a scroll, a knife and a trap used and coming back, the feather once in half an hour, and a town's own throws a knife the same way${areas.length ? `; ${areas.length} areas drawn as big and as long as they are` : ''}`)

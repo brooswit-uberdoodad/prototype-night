@@ -60,7 +60,7 @@ const REACH = o => { const w = one(o.who); return ({
   bolt:() => `The first ${w} it meets`, lob:() => 'Thrown in an arc', lance:() => `Up to ${o.through + 1} foes in a row`, self:() => '', touch:() => `One ${w} within reach`,
   fan:() => `${o.count} bolts at once in a fan`, volley:() => `${o.count} bolts, one after another`, chain:() => `Leaps between up to ${o.count} ${o.who}`,
   seeker:() => `Slowly follows the nearest ${w}`, returning:() => 'Flies out and back to you', cone:() => 'Every foe close in front', nova:() => `Every ${w} within ${cells(o.radius)}`,
-  spot:() => `Every ${w} in a ring you aim, after ${s(o.delay)}`, line:() => `Every ${w} who crosses a line, for ${s(o.seconds)}`, trap:() => `Laid at your feet for ${s(o.seconds)}. The first foe to step on it`,
+  spot:() => `Every ${w} within ${cells(o.radius)} of where you aim, after ${s(o.delay)}`, line:() => `Every ${w} who crosses a line ${cells(o.length)} long, for ${s(o.seconds)}`, trap:() => `Laid at your feet for ${s(o.seconds)}. The first foe to step on it`,
   aura:() => `Every ${w} within ${cells(o.radius)}, every ${s(o.every)} for ${s(o.seconds)}`, tether:() => `A ${w} tied to you for ${s(o.seconds)}, up to ${cells(o.reach)} away`,
   coat:() => `Your weapon's next ${o.hits === 1 ? 'hit' : o.hits + ' hits'}`})[o.kind]() }
 export const walk = (does, f, inside) => does.forEach(d => { f(d, inside); if (d.then) walk(d.then, f, d) })
@@ -68,7 +68,7 @@ export const walk = (does, f, inside) => does.forEach(d => { f(d, inside); if (d
 const PLACE = ['raise', 'call', 'noise', 'lamp', 'decoy', 'breach', 'zone', 'reveal']
 const mine = t => t.replace(/\bit is\b/g, 'you are').replace(/\bits\b/g, 'your').replace(/\bit\b/g, 'you')
 const wordsOf = (form, does, terms) => {
-  const reach = form.kind === 'spot' && PLACE.includes(does[0].do) ? `A ring you aim, after ${s(form.delay)}` : REACH(form), rest = does.map(say)
+  const reach = form.kind === 'spot' && PLACE.includes(does[0].do) ? `A ring of ${cells(form.radius)} you aim, after ${s(form.delay)}` : REACH(form), rest = does.map(say)
   // A reveal from oneself or a ring round oneself is round the user, not round a place somebody was hit.
   if (['self', 'nova', 'aura'].includes(form.kind)) does.forEach((d, i) => { if (d.do === 'reveal') rest[i] = rest[i].replace('of there', 'of you') })
   const t = (reach ? [`${reach}: ${rest[0]}`, ...rest.slice(1)] : rest).map(cap).join('. ') + '.'

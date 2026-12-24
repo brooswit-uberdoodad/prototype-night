@@ -16,7 +16,7 @@ export const QUICK = ['quick:0', 'quick:1', 'quick:2', 'quick:3']
 
 // The coloured block an item is without its model, and roughly as long as it.
 const SCHOOL = {recovery: '#cf4433', resistance: '#8f979f', movement: '#86cdea', utility: '#d3a83e', battle: '#9b3f38',
-  ember: '#ef8533', frost: '#86cdea', storm: '#9068c8', stone: '#a7a196', light: '#ffdc7a', shade: '#553a86', thorn: '#69a34c', rift: '#51b9a6', war: '#8a2927', wind: '#bfe0e0', mind: '#e080b8', oils: '#d9dee8'}
+  ember: '#ef8533', frost: '#86cdea', storm: '#9068c8', stone: '#a7a196', light: '#ffd23c', shade: '#553a86', thorn: '#8fd64a', rift: '#51b9a6', war: '#8a2927', wind: '#bfe0e0', mind: '#e080b8', oils: '#d9dee8'}
 const KIND = {potion: ['#51b9a6', .3, .12], scroll: ['#e4d3a6', .35, .1], throwable: ['#97a4b0', .4, .06], device: ['#8a6038', .3, .2], artifact: ['#d3a83e', .2, .1]}
 
 /** What the client shows of one entry of server/usables/*.json. */

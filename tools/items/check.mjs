@@ -57,6 +57,33 @@ for (const entry of every) {
   assert(!/undefined|NaN|\[object/.test(text), `${id}: ${text}`)
 }
 assert.equal(new Set(every.map(e => e.name)).size, every.length, 'two items have one name')
+
+// The engine draws an area on the floor for everybody (StaticVoidFields), in its item's colour and at its size, so the
+// tooltip says the size, and the colour can be told from the ground: as far from each kind of it as OKLab has these two
+// apart, with the light the ground gets when it's level. The colours are the engine's own (StreamedWorld BiomeColors).
+const LEVEL = 1.1, OUTLINE = .9, APART = .07
+const GROUND = {shallows: [48, 104, 128], beach: [214, 196, 142], grass: [104, 140, 70], forest: [58, 98, 54], hills: [128, 132, 84], rock: [118, 112, 106], snow: [238, 242, 248]}
+const oklab = rgb => {
+  const [r, g, b] = rgb.map(v => v / 255 <= .04045 ? v / 255 / 12.92 : ((v / 255 + .055) / 1.055) ** 2.4)
+  const l = Math.cbrt(.4122 * r + .5363 * g + .0514 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b)
+  return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s]
+}
+const apart = (color, ground) => {
+  const lit = ground.map(v => Math.min(255, v * LEVEL)), rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16))
+  const drawn = oklab(rgb.map((v, i) => OUTLINE * v + (1 - OUTLINE) * lit[i])), bare = oklab(lit)
+  return Math.hypot(...drawn.map((v, i) => v - bare[i]))
+}
+const inside = does => (does ?? []).flatMap(d => [d, ...inside(d.then)])
+/** How big what an entry leaves on the floor is, in cells: a line by its length, anything round by its radius. */
+const sizes = ({form, does}) => [...(form?.kind === 'line' ? [form.length] : ['spot', 'aura'].includes(form?.kind) ? [form.radius] : []),
+  ...inside(does).filter(d => d.do === 'zone').map(d => d.radius)]
+assert(apart('#69a34c', GROUND.grass) < APART, 'grass green on grass')
+const areas = every.filter(e => sizes(e).length)
+for (const entry of areas) {
+  const {id, text, color} = row(entry)
+  for (const n of sizes(entry)) assert(text.includes(` ${n} cell${n === 1 ? '' : 's'}`), `${id}: its tooltip doesn't say it is ${n} cells`)
+  for (const [kind, rgb] of Object.entries(GROUND)) assert(apart(color, rgb) >= APART, `${id}: ${color} can't be told from ${kind}`)
+}
 conditions(every)
 
 const table = JSON.parse(readFileSync(new URL('Assets/Resources/PrototypeNightUseSounds.json', game)))
@@ -76,4 +103,4 @@ for (const {event, of, clips, volume, near, far} of table.sounds) {
 assert.equal(new Set(table.sounds.map(s => `${s.event} ${s.of}`)).size, table.sounds.length, 'two rows for one sound')
 const heard = new Set(table.sounds.filter(s => s.event === 'use' && s.clips.length).map(s => s.of))
 const silent = every.map(row).filter(i => !heard.has(i.id) && !heard.has(i.cue) && !heard.has(i.kind))
-console.log(`PASS usable items on the client: ${usable.length} shown, ${table.sounds.filter(s => s.clips.length).length} sounds and ${table.sounds.filter(s => !s.clips.length).length} still to be made, no sound of their own yet: ${silent.length} of ${every.length}`)
+console.log(`PASS usable items on the client: ${usable.length} shown, ${table.sounds.filter(s => s.clips.length).length} sounds and ${table.sounds.filter(s => !s.clips.length).length} still to be made, no sound of their own yet: ${silent.length} of ${every.length}, areas on the floor: ${areas.length}`)
