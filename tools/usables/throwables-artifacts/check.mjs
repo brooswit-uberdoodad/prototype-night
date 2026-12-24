@@ -25,7 +25,7 @@ const num = (v, min, max) => Number.isFinite(v) && v >= min && v <= max
 const finish = ({family, from, building, seconds, id, name, kind, text, ...rest}) => {
   const terms = [...new Set(parts(rest).flatMap(d => [d, ...d.then ?? []]).filter(d => d.do === 'has').map(d => d.is))]
   const price = Math.ceil(Object.entries(from).reduce((s, [r, n]) => s + WORTH[r] * n, 0) / 4) * 4
-  return {id, name, kind, family, text, ...(terms.length ? {terms} : {}), ...rest, price, building,
+  return {id, name, kind, family, text, ...(terms.length ? {terms} : {}), ...rest, price, building, ...(id in FLAGSHIPS ? {flagship: true} : {}),
     recipe: {name: id.replaceAll('_', '-'), from, items: {[id]: 1}, seconds, station: [STATION[building]], target: FLAGSHIPS[id] ?? TARGET[kind]}}
 }
 const files = {throwables: throwables.map(finish), devices: devices.map(finish), artifacts: artifacts.map(finish)}
