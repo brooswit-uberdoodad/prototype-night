@@ -33,6 +33,7 @@ namespace PrototypeNight
             // The quick slots' keys are the game's only while it is played:
             // not in a panel, not with the pointer elsewhere, not while down.
             StaticVoidQuickBar.Blocked = encounter.NotPlaying;
+            StaticVoidQuickBar.Pressed += encounter.Use;
         }
 
         private void OnDestroy()
@@ -42,6 +43,7 @@ namespace PrototypeNight
             session.SwingsChanged -= Swung;
             session.HitsChanged -= Hit;
             session.ItemsChanged -= ItemsChanged;
+            StaticVoidQuickBar.Pressed -= Use;
             if (StaticVoidQuickBar.Blocked == NotPlaying) StaticVoidQuickBar.Blocked = null;
         }
 
@@ -127,6 +129,11 @@ namespace PrototypeNight
         // (server/rules.ts projectile) and every client draws it. Arrows are
         // unlimited: the quiver is a worn look, never a count.
         private void Shoot() => session.SendShoot(NextSeq(), View.forward);
+
+        // 1 to 4 use the very item that was in that quick slot, toward where the
+        // camera looks. The server decides: a hand that is taken, a sprint or no
+        // charge left is its answer, which the quick bar says, and costs nothing.
+        private void Use(int slot, StaticVoidItemState item) => session.SendUse(NextSeq(), slot, item.id, View.forward);
 
         // T gets on the nearest mount or catapult that would have this player
         // (StaticVoidRoomSession.TryMountable), and off whatever they are up on.
