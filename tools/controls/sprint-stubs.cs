@@ -83,7 +83,7 @@ namespace UnityEngine
         }
     }
     public static class Time { public static float time, unscaledTime, deltaTime; }
-    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, L, N, R, T, Y, Alpha1, Alpha2 }
+    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, K, L, N, R, T, Y, Alpha1, Alpha2 }
     public static class Input
     {
         public static float vertical;
