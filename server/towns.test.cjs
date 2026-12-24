@@ -17,8 +17,8 @@
 //      room on the second floor and out again, with a player's own input.
 //   4. The gate and the wall by it: through on foot, and up to the wall walk.
 //   5. The sawmill, the smithy, the stable, the watchtower, the chapel and the sigil spire: once they stand, workers put their wood down
-//      in the mill, archers can be trained, and the smith makes a piece the town
-//      pays for that one of its own soldiers walks in and takes; a player can
+//      in the mill, archers can be trained, and the smith makes pieces out of
+//      what the town has, which its own people come to wear; a player can
 //      walk round inside all six, riders come from the stable, archers keep
 //      watch from the top of the tower, and a healer trained at the chapel waits
 //      in its ward, walks to somebody hurt and mends them with a shot of their
@@ -342,7 +342,7 @@ const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({..
 // ---- 4. The gate ----
 // What happens at the mill, the smithy, the stable, the tower, the chapel and the spire meanwhile, for part 5.
 const mended = {shots:new Map(), halos:new Map(), veils:new Set(), hidden:0}, spire = {}, begun = w => [...db.townBlocks.iter()].some(b => b.work === w.key && /[^0]/.test(b.state))
-const trade = {loads:0, made:new Map(), taken:new Set(), watch:new Set(), wall:new Set()}, held = key => carried(key).find(i => i.slot === 'kit0.mainHand')
+const trade = {loads:0, made:new Map(), smithed:new Set(), taken:new Set(), watch:new Set(), wall:new Set()}, held = key => carried(key).find(i => i.slot === 'kit0.mainHand')
 const roomOf = (w, name) => JSON.parse(db.townPlan.key.find(w.key).spots).find(s => s.name.includes(name))
 // An archer, or what one can become: somebody who shoots from where they stand.
 const looksOut = f => ['archer', 'crossbowman', 'scattergunner'].some(j => f.unit === 'ember-' + j)
@@ -362,9 +362,10 @@ function trades() {
     const w = f.job === 'watch' && works('ember').find(w => w.name === 'ring' && f.at.startsWith(w.key + '#')), at = w && db.npcBody.key.find(f.key)
     if (at && inside(w, at) && at.y > base + def.tilesets.town.storeyHeight - 0.2) { assert(looksOut(f), f.unit + ' keeps no watch'); trade.wall.add(f.key) }
   }
+  // What is made goes on the town's shelves, or straight to whoever waits for it (the engine's holdings.ts).
+  if (smith) for (const c of db.craft.iter()) if (c.work === smith.key && c.paid) trade.smithed.add(c.recipe)
   for (const i of db.item.iter()) if (!pieces.has(i.id)) {
-    pieces.add(i.id); const at = smith && roomOf(smith, 'forge')
-    if (at && !i.owner && Math.hypot(i.x - at.x, i.z - at.z) < 2) trade.made.set(i.id, i.def)
+    pieces.add(i.id); if ((i.owner === 'stock:' + room + '/ember' || i.owner.startsWith('aside:' + room + '/town:ember')) && !db.issued.id.find(i.id)) trade.made.set(i.id, i.def)
   }
   for (const i of trade.made.keys()) { const who = db.item.id.find(i)?.owner; if (who?.startsWith('npc:' + room + '/town:ember')) trade.taken.add(i) }
 }
@@ -446,13 +447,13 @@ function trades() {
 
 // ---- 5. The sawmill, the smithy, the stable, the watchtower, the chapel and the spire ----
 {
-  const forges = def.buildings.smith.forges, mill = works('ember').find(w => w.name === 'mill'), smith = works('ember').find(w => w.name === 'smith'), stable = works('ember').find(w => w.name === 'stable'), tower = works('ember').find(w => w.name === 'tower'), temple = works('ember').find(w => w.name === 'temple'), arcane = works('ember').find(w => w.name === 'arcane')
+  const recipes = def.buildings.smith.recipes, mill = works('ember').find(w => w.name === 'mill'), smith = works('ember').find(w => w.name === 'smith'), stable = works('ember').find(w => w.name === 'stable'), tower = works('ember').find(w => w.name === 'tower'), temple = works('ember').find(w => w.name === 'temple'), arcane = works('ember').find(w => w.name === 'arcane')
   assert(arcane?.finished && mill?.finished && smith?.finished && stable?.finished && tower?.finished && temple?.finished, 'all six stand')
   assert(trade.loads > 0, 'wood is put down in the mill')
   assert(kitted.has('ember-archer'), 'archers train once the mill stands')
   assert(kitted.has('ember-rider'), 'and riders once the stable does')
-  assert(trade.made.size && [...trade.made.values()].every(d => forges.some(p => p.item === d)), 'the smith makes what the data lists: ' + [...trade.made.values()])
-  assert(trade.taken.size, 'and one of its own soldiers comes in and takes it up')
+  assert(trade.smithed.size && [...trade.smithed].every(n => recipes.some(r => r.name === n)), 'the smith makes what the data lists: ' + [...trade.smithed])
+  assert(trade.taken.size, 'and somebody of the town wears what was made there: ' + trade.made.size + ' made')
   assert(trade.watch.size, 'an archer keeps watch from the top of the tower')
   assert(trade.wall.size, 'and another from the walk on the town wall')
   const first = def.order.slice(0, def.order.indexOf('arcane')).filter(n => n === 'ring').length
@@ -479,7 +480,7 @@ function trades() {
   same('staff', [...mended.shots.values()][0]); same('wand', bolt)
   notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind (${mended.halos.size} halos left, ${mended.veils.size} times unseen), and a player's staff sends the same one`)
   notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${[...spire.called.values()].filter(c => !c.raised).length} were called up, ${[...spire.called.values()].filter(c => c.raised).length} raised where somebody fell, and ${spire.hurt} of the town's bolts hurt ${rivalOf('ember')}'s people on a raid (${spire.shots.size} sent, ${spire.sigils.size} sigils and ${spire.eyes.size} eyes left), and a player's wand sends the same one`)
-  notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower and ${trade.wall.size} on the wall; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
+  notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made in the town (at the smithy ${[...trade.smithed].join(' and ')}), ${trade.taken.size} of them worn by its people; riders from the stable, ${trade.watch.size} archers on watch up the tower and ${trade.wall.size} on the wall; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
 }
 
 // ---- 6. Trading up ----
