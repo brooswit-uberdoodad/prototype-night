@@ -21,14 +21,14 @@ assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/d
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
 const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
 const def = pack.towns, NAMES = def.towns.map(t => t.name), PLACES = ['yard', 'guardhouse'], notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-defenders-'))
-const unit = (n, role) => def.towns.find(t => t.name === n).units.filter(u => u.role === role)
+const unit = (n, ...roles) => def.towns.find(t => t.name === n).units.filter(u => roles.includes(u.role)), RAID = ['soldier', 'rider', 'pilot', 'escort']
 
 // ---- 1. What they cost ----
 for (const n of NAMES) {
   const [[militia], [guard]] = [unit(n, 'militia'), unit(n, 'guard')]
   assert.deepEqual([militia.at, guard.at], PLACES, n + ' trains each in its own building')
   assert(militia.cost.gold && militia.cost.wood && !militia.cost.metal, n + "'s militia cost gold and wood, and no metal")
-  for (const u of [guard, ...unit(n, 'soldier')]) assert(u.cost.gold && u.cost.metal, u.creature + ' costs gold and metal')
+  for (const u of [guard, ...unit(n, ...RAID)]) assert(u.cost.gold && u.cost.metal, u.creature + ' costs gold and metal')
   assert(militia.equipment === 'club' && militia.gear.every(g => g['kit0.mainHand'] === 'club'), 'a wooden club')
   assert(guard.gear.every(g => g['kit0.offHand'] === 'shield'), 'a shield')
 }
@@ -96,12 +96,12 @@ db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); let marched 
 until(() => folk('ember').some(f => f.raid), 120, 'Emberhold marches')
 run(60, () => { marched += held('ember').flat().filter(f => now(f)?.raid).length })
 assert.equal(marched, 0, 'without its militia and guards')
-assert(folk('ember').filter(f => f.raid).every(f => unit('ember', 'soldier').concat(unit('ember', 'healer')).some(u => u.creature === f.unit)))
+assert(folk('ember').filter(f => f.raid).every(f => unit('ember', ...RAID, 'healer').some(u => u.creature === f.unit)))
 // Now Emberhold's soldiers are gone, and only these are left to fight for it.
-for (const f of folk('ember')) if (f.raid || unit('ember', 'soldier').some(u => u.creature === f.unit)) db.npc.key.update({...npc(f), health:0})
+for (const f of folk('ember')) if (f.raid || unit('ember', ...RAID).some(u => u.creature === f.unit)) db.npc.key.update({...npc(f), health:0})
 db.town.key.update({...town('ember'), raidUntil:0n, raidAt:clock + 36_000_000_000n})
 for (const n of NAMES) for (const r of [...db.training.iter()]) if (r.town === room + '/' + n) db.training.key.delete(r.key)
-run(1); for (const f of [...db.folk.iter()]) if (unit('ember', 'soldier').some(u => u.creature === f.unit) && f.town === room + '/ember' && npc(f)) db.npc.key.update({...npc(f), health:0})
+run(1); for (const f of [...db.folk.iter()]) if (unit('ember', ...RAID).some(u => u.creature === f.unit) && f.town === room + '/ember' && npc(f)) db.npc.key.update({...npc(f), health:0})
 const near = (role, by, at) => { // a raider turns up there, or beside one of them, and stands there until it is down
   const all = () => held('ember')[role]
   until(() => folk(rival, 'fighter').length && all().some(by), 600, rival + ' has a fighter, and Emberhold somebody at their place')
