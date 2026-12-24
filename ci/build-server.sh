@@ -37,6 +37,8 @@ check 4 node "$game/server/legacy-resume.test.cjs" "$work/engine"
 check 4 node "$game/server/combat.test.cjs" "$work/engine"
 # The crossbow: one click loads it, slowing the walk, and the next one shoots, with no bolt ever counted.
 check 4 node "$game/server/crossbow.test.cjs" "$work/engine"
+# The Scattershot: loaded the same way for longer, and four go at one press, spread out.
+check 4 node "$game/server/scattershot.test.cjs" "$work/engine"
 # A raised shield against front, rear and lowered strikes, reactions and arrows.
 check 4 node "$game/server/guard.test.cjs" "$work/engine"
 # Sprinting with these rules: how fast, and nothing attacks during it or just after.

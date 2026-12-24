@@ -684,6 +684,42 @@
    ]
   },
   {
+   "id": "scattergun",
+   "pivot": [
+    2.5,
+    7,
+    1.5
+   ],
+   "palette": [
+    "I=#414353",
+    "J=#546c82",
+    "W=#64443c",
+    "e=#212431",
+    "g=#d8a764",
+    "i=#758794"
+   ],
+   "layers": [
+    "..W../..W../.....",
+    "..W../..W../.....",
+    "..W../..W../.....",
+    "..W../..W../.....",
+    "...../..W../.....",
+    "..i../..W../.....",
+    "...../..W../..g..",
+    "...../.III./.III.",
+    "...../.III./.III.",
+    "...../.III./.III.",
+    "...../.ggg./.ggg.",
+    "...../.III./.III.",
+    "...../.III./.III.",
+    "...../.III./.III.",
+    "...../.III./.III.",
+    "...../.III./.III.",
+    "iJiii/iiiii/iiiii",
+    "iJiii/ieeei/iiiii"
+   ]
+  },
+  {
    "id": "knife",
    "pivot": [
     0.5,
@@ -39030,6 +39066,14 @@
   {
    "id": "crossbow",
    "held": "crossbow",
+   "grip": 2,
+   "socket": "crossbow.l",
+   "holster": "back",
+   "pose": "bowReady"
+  },
+  {
+   "id": "scattergun",
+   "held": "scattergun",
    "grip": 2,
    "socket": "crossbow.l",
    "holster": "back",

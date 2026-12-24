@@ -144,8 +144,8 @@ namespace PrototypeNight
         private void Send(uint choice) => session.SendActionIntent(NextSeq(), choice);
 
         // A bow releases an arrow where the camera looks; the server flies it
-        // (server/rules.ts projectile) and every client draws it. A crossbow
-        // that isn't loaded yet is loaded instead, by the same press. Arrows are
+        // (server/rules.ts projectile) and every client draws it. A crossbow or a
+        // Scattershot that isn't loaded yet is loaded instead, by the same press. Arrows are
         // unlimited: the quiver is a worn look, never a count.
         private void Shoot() => session.SendShoot(NextSeq(), View.forward);
 
@@ -268,7 +268,7 @@ namespace PrototypeNight
         // else the drawn kit's main-hand item, or nothing. Item ids and attack names agree for the bows and for the
         // staff, the wand, the sling and the catapult, which shoot too: one mends,
         // one bursts and two break walls.
-        static readonly string[] Bows = { "bow", "longbow", "crossbow", "staff", "wand", "sling", "catapult" };
+        static readonly string[] Bows = { "bow", "longbow", "crossbow", "scattergun", "staff", "wand", "sling", "catapult" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
         {
@@ -289,8 +289,8 @@ namespace PrototypeNight
         // hands of a pair keep one name here, so a held button goes on through both.
         string Melee => Wielded ?? (OffHand == null || ShieldDrawn ? (session.FistsReady ? "fists" : null) : OffHand);
 
-        // What a click does with a bow in hand. A crossbow is loaded by the first
-        // one and shot by the next, as the server says (TryLoading).
+        // What a click does with a bow in hand. A crossbow or a Scattershot is loaded
+        // by the first one and shot by the next, as the server says (TryLoading).
         string ShootPrompt => !session.TryLoading(out var load) || load.weapon != Wielded ? "Left click to shoot" :
             load.loaded ? "Loaded: left click to shoot" : load.loading ? "Loading: you walk slower" : "Left click to load";
 
