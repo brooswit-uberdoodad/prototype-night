@@ -90,6 +90,13 @@ until(() => NAMES.every(n => work(n, 'siege')?.finished), 120, 'every siege work
 const machines = n => [...db.ridable.iter()].filter(r => r.kind === 'catapult' && r.health && r.home.startsWith(`${room}/${n}/`))
 
 // ---- 2. Crews ----
+// Towns begin here with everything built and nothing on any shelf, as no town that built it all by itself ever is: what
+// metal comes in would go into gear for everybody else before a catapult. What a crew does is the subject, so each building
+// has one set laid out by hand for each place there is, which is what a town keeps by before it sells any. That towns make
+// all of it by themselves is in crafts.test.cjs.
+const lay = () => { for (const w of [...db.townWork.iter()].filter(w => w.finished))
+  for (const [item, floor] of Object.entries(made.api.inside.people.floors(a, w.town, w.key))) for (let i = made.holdings.onShelf(a, w.town, w.key, item).length; i < floor; i++) made.holdings.made(a, room, w.town, item, w.key) }
+lay()
 const given = new Map() // what each pilot and escort had when first seen: later they may fetch a better blade from the smithy
 const meet = () => { for (const n of NAMES) for (const f of [...folk(n, 'crew'), ...folk(n, 'escort')]) if (!given.has(f.key)) given.set(f.key, {unit:f.unit, had:carried(f)}) }
 const trained = until(() => NAMES.every(n => folk(n, 'crew').length && (OLD.includes(n) || folk(n, 'escort').length)), 900, 'a pilot trained in each, and an escort where there are any', () => {
@@ -103,6 +110,7 @@ const kept = () => ['folk', 'npc', 'item', 'ridable', 'townWork', 'townBlocks', 
 const was = kept(), pilots = OLD.map(n => [folk(n, 'crew')[0].key, machines(n)[0].key])
 made = stage(out + '/room', pack, db); ({api, client, timer, rolls} = made); a = {...client(id), connectionId:a.connectionId}; a.timestamp.microsSinceUnixEpoch = clock
 assert.deepEqual(kept(), was, 'the update changes nothing')
+lay() // for the escort's place, which the first two towns have from now on
 const joined = until(() => OLD.every(n => folk(n, 'escort').length), 900, 'an escort where there was none before', () => {
   meet()
   assert.deepEqual(OLD.map(n => [folk(n, 'crew')[0]?.key, machines(n)[0]?.key]), pilots, 'the pilots and catapults there were, and no others')

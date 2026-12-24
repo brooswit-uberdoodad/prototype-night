@@ -2104,6 +2104,7 @@
       "seconds": 14,
       "equipment": "greatsword",
       "kit": [{"kit0.mainHand": "greatsword", "head": "ember_helmet", "chest": "plate", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "chest"],
       "health": 6,
       "pace": 0.75,
       "rest": 1.2
@@ -2120,6 +2121,7 @@
       "seconds": 14,
       "equipment": "battleaxe",
       "kit": [{"kit0.mainHand": "battleaxe", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand"],
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
@@ -2136,6 +2138,7 @@
       "seconds": 14,
       "equipment": "crossbow",
       "kit": [{"kit0.mainHand": "crossbow", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather", "ammo": "quiver_basic"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.8,
       "rest": 1.2
@@ -2152,6 +2155,7 @@
       "seconds": 14,
       "equipment": "scattergun",
       "kit": [{"kit0.mainHand": "scattergun", "head": "ember_helmet", "chest": "ember_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.75,
       "rest": 1.2
@@ -2415,6 +2419,7 @@
       "seconds": 14,
       "equipment": "greatsword",
       "kit": [{"kit0.mainHand": "greatsword", "head": "tide_helmet", "chest": "plate", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "chest"],
       "health": 6,
       "pace": 0.75,
       "rest": 1.2
@@ -2431,6 +2436,7 @@
       "seconds": 14,
       "equipment": "battleaxe",
       "kit": [{"kit0.mainHand": "battleaxe", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand"],
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
@@ -2447,6 +2453,7 @@
       "seconds": 14,
       "equipment": "crossbow",
       "kit": [{"kit0.mainHand": "crossbow", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather", "ammo": "quiver_basic"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.8,
       "rest": 1.2
@@ -2463,6 +2470,7 @@
       "seconds": 14,
       "equipment": "scattergun",
       "kit": [{"kit0.mainHand": "scattergun", "head": "tide_helmet", "chest": "tide_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.75,
       "rest": 1.2
@@ -2726,6 +2734,7 @@
       "seconds": 14,
       "equipment": "greatsword",
       "kit": [{"kit0.mainHand": "greatsword", "head": "briar_helmet", "chest": "plate", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "chest"],
       "health": 6,
       "pace": 0.75,
       "rest": 1.2
@@ -2742,6 +2751,7 @@
       "seconds": 14,
       "equipment": "battleaxe",
       "kit": [{"kit0.mainHand": "battleaxe", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand"],
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
@@ -2758,6 +2768,7 @@
       "seconds": 14,
       "equipment": "crossbow",
       "kit": [{"kit0.mainHand": "crossbow", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather", "ammo": "quiver_basic"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.8,
       "rest": 1.2
@@ -2774,6 +2785,7 @@
       "seconds": 14,
       "equipment": "scattergun",
       "kit": [{"kit0.mainHand": "scattergun", "head": "briar_helmet", "chest": "briar_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.75,
       "rest": 1.2
@@ -3037,6 +3049,7 @@
       "seconds": 14,
       "equipment": "greatsword",
       "kit": [{"kit0.mainHand": "greatsword", "head": "dusk_helmet", "chest": "plate", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "chest"],
       "health": 6,
       "pace": 0.75,
       "rest": 1.2
@@ -3053,6 +3066,7 @@
       "seconds": 14,
       "equipment": "battleaxe",
       "kit": [{"kit0.mainHand": "battleaxe", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand"],
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
@@ -3069,6 +3083,7 @@
       "seconds": 14,
       "equipment": "crossbow",
       "kit": [{"kit0.mainHand": "crossbow", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather", "ammo": "quiver_basic"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.8,
       "rest": 1.2
@@ -3085,6 +3100,7 @@
       "seconds": 14,
       "equipment": "scattergun",
       "kit": [{"kit0.mainHand": "scattergun", "head": "dusk_helmet", "chest": "dusk_coat", "feet": "boots_leather"}],
+      "least": ["kit0.mainHand", "head"],
       "health": 4,
       "pace": 0.75,
       "rest": 1.2
