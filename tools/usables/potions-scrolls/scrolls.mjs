@@ -53,6 +53,7 @@ S('Cloak of Cinders', 3, aura(), c.burning(3))
 S('Falling Star', 4, spot({delay:1.6, radius:3}), harm(3), push(3), breach(3))
 S('Hunting Flame', 2, seeker(), harm(1), c.burning(6), c.marked(6))
 S('Fire Eater', 1, self(), ends('burning', mend(1), c.forceful(8)))
+S('Kiln Ring', 3, self(), raise('ring', 8), zone(4, 8, 2, c.burning(3)))
 S('Signal Flare', 1, lob(), lamp(8, 15), reveal(10, 6))
 S('Ember Swap', 2, returning(), when('burning', harm(1)), c.burning(3))
 S('Chain of Embers', 2, chain(), c.burning(4))
@@ -66,6 +67,8 @@ S('Hoarfrost', 2, nova(), c.slowed(5))
 S('Glaze', 1, lob(), zone(2.5, 12, 1, c.slippery(1.5)))
 S('Deep Freeze', 3, bolt(), c.slowed(3), after(2, c.rooted(3), c.brittle(3)))
 S('Shatter', 2, bolt(), ends('brittle', burst(2.5, harm(2))))
+S('Ice Wall', 2, spot({delay:0.4}), raise('wall', 12))
+S('Frozen Steps', 2, self(), raise('steps', 12))
 S('Cold Snap', 2, cone(), when('slowed', c.rooted(3)))
 S('Icicle Rain', 3, spot({delay:1.2, radius:3}), harm(1), c.slowed(5), c.brittle(5))
 S('Numbing Edge', 1, coat(), c.clumsy(4))
@@ -115,6 +118,10 @@ school = 'stone'
 S('Hurled Rock', 1, lob({gravity:12}), harm(1), push(2))
 S('Boulder', 3, lob({gravity:14}), harm(2), push(3), breach(3))
 S('Upheaval', 2, spot(), lift(10))
+S('Stone Wall', 2, spot({delay:0.5, range:10}), raise('wall', 20), lift(5))
+S('Pillar', 1, self(), raise('pillar', 10))
+S('Bridge of Slate', 2, spot({delay:0.3}), raise('bridge', 20))
+S('Dome of Rock', 3, self(), raise('dome', 8), c.steadfast(8))
 S('Tremor', 2, nova({radius:5}), push(1), c.grounded(4))
 S('Leaden Feet', 1, bolt(), c.grounded(8), c.slowed(3))
 S('Sinkhole', 3, spot({radius:3}), pull(3), c.rooted(2))
@@ -130,6 +137,8 @@ S('Siege Drill', 3, lance({through:1, speed:14}), breach(4), harm(1))
 S('Crushing Grip', 2, tether(), c.rooted(1), harm(1))
 S('Dust Veil', 2, spot({delay:0.3, radius:3}), zone(3, 8, 1, c.dazed(1.5)), user(veil(5)))
 S('Anvil Drop', 2, bolt(), when('airborne', harm(3), push(3)))
+S('Standing Stones', 3, self(), raise('ring', 15), c.farsighted(15))
+S('Earthen Guard', 4, spot({delay:1}), call('stone guard', 20))
 
 // ---- Thorn: traps, poison, and roots that hold -------------------------------------------
 school = 'thorn'
@@ -156,6 +165,7 @@ S('Thicket Walk', 2, self(), veil(6), c.unburnt(6))
 S('Bramble Fan', 2, fan(), harm(1), when('bleeding', c.rooted(2)))
 S('Harvest', 2, nova({radius:6}), ends('poisoned', harm(1)), user(mend(1)))
 S('Seeker Seeds', 2, volley({count:4}), c.bleeding(4), c.slowed(1))
+S('Wild Companion', 4, spot({delay:1}), call('bramble hound', 25))
 
 // ---- Light: mends, wards and shows --------------------------------------------------------
 school = 'light'
@@ -209,6 +219,7 @@ S('Shadow Hook', 2, bolt(), pull(4), c.dazed(3))
 S('Leech Field', 3, spot({delay:0.8}), zone(2.5, 8, 2, harm(1), user(mend(1))))
 S('Eclipse', 4, nova({radius:8}), c.dazed(4), c.silenced(4))
 S('Doubt', 1, bolt(), c.dulled(8), c.clumsy(4))
+S('Grave Whisper', 3, spot({range:8, delay:1}), call('shade', 15), noise(10))
 S('Sap Chain', 2, chain(), when('ailing', harm(1)), c.withered(6))
 
 // ---- Wind: moves you, and moves them -------------------------------------------------------
@@ -263,6 +274,7 @@ S('Hold the Line', 2, spot({who:'friends', delay:0.4}), zone(3, 8, 1, c.steadfas
 S('Vengeance', 2, touch(F), fell(12, {...burst(4, harm(2), push(2)), who:'foes'}))
 S('Trophy Hunter', 2, bolt(), harm(1), fell(6, user(mend(1), c.keen(8))))
 S('Second Volley', 2, volley({count:2}), harm(1), c.exposed(3))
+S('Banner Bearer', 4, spot({who:'friends', delay:0.8}), call('banner bearer', 25))
 
 // ---- Rift: places, and who stands in them ---------------------------------------------------
 school = 'rift'
