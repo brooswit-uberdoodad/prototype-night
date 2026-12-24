@@ -240,6 +240,7 @@ for (const rig of rigs.values()) if (rig.sockets.length) {
   assert.deepEqual(crossbow.rotation, [0, 0, 180])
 }
 assert.equal(items.get('crossbow').socket, 'crossbow.l')
+assert.equal(items.get('scattergun').socket, 'crossbow.l')
 
 // What there is to ride (ridables.py): a rig for each kind with nobody up, that
 // stands, goes, is hurt and falls; one with a weapon winds up and looses it too,
@@ -322,7 +323,7 @@ assert(view.bones.some(b => b.name === view.swingBone), 'the viewmodel sweeps on
 // The block clip poses only the arms, so a raised shield never stops the legs.
 for (const t of clips.get(stateOf('player', 'block').clip).tracks) assert(/^(arm|forearm|hand)\./.test(t.bone), `block poses ${t.bone}`)
 // Every item a hand can hold shows in the hand: a sword, axe, mace, club and shield look different.
-const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'club', 'shield', 'bow', 'longbow', 'crossbow', 'staff', 'wand', 'sling']
+const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'club', 'shield', 'bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'sling']
 for (const id of held) assert(items.get(id)?.held, `${id} has no held model`)
 // The militia's club is all wood: nothing on it is drawn in a metal's colour.
 assert(!/[mMiIJU]/.test(models.get('club').layers.join('')), 'metal on the wooden club')
