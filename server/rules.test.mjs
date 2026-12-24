@@ -187,6 +187,29 @@ for (const [id, def] of Object.entries(r.items)) {
 assert(r.items.longbow.worth > r.items.bow.worth && r.items.katana.worth > r.items.sword.worth && r.items.sword.worth > r.items.knife.worth)
 console.log('PASS ground items, slots, Pierce, Cleave, Impact and block data')
 
+// Everything somebody can hold takes a short while to bring to hand and a
+// little less to put away: light ones quickest, two-handed ones slowest, all
+// short enough for a fight. Nothing worn takes any.
+const held = Object.keys(r.items).filter(id => r.items[id].hand && id !== 'catapult'), worn = Object.keys(r.items).filter(id => r.items[id].slots)
+for (const id of held) {
+  const {drawMicros, stowMicros} = r.items[id]
+  assert(typeof drawMicros === 'bigint' && typeof stowMicros === 'bigint', `the ${id} takes time to draw and to stow`)
+  assert(stowMicros >= 100_000n && stowMicros < drawMicros && drawMicros <= 700_000n, `the ${id}: 0.1 to 0.7 s, and quicker away than out`)
+}
+for (const id of [...worn, 'catapult']) assert(!('drawMicros' in r.items[id]) && !('stowMicros' in r.items[id]), `the ${id} is never drawn`)
+for (const time of ['drawMicros', 'stowMicros']) {
+  const of = ids => ids.map(id => ms(r.items[id][time]))
+  assert(Math.max(...of(light)) < Math.min(...of(oneHanded)) && Math.max(...of(oneHanded)) < Math.min(...of(heavy)), `${time} follows the weight of the weapon`)
+}
+// Each of them has a row in the gear sounds for all that can happen to it, and
+// one for whatever has none. A row without clips is a sound still to be made.
+const gear = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightGearSounds.json', import.meta.url)))
+const inHand = ['draw', 'stow', 'swap'], carried = ['equip', 'unequip', 'move']
+const wanted = [...inHand.flatMap(e => ['', ...held].map(id => e + ' ' + id)), ...carried.flatMap(e => ['', ...held, ...worn].map(id => e + ' ' + id))]
+assert.deepEqual(gear.sounds.map(s => s.event + ' ' + s.item).sort(), wanted.sort(), 'one gear sound for each item and what happens to it')
+const without = gear.sounds.filter(s => !s.clips.length)
+console.log(`PASS draw and stow times, and a gear sound row for each item (${without.length} of ${gear.sounds.length} still without a clip)`)
+
 // The sweep counts everything that fights, one point each, and lets the blade
 // pass friendly NPCs.
 const victim = (kind, stance = 'hostile') => ({kind, name:kind, stance, health:3, x:1, z:0})

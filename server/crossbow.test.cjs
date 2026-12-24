@@ -72,6 +72,9 @@ const paced = (act = 0) => {
   return far
 }
 const told = () => { const [row] = api.myLoading(a); return row && (row.loaded ? 'loaded' : row.loading ? 'loading' : 'empty') }
+// Just drawn, it is not in hand yet (server/rules.ts hold), so nothing loads it.
+assert.equal(loose(0, 1).length, 0)
+assert.equal(told(), 'empty', 'no loading before it is in hand')
 pass(5_000_000n)
 const walked = paced()
 assert(walked > 0)

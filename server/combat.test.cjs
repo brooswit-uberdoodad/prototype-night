@@ -84,6 +84,8 @@ function land(micros = 400_000n) {
     tick(50_000n)
     const row = db.attackClock.roomId.find('alpha')
     if (row) api.attackTurn(timer(clock), {clock:row})
+    const hands = db.gearClock.roomId.find('alpha')
+    if (hands) api.gearTurn(timer(clock), {clock:hands})
     // The strike's crescent flies on the room's shot clock and hits what it
     // reaches (Static Void sweep.ts).
     const shots = db.shotClock.roomId.find('alpha')
@@ -101,6 +103,12 @@ function fly() {
     if (shots) api.shotTurn(timer(clock), {clock:shots})
   }
   assert(!flying(), 'the crescent stops')
+}
+// Until what was just drawn, stowed or swapped is in hand (server/rules.ts
+// hold): no attack starts and no shield goes up before that.
+function ready() {
+  for (let i = 0; i < 40 && db.gearClock.roomId.find('alpha'); i++) land(50_000n)
+  assert(!db.gearClock.roomId.find('alpha'), 'the hands are free again')
 }
 // Facing east, at the creature. strafe: -1 left (A), 1 right (D), which no
 // longer picks a side. A click: the press commits one attack, which lands by
@@ -230,6 +238,9 @@ assert.equal(swing().weapon, 'katana', 'the next swing names the katana')
 // B is a shield bash: Impact 1 and no damage, so a flinch on the spot whatever is rolled.
 arm('sword'); arm('shield', 'kit0.offHand')
 api.setBlocking(a, {blocking:true})
+assert.equal(stance().blocking, false, 'not before the shield is in hand')
+ready()
+api.setBlocking(a, {blocking:true})
 assert.equal(stance().blocking, true, 'the drawn shield blocks')
 face()
 const bashFrom = {x:creature().x, z:creature().z}
@@ -358,11 +369,16 @@ assert.equal(swingRow().seq, before + 1, 'recapture: the buffered press was drop
 
 // Holstering lowers the shield and frees the hands to punch.
 if (shield) api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
+ready()
 api.setBlocking(a, {blocking:true})
 assert.equal(stance().blocking, true, 'the shield is back up')
 api.setDrawn(a, {drawn:false})
 assert.equal(stance().blocking, false, 'holstering lowers the shield')
 face()
+const stowing = swingRow().seq
+api.windUp(a, {sequence:me().actionSeq + 1, ...east, strafe:0})
+assert.equal(swingRow().seq, stowing, 'no punch while the sword is still being put away')
+ready()
 assert.equal(swing().weapon, 'fists', 'a holstered kit leaves the fists')
 
 // Held with free hands: right and left in turn, on the fists' own timing.
@@ -382,6 +398,7 @@ fists.strikes.forEach((at, i) => {
 if (shield) api.moveItem(a, {itemId:shield.id, to:'pack:' + stowed++})
 arm('knife', 'kit0.offHand')
 api.setDrawn(a, {drawn:true})
+ready()
 const knife = rules.items.knife.swing
 face(); tick()
 const pair = hold(2_500_000n, [-1, 1, 0])
@@ -406,6 +423,7 @@ db.player.identity.update({...db.player.identity.find(b.sender), ...spot})
 db.explorer.identity.update({...db.explorer.identity.find(b.sender), ...spot})
 db.motion.identity.update({...db.motion.identity.find(b.sender), ...spot, y:me().y ?? db.motion.identity.find(A).y, vy:0})
 api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
+ready()
 for (const [blocking, cause] of [[true, 'bash'], [false, 'kick']]) {
   api.setBlocking(a, {blocking})
   assert.equal(stance().blocking, blocking)
