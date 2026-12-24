@@ -43,6 +43,8 @@ check 4 node "$game/server/guard.test.cjs" "$work/engine"
 check 4 node "$game/server/sprint.test.cjs" "$work/engine"
 # Usable items and artifacts: the world pack has those in the game as server/usables has them, and each works, for a player and for somebody of a town.
 node "$game/server/build-usables.mjs"
+# No shop can be left without what it is always to have: its flagships fit the shelf, and it has a bench, a counter and a shopkeeper.
+node "$game/server/build-usables.test.mjs"
 node "$game/tools/items/usables.mjs"
 check 30 node "$game/server/usables.test.cjs" "$work/engine"
 # Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that of the towns only Rogues can.
