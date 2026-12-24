@@ -37,8 +37,9 @@ const priced = new Map([...fs.readFileSync(path.join(game, lock.rules), 'utf8').
 for (const item of made.keys()) assert(priced.get(item) >= 4, item + ' has a price')
 
 // ---- 2. Going further ----
-const paths = Object.fromEntries(def.towns[0].units.filter(u => u.from).map(u => [short(u), [u.from.map(f => f.split('-')[1]).join(), u.at]]))
-assert.deepEqual(paths, {guard: ['militia', 'guardhouse'], knight: ['fighter', 'smith'], veteran: ['fighter', 'tower'], crossbowman: ['archer', 'mill'], scattergunner: ['archer', 'smelter']})
+// Two roads out of the archer, side by side: nobody has to be a crossbowman first to be a scattergunner.
+for (const t of def.towns) assert.deepEqual(Object.fromEntries(t.units.filter(u => u.from).map(u => [short(u), [u.from.map(f => f.split('-')[1]).join(), u.at]])),
+  {guard: ['militia', 'guardhouse'], knight: ['fighter', 'smith'], veteran: ['fighter', 'tower'], crossbowman: ['archer', 'mill'], scattergunner: ['archer', 'smelter']}, t.name)
 for (const t of def.towns) for (const u of t.units.filter(u => u.from)) {
   const before = t.units.find(o => o.creature === u.from[0]), new_ = Object.values(u.kit[0]).filter(i => !Object.values(before.kit[0]).includes(i))
   assert(new_.length && u.cooldown >= 60 && !u.least, u.creature + ' gets better gear, all of it, and the next one waits')

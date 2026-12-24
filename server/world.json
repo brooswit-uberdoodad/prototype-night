@@ -1736,14 +1736,14 @@
   "buildings": {
    "hall": {"structure": "hall", "label": "Great hall", "homes": 15, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1},
     "recipes": [
-     {"name": "cloth", "from": {"fiber": 10}, "to": {"cloth": 5}, "station": ["handloom"], "seconds": 20, "keep": 20},
+     {"name": "cloth", "from": {"fiber": 30}, "to": {"cloth": 15}, "station": ["handloom"], "seconds": 20, "keep": 20},
      {"name": "handaxe", "from": {"wood": 5, "stone": 5}, "items": {"handaxe": 1}, "station": ["workbench"], "seconds": 12},
      {"name": "club", "from": {"wood": 20}, "items": {"club": 1}, "station": ["workbench"], "seconds": 10},
-     {"name": "ember-coat", "from": {"cloth": 4}, "items": {"ember_coat": 1}, "station": ["workbench"], "seconds": 16},
-     {"name": "tide-coat", "from": {"cloth": 4}, "items": {"tide_coat": 1}, "station": ["workbench"], "seconds": 16},
-     {"name": "briar-coat", "from": {"cloth": 4}, "items": {"briar_coat": 1}, "station": ["workbench"], "seconds": 16},
-     {"name": "dusk-coat", "from": {"cloth": 4}, "items": {"dusk_coat": 1}, "station": ["workbench"], "seconds": 16},
-     {"name": "boots-leather", "from": {"cloth": 2}, "items": {"boots_leather": 1}, "station": ["workbench"], "seconds": 12},
+     {"name": "ember-coat", "from": {"cloth": 4}, "items": {"ember_coat": 1}, "station": ["workbench", "handloom"], "seconds": 16},
+     {"name": "tide-coat", "from": {"cloth": 4}, "items": {"tide_coat": 1}, "station": ["workbench", "handloom"], "seconds": 16},
+     {"name": "briar-coat", "from": {"cloth": 4}, "items": {"briar_coat": 1}, "station": ["workbench", "handloom"], "seconds": 16},
+     {"name": "dusk-coat", "from": {"cloth": 4}, "items": {"dusk_coat": 1}, "station": ["workbench", "handloom"], "seconds": 16},
+     {"name": "boots-leather", "from": {"cloth": 2}, "items": {"boots_leather": 1}, "station": ["workbench", "handloom"], "seconds": 12},
      {"name": "quiver-basic", "from": {"cloth": 2}, "items": {"quiver_basic": 1}, "station": ["workbench"], "seconds": 12}
     ]
    },
@@ -1752,11 +1752,11 @@
    "yard": {"structure": "yard", "label": "Militia yard", "needs": ["farm"]},
    "barracks": {"structure": "barracks", "label": "Muster house", "needs": ["farm"],
     "recipes": [
-     {"name": "sword", "from": {"metal": 3}, "items": {"sword": 1}, "station": ["rack"], "seconds": 16},
-     {"name": "ember-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"ember_helmet": 1}, "station": ["rack"], "seconds": 14},
-     {"name": "tide-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"tide_helmet": 1}, "station": ["rack"], "seconds": 14},
-     {"name": "briar-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"briar_helmet": 1}, "station": ["rack"], "seconds": 14},
-     {"name": "dusk-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"dusk_helmet": 1}, "station": ["rack"], "seconds": 14}
+     {"name": "sword", "from": {"metal": 3}, "items": {"sword": 1}, "station": ["rack"], "seconds": 10},
+     {"name": "ember-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"ember_helmet": 1}, "station": ["rack"], "seconds": 8},
+     {"name": "tide-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"tide_helmet": 1}, "station": ["rack"], "seconds": 8},
+     {"name": "briar-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"briar_helmet": 1}, "station": ["rack"], "seconds": 8},
+     {"name": "dusk-helmet", "from": {"metal": 2, "cloth": 1}, "items": {"dusk_helmet": 1}, "station": ["rack"], "seconds": 8}
     ]
    },
    "guardhouse": {"structure": "guardhouse", "label": "Guardhouse", "needs": ["barracks"]},

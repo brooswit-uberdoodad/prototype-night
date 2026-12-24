@@ -236,7 +236,10 @@ const minutes = 16
 const meet = () => {
   for (const f of db.folk.iter()) if (!known.has(f.key + f.unit) && db.npc.key.find(f.key)?.health) {
     known.add(f.key + f.unit); kitted.add(f.unit)
-    assert((unitOf(f).gear ?? [{}]).map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
+    // A job that names the least it starts with may begin with that and more of the same set, for as long as the town is short; every other comes with all of one.
+    const {kit, gear = kit ?? [{}], least} = unitOf(f), has = Object.fromEntries(carried(f.key).map(i => [i.slot, i.def]))
+    if (least) assert(least.every(slot => has[slot]) && gear.some(g => Object.entries(has).every(([slot, d]) => g[slot] === d)), f.unit + ' came with ' + text(has))
+    else assert(gear.map(sorted).includes(setOf(f.key)), f.unit + ' came with ' + setOf(f.key))
     if (f.unit.endsWith('-archer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'mill' && w.finished), 'bowyers need the sawmill')
     if (f.unit.endsWith('-healer')) assert(works(f.town.split('/')[1]).some(w => w.name === 'temple' && w.finished), 'healers come from the chapel')
     if (f.unit.endsWith('-caster')) assert(works(f.town.split('/')[1]).some(w => w.name === 'arcane' && w.finished), 'casters come from the spire')

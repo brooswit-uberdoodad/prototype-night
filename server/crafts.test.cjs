@@ -94,8 +94,10 @@ function look() {
 const STEPS = ['woven', 'worker', 'militia', 'fighter', 'guard', 'knight'], done = () => NAMES.every(n => STEPS.every(s => at[n][s] !== undefined))
 for (let i = 0; i < LONGEST * 20 && !done(); i++) {
   clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
-  const camp = db.campClock.roomId.find(room); if (!camp || ++ticks % 2) continue
-  api.campTurn(timer(clock), {clock: camp}); look()
+  a.timestamp.microsSinceUnixEpoch = clock
+  const camp = db.campClock.roomId.find(room); if (camp && ++ticks % 2 === 0) { api.campTurn(timer(clock), {clock: camp}); look() }
+  // Blows and shots land too: whoever strays in has to be beaten, or nobody goes back to work.
+  for (const [table, turn] of [['attackClock', 'attackTurn'], ['shotClock', 'shotTurn']]) { const row = db[table].roomId.find(room); if (row) api[turn](timer(clock), {clock: row}) }
 }
 assert(stand, 'they stand'); assert(done(), `everybody got there within ${LONGEST} s: ` + JSON.stringify(at))
 notes.push(...NAMES.map(n => n + ' ' + STEPS.map(s => `${s} ${at[n][s]} s`).join(', ')), `${crafted} pieces made, ${further} people went further`)

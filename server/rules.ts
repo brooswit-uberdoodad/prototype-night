@@ -98,19 +98,21 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // more, and those that saved players carry still work. PLACEHOLDER numbers for John to tune.
 // The crossbow's bolt is quicker, flatter and harder than an arrow, and has to be
 // loaded first ("Loading"): a click loads it over `windupMicros`, at `loads` of
-// their walk for whoever does, and the next one shoots. The scattergun takes
-// longer to load, and slows them more. No weapon here ever runs out.
+// their walk for whoever does, and the next one shoots. The Scattershot is loaded
+// the same way and takes longer: its shot is several that do an arrow's harm each
+// (scatter: how many, and how far round in degrees; an engine that doesn't scatter
+// yet lets go of one). No weapon here ever runs out.
 type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, windupMicros?:bigint, loads?:number, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number},
   leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
   wards?:{kind:string, radius:number, seconds:number, takes:number},
-  veils?:{kind:string, seconds:number}, reveals?:{kind:string, radius:number, seconds:number}};
+  veils?:{kind:string, seconds:number}, reveals?:{kind:string, radius:number, seconds:number},
+  scatter?:{count:number, spread:number}};
 const bows: Record<string, Shot> = {
   bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
   longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
   crossbow: {speed:40, range:20, gravity:3, damage:2, windupMicros:2_100_000n, loads:0.4, cooldownMicros:300_000n},
-  // One heavy load that spreads where it lands and hardly flies past a room; it takes longest to load.
-  scattergun: {speed:36, range:7, gravity:2, damage:2, windupMicros:2_900_000n, loads:0.3, cooldownMicros:300_000n, burst:{radius:1.2, damage:1}},
+  scattergun: {speed:36, range:9, gravity:3, damage:1, windupMicros:3_600_000n, loads:0.4, cooldownMicros:400_000n, scatter:{count:4, spread:12}},
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
   wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
   // What the masters of the chapel and the spire carry: the same spells, stronger.
@@ -180,6 +182,7 @@ export const items: Record<string, ItemDef> = {
   bow:        {price:48, worth:1, hand:'two', equipment:'bow'},
   longbow:    {price:100, worth:2, hand:'two', equipment:'longbow', pierce:1},
   crossbow:   {price:120, worth:1, hand:'two', equipment:'crossbow'},
+  // The Scattershot.
   scattergun: {price:160, worth:1, hand:'two', equipment:'scattergun'},
   staff:      {price:160, worth:1, hand:'two', equipment:'staff'},
   wand:       {price:180, worth:1, hand:'two', equipment:'wand'},

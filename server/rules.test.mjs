@@ -73,11 +73,11 @@ const between = Number(crossbow.windupMicros + crossbow.cooldownMicros)
 assert(between > Number(bow.cooldownMicros) && crossbow.damage / between < bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
 assert.equal(crossbow.kind, bow.kind); assert.equal(r.items.crossbow.worth, r.items.bow.worth, 'no archer swaps its bow for one')
 assert.equal(r.items.crossbow.swing, undefined)
-// The scattergun: a short shot that spreads where it lands, loaded longer than the crossbow and at a slower walk. It never runs out either.
+// The Scattershot: a short shot of several, loaded longer than the crossbow. It never runs out either.
 const scattergun = r.projectile({x:0, z:0, equipment:'scattergun'}), reload = Number(scattergun.windupMicros + scattergun.cooldownMicros)
-assert(scattergun.range < bow.range && scattergun.windupMicros > crossbow.windupMicros && scattergun.loads > 0 && scattergun.loads < crossbow.loads)
-assert(scattergun.burst.radius > 0 && scattergun.burst.damage < scattergun.damage)
-assert((scattergun.damage + scattergun.burst.damage) / reload <= bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
+assert(scattergun.range < bow.range && scattergun.windupMicros > crossbow.windupMicros && scattergun.loads > 0 && scattergun.loads < 1)
+assert.equal(scattergun.burst, undefined, 'it spreads as it flies, not where it lands')
+assert(reload > between && scattergun.damage <= bow.damage, 'the longest load of all, and each shot of it does no more than an arrow')
 assert.equal(r.items.scattergun.worth, r.items.bow.worth, 'no archer swaps its bow for one'); assert.equal(r.items.scattergun.swing, undefined)
 // The staff shoots by the same rules, straight, and mends where a bow hurts.
 const staff = r.projectile({x:0, z:0, equipment:'staff'})
