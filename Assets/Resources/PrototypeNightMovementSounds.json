@@ -11,7 +11,9 @@
     {"event": "land", "full": 9, "soft": 0.3, "clips": ["MovementSounds/land_1", "MovementSounds/land_2"], "volume": 0.6, "near": 2, "far": 26},
     {"event": "land", "from": 9, "full": 20, "soft": 0.6, "clips": ["MovementSounds/land_heavy"], "volume": 0.85, "near": 2, "far": 30},
     {"event": "catch", "clips": ["MovementSounds/catch_1", "MovementSounds/catch_2"], "volume": 0.5, "near": 2, "far": 22},
-    {"event": "mantle", "clips": ["MovementSounds/mantle_1", "MovementSounds/mantle_2"], "volume": 0.45, "near": 2, "far": 20},
-    {"event": "slide", "clips": ["MovementSounds/slide"], "volume": 0.22, "near": 2, "far": 18}
+    {"event": "mantle", "clips": ["MovementSounds/catch_1", "MovementSounds/catch_2"], "volume": 0.4, "near": 2, "far": 20},
+    {"event": "slide", "clips": ["MovementSounds/slide"], "volume": 0.22, "near": 2, "far": 18},
+    {"event": "feather", "clips": [], "volume": 0.2, "near": 2, "far": 16},
+    {"event": "fall", "from": 10, "full": 18.34, "soft": 0.12, "clips": [], "volume": 0.7, "near": 2, "far": 28}
   ]
 }
