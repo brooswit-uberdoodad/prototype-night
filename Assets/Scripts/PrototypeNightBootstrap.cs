@@ -65,6 +65,12 @@ namespace PrototypeNight
             // Resources/PrototypeNightItems.json; the server's rules.ts says
             // which items exist and how they're held.
             StaticVoidInventory.Install(Resources.Load<TextAsset>("PrototypeNightItems"));
+            // Its hint names the key that gathers what is in reach (PrototypeNightEncounter
+            // reads the key). After Install, so that a session has its inventory by then.
+            StaticVoidSessionMenu.SessionStarted += (session, world) =>
+            {
+                if (session != null && session.TryGetComponent<StaticVoidInventory>(out var inventory)) inventory.gather = PrototypeNightControls.Gather;
+            };
             // Display only: swing trails, hit and wall effects, and a drawn
             // bow's string and nocked arrow (PrototypeNightCombatFeel).
             PrototypeNightCombatFeel.Install();

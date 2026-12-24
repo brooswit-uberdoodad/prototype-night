@@ -37,6 +37,8 @@ check 4 node "$game/server/legacy-resume.test.cjs" "$work/engine"
 check 4 node "$game/server/combat.test.cjs" "$work/engine"
 # The crossbow: one click loads it, slowing the walk, and the next one shoots, with no bolt ever counted.
 check 4 node "$game/server/crossbow.test.cjs" "$work/engine"
+# The Scattershot: loaded the same way for longer, and four go at one press, spread out.
+check 4 node "$game/server/scattershot.test.cjs" "$work/engine"
 # A raised shield against front, rear and lowered strikes, reactions and arrows.
 check 4 node "$game/server/guard.test.cjs" "$work/engine"
 # Sprinting with these rules: how fast, and nothing attacks during it or just after.
@@ -53,6 +55,8 @@ check 6 node "$game/server/fall.test.cjs" "$work/engine"
 check 10 node "$game/server/creature.test.cjs" "$work/engine"
 # Ladders, vines and brick faces on the tower's outside, climbed with the engine's walking.
 check 5 node "$game/server/climb.test.cjs" "$work/engine"
+# The lodge's ledges and beams on every seed: caught, gone along and round every corner, dropped between, leapt from.
+check 29 node "$game/server/ledges.test.cjs" "$work/engine"
 # The rival towns: where they stand on every seed, both growing and raiding with nobody near, on foot in their
 # halls, gates and wall walks, the scores they keep of a player and what the fallen leave, and rooms from before them.
 check 605 node "$game/server/towns.test.cjs" "$work/engine"
@@ -70,6 +74,8 @@ check 50 node "$game/server/jobs.test.cjs" "$work/engine"
 check 26 node "$game/server/rogue.test.cjs" "$work/engine"
 # They gather stone, ore, gems and berries round them, smelt ore, and arm soldiers with the metal of it.
 check 63 node "$game/server/resources.test.cjs" "$work/engine"
+# A player gathers from the same mines, deposits and trees as the towns' workers, into the backpack.
+check 10 node "$game/server/gather.test.cjs" "$work/engine"
 # The towns' outposts: a place for each on every seed that stands by itself, and a saved room that builds, staffs and uses them and grows round them.
 check 280 node "$game/server/outposts.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.

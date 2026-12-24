@@ -247,6 +247,7 @@ for (const rig of rigs.values()) if (rig.sockets.length) {
   assert.deepEqual(crossbow.rotation, [0, 0, 180])
 }
 assert.equal(items.get('crossbow').socket, 'crossbow.l')
+assert.equal(items.get('scattergun').socket, 'crossbow.l')
 
 // What there is to ride (ridables.py): a rig for each kind with nobody up, that
 // stands, goes, is hurt and falls; one with a weapon winds up and looses it too,

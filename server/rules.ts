@@ -100,9 +100,9 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // The crossbow's bolt is quicker, flatter and harder than an arrow, and has to be
 // loaded first ("Loading"): a click loads it over `windupMicros`, at `loads` of
 // their walk for whoever does, and the next one shoots. The Scattershot is loaded
-// the same way and takes longer: its shot is several that do an arrow's harm each
-// (scatter: how many, and how far round in degrees; an engine that doesn't scatter
-// yet lets go of one). No weapon here ever runs out.
+// the same way and takes longer: its shot is several that do an arrow's harm each,
+// spread round where it is aimed (scatter, "Scattering"), so it hits hardest up
+// close and doesn't reach far. No weapon here ever runs out.
 type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, windupMicros?:bigint, loads?:number, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number},
   leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
@@ -176,6 +176,19 @@ const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
 const hold = (drawMs:number, stowMs:number) => ({drawMicros:BigInt(drawMs * 1000), stowMicros:BigInt(stowMs * 1000)});
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
+// What the towns live on, carried by the unit (Static Void's network/world/README.md,
+// "Gathering by hand"): a player takes gold, wood, stone, ore, gems and food from
+// the same trees, mines and deposits as the towns' workers, a stroke at a time, and
+// it is theirs until they sell it. One item is up to `stack` units and fills one place
+// in the backpack; gold packs closer, being what the others are paid in. Metal and
+// cloth lie nowhere: towns make them, of ore and of fiber. `hundred` is what a
+// hundred units usually cost in gold; what a town gives and asks moves round it with
+// what it has and needs. A stroke takes as much of anything, gold too, so what costs
+// 100 is worth a gold miner's time only where a town is short of it, and the few
+// gems there are pay best. PLACEHOLDER prices for John to tune.
+type Units = {resource?:string, stack?:number, hundred?:number};
+const resource = (what:string, hundred?:number):Record<string, ItemDef & Units> =>
+  ({[what]: hundred ? {resource:what, stack:150, hundred} : {resource:what, stack:1000}});
 export const items: Record<string, ItemDef> = {
   sword:      {price:60, worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330), ...hold(350, 300)},
   knife:      {price:20, worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220), ...hold(200, 150)},
@@ -191,7 +204,7 @@ export const items: Record<string, ItemDef> = {
   longbow:    {price:100, worth:2, hand:'two', equipment:'longbow', pierce:1, ...hold(550, 450)},
   crossbow:   {price:120, worth:1, hand:'two', equipment:'crossbow', ...hold(500, 400)},
   // The Scattershot.
-  scattergun: {price:160, worth:1, hand:'two', equipment:'scattergun', ...hold(500, 400)},
+  scattergun: {price:160, worth:1, hand:'two', equipment:'scattergun', ...hold(550, 450)},
   staff:      {price:160, worth:1, hand:'two', equipment:'staff', ...hold(400, 350)},
   wand:       {price:180, worth:1, hand:'two', equipment:'wand', ...hold(250, 200)},
   greatstaff: {price:320, worth:2, hand:'two', equipment:'greatstaff', ...hold(500, 400)},
@@ -217,6 +230,15 @@ export const items: Record<string, ItemDef> = {
   dusk_helmet:  {price:32, slots:['head']},
   // A knight's, in every town the same: the helmet over it says whose.
   plate:        {price:180, slots:['chest']},
+  ...resource('gold'),
+  ...resource('wood', 100),
+  ...resource('stone', 100),
+  ...resource('food', 100),
+  ...resource('ore', 120),
+  ...resource('fiber', 120),
+  ...resource('metal', 300),
+  ...resource('cloth', 300),
+  ...resource('gems', 400),
 };
 
 // Bare hands (Static Void's network/world/README.md, "Telegraphed melee"):
@@ -343,9 +365,10 @@ export const fall = {safe:10, full:20, damage:3, curve:1};
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
 const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield', 'crossbow', 'scattergun',
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield', 'crossbow',
   // One usable item of each kind and an artifact, for whoever comes first (server/build-usables.mjs).
-  'potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather'];
+  'potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather',
+  'scattergun'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)

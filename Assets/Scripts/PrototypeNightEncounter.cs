@@ -36,6 +36,15 @@ namespace PrototypeNight
             StaticVoidQuickBar.Pressed += encounter.Use;
         }
 
+        // The engine's trade screen is there only once the items JSON names `traders`. What it
+        // asks for is numbered with everything else this player does.
+        private void Start()
+        {
+            if (!TryGetComponent<StaticVoidTrading>(out var trading)) return;
+            trading.key = PrototypeNightControls.Trade;
+            trading.nextSequence = NextSeq;
+        }
+
         private void OnDestroy()
         {
             if (session == null) return;
@@ -109,6 +118,11 @@ namespace PrototypeNight
             session.HoldGuard(guard, View.forward);
             if (PrototypeNightControls.Rides(Input.GetKeyDown(PrototypeNightControls.Ride), captured)) Ride();
             NoteRide();
+            // Held, one stroke after another, as a town's worker does it. The server says
+            // what there is and how much comes off; the backpack shows it. It takes no
+            // stroke while sprinting either, so none is sent or numbered.
+            if (!winded && me.health > 0 && Time.unscaledTime >= gatherAt &&
+                PrototypeNightControls.Gathers(Input.GetKey(PrototypeNightControls.Gather), captured)) Gather();
             // With nothing to do for the off hand (session.OffhandFree, the same
             // test as the server's for anybody), the right button kicks instead; a
             // bow, a second blade or both hands on one weapon leaves it nothing, nor is there a kick from a seat.
@@ -130,8 +144,8 @@ namespace PrototypeNight
         private void Send(uint choice) => session.SendActionIntent(NextSeq(), choice);
 
         // A bow releases an arrow where the camera looks; the server flies it
-        // (server/rules.ts projectile) and every client draws it. A crossbow
-        // that isn't loaded yet is loaded instead, by the same press. Arrows are
+        // (server/rules.ts projectile) and every client draws it. A crossbow or a
+        // Scattershot that isn't loaded yet is loaded instead, by the same press. Arrows are
         // unlimited: the quiver is a worn look, never a count.
         private void Shoot() => session.SendShoot(NextSeq(), View.forward);
 
@@ -226,6 +240,17 @@ namespace PrototypeNight
             if (paused && session != null && session.IsConnected) LoseAttack();
         }
 
+        // One stroke, and none sooner than the server would take the next: it rests
+        // whoever gathers for 0.8 seconds (Static Void townsfolk.ts WORKING), and
+        // the rest is for a message that comes late.
+        const float GatherSeconds = .9f;
+        float gatherAt;
+        private void Gather()
+        {
+            gatherAt = Time.unscaledTime + GatherSeconds;
+            session.SendGather(NextSeq(), View.forward);
+        }
+
         // The Bash control: the server makes it a shield bash while the shield
         // is up, else a kick, and decides whether it lands. It ends a held
         // melee loop and drops a waiting attack.
@@ -264,8 +289,8 @@ namespace PrototypeNight
         // hands of a pair keep one name here, so a held button goes on through both.
         string Melee => Wielded ?? (OffHand == null || ShieldDrawn ? (session.FistsReady ? "fists" : null) : OffHand);
 
-        // What a click does with a bow in hand. A crossbow is loaded by the first
-        // one and shot by the next, as the server says (TryLoading).
+        // What a click does with a bow in hand. A crossbow or a Scattershot is loaded
+        // by the first one and shot by the next, as the server says (TryLoading).
         string ShootPrompt => !session.TryLoading(out var load) || load.weapon != Wielded ? "Left click to shoot" :
             load.loaded ? "Loaded: left click to shoot" : load.loading ? "Loading: you walk slower" : "Left click to load";
 
@@ -486,6 +511,8 @@ namespace PrototypeNight
                     $"\n{QuickKeys} use the quick slots, with the off hand free" +
                     "\nRight mouse guards with a shield  •  B bashes or kicks" +
                     "\nT gets on a mount or catapult, and off it" +
+                    $"\nHold {PrototypeNightControls.Gather} at a tree, a mine, rocks or bushes to gather" +
+                    (TryGetComponent<StaticVoidTrading>(out _) ? $"\n{PrototypeNightControls.Trade} beside a shopkeeper or a fence to trade" : "") +
                     "\nG playtest goals  •  Esc releases mouse" +
                     "\nR recover  •  N next creature  •  L new world (everyone in the room)";
             text += showControls ? "\n\nH  Hide controls" : "\nH  Controls  •  G  Playtest goals";

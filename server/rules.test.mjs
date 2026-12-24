@@ -80,12 +80,14 @@ const between = Number(crossbow.windupMicros + crossbow.cooldownMicros)
 assert(between > Number(bow.cooldownMicros) && crossbow.damage / between < bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
 assert.equal(crossbow.kind, bow.kind); assert.equal(r.items.crossbow.worth, r.items.bow.worth, 'no archer swaps its bow for one')
 assert.equal(r.items.crossbow.swing, undefined)
-// The Scattershot: a short shot of several, loaded longer than the crossbow. It never runs out either.
-const scattergun = r.projectile({x:0, z:0, equipment:'scattergun'}), reload = Number(scattergun.windupMicros + scattergun.cooldownMicros)
-assert(scattergun.range < bow.range && scattergun.windupMicros > crossbow.windupMicros && scattergun.loads > 0 && scattergun.loads < 1)
-assert.equal(scattergun.burst, undefined, 'it spreads as it flies, not where it lands')
-assert(reload > between && scattergun.damage <= bow.damage, 'the longest load of all, and each shot of it does no more than an arrow')
-assert.equal(r.items.scattergun.worth, r.items.bow.worth, 'no archer swaps its bow for one'); assert.equal(r.items.scattergun.swing, undefined)
+// The Scattershot: loaded the same way and for longer, several at a press, each no harder than an arrow and none far. It never runs out either.
+const scattershot = r.projectile({x:0, z:0, equipment:'scattergun'})
+assert(scattershot.windupMicros > crossbow.windupMicros, 'it takes longer to load than a crossbow')
+assert(scattershot.loads > 0 && scattershot.loads < 1, 'whoever loads it walks slower, and still walks')
+assert(scattershot.scatter.count > 1 && scattershot.scatter.spread > 0 && scattershot.damage === bow.damage && scattershot.range < bow.range)
+assert(scattershot.scatter.count * scattershot.damage / Number(scattershot.windupMicros + scattershot.cooldownMicros) <= bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow, with every one of them landing')
+assert.equal(scattershot.kind, bow.kind); assert.equal(r.items.scattergun.worth, r.items.bow.worth, 'no archer swaps its bow for one'); assert.equal(r.items.scattergun.swing, undefined)
+assert(['bow', 'longbow', 'crossbow', 'staff', 'wand', 'sling', 'catapult'].every(equipment => r.projectile({x:0, z:0, equipment}).scatter === undefined), 'nothing else scatters')
 // The staff shoots by the same rules, straight, and mends where a bow hurts.
 const staff = r.projectile({x:0, z:0, equipment:'staff'})
 assert(Number.isInteger(staff.mends) && staff.mends > 0 && staff.damage === 0 && staff.gravity === 0)
@@ -196,7 +198,17 @@ for (const [id, def] of Object.entries(r.items)) {
   else assert.equal(def.worth, undefined, `nobody trades for ${id}`)
 }
 assert(r.items.longbow.worth > r.items.bow.worth && r.items.katana.worth > r.items.sword.worth && r.items.sword.worth > r.items.knife.worth)
-console.log('PASS ground items, slots, Pierce, Cleave, Impact and block data')
+// What towns live on, by the unit: every resource there is, one item each, in the backpack only.
+const units = Object.entries(r.items).filter(([, def]) => def.resource || def.stack || def.hundred)
+assert.deepEqual(units.map(([id]) => id).sort(), ['cloth', 'fiber', 'food', 'gems', 'gold', 'metal', 'ore', 'stone', 'wood'])
+for (const [id, def] of units) {
+  assert.equal(def.resource, id, `the ${id} item is of ${def.resource}`)
+  assert.equal(def.stack, id === 'gold' ? 1000 : 150, `how much ${id} fits one place`)
+  assert.equal(def.hundred === undefined, id === 'gold', 'everything but gold has a price in gold')
+}
+// Metal is dearer than its ore and cloth than its fiber, or nobody would make them.
+assert(r.items.metal.hundred > r.items.ore.hundred && r.items.cloth.hundred > r.items.fiber.hundred)
+console.log('PASS ground items, slots, Pierce, Cleave, Impact, block and resource data')
 
 // Everything somebody can hold takes a short while to bring to hand and a
 // little less to put away: light ones quickest, two-handed ones slowest, all
@@ -261,6 +273,10 @@ assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')
 // Every item has a look, and every look is an item.
 const looks = JSON.parse(readFileSync(new URL('../Assets/Resources/PrototypeNightItems.json', import.meta.url)))
 assert.deepEqual(looks.items.map(item => item.id).sort(), [...Object.keys(r.items), ...usable].sort())
+// The hint on screen knows everything there is to gather, and calls it what comes off it.
+const pack = JSON.parse(readFileSync(new URL('./world.json', import.meta.url)))
+const gathered = [...pack.towns.wood.trees.map(o => [o, 'wood']), [pack.towns.gold.mine, 'gold'], ...pack.towns.deposits.map(d => [d.object, d.resource])]
+assert.deepEqual(looks.nodes.flatMap(n => n.objects.map(o => [o, n.item])).sort((a, b) => a[0] - b[0]), gathered.sort((a, b) => a[0] - b[0]))
 // Combat goals, a list of their own: the default list stays the tower's, and
 // event goals tick only on what this game raises from server frames.
 const combat = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsCombat.json', import.meta.url)))
@@ -284,7 +300,7 @@ for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash',
 // Tower stays the default list; the others are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding'], ['Items', 'PlaytestGoalsItems']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Ledges', 'PlaytestGoalsLedges'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding'], ['Items', 'PlaytestGoalsItems']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -308,12 +324,18 @@ for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others',
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)
 // The landscape goals tick on ground a coast world really has, and the pack plays those worlds first.
 const landscape = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLandscape.json', import.meta.url)))
-const pack = JSON.parse(readFileSync(new URL('world.json', import.meta.url)))
 for (const g of landscape.goals.filter(g => g.kind === 'event')) {
   assert(['world.biomeReached', 'world.viewDrawn'].includes(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
   for (const w of g.where ?? []) assert(w.key === 'biome' && ['shallows', 'beach', 'hills', 'snow'].includes(w.value), `${g.id} waits on ${w.key} ${w.value}`)
 }
 assert.deepEqual(pack.seeds, [...pack.terrain.profile.seeds, 1337, 2718, 31415, 8086], 'the coast worlds come first and the four old worlds are still played')
+// The ledge goals tick at the lodge, a building that is there, and on nothing else but a second player.
+const ledges = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLedges.json', import.meta.url)))
+for (const g of ledges.goals.filter(g => g.kind === 'event' && g.event !== 'room.shared')) {
+  assert(['world.regionReached', 'world.regionEntered', 'world.storeyReached'].includes(g.event), `${g.id} waits on ${g.event}, which nothing raises`)
+  assert(g.where?.some(w => w.key === 'region' && w.value === 'lodge'), `${g.id} would tick somewhere else`)
+}
+assert(pack.structures.some(s => s.name === 'lodge' && s.tower.storeys === 2), 'there is a lodge of two storeys to find')
 // The towns goals tick on events the town notice raises, for towns and changes there are.
 const townGoals = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsTowns.json', import.meta.url)))
 const notice = readFileSync(new URL('../Assets/Scripts/PrototypeNightTowns.cs', import.meta.url), 'utf8')
