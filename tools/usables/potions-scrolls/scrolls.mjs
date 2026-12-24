@@ -35,14 +35,43 @@ const S = (name, weight, form, ...does) => scrolls.push({name, school, weight, f
 school = 'ember'
 S('Ember Dart', 1, bolt(), harm(1), c.burning(4))
 S('Fireball', 3, lob(), harm(1), burst(2, harm(1)), push(1))
+S('Spark Spray', 2, fan(), c.burning(4))
 S('Ember Bed', 2, lob(), zone(1.8, 8, 2, harm(1)))
+S('Wall of Flame', 3, line(), c.burning(5))
+S('Flashpoint', 2, bolt(), ends('burning', burst(2.2, harm(2), push(1))))
+S('Backdraft', 2, nova({radius:6}), when('burning', pull(4)))
+S('Dragon Breath', 2, cone(), harm(1), c.burning(6))
+S('Kindled Edge', 1, coat(), c.burning(4))
+S('Funeral Pyre', 2, bolt(), c.burning(4), fell(8, burst(2.5, c.burning(6))))
+S('Slow Fuse', 2, bolt(), after(3, burst(2.2, harm(2), push(2))))
+S('Hot Coals', 2, trap(), burst(1.8, c.burning(6)))
+S('Fire Spout', 2, spot(), lift(8), c.burning(4))
+S('Wildfire', 3, bolt(), c.burning(6), spread(3))
+S('Cautery', 2, touch(F), cleanse, mend(2), user(c.burning(2)))
+S('Burning Trail', 2, self(), leap(5, 9), zone(1.4, 6, 1, c.burning(4)))
+S('Cloak of Cinders', 3, aura(), c.burning(3))
+S('Falling Star', 4, spot({delay:1.6, radius:3}), harm(3), push(3), breach(3))
+S('Fire Eater', 1, self(), ends('burning', mend(1), c.forceful(8)))
+S('Volcano', 4, spot({delay:1.2}), zone(3, 8, 2, harm(1)), lift(9))
 
 // ---- Frost: slows, holds and makes fragile ----------------------------------------------
 school = 'frost'
 S('Ice Shard', 1, bolt(), harm(1), c.slowed(4))
 S('Frost Lance', 2, lance(), harm(1), c.brittle(6))
 S('Hoarfrost', 2, nova(), c.slowed(5))
+S('Deep Freeze', 3, bolt(), c.slowed(3), after(2, c.rooted(3), c.brittle(3)))
+S('Shatter', 2, bolt(), ends('brittle', burst(2.5, harm(2))))
+S('Cold Snap', 2, cone(), when('slowed', c.rooted(3)))
+S('Icicle Rain', 3, spot({delay:1.2, radius:3}), harm(1), c.slowed(5), c.brittle(5))
+S('Numbing Edge', 1, coat(), c.clumsy(4))
+S('Winter Garden', 3, lob(), zone(3, 10, 2, when('slowed', c.brittle(4)), c.slowed(3)))
+S('Ice Coffin', 3, touch(), c.asleep(6), c.brittle(6))
 S('Shell of Ice', 2, self(), c.shelled(12), c.slowed(4))
+S('Snowblind', 2, cone(), c.dazed(5), c.slowed(3))
+S('Frost Snare', 2, trap(), c.rooted(3), c.brittle(5))
+S('Cold Iron', 1, bolt(), c.brittle(5), c.exposed(5))
+S('Thaw', 2, nova(F), when('slowed', cleanse, c.quick(4)))
+S('Rime Orbit', 3, aura(), c.slowed(2.5), c.brittle(2.5))
 
 // ---- Stone: weight, walls and the ground itself ------------------------------------------
 school = 'stone'
