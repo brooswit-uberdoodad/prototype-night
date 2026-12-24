@@ -76,6 +76,7 @@ check 63 node "$game/server/resources.test.cjs" "$work/engine"
 check 10 node "$game/server/gather.test.cjs" "$work/engine"; check 10 node "$game/server/gather.test.cjs" "$work/engine" natural
 # The towns' outposts: a place for each on every seed that stands by itself, and a saved room that builds, staffs and uses them and grows round them.
 check 280 node "$game/server/outposts.test.cjs" "$work/engine"
+check 40 node "$game/server/outposts-chain.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
 check 275 node "$game/server/towns-upgrade.test.cjs" "$work/engine"
 # A whole room saved from the game as it was on staging, seed 4242 with outposts and buildings round them, goes on under this one,

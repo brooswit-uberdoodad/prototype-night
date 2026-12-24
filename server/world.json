@@ -1901,7 +1901,7 @@
   "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4,
    "land": {"runs": ["rampart", "bulwark", "sentry"], "gates": 3, "deep": 8}},
   "outposts": {
-   "building": "outpost", "plot": 12, "margin": 2, "far": 130, "apart": 80, "walk": 260, "most": 2, "saves": 40, "gains": 40,
+   "building": "outpost", "plot": 12, "margin": 2, "far": 130, "apart": 80, "walk": 260, "most": 24, "saves": 40, "gains": 40,
    "footing": 700, "deep": 3, "after": 12, "again": 300,
    "jobs": {"ember-worker": 2, "ember-militia": 1, "ember-guard": 1, "tide-worker": 2, "tide-militia": 1, "tide-guard": 1,
     "briar-worker": 2, "briar-militia": 1, "briar-guard": 1, "dusk-worker": 2, "dusk-militia": 1, "dusk-guard": 1},
