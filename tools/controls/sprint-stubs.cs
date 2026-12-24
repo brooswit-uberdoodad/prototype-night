@@ -82,7 +82,7 @@ namespace UnityEngine
         }
     }
     public static class Time { public static float time, unscaledTime, deltaTime; }
-    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, L, N, R, T, Alpha1, Alpha2 }
+    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, L, N, R, T }
     public static class Input
     {
         public static float vertical;
@@ -161,7 +161,8 @@ namespace StaticVoid
         }
     }
     public class ItemNames { public string Name(string id) => id; }
-    public class StaticVoidInventory { public ItemNames catalog = new ItemNames(); public UnityEngine.KeyCode KeyFor(string action) => UnityEngine.KeyCode.None; }
+    public class StaticVoidInventory { public ItemNames catalog = new ItemNames(); public UnityEngine.KeyCode KeyFor(string action) => UnityEngine.KeyCode.None; public StaticVoidQuickBar bar; }
+    public class StaticVoidQuickBar { public static System.Func<bool> Blocked; public float Height => 0; }
 }
 
 namespace PrototypeNight
