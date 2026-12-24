@@ -32,6 +32,12 @@ const PLAIN = ['throwing_knife', 'reed_dart']
 const shape = d => d.do === 'has' ? d.is : d.do + (d.do === 'push' ? (d.n > 2 ? ' down' : ' off balance') : '') + (d.who ? '@' + d.who : '') + (d.then ? `(${d.then.map(shape).sort()})` : '')
 const does = (e, drop) => `${e.form ? `${e.form.kind}@${e.form.who}${e.form.keeps ? ' keeps' : ''}` : e.on}: ${e.does.filter(d => d.do !== drop).map(shape).sort().join('+')}`
 
+// Friends are allies and any player who is no foe, so what is for them never hurts them or takes something good away.
+const HURTS = ['harm', 'push', 'pull', 'lift', 'strip', 'steal'], BAD = ['burning', 'poisoned', 'slowed', 'brittle', 'marked', 'withered', 'silenced']
+const kindTo = (l, who, what) => { for (const d of l) { const to = d.do === 'other' ? 'foes' : d.who ?? who
+  if (['friends', 'others'].includes(to)) assert(!HURTS.includes(d.do) && !BAD.includes(d.is), `${what}: ${d.is ?? d.do} is not for friends`)
+  if (d.then) kindTo(d.then, to, what) } }
+
 const ids = new Set(), seen = new Map(), bare = new Map(), all = Object.values(files).flat()
 for (const e of all) {
   const what = e.id, art = e.kind === 'artifact'
@@ -49,6 +55,7 @@ for (const e of all) {
   assert(e.recipe.station[0] && num(e.recipe.seconds, 5, 60), what + ': station')
   assert(Number.isInteger(e.recipe.target) && e.recipe.target > 0, what + ': no shop would ever make one without a target')
 
+  kindTo(e.does, art ? 'self' : e.form.who, what)
   for (const list of [e.does, ...e.does.filter(d => d.then).map(d => d.then)]) for (const d of list) {
     assert(PARTS.includes(d.do), `${what}: ${d.do}`)
     if (d.do === 'has') assert(CONDITIONS.includes(d.is) && num(d.seconds, 0.5, 60), `${what}: ${d.is}`)
