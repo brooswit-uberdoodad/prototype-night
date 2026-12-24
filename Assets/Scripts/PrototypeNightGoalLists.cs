@@ -7,8 +7,8 @@ namespace PrototypeNight
     // Which playtester goal list the engine's Goals panel (G) shows. Tower stays
     // the default; while the panel is open, a row of buttons under it switches to
     // another milestone's list (Combat, Movement with jump, crouch, mantle and
-    // climbing, Ledges round and in the lodge, Landscape from the beach to the snow, or the rival
-    // Towns), and the choice is kept on this device.
+    // climbing, Ledges round and in the lodge, Landscape from the beach to the snow, the
+    // rival Towns, or Riding catapults and beasts), and the choice is kept on this device.
     // Each list keeps its own progress: the engine saves a run per milestone and
     // version, so switching away and back loses nothing.
     public sealed class PrototypeNightGoalLists : MonoBehaviour
@@ -22,6 +22,7 @@ namespace PrototypeNight
             ("Ledges", "PlaytestGoalsLedges"),
             ("Landscape", "PlaytestGoalsLandscape"),
             ("Towns", "PlaytestGoalsTowns"),
+            ("Riding", "PlaytestGoalsRiding"),
         };
         const string Choice = "PrototypeNight.GoalList";
 

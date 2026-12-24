@@ -60,7 +60,7 @@
       "id": "rungs",
       "title": "Jump hold over hold up the rungs",
       "kind": "observation",
-      "prompt": "Near some corners the wall has a ledge at every cube, like big rungs. Catch the lowest and press Space with W again and again to go up to the roof. Then hold Space instead of tapping. Is each jump one hold up, and can you stop on any of them?"
+      "prompt": "Near some corners the wall has a ledge at every cube, like big rungs. Catch the lowest and press Space with W again and again to go up to the roof. Then keep Space held: you go up one and hang there until you press it again. Is each jump one hold up, and can you stop on any of them?"
     },
     {
       "id": "sill-leaps",

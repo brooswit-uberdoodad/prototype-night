@@ -8,9 +8,9 @@
 //   3. In towns that begin with all that comes before them, both fill their
 //      places, and everybody carries what the data gives them. A player walks
 //      into both and a cottage from the road, with room to stand in each.
-//   4. When their town marches they stay. Militia at rest on the green put a
-//      raider there down, guards on their round one they meet, and both go back
-//      to what they did.
+//   4. When their town marches they stay. Militia come out from their
+//      places indoors and put a raider on the green down, guards put down one
+//      they meet on their round, and both go back to what they did.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -78,7 +78,8 @@ const sites = survey.townsOf(survey.seedFor(room, 0))
 /** Whom Emberhold raids: the nearest of the others. */
 const rival = (() => { const [{site:from}, ...rest] = sites, off = s => Math.hypot(s.site.x - from.x, s.site.z - from.z); return rest.reduce((p, q) => off(q) < off(p) ? q : p).name })()
 until(() => NAMES.every(n => PLACES.every(p => work(n, p)?.finished)), 120, 'both buildings stand in every town')
-const many = ['militia', 'guard'].map(r => unit('ember', r)[0].places)
+// The hall takes on some of each too.
+const many = ['militia', 'guard'].map(r => unit('ember', r)[0].places + (def.buildings.hall.jobs?.['ember-' + r] ?? 0))
 const first = new Map() // what each had on their first day: a guard may fetch a better blade from the smithy later
 const filled = until(() => NAMES.every(n => held(n).every((all, i) => all.length === many[i])), 900, 'every place is filled', () => {
   for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key)) first.set(f.key, [f.unit, carried(f), body(f).equipment])
@@ -101,10 +102,10 @@ for (const f of folk('ember')) if (f.raid || unit('ember', 'soldier').some(u => 
 db.town.key.update({...town('ember'), raidUntil:0n, raidAt:clock + 36_000_000_000n})
 for (const n of NAMES) for (const r of [...db.training.iter()]) if (r.town === room + '/' + n) db.training.key.delete(r.key)
 run(1); for (const f of [...db.folk.iter()]) if (unit('ember', 'soldier').some(u => u.creature === f.unit) && f.town === room + '/ember' && npc(f)) db.npc.key.update({...npc(f), health:0})
-const near = (role, by) => { // a raider turns up beside one of them, and stands there until it is down
+const near = (role, by, at) => { // a raider turns up there, or beside one of them, and stands there until it is down
   const all = () => held('ember')[role]
-  until(() => folk(rival, 'fighter').length && all().some(by), 600, rival + ' has a fighter')
-  const foe = folk(rival, 'fighter')[0], spot = {...body(all().find(by))}, there = new Set(), begun = clock
+  until(() => folk(rival, 'fighter').length && all().some(by), 600, rival + ' has a fighter, and Emberhold somebody at their place')
+  const foe = folk(rival, 'fighter')[0], spot = at ?? {...body(all().find(by))}, there = new Set(), begun = clock
   db.npc.key.update({...npc(foe), health:20, x:Math.round(spot.x), z:Math.round(spot.z)}); db.npcBody.key.update({...body(foe), x:spot.x, z:spot.z, y:spot.y, vy:0, grip:0})
   db.folk.key.update({...now(foe), nextAt:clock + 900_000_000n})
   until(() => !npc(foe)?.health, 240, 'the raider is down', () => { if (npc(foe)?.health) for (const f of all()) if (off(body(f), body(foe)) < 3) there.add(f.key) })
@@ -112,8 +113,9 @@ const near = (role, by) => { // a raider turns up beside one of them, and stands
   until(() => held('ember').flat().every(f => !now(f).foe && !now(f).job.startsWith('call')), 90, 'and they go back to what they did')
   return [there.size, Number((clock - begun) / 1_000_000n)]
 }
-const [clubs, green] = near(0, f => now(f).job === 'rest'), [shields, beat] = near(1, f => now(f).job === 'round')
-notes.push(`none of them marched; ${clubs} militia put a raider on the green down and ${shields} on guard one on their round, all at rest again after ${green} and ${beat} s`)
+const posts = f => now(f).job === 'wait' && db.station.key.find(f.key), {site:{x:hx, z:hz, base}, plan:{muster}} = sites[0]
+const [clubs, green] = near(0, posts, {x:hx + muster.x, z:hz + muster.z, y:base}), [shields, beat] = near(1, f => now(f).job === 'round')
+notes.push(`none of them marched; ${clubs} militia came out from their places indoors and put a raider on the green down and ${shields} on guard one on their round, all at rest again after ${green} and ${beat} s`)
 
 // ---- Inside both and a cottage, with a player's own input ----
 const {site, plan} = sites[0], frontOf = p => { const {front} = plan.works[work('ember', p).index]; return {x:site.x + front.x, z:site.z + front.z, y:site.base} }

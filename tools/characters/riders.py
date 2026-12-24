@@ -29,8 +29,9 @@ DYE = {
 }
 
 
-def rider_art(faction, Model):
-    """The models, and which part of the rig each fills."""
+def rider_art(faction, Model, ridden=True):
+    """The models, and which part of the rig each fills. Not ridden: the beast's
+    body alone, under its saddle, on the legs it always has."""
     made, parts, ember = [], {}, cut(faction) == 'ember'
 
     def pair(name, right, slot):
@@ -40,7 +41,7 @@ def rider_art(faction, Model):
             made.append(m)
             parts[f'{slot}.{side}'] = m.id
 
-    body = Model(f'{faction}_mount_body_r', WIDE, 24, FRONT - BACK, [0, SEAT - FLOOR, -BACK])
+    body = Model(f'{faction}_mount_body_r' if ridden else f'{faction}_steed_body_r', WIDE, 24, FRONT - BACK, [0, SEAT - FLOOR, -BACK])
 
     def b(ch, x0, x1, y0, y1, z0, z1):  # voxels, both ends included
         body.fill(ch, x0, x1, y0 - FLOOR, y1 - FLOOR, z0 - BACK, z1 - BACK)
@@ -135,14 +136,15 @@ def rider_art(faction, Model):
     b('l', 0, 3, 21, 21, -4, 3)
     b('l', 0, 2, 22, 23, -4, -4)
     b('l', 0, 1, 22, 23, 3, 3)
-    b('p', 3, 6, 17, 21, -2, 2)
-    b('P', 3, 6, 17, 17, -2, 1)
-    b('p', 4, 7, 15, 19, 2, 5)
-    b('p', 5, 7, 12, 15, 2, 5)
-    b('b', 5, 7, 11, 13, 2, 5)
-    b('b', 5, 7, 11, 12, 6, 7)
-    b('B', 5, 7, 10, 10, 2, 7)
-    b('g', 5, 7, 10, 10, 4, 4)                      # stirrup
+    if ridden:
+        b('p', 3, 6, 17, 21, -2, 2)
+        b('P', 3, 6, 17, 17, -2, 1)
+        b('p', 4, 7, 15, 19, 2, 5)
+        b('p', 5, 7, 12, 15, 2, 5)
+        b('b', 5, 7, 11, 13, 2, 5)
+        b('b', 5, 7, 11, 12, 6, 7)
+        b('B', 5, 7, 10, 10, 2, 7)
+        b('g', 5, 7, 10, 10, 4, 4)                  # stirrup
     # Saddle blanket seam and leather buckle. Kept clear of moving shins.
     for z in (-5,4):
         b('g',4,4,15,19,z,z)
@@ -152,10 +154,17 @@ def rider_art(faction, Model):
     else:
         b('g',4,4,16,16,-4,-2)
         b('g',4,4,17,17,-3,-3)
-    b('L',5,5,15,17,4,4)
-    b('g',7,7,12,12,5,6)
+    if ridden:
+        b('L',5,5,15,17,4,4)
+        b('g',7,7,12,12,5,6)
     # Reins from the bit to just in front of the rider's left hand.
     b('L', 2, 2, 24, 24, 3, 6)
+    if not ridden:
+        left = body.mirror(f'{faction}_steed_body_l')
+        for m in (body, left):
+            m.dye = dict(DYE[faction])
+        return [body, left], {'leg.upper.r': body.id, 'leg.upper.l': left.id,
+                              **{f'{slot}.{s}': f'{faction}_mount_{name}_{s}' for slot, name in (('leg.lower', 'shin'), ('foot', 'foot')) for s in 'lr'}}
     pair('body', body, 'leg.upper')
 
     # The beast's thigh leans back as it goes down, the shank comes forward again.

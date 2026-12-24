@@ -83,6 +83,7 @@ const made = build(), {api, client, timer, db, survey, rolls} = made
 const {unpackBlocks, SECTION} = require(made.out + '/check/masonry.js')
 const {blockOf, landOf} = require(made.out + '/check/towns.js')
 const {findPath, flood, standAt, steer} = require(made.out + '/check/nav.js')
+const follows = require('./on-foot.cjs')(require(made.out + '/check/walk.js'))
 
 // ---- 1. Where they lie ----
 const spread = [], surfaces = new Map()
@@ -185,8 +186,8 @@ const rivalOf = name => { const from = sites.find(s => s.name === name).site, of
 
 // ---- 2. Left to themselves ----
 const plans = new Map(), blocksOf = work => { if (!plans.has(work)) plans.set(work, unpackBlocks(db.townPlan.key.find(work).blocks)); return plans.get(work) }
-const nothing = () => ({gold:0, wood:0, stone:0, ore:0, metal:0, gems:0, food:0, blocks:0, people:0, jobs:0, land:0}), spent = Object.fromEntries(NAMES.map(n => [n, nothing()])), first = {}
-const before = new Map(), landed = new Set(), trained = new Set(), kitted = new Set(), known = new Set()
+const nothing = () => ({gold:0, wood:0, stone:0, ore:0, metal:0, gems:0, food:0, blocks:0, people:0, jobs:0, rides:0, land:0}), spent = Object.fromEntries(NAMES.map(n => [n, nothing()])), first = {}
+const before = new Map(), landed = new Set(), trained = new Set(), making = new Set(), kitted = new Set(), known = new Set()
 const start = Object.fromEntries(NAMES.map(n => [n, undefined]))
 let agreed = 0, fellWith = Object.fromEntries(NAMES.map(n => [n, {gold:0, wood:0}])), had = new Map()
 function books() {
@@ -204,7 +205,16 @@ function books() {
       for (const what of ['gold', 'wood', 'stone', 'gems']) spent[name][what] += price[what] ?? 0; spent[name].blocks++
     }
   }
+  for (const key of making) if (!db.training.key.find(key)) making.delete(key)
   for (const t of db.training.iter()) {
+    if (t.unit.startsWith('ridden:')) continue // what a saved town's riders were given: for nothing
+    if (t.unit.startsWith('ride:')) { // a mount or a catapult: paid once, as work on it begins, however long that takes
+      if (making.has(t.key)) continue
+      making.add(t.key)
+      const name = t.town.split('/')[1], {rides} = def.towns.find(d => d.name === name).units.find(u => u.rides?.ridable === t.unit.slice(5))
+      for (const [what, n] of Object.entries(rides.cost)) spent[name][what] += n; spent[name].rides++
+      continue
+    }
     const study = /^(study|known):/.test(t.unit), row = t.key + (study ? '' : t.until)
     if (/^(called|fell|make|forge):/.test(t.unit) || trained.has(row)) continue // whoever is called costs nothing, nor does where somebody fell; a smithy works later than this looks
     trained.add(row)
@@ -394,8 +404,9 @@ function trades() {
   { const arcane = works('ember').find(w => w.name === 'arcane'), study = roomOf(arcane, 'study'), body = key => db.npcBody.key.find(key), up = 2 * def.tilesets.town.storeyHeight
     const waits = () => folk('ember').find(f => f.unit === 'ember-caster' && Math.hypot(body(f.key).x - study.x, body(f.key).z - study.z) < 4 && Math.abs(body(f.key).y - study.y) < 1)
     assert(study.y >= base + up, 'the study is on the third floor')
-    for (let s = 0; s < 180 && !waits(); s++) run(1, trades)
-    const caster = waits(); assert(caster, 'a caster waits in the study'); let last = {...body(caster.key)}, gone = false
+    // With every bed taken, the spire takes nobody on until somebody dies or a new home is up.
+    for (let s = 0; s < 900 && !waits(); s++) run(1, trades)
+    const caster = waits(); assert(caster, 'a caster waits in the study'); const look = () => ({...body(caster.key), floorless:!!db.toppled.key.find('npc:' + caster.key)}); let last = look(), gone = false
     db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); spire.shots = new Map(); spire.sigils = new Set(); spire.eyes = new Set(); spire.hurt = 0; spire.called = new Map()
     // Whoever they call up: one each at most, right beside who called them, for as long as the data says.
     const calls = () => {
@@ -407,10 +418,11 @@ function trades() {
       for (const s of db.shotBy.iter()) { const c = spire.called.get(s.who.slice(4)); if (c) c.struck = true }
       for (const [key, c] of spire.called) assert(clock <= c.until + 100_000n || !body(key), 'gone when their time is up')
     }
-    const hit = p => p.hits > 0 // with nobody near, folk take a whole second's steps at once (3.2 cells), on the stairs too; y is 0 on open country
+    const hit = p => p.hits > 0
+    // On foot all the way, or down with a floor the raiders break under them (on-foot.cjs; fall.test.cjs shows what it lets through).
     for (let s = 0; s < 420 && !(spire.hurt && gone && [...spire.called.values()].some(c => c.struck && !c.raised) && [...spire.called.values()].some(c => c.raised)); s++) run(1, () => {
       trades(); calls(); const at = body(caster.key)
-      if (at && db.npc.key.find(caster.key)?.health) { const far = Math.hypot(at.x - last.x, at.z - last.z); assert(far < 3.5 && (!at.y || !last.y || Math.abs(at.y - last.y) < 1.2 + far), `it goes on foot: ${far} cells at once, from ${last.y} to ${at.y}`); last = {...at}; if (at.y < base + 1) gone = true }
+      if (at && db.npc.key.find(caster.key)?.health) { const now = look(), wrong = follows(last, now, (x, z) => scene().columns(x, z)); assert(!wrong, wrong); last = now; if (at.y < base + 1) gone = true }
       for (const p of db.projectile.iter()) if (p.kind === 'sigil') { spire.sigils.add(p.id); assert(!p.vx && !p.vy && !p.vz && spire.shots.size, 'left by a bolt, and stays') } else if (p.kind === 'eye') spire.eyes.add(p.id); else if (p.kind === 'arcane') {
         const who = db.shotBy.id.find(p.id)?.who; if (!spire.shots.has(p.id)) assert(NAMES.some(n => who?.startsWith('npc:' + room + '/town:' + n)), "by a town's own")
         if (!spire.shots.has(p.id) || hit(p) && !hit(spire.shots.get(p.id))) { spire.shots.set(p.id, {...p, ember:who?.includes('town:ember') ?? spire.shots.get(p.id).ember}); if (hit(p) && spire.shots.get(p.id).ember) spire.hurt++ }
@@ -584,7 +596,7 @@ let veteran, foe
 {
   const camp = name => ({name, structure:name + '-camp', enemies:NAMES.filter(n => n !== name), muster:[{x:-1, z:-2}, {x:0, z:-2}, {x:1, z:-2}],
     wave:[{creature:name + '-fighter', equipment:'sword', count:2, health:3, pace:.5, rest:1.2, gear:def.towns.find(t => t.name === name).units.find(u => u.creature === name + '-fighter').gear}], first:1, every:25, cap:6})
-  const old = build(p => { delete p.towns; p.camps = NAMES.map(camp)
+  const old = build(p => { delete p.towns; delete p.ridables; p.camps = NAMES.map(camp)
     p.structures.push(...NAMES.map((n, i) => ({id:31 + i, name:n + '-camp', root:true, radius:5, landmark:{min:14, max:18}, flatten:true, object:205}))) })
   people.length = 0
   const was = old.client(id('A')); was.timestamp.microsSinceUnixEpoch = clock; people.push(was)

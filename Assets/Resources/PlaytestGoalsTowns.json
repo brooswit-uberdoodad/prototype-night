@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 22,
+  "version": 24,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -120,7 +120,31 @@
       "id": "jobs",
       "title": "See somebody take up a job",
       "kind": "observation",
-      "prompt": "A town's people come out of its homes without a job: Emberfolk in Emberhold, Tidefolk in Tidewatch. Follow one. Does it walk to a building that has work, go in, wait there a few seconds and come out as a worker, a soldier or one of the militia?"
+      "prompt": "A town's people come out of its homes without a job: Emberfolk in Emberhold, Tidefolk in Tidewatch. Follow one that turns to go somewhere. Does it walk into a building that has work, stand for a few seconds at a free place among the furniture, and come out as a worker, a soldier or one of the militia?"
+    },
+    {
+      "id": "stations",
+      "title": "See people at places of their own",
+      "kind": "observation",
+      "prompt": "Look into a building with several people of its own, like the hall, the Militia yard, the Chapel or the Sigil spire. Does each stand at a place of their own by something that suits their work, with nobody in the doorway or inside a wall or bench, and can you still get past them?"
+    },
+    {
+      "id": "hall-guard",
+      "title": "Meet the hall's own guard",
+      "kind": "observation",
+      "prompt": "In the first minutes of a new town its Great hall takes on two militia with wooden clubs and one guard with a sword and shield. One that has grown takes them on when it next has people to spare. Do they come out of the hall with those weapons, does the guard walk round the town, and do all three go for whoever attacks it?"
+    },
+    {
+      "id": "strollers",
+      "title": "Follow somebody without a job",
+      "kind": "observation",
+      "prompt": "Pick one of a town's people who has nothing to do. Do they walk from one building to another, also out to an outpost, stop a little at a corner and go on, without standing in a door or in others' way? When a building has work for them, do they go straight there?"
+    },
+    {
+      "id": "shelter",
+      "title": "See the unarmed run to a guard",
+      "kind": "observation",
+      "prompt": "Bring a foe near somebody without a job: a creature that chases you, a raid, or yourself with your score in that town below 0. Do they run to a guard or one of the militia and stop close by, or away from the danger if nobody is near, and go back to what they did once it's gone?"
     },
     {
       "id": "food",
@@ -150,13 +174,13 @@
       "id": "stable",
       "title": "Look round the Stable",
       "kind": "observation",
-      "prompt": "It follows the Smithy, 21 to 41 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
+      "prompt": "It follows the Smithy, 21 to 41 minutes into a new town; one that has a Smithy already raises it next, with a path to its door. It makes its beasts first, two at most, and each waits in a place of its own. Can you walk between the stalls to the tack room, and swing a weapon there without passing through anything or getting stuck?"
     },
     {
       "id": "riders",
       "title": "Meet a rider",
       "kind": "observation",
-      "prompt": "Riders come out of the Stable soon after it stands: a Cinderstrider in Emberhold, a Heronrider in Tidewatch. Do they outrun the soldiers on foot, and do your blows and arrows land on the whole of rider and mount?"
+      "prompt": "Once a Stable has a beast ready it trains a rider for it: a Cinderstrider in Emberhold, a Heronrider in Tidewatch. They walk about at home and get on when there is a fight. Do they outrun the soldiers on foot, and do your blows and arrows land on the whole of rider and beast? The Riding list has more to try."
     },
     {
       "id": "watchtower",
@@ -198,7 +222,7 @@
       "id": "breach",
       "title": "See a stone break into a town",
       "kind": "observation",
-      "prompt": "A crew comes out of the Siege works soon after it stands: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, do they stay well back and lob stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Pick up the sling of one that fell and shoot at a wall: can you make a hole and walk through it? Anybody standing close to where a stone lands is hurt."
+      "prompt": "The Siege works builds one catapult, then trains one pilot for it: a Slagbreaker in Emberhold, a Surfbreaker in Tidewatch. On a raid, does the pilot drive it out, stay well back and throw stones that knock blocks out of the other town's buildings, and do its workers come and fill the holes? Anybody standing close to where a stone lands is hurt. The Riding list says where to drive one."
     },
     {
       "id": "called",
@@ -245,7 +269,7 @@
       "id": "yard",
       "title": "Meet the militia",
       "kind": "observation",
-      "prompt": "A town raises its Militia yard once the Siege works stand, 73 to 88 minutes into a new town; one that has them already raises it next, with a path to its door. Do up to three Cinderlevies or Shorelevies come out of it with wooden clubs, stay on the green when the soldiers march off, and go for raiders who come in?"
+      "prompt": "A town raises its Militia yard once the Siege works stand, 73 to 88 minutes into a new town; one that has them already raises it next, with a path to its door. Do up to three more Cinderlevies or Shorelevies come out of it with wooden clubs, stay on the green when the soldiers march off, and go for raiders who come in?"
     },
     {
       "id": "cottage",
@@ -257,7 +281,7 @@
       "id": "guardhouse",
       "title": "Follow a guard on its round",
       "kind": "observation",
-      "prompt": "The Guardhouse follows the first Cottage, 79 to 93 minutes into a new town. Do one or two Hearthwardens or Tidewardens with a sword and shield walk round the town, leave their round for somebody who is attacked, and never go along with a raid?"
+      "prompt": "The Guardhouse follows the first Cottage, 79 to 93 minutes into a new town. Do one or two more Hearthwardens or Tidewardens with a sword and shield walk round the town, leave their round for somebody who is attacked, and never go along with a raid?"
     },
     {
       "id": "metal",

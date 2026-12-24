@@ -180,7 +180,7 @@ for (let index = 0; index < world.seeds.length; index++) {
   }
   if (sills.length) kinds.sills++
 
-  // An opening upstairs: hanging from the edge of its floor, with nothing in front, held jump gets in.
+  // An opening upstairs: hanging from the edge of its floor, with nothing in front, a fresh jump held on gets in.
   let openings = 0
   for (let x = r.minX; x <= r.maxX; x++) for (let z = r.minZ; z <= r.maxZ; z++) step.forEach(([dx, dz]) => {
     if (inside(x + dx, z + dz) || !free({x, z, dx, dz})) return
@@ -190,7 +190,9 @@ for (let index = 0; index < world.seeds.length; index++) {
     let w = {x: walk.quantize(x + dx * edge), z: walk.quantize(z + dz * edge), y: top - HANG_REACH + 0.5, vy: -4, crouch: false, grip: 0}
     for (let i = 0; i < 10 && !hanging(w.grip); i++) w = move(w, -dx * 1000, -dz * 1000, 0, solid, columns, true)
     assert(holds(w, top), at + 'held by the floor of the opening ' + says([x, z, w]))
-    for (let i = 0; i < 40 && (w.grip || i < 1); i++) w = move(w, -dx * 1000, -dz * 1000, HOLD, solid, columns, true)
+    w = move(w, 0, 0, HOLD, solid, columns, true)
+    assert(holds(w, top), at + 'jump still held from before is no press ' + says(w))
+    for (let i = 0; i < 40 && (w.grip || w.vy || i < 1); i++) w = move(w, -dx * 1000, -dz * 1000, i ? HOLD : JUMP | HOLD, solid, columns, true)
     assert(w.grip === 0 && near(w.y, floor) && inside(walk.cellOf(w.x), walk.cellOf(w.z)), at + 'in by the opening ' + says(w))
     openings++
   })

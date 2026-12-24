@@ -1,15 +1,15 @@
-// This game's siege works, crews and stones (server/world.json towns,
-// server/rules.ts breaks), with the pinned engine's real reducers over
+// This game's siege works, catapults, pilots and stones (server/world.json towns
+// and ridables, server/rules.ts breaks), with the pinned engine's real reducers over
 // in-memory tables and this game's rules, world and tile catalog.
 // node server/siege.test.cjs ENGINE_CHECKOUT
 //   1. In towns that begin with all that comes before it and the works
 //      themselves, a player walks from the road through its forge and
 //      up its stairs to the room above, with room to fight on both floors.
-//   2. Each trains a crew there, who carry what the data gives them. When
-//      Emberhold raids, its crew walks to the nearest rival, stays a good way off, and
+//   2. Each builds one catapult there and then trains one pilot, who carries what the data
+//      gives them. When Emberhold raids, its pilot drives it to the nearest rival, stays a good way off, and
 //      its stones break blocks of that town's, whose soldiers are gone, and of nobody else's. Called
 //      home it stops, and that town's workers put every block back.
-//   3. The same sling breaks blocks for a player; no bow, staff or wand does.
+//   3. A siege sling left from before breaks blocks for a player; no bow, staff or wand does.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -49,7 +49,7 @@ const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' 
 const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
 const state = n => { const all = new Map(); for (const s of db.townBlocks.iter()) if (s.work.split('/')[1] === n) all.set(s.key, s.state); return all }
 const lost = (was, now) => { let n = 0; for (const [k, s] of was) { const t = now.get(k); if (t !== s) for (let i = 0; i < s.length; i++) n += parseInt(t[i], 36) < parseInt(s[i], 36) } return n }
-const stones = new Map(), broke = Object.fromEntries(NAMES.map(n => [n, 0])), hits = []  // hits: how far the nearest of Emberhold's raiding crew was from each block of the rival's as it was hit
+const stones = new Map(), broke = Object.fromEntries(NAMES.map(n => [n, 0])), hits = []  // hits: how far Emberhold's pilot was from the door of each of the rival's works as a block of it was hit
 function run(seconds, look = () => {}, people = true) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
@@ -64,7 +64,7 @@ function run(seconds, look = () => {}, people = true) {
       const now = state(n); if (!lost(was[k], now)) return
       broke[n] += lost(was[k], now); if (n !== rival) return
       for (const [key, s] of was[k]) if (now.get(key) !== s) for (let i = 0; i < s.length; i++) if (parseInt(now.get(key)[i], 36) < parseInt(s[i], 36)) {
-        const row = db.townBlocks.key.find(key), q = unpackBlocks(db.townPlan.key.find(row.work).blocks)[row.section * SECTION + i]
+        const at = sites.find(t => t.name === rival), {front} = at.plan.works[db.townWork.key.find(db.townBlocks.key.find(key).work).index], q = {x:at.site.x + front.x, z:at.site.z + front.z}
         hits.push({key, off:Math.min(...folk('ember', 'crew').filter(f => f.raid).map(f => Math.hypot(q.x - body(f).x, q.z - body(f).z)))})
       }
     })
@@ -78,32 +78,39 @@ const seed = survey.seedFor(room, 0), sites = survey.townsOf(seed)
 /** Whom Emberhold raids: the nearest of the others. */
 const rival = (() => { const [{site:from}, ...rest] = sites, off = s => Math.hypot(s.site.x - from.x, s.site.z - from.z); return rest.reduce((p, q) => off(q) < off(p) ? q : p).name })()
 until(() => NAMES.every(n => work(n, 'siege')?.finished), 120, 'every siege works stands')
+/** The catapults of a town that are whole. */
+const machines = n => [...db.ridable.iter()].filter(r => r.kind === 'catapult' && r.health && r.home.startsWith(`${room}/${n}/`))
 
 // ---- 2. Crews ----
-const trained = until(() => NAMES.every(n => folk(n, 'crew').length), 900, 'a crew trained in each', () => {
+const trained = until(() => NAMES.every(n => folk(n, 'crew').length), 900, 'a pilot trained in each', () => {
+  for (const n of NAMES) { assert(machines(n).length <= 1 && folk(n, 'crew').length <= 1, 'one of each at most'); assert(!folk(n, 'crew').length || machines(n).length, 'built before anybody is trained for it') }
   // A full house has no bed for one: a fighter goes, as fallen ones do, so the town pays for somebody else.
   if (ticks % 600 === 0) for (const n of NAMES) if (!folk(n, 'crew').length) { const f = folk(n, 'fighter')[0]; if (f) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 })
 for (const n of NAMES) for (const f of folk(n, 'crew')) assert.deepEqual(carried(f), Object.fromEntries(Object.entries(def.towns.find(t => t.name === n).units.find(u => u.creature === f.unit).gear[0]).sort()))
+for (const n of NAMES) assert(machines(n)[0].parked && !machines(n)[0].rider, 'it waits in its bay')
 assert.equal(stones.size, 0, 'nobody shells anything at home')
 db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n})
 // Its soldiers take metal, so a squad may still have to be armed before it sets out, the crew with it.
 const armedAfter = until(() => folk('ember', 'crew').some(f => f.raid), 900, 'a squad with a crew in it sets out')
 const whole = state(rival)
-const from = clock
+const from = clock; let drove = 0
 // What the crews do is the subject, not who wins: nobody armed is left to meet them, and none who march along get
 // there to break anything by hand.
 const armed = new Set(def.towns.find(t => t.name === rival).units.filter(u => !['folk', 'worker'].includes(u.role ?? 'worker')).map(u => u.creature))
-const unheld = () => { for (const f of [...folk(rival).filter(f => armed.has(f.unit)), ...folk('ember').filter(f => f.raid && f.unit !== 'ember-crew' && Math.hypot(body(f).x - sites[0].site.x, body(f).z - sites[0].site.z) > 150)]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
+// Nor does anybody mend it meanwhile: a block that takes two stones would be whole again before the second.
+const mender = new Set(def.towns.find(t => t.name === rival).units.filter(u => u.role === 'worker' || !u.role).map(u => u.creature))
+const unheld = () => { for (const f of folk(rival)) if (mender.has(f.unit)) db.folk.key.update({...db.folk.key.find(f.key), nextAt:clock + 1_000_000n}); for (const f of [...folk(rival).filter(f => armed.has(f.unit)), ...folk('ember').filter(f => f.raid && f.unit !== 'ember-crew' && Math.hypot(body(f).x - sites[0].site.x, body(f).z - sites[0].site.z) > 150)]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 const breach = () => [...state(rival)].reduce((n, [k, s]) => !whole.has(k) ? n : n + [...s].filter((c, i) => c === '0' && whole.get(k)[i] !== '0').length, 0)
 // Its wall goes first where that is in the way, from right before it; a building is shelled from afar.
 const ring = new Set(works(rival).filter(w => w.name === 'ring').map(w => w.key)), far = () => hits.filter(h => whole.has(h.key) && !ring.has(h.key.slice(0, h.key.lastIndexOf('/'))))
-until(() => broke[rival] >= 6 && breach() && far().length, 400, `blocks of what stood in ${rival} are broken, one right out and one from afar`, unheld)
+until(() => broke[rival] >= 6 && breach() && far().length, 400, `blocks of what stood in ${rival} are broken, one right out and one from afar`, () => { unheld(); if (machines('ember')[0]?.rider) drove++ })
+assert(drove, 'the pilot drove it there')
 const own = () => [...stones.values()].filter(p => p.by?.startsWith(`npc:${room}/town:ember`)).length // the rival's crews lob theirs at the raiders
 const took = Number((clock - from) / 1_000_000n), mine = own(); assert(mine, 'by its own stones'); assert(NAMES.every(n => n === rival || !broke[n]), "and nobody else's are touched, nor its own")
 const gone = breach()
 const nearest = Math.min(...far().map(h => h.off))
- assert(nearest > 8, 'its crew keeps its distance: ' + nearest)
+ assert(nearest > 8, 'its pilot keeps a distance from the door: ' + nearest)
 // Home again; that town's workers put back what it lost.
 db.town.key.update({...town('ember'), raidUntil:clock, raidAt:clock + 36_000_000_000n}); run(4)
 const holes = lost(whole, state(rival)); assert(holes, 'there are holes to fill')
@@ -113,7 +120,7 @@ const left = until(() => away() && !own(), 120, 'the crew is on its way home', (
 const hit = broke[rival]
 const mended = left + until(() => !lost(whole, state(rival)), 900, 'every block is back', () => { if (town(rival).gold < 500 || town(rival).wood < 500) db.town.key.update({...town(rival), gold:4000, wood:4000}) })
 assert.equal(broke[rival], hit, 'and nobody breaks more of it meanwhile')
-notes.push(`crews trained after ${trained} s and set out after ${armedAfter} more; ${broke[rival]} blocks of ${rival}'s hit by ${mine} stones, ${gone} of them right out, ${took} s into a raid, from ${nearest.toFixed(1)} cells off or more, and ${holes} mended in ${mended} s`)
+notes.push(`pilots trained after ${trained} s and set out after ${armedAfter} more; ${broke[rival]} blocks of ${rival}'s hit by ${mine} stones, ${gone} of them right out, ${took} s into a raid, from ${nearest.toFixed(1)} cells or more from its door, and ${holes} mended in ${mended} s`)
 
 // ---- 1. Inside, with a player's own input ----
 const {site, plan} = sites[0], works0 = work('ember', 'siege'), front = plan.works[works0.index].front, door = {x:site.x + front.x, z:site.z + front.z, y:site.base}
