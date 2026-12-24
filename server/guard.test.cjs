@@ -86,11 +86,11 @@ const join = (p, intent) => {
 join(a, 'host')
 // A with a sword, B with a sword and a shield, C with a bow. Each joins once the
 // one before has theirs, or somebody could be standing where it lies.
-arm(a, 'sword'); api.setDrawn(a, {drawn:true})
+arm(a, 'sword')
 join(b, 'join')
-arm(b, 'sword'); arm(b, 'shield', 'kit0.offHand'); api.setDrawn(b, {drawn:true})
+arm(b, 'sword'); arm(b, 'shield', 'kit0.offHand')
 join(c, 'join')
-arm(c, 'bow'); api.setDrawn(c, {drawn:true})
+arm(c, 'bow')
 
 // Arrows are never blocked: C shoots the creature from the start while B
 // guards right beside it, facing C.

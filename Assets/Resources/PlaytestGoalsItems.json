@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "items-and-kits",
-  "version": 3,
+  "version": 4,
   "title": "Prototype Night: items, weapon kits and quick slots",
   "goals": [
     {
@@ -26,22 +26,20 @@
       ]
     },
     {
-      "id": "draw",
-      "title": "Draw your weapon",
+      "id": "swap",
+      "title": "Swap your weapon kit",
       "kind": "event",
-      "event": "items.drawn",
-      "prompt": "Close the screen and press F. Press F again to holster it.",
+      "event": "items.swapped",
+      "prompt": "Leave one kit empty in equipment, close the screen and select the empty kit (Q swaps kits). Press Q again: the weapon in the other kit becomes active.",
       "evidence": [
-        "item",
-        "kit",
-        "twoHanded"
+        "kit"
       ]
     },
     {
       "id": "use",
-      "title": "Hit with a drawn weapon",
+      "title": "Hit with the selected weapon",
       "kind": "observation",
-      "prompt": "With a weapon drawn, click next to the creature (or in line with it, with the bow). Did the creature take the hit?"
+      "prompt": "Select the equipped kit (Q), then click next to the creature (or in line with it, with the bow). Did the creature take the hit?"
     },
     {
       "id": "drop",
@@ -65,15 +63,15 @@
     },
     {
       "id": "held-looks-right",
-      "title": "Drawn weapons show in hand for you and the other player",
+      "title": "Selected weapons show in hand for you and the other player",
       "kind": "observation",
-      "prompt": "Draw a weapon: is it in your view, and in the other player's hand on their screen? Holstered, is it on your back for them?"
+      "prompt": "Select an equipped kit with Q. Is its weapon in your view and the other player’s view of your hand? Swap to an empty kit: are your hands free?"
     },
     {
       "id": "kits-feel-right",
-      "title": "Two kits, draw and swap make sense",
+      "title": "Two kits and one swap key make sense",
       "kind": "observation",
-      "prompt": "Put a sword and shield in Kit 1 and the bow in Kit 2 (quiver in the Quiver slot). Swap with Q: does it stay holstered until you press F?"
+      "prompt": "Put a sword and shield in Kit 1 and the bow in Kit 2 (quiver in the Quiver slot). Swap with Q: does the selected kit become active without another key? Empty one kit in equipment, then swap to it: are your hands free?"
     },
     {
       "id": "quick-use",
@@ -85,7 +83,7 @@
       "id": "quick-offhand",
       "title": "A taken left hand stops a quick item, and costs nothing",
       "kind": "observation",
-      "prompt": "Draw a kit with a shield in its off hand, or a two-handed weapon: the quick bar dims and says so. Press a filled slot: nothing happens but a line over the bar, and no charge is gone. Holster with F and press it again: it works, though the weapon is still on your back. A one-handed weapon with nothing in the off hand never stops it, and stays in your right hand the whole time."
+      "prompt": "Select a kit with a shield in its off hand, or a two-handed weapon: the quick bar dims and says so. Press a filled slot: nothing happens but a line over the bar, and no charge is gone. Swap to an empty kit with Q and press it again: it works. A one-handed weapon with nothing in the off hand never stops it, and stays in your right hand the whole time."
     },
     {
       "id": "quick-same-item",
@@ -103,7 +101,7 @@
       "id": "quick-keys",
       "title": "1 to 4 never touch your weapons",
       "kind": "observation",
-      "prompt": "With weapons in both kits, press 1 to 4 with the slots empty and with items in them: no kit is ever drawn, swapped or put away. F draws and holsters, Q swaps. If you had put one of those jobs on 1 to 4 before, look at the keys on the equipment screen (I): that job has gone back to its own key."
+      "prompt": "With weapons in both kits, press 1 to 4 with slots empty and with items in them: the selected kit never changes. Q swaps kits. If you had put the swap action on 1 to 4 before, look at the keys on the equipment screen (I): it has gone back to its own key."
     }
   ]
 }

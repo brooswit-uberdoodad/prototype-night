@@ -13,7 +13,7 @@ namespace PrototypeNight
     // is drawn here from each tip to the nock: to the drawing hand while the
     // hand holds it, straight between the tips once it lets go. The nocked
     // arrow sits on the string pointing out past the bow whenever the bow is
-    // held, so the first shot after drawing a kit already shows it. The
+    // held, so the first shot after selecting a kit already shows it. The
     // shoot clip (the server confirmed a release) hides it on its first frame,
     // the frame the engine launches the projectile, and shows the next arrow
     // once the hand has nocked it (NockedAt, matching the clip's keys).

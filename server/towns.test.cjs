@@ -546,7 +546,7 @@ function trades() {
   // A staff or a wand on the ground, as a fallen healer's or caster's lies there: the same shot from a player, who has no side and so nobody to mend.
   const same = (def, theirs) => {
     const it = db.item.insert({id:0n, roomId:room, def, owner:'', slot:'', scope:room, x:me(a).x, z:me(a).z}); api.pickUp(a, {itemId:it.id})
-    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); api.setDrawn(a, {drawn:true}); run(1, () => {}, false)
+    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); run(1, () => {}, false)
     const had = new Set([...db.projectile.iter()].map(p => p.id)); api.shootIntent(a, {sequence:me(a).actionSeq + 1, ax:0, ay:500_000, az:-866_025})
     const mine = [...db.projectile.iter()].find(p => !had.has(p.id)), speed = p => Math.round(Math.hypot(p.vx, p.vy, p.vz))
     assert(mine, `a player's ${def} shoots`); assert.deepEqual([mine.kind, speed(mine), mine.gravity], [theirs.kind, speed(theirs), theirs.gravity], `the ${def}'s shot is the same as a townsman's`)
@@ -653,7 +653,7 @@ let veteran, foe
 {
   // With the sword it left, on the fighter that has the battle axe now.
   a = visit(a, 0, 0); b = visit(b, 6, 6)
-  api.setDrawn(a, {drawn:true})
+
   const v = veteran, set = carried(v.key).map(i => i.id).sort(), lying = () => [...db.item.iter()].filter(i => !i.owner).map(i => i.id)
   assert(set.length >= 4 && set.includes(v.better.id))
   for (let n = 0; n < 12 && db.npc.key.find(v.key)?.health; n++) {
