@@ -29,6 +29,7 @@ namespace PrototypeNight
                 camera.tag = "MainCamera";
                 player = camera.GetComponent<StaticVoidFirstPerson>();
             }
+            gameObject.AddComponent<PrototypeNightDaylight>().Bind(player.GetComponent<Camera>());
             // Space jumps, C crouches (Left Ctrl too in the editor) and Shift sprints; attacking has its own input
             // (PrototypeNightControls), so neither ever triggers the other.
             player.jumpKey = PrototypeNightControls.Jump;
@@ -48,7 +49,7 @@ namespace PrototypeNight
             // Far land and sea in worlds that have them (server/world.json,
             // terrain.profile): the engine's shaders in this game's light and dusk.
             StaticVoidSessionMenu.Distant(Resources.Load<Material>("PrototypeNightDistant"),
-                Resources.Load<Material>("PrototypeNightSea"));
+                Resources.Load<Material>("PrototypeNightSea"), Resources.Load<Material>("PrototypeNightDistantBuilt"));
             // The opt-in goals panel (G): the town list by default, or another
             // milestone's list (Combat) picked under the open panel.
             PrototypeNightGoalLists.Install();

@@ -18,6 +18,7 @@ Shader "Prototype Night/Landmarks"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "PrototypeNightDaylight.cginc"
             #include "Packages/com.brooswit.staticvoid/Runtime/StaticVoidLand.cginc"
 
             struct appdata { float4 vertex : POSITION; fixed4 color : COLOR; };
@@ -38,7 +39,7 @@ Shader "Prototype Night/Landmarks"
             {
                 float dist = distance(i.world, _WorldSpaceCameraPos);
                 float haze = _StaticVoidView > 0 ? StaticVoidHaze(i.world) : saturate(dist / _FogEnd) * 0.6;
-                return fixed4(lerp(i.color.rgb, _Fog.rgb, haze), 1);
+                return fixed4(lerp(PNBakedLight(i.color.rgb), PNFog(_Fog.rgb), haze), 1);
             }
             ENDCG
         }
