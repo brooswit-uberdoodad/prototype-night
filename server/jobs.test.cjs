@@ -98,7 +98,7 @@ notes.push(`${seen.size} people without a job were about, two of them at three b
 console.log(notes.join('; '))
 // A raider comes up to one of them.
 let who, n
-const arms = () => folk(n).filter(f => ['militia', 'guard', 'soldier'].includes(roleOf(f))), alone = f => arms().every(g => off(body(g.key), body(f.key)) > 14)
+const arms = () => folk(n).filter(f => ['militia', 'guard', 'soldier', 'rider', 'pilot', 'escort'].includes(roleOf(f))), alone = f => arms().every(g => off(body(g.key), body(f.key)) > 14)
 until(() => { for (n of NAMES) { who = free(n).find(f => /linger|stroll/.test(db.folk.key.find(f.key).job + db.folk.key.find(f.key).at) && alone(f)); if (who && folk(NAMES.find(q => q !== n), 'militia').length) return true } return false }, 600, 'somebody with nothing to do, and nobody in arms near', look)
 const foe = folk(NAMES.find(q => q !== n), 'militia')[0], start = {...body(who.key)}
 const spot = [[7, 0], [-7, 0], [0, 7], [0, -7]].map(([x, z]) => ({x:cell(start.x) + x, z:cell(start.z) + z})).sort((p, q) => Math.min(...arms().map(f => off(body(f.key), q))) - Math.min(...arms().map(f => off(body(f.key), p))))[0]

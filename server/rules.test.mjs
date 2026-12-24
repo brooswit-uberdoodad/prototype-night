@@ -26,7 +26,7 @@ assert.equal(r.items.katana.twoHandedEquipment, 'katana')
 // the middle, two-handed weapons slowest. The cut itself stays a quick woosh
 // (at most 150 ms) and shorter than either side of it.
 const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace', 'club'], heavy = ['greatsword', 'battleaxe']
-const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'staff', 'wand', 'sling', 'catapult'].includes(d.equipment)).map(([id]) => id)
+const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'crossbow', 'staff', 'wand', 'sling', 'catapult'].includes(d.equipment)).map(([id]) => id)
 assert.deepEqual([...swinging].sort(), [...light, ...oneHanded, ...heavy].sort(), 'every swing-capable weapon is classed')
 const ms = v => Number(v) / 1000
 for (const id of swinging) {
@@ -65,12 +65,21 @@ assert.equal(r.projectile({x:0, z:0, equipment:'bow boots_leather'}), bow, 'boot
 assert.equal(r.projectile({x:0, z:0, equipment:'sword'}), undefined, 'swords don\'t shoot')
 assert.equal(r.projectile({x:0, z:0, equipment:''}), undefined)
 // Within what the engine flies (arrow.ts MAX_SPEED, MAX_RANGE, MAX_PIERCE, MAX_GRAVITY).
-for (const equipment of ['bow', 'longbow', 'staff', 'wand', 'sling', 'catapult']) {
+for (const equipment of ['bow', 'longbow', 'crossbow', 'staff', 'wand', 'sling', 'catapult']) {
   const s = r.projectile({x:0, z:0, equipment})
   assert(s.speed <= 120 && s.range <= 64 && (s.pierce ?? 0) <= 15 && s.gravity <= 100, equipment)
   assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
   assert.equal(r.items[equipment].pierce ?? 0, s.pierce ?? 0, `item data and the shot agree on ${equipment} Pierce`)
 }
+// The crossbow: quicker, flatter and harder than an arrow, loaded before each shot. It never runs out.
+const crossbow = r.projectile({x:0, z:0, equipment:'crossbow'})
+assert(crossbow.speed > bow.speed && crossbow.gravity < bow.gravity && crossbow.damage > bow.damage)
+assert(crossbow.loads > 0 && crossbow.loads < 1, 'whoever loads it walks slower, and still walks')
+assert(['bow', 'longbow', 'staff', 'wand', 'sling', 'catapult'].every(equipment => r.projectile({x:0, z:0, equipment}).loads === undefined), 'nothing else is loaded')
+const between = Number(crossbow.windupMicros + crossbow.cooldownMicros)
+assert(between > Number(bow.cooldownMicros) && crossbow.damage / between < bow.damage / Number(bow.cooldownMicros), 'no more harm over time than the bow')
+assert.equal(crossbow.kind, bow.kind); assert.equal(r.items.crossbow.worth, r.items.bow.worth, 'no archer swaps its bow for one')
+assert.equal(r.items.crossbow.swing, undefined)
 // The staff shoots by the same rules, straight, and mends where a bow hurts.
 const staff = r.projectile({x:0, z:0, equipment:'staff'})
 assert(Number.isInteger(staff.mends) && staff.mends > 0 && staff.damage === 0 && staff.gravity === 0)
@@ -133,7 +142,7 @@ console.log('PASS no loadout weapons, kits only, encounter choices')
 // Items: every ground item is a known item on open ground, off the creature's
 // row, and item data stays within what the engine accepts.
 const placed = r.roomItems({x:0, z:0}, ground)
-assert.equal(placed.length, 16)
+assert.equal(placed.length, 17)
 for (const p of placed) {
   assert(r.items[p.item], `unknown item ${p.item}`)
   assert(ground.walkable(p.x, p.z) && p.z > 0 && p.x >= 0, `${p.item} on open ground north-east of the start`)

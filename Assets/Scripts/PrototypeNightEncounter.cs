@@ -131,7 +131,8 @@ namespace PrototypeNight
         private void Send(uint choice) => session.SendActionIntent(NextSeq(), choice);
 
         // A bow releases an arrow where the camera looks; the server flies it
-        // (server/rules.ts projectile) and every client draws it. Arrows are
+        // (server/rules.ts projectile) and every client draws it. A crossbow
+        // that isn't loaded yet is loaded instead, by the same press. Arrows are
         // unlimited: the quiver is a worn look, never a count.
         private void Shoot() => session.SendShoot(NextSeq(), View.forward);
 
@@ -238,7 +239,7 @@ namespace PrototypeNight
         // else the drawn kit's main-hand item, or nothing. Item ids and attack names agree for the bows and for the
         // staff, the wand, the sling and the catapult, which shoot too: one mends,
         // one bursts and two break walls.
-        static readonly string[] Bows = { "bow", "longbow", "staff", "wand", "sling", "catapult" };
+        static readonly string[] Bows = { "bow", "longbow", "crossbow", "staff", "wand", "sling", "catapult" };
         bool Ranged => System.Array.IndexOf(Bows, Wielded) >= 0;
         string Wielded
         {
@@ -258,6 +259,11 @@ namespace PrototypeNight
         // Null for none: a shield alone, a ledge, a climb or a mount. The two
         // hands of a pair keep one name here, so a held button goes on through both.
         string Melee => Wielded ?? (OffHand == null || ShieldDrawn ? (session.FistsReady ? "fists" : null) : OffHand);
+
+        // What a click does with a bow in hand. A crossbow is loaded by the first
+        // one and shot by the next, as the server says (TryLoading).
+        string ShootPrompt => !session.TryLoading(out var load) || load.weapon != Wielded ? "Left click to shoot" :
+            load.loaded ? "Loaded: left click to shoot" : load.loading ? "Loading: you walk slower" : "Left click to load";
 
         // The drawn kit's off hand holds the shield (only the shield blocks).
         bool ShieldDrawn => OffHand == "shield";
@@ -450,7 +456,7 @@ namespace PrototypeNight
             var text = me.health == 0 ? "R to stand up." :
                 !captured ? "Click the world to look around. Esc frees the mouse." :
                 riding ? (string.IsNullOrEmpty(mount.weapon) ? "" : "Left click to launch  •  ") + "T to get off" :
-                weapon != null ? (Ranged ? $"Left click to shoot  •  {holster} to holster" : $"Click to swing, hold to keep swinging  •  {holster} to holster") :
+                weapon != null ? (Ranged ? $"{ShootPrompt}  •  {holster} to holster" : $"Click to swing, hold to keep swinging  •  {holster} to holster") :
                 readyKit > 0 ? $"Press {readyKit} to draw your weapon. Holster it to climb." :
                 packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
                 $"Walk up to gear and press {pick} to pick it up.";
@@ -458,9 +464,9 @@ namespace PrototypeNight
             if (captured && me.health > 0 && !riding && Beside(out var near))
                 text = $"T to get on the {RidableName(near.kind)}\n" + text;
             if (captured && me.health > 0 && !showControls)
-                text += riding ? "\nWASD move" : $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches";
+                text += riding ? "\nWASD move" : $"\nWASD move  •  Shift sprints  •  Space jump  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move";
             if (showControls)
-                text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches" +
+                text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move" +
                     "\nNo attacks or guard while sprinting or just after." +
                     $"\nHold Space + forward to climb with hands free." +
                     $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +

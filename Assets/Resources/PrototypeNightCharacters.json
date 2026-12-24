@@ -642,6 +642,44 @@
    ]
   },
   {
+   "id": "crossbow",
+   "pivot": [
+    6.5,
+    8,
+    1.5
+   ],
+   "palette": [
+    "J=#546c82",
+    "K=#7b5742",
+    "L=#47363a",
+    "M=#dde4dc",
+    "W=#64443c",
+    "i=#758794",
+    "u=#ece0ba",
+    "w=#a06a45"
+   ],
+   "layers": [
+    "......K....../......W....../.............",
+    "......K....../......W....../.............",
+    "......K....../......W....../.............",
+    "......K....../......W....../.............",
+    "............./......W....../.............",
+    "......J....../......W....../.............",
+    "............./......W....../......u......",
+    "......L....../.....uWu...../......w......",
+    "......L....../....u.W.u..../......w......",
+    "......L....../...u..W..u.../......w......",
+    "............./..u...W...u../......w......",
+    "............./.u....W....u./......w......",
+    "............./u.....W.....u/......w......",
+    "............./iii...W...JiJ/......w......",
+    "............./.iiii.W.JiJi./......w......",
+    "............./...iiiWiJi.../......w......",
+    "............./.....iWi...../......M......",
+    "............./............./......M......"
+   ]
+  },
+  {
    "id": "knife",
    "pivot": [
     0.5,
@@ -10755,6 +10793,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -11254,6 +11306,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -11526,6 +11592,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -11984,6 +12064,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -12484,6 +12578,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -12982,6 +13090,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -13482,6 +13604,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -13980,6 +14116,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -14480,6 +14630,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -14978,6 +15142,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -15478,6 +15656,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -15976,6 +16168,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -16476,6 +16682,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -16974,6 +17194,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -17474,6 +17708,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -17972,6 +18220,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -18472,6 +18734,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -18970,6 +19246,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -19470,6 +19760,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -19968,6 +20272,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -20468,6 +20786,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -20966,6 +21298,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -21466,6 +21812,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -21964,6 +22324,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -22464,6 +22838,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -22962,6 +23350,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -23462,6 +23864,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -23960,6 +24376,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -24460,6 +24890,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -24958,6 +25402,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -25458,6 +25916,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -25956,6 +26428,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -26456,6 +26942,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -26954,6 +27454,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -27454,6 +27968,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -27952,6 +28480,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -28452,6 +28994,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -28951,6 +29507,20 @@
       0,
       0
      ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ]
     }
    ],
    "states": [
@@ -29449,6 +30019,20 @@
       90,
       0,
       0
+     ]
+    },
+    {
+     "name": "crossbow.l",
+     "bone": "hand.l",
+     "offset": [
+      0.0,
+      -0.09375,
+      0.03125
+     ],
+     "rotation": [
+      0,
+      0,
+      180
      ]
     }
    ],
@@ -36055,6 +36639,14 @@
    "pose": "bowReady"
   },
   {
+   "id": "crossbow",
+   "held": "crossbow",
+   "grip": 2,
+   "socket": "crossbow.l",
+   "holster": "back",
+   "pose": "bowReady"
+  },
+  {
    "id": "sling",
    "held": "sling",
    "grip": 2,
@@ -36377,6 +36969,18 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-escort",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "ember_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
    "kind": "npc:ember-militia",
    "rig": "ember_militia",
    "worn": [
@@ -36477,6 +37081,18 @@
     "boots_leather"
    ],
    "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-escort",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "tide_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
    "drawn": true
   },
   {
@@ -36583,6 +37199,18 @@
    "drawn": true
   },
   {
+   "kind": "npc:briar-escort",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "briar_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
+   "drawn": true
+  },
+  {
    "kind": "npc:briar-militia",
    "rig": "briar_militia",
    "worn": [
@@ -36683,6 +37311,18 @@
     "boots_leather"
    ],
    "mainHand": "handaxe",
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-escort",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "dusk_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "mace",
+   "offHand": "shield",
    "drawn": true
   },
   {
