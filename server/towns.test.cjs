@@ -291,6 +291,78 @@ const inside = (w, c) => { const all = blocksOf(w.key), xs = all.map(q => q.x), 
 const site = sites[0].site, base = site.base, hall = works('ember').find(w => w.name === 'hall')
 const front = sites[0].plan.works[0].front, door = {x:site.x + front.x, z:site.z + front.z}
 const quiet = () => { for (const f of [...db.folk.iter()]) db.npc.key.update({...db.npc.key.find(f.key), health:0}); run(0.3) }
+/** What the healers of every town make of their real chances to raise somebody, looked at after each tick, by the engine's own rules (townsfolk.ts call): somebody fell within 8 cells
+ *  of them no longer ago than the data says, a foe they can see is within 14 and about as high, there is room to rise there with nothing between, and they are free to act and
+ *  have nobody up already. passed: whoever was looked at with such a chance before and after it, and raised nobody. */
+function chances() {
+  const RAISES = 8, SIGHT = 14, BODY = 1.8, tally = {fell:new Set(), near:new Set(), foe:new Set(), raised:0, passed:[]}, last = new Map(), off = (p, q) => Math.hypot(p.x - q.x, p.z - q.z)
+  const {characterOf, sightIn, feudIn, targetOf} = api.inside
+  const chance = f => {
+    const at = clock + 50_000n, key = 'npc:' + f.key, b = db.npcBody.key.find(f.key), calls = unitOf(f).calls
+    const lie = [...db.training.iter()].filter(r => r.unit.startsWith('fell:') && r.until > at).map(r => { const [x, z, y] = r.unit.slice(5).split(',').map(Number); return {x, z, y, id:r.key + r.until} }).filter(g => off(g, b) <= RAISES)
+    for (const g of lie) tally.near.add(g.id)
+    if (!lie.length) return
+    const c = characterOf(ctx(), key), s = scene(), feud = feudIn(ctx(), room), sight = sightIn(ctx(), room, feud), me = targetOf(s.world, c)
+    const others = [...db.npcBody.iter()].filter(o => o.key !== f.key && db.npc.key.find(o.key)?.health > 0 && off(o, b) < 30).map(o => { const it = characterOf(ctx(), 'npc:' + o.key); return {it, ...targetOf(s.world, it)} })
+    const foe = others.find(o => (o.it.faction && o.it.faction !== c.faction && feud.enemies(c.faction, o.it.faction)) && off(o, me) <= SIGHT && Math.abs(o.y - me.y) <= 2 && !sight.hidden(c, {...o.it, x:o.x, z:o.z}))
+    if (!foe) return
+    for (const g of lie) tally.foe.add(g.id)
+    const wind = db.attack.key.find(key), reel = db.hitState.key.find(key)
+    if (b.vy || b.grip || b.readyAt > at || b.downUntil > at || ['windup', 'release'].includes(wind?.phase) || (reel && reel.until > at) || db.toppled.key.find(key)) return
+    if ([...db.training.iter()].filter(r => r.unit === 'called:' + f.key).length >= calls.most) return
+    const feet = p => targetOf(s.world, {...c, ...p, body:{...b, ...p}}).y
+    return lie.find(g => { const down = feet(g); if (Math.abs(down - me.y) > 4) return false
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const x = Math.round(g.x) + dx, z = Math.round(g.z) + dz, y = standAt({columns:s.columns, solid:s.solid, slopes:s.slopes}, x, z, g.y); if (y === undefined) continue
+        const low = feet({x, z, y}), n = Math.ceil(off({x, z}, b) * 4); if (low > down + .6 || low < down - 2.5 || Math.abs(low - me.y) > 2 || [...others, me].some(o => off(o, {x, z}) < 1 && Math.abs(o.y - low) < BODY)) continue
+        if (![.7, BODY * .9].some(up => Array.from({length:n}, (_, i) => (i + 1) / n).some(d => s.world.solid(b.x + (x - b.x) * d, me.y + (low - me.y) * d + up, b.z + (z - b.z) * d)))) return true
+      }
+      return false })
+  }
+  const look = () => {
+    for (const r of db.training.iter()) if (r.unit.startsWith('fell:')) tally.fell.add(r.key + r.until)
+    for (const name of NAMES) for (const f of folk(name)) if (f.unit === name + '-healer') {
+      const was = last.get(f.key), up = [...db.training.iter()].filter(r => r.unit === 'called:' + f.key).length, now = chance(f)
+      if (was && up > was.up) tally.raised++
+      else if (was?.chance && now && f.nextAt !== was.nextAt) tally.passed.push(`${f.key.split(':')[1]} at ${clock / 1_000_000n} s: ${was.chance.id}`)
+      last.set(f.key, {chance:now, up, nextAt:f.nextAt})
+    }
+  }
+  return {tally, look, chance}
+}
+/** At once, wherever the battle has got to: a healer the town took on itself is stood on open ground outside a gate, and one of its soldiers strikes one of two more of the rival's,
+ *  there for this alone, down beside them. From the blow on it is the healer's own, by the rules: they have as long as the fallen lie there. Only who they raise where that one fell
+ *  counts, not whoever is raised elsewhere meanwhile. */
+function fallBeside(name, chance, each) {
+  const rival = rivalOf(name), body = key => db.npcBody.key.find(key), alive = key => db.npc.key.find(key)?.health > 0, off = (p, q) => Math.hypot(p.x - q.x, p.z - q.z)
+  const {fallen} = def.towns.find(t => t.name === name).units.find(u => u.creature === name + '-healer').calls, {plan, site} = sites.find(t => t.name === name)
+  const place = (key, c, more = {}) => { db.npcBody.key.update({...body(key), x:c.x, z:c.z, y:c.y, vy:0, crouch:false, grip:0}); db.npc.key.update({...db.npc.key.find(key), x:c.x, z:c.z, ...more}); db.route.key.delete(key) }
+  const healer = folk(name).find(f => f.unit === name + '-healer' && !chance(f))?.key, striker = folk(name).find(f => f.unit === name + '-fighter')?.key, model = folk(rival).sort((p, q) => (q.unit === rival + '-fighter') - (p.unit === rival + '-fighter'))[0]?.key
+  assert(healer, 'a healer of its own'); assert(striker, 'and a soldier'); assert(model, 'and one of the rival to go by')
+  // Seven cells in a row, clear on both sides, as far from everybody and from where anybody fell as there is outside a gate.
+  const s = scene(), others = [...db.npcBody.iter()].filter(o => alive(o.key) && ![healer, striker].includes(o.key)).concat([...db.training.iter()].filter(r => r.unit.startsWith('fell:')).map(r => { const [x, z] = r.unit.slice(5).split(',').map(Number); return {x, z} }))
+  const row = plan.gates.flatMap(g => { const from = {x:site.x + g.out.x, z:site.z + g.out.z}; from.y = standAt(s, from.x, from.z, site.base)
+    const open = new Set(flood({columns:s.columns, solid:s.solid}, from, {inside:(x, z) => off({x, z}, from) < 16}).filter(c => Math.abs(c.y - from.y) < .1).map(c => c.x + ',' + c.z))
+    return [...open].map(k => { const [x, z] = k.split(',').map(Number); return {x, z, y:from.y} }).filter(c => [-1, 0, 1].every(dz => [0, 1, 2, 3, 4, 5, 6].every(dx => open.has((c.x + dx) + ',' + (c.z + dz)))))
+  }).map(c => ({...c, clear:Math.min(...others.map(o => off(o, {x:c.x + 3, z:c.z})))})).sort((p, q) => q.clear - p.clear || p.x - q.x || p.z - q.z)[0]
+  assert(row?.clear > 4, 'open ground outside a gate'); const cell = d => ({x:row.x + d, z:row.z, y:row.y})
+  const [falls, stands] = [1, 2].map(n => {
+    const spawn = `town:${rival}#${900_000 + n}`, key = room + '/' + spawn
+    db.npc.insert({...db.npc.key.find(model), key, spawn, health:3}); db.npcBody.insert({...body(model), key, readyAt:0n, downUntil:0n})
+    db.allegiance.insert({...db.allegiance.key.find('npc:' + model), key:'npc:' + key}); db.folk.insert({...db.folk.key.find(model), key, job:'', at:'', gold:0, wood:0, foe:'', shun:'', leg:0, legAt:clock, nextAt:clock, raid:true, climbing:false})
+    return key
+  })
+  // A real blow, as soon as their weapon is in hand: until it lands everybody is held where they are stood.
+  const was = [healer, striker].map(key => ({key, ...body(key)})), hold = () => { place(healer, cell(0)); place(striker, cell(3)); place(falls, cell(4), {health:1}); place(stands, cell(5)) }
+  for (let i = 0; i < 40 && alive(falls); i++) { hold(); if (body(striker).readyAt <= clock) api.inside.perform(ctx(), api.inside.characterOf(ctx(), 'npc:' + striker), {act:'swing', ax:1000, az:0}, scene()); run(.5, each) }
+  assert(!alive(falls), 'one of them falls by a blow'); if (alive(striker)) place(striker, was[1]) // or they would have the other as well
+  const fell = clock, up = () => [...db.training.iter()].find(r => r.unit === 'called:' + healer), whom = () => { const r = up(); return r && body(`${room}/town:${name}#${r.key.split('/').pop()}`) }
+  for (let s = 0; s < fallen * 10 && !up(); s++) run(.1, each)
+  each(); const by = whom(), raised = !!by && off(by, cell(4)) < 3
+  for (const {key, ...c} of was) if (alive(key)) place(key, c)
+  for (const key of [falls, stands]) { for (const i of carried(key)) db.item.id.delete(i.id); db.npc.key.delete(key); db.npcBody.key.delete(key); db.allegiance.key.delete('npc:' + key); db.folk.key.delete(key) }
+  return {raised, after:Number(clock - fell) / 1e6}
+}
 
 // ---- 2b. Up again, at the town that likes them best ----
 {
@@ -419,17 +491,23 @@ function trades() {
       for (const [key, c] of spire.called) assert(clock <= c.until + 100_000n || !body(key), 'gone when their time is up')
     }
     const hit = p => p.hits > 0
+    const raising = chances()
     // On foot all the way, or down with a floor the raiders break under them (on-foot.cjs; fall.test.cjs shows what it lets through).
     for (let s = 0; s < 420 && !(spire.hurt && gone && [...spire.called.values()].some(c => c.struck && !c.raised) && [...spire.called.values()].some(c => c.raised)); s++) run(1, () => {
-      trades(); calls(); const at = body(caster.key)
+      trades(); calls(); raising.look(); const at = body(caster.key)
       if (at && db.npc.key.find(caster.key)?.health) { const now = look(), wrong = follows(last, now, (x, z) => scene().columns(x, z)); assert(!wrong, wrong); last = now; if (at.y < base + 1) gone = true }
       for (const p of db.projectile.iter()) if (p.kind === 'sigil') { spire.sigils.add(p.id); assert(!p.vx && !p.vy && !p.vz && spire.shots.size, 'left by a bolt, and stays') } else if (p.kind === 'eye') spire.eyes.add(p.id); else if (p.kind === 'arcane') {
         const who = db.shotBy.id.find(p.id)?.who; if (!spire.shots.has(p.id)) assert(NAMES.some(n => who?.startsWith('npc:' + room + '/town:' + n)), "by a town's own")
         if (!spire.shots.has(p.id) || hit(p) && !hit(spire.shots.get(p.id))) { spire.shots.set(p.id, {...p, ember:who?.includes('town:ember') ?? spire.shots.get(p.id).ember}); if (hit(p) && spire.shots.get(p.id).ember) spire.hurt++ }
       }
     })
+    // Whether somebody falls near a healer with a foe of theirs still about is up to the battle. A healer who has the chance has to take it. Where nobody had one it is brought about there and then, and the raising is still theirs alone: one who raises somebody by themselves after this doesn't count.
+    const had = raising.tally; spire.raising = `${had.fell.size} fell in the raid, ${had.near.size} within reach of a healer and ${had.foe.size} of those with a foe in sight; ${had.raised} raised by themselves, ${had.passed.length} let pass`
+    assert.deepEqual(had.passed, [], 'no healer lets a real chance go by: ' + spire.raising)
+    spire.staged = ![...spire.called.values()].some(c => c.raised) && fallBeside('ember', raising.chance, () => { calls(); raising.look() })
     assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt one of the rival: ' + spire.shots.size + ' shots'); assert(spire.sigils.size && spire.sigils.size <= spire.shots.size, 'and they leave a sigil where they land'); assert(spire.eyes.size && spire.eyes.size <= spire.shots.size, 'and an eye over it')
-    assert([...spire.called.values()].some(c => c.struck && !c.raised), 'and somebody they called up struck at them: ' + spire.called.size + ' called'); assert([...spire.called.values()].some(c => c.raised), 'and a healer raised somebody who fell') }
+    assert([...spire.called.values()].some(c => c.struck && !c.raised), 'and somebody they called up struck at them: ' + spire.called.size + ' called'); assert([...spire.called.values()].some(c => c.raised), 'and a healer raised somebody who fell')
+    if (spire.staged) assert(spire.staged.raised, 'the healer beside whom one fell raised them, not another somewhere else'); assert.deepEqual(had.passed, [], 'nor let one go by after the raid') }
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
     .find(g => blocksOf(gate.key).some(q => Math.abs(q.x - (g.in.x + g.out.x) / 2) < 8 && Math.abs(q.z - (g.in.z + g.out.z) / 2) < 8))
@@ -476,7 +554,7 @@ function trades() {
   const bolt = [...spire.shots.values()].find(p => p.ember); assert.equal(bolt.kind, 'arcane')
   same('staff', [...mended.shots.values()][0]); same('wand', bolt)
   notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind (${mended.halos.size} halos left, ${mended.veils.size} times unseen), and a player's staff sends the same one`)
-  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${[...spire.called.values()].filter(c => !c.raised).length} were called up, ${[...spire.called.values()].filter(c => c.raised).length} raised where somebody fell, and ${spire.hurt} of the town's bolts hurt ${rivalOf('ember')}'s people on a raid (${spire.shots.size} sent, ${spire.sigils.size} sigils and ${spire.eyes.size} eyes left), and a player's wand sends the same one`)
+  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${[...spire.called.values()].filter(c => !c.raised).length} were called up, ${[...spire.called.values()].filter(c => c.raised).length} raised where somebody fell (${spire.raising}${spire.staged ? `; then, right after those 420 seconds, a fall by a healer was staged, who raised them ${spire.staged.after} s later` : ''}), and ${spire.hurt} of the town's bolts hurt ${rivalOf('ember')}'s people on a raid (${spire.shots.size} sent, ${spire.sigils.size} sigils and ${spire.eyes.size} eyes left), and a player's wand sends the same one`)
   notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower and ${trade.wall.size} on the wall; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
 }
 

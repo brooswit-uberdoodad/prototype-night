@@ -80,7 +80,8 @@ assert.equal(me(a2).manualEquipment, true, 'the old choice came back')
 assert.equal(me(a2).equipment, '', 'but carries no weapon')
 assert.equal(stance(a2).handsFree, true)
 
-// Even with the old string still on the row, empty hands don't fight.
+// Even with the old string still on the row, the old attack and shot do nothing
+// (bare hands punch only through windUp: server/combat.test.cjs).
 nextToCreature(a2)
 const health = creature().health
 for (const equipment of ['sword', 'bow']) {
