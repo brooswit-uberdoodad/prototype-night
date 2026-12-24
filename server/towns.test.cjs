@@ -328,48 +328,40 @@ function chances() {
       last.set(f.key, {chance:now, up, nextAt:f.nextAt})
     }
   }
-  return {tally, look}
+  return {tally, look, chance}
 }
-/** Two more of the rival's, for this alone, by a healer the town took on itself: one of its soldiers strikes one of them down and the other stands by. Where everybody is stays
- *  as it was, and nobody tells the healer anything: they have as long as the fallen lie there, by the rules, to raise somebody. */
-function fallBeside(name, each) {
+/** At once, wherever the battle has got to: a healer the town took on itself is stood on open ground outside a gate, and one of its soldiers strikes one of two more of the rival's,
+ *  there for this alone, down beside them. From the blow on it is the healer's own, by the rules: they have as long as the fallen lie there. Only who they raise where that one fell
+ *  counts, not whoever is raised elsewhere meanwhile. */
+function fallBeside(name, chance, each) {
   const rival = rivalOf(name), body = key => db.npcBody.key.find(key), alive = key => db.npc.key.find(key)?.health > 0, off = (p, q) => Math.hypot(p.x - q.x, p.z - q.z)
-  const lies = def.towns.find(t => t.name === name).units.find(u => u.creature === name + '-healer').calls.fallen, raised = () => folk(name).some(f => f.unit === name + '-raised')
-  const place = (key, c, more = {}) => { db.npcBody.key.update({...body(key), x:c.x, z:c.z, y:c.y, vy:0, crouch:false, grip:0}); db.npc.key.update({...db.npc.key.find(key), x:c.x, z:c.z, ...more}) }
-  // Open ground as high as the healer's feet, nobody on it, and nothing between it and them.
-  const spots = (by = folk(name).find(f => f.unit === name + '-fighter')) => {
-    for (const healer of folk(name).filter(f => f.unit === name + '-healer').sort((p, q) => q.raid - p.raid)) {
-      const h = body(healer.key), from = {x:Math.round(h.x), z:Math.round(h.z), y:h.y}, s = scene(), taken = [...db.npcBody.iter()].filter(o => alive(o.key) && ![healer.key, by?.key].includes(o.key) && !o.key.includes('#90000') && off(o, h) < 12)
-      const open = flood({columns:s.columns, solid:s.solid}, from, {inside:(x, z) => off({x, z}, from) < 7}).filter(c => Math.abs(c.y - h.y) < .1), has = (x, z) => open.some(c => c.x === x && c.z === z)
-      const sees = c => { for (let i = 0; i <= 20; i++) if (!has(Math.round(from.x + (c.x - from.x) * i / 20), Math.round(from.z + (c.z - from.z) * i / 20))) return false; return true }
-      const free = open.filter(c => off(c, h) >= 2 && sees(c) && taken.every(o => off(o, c) >= 1.5)), row = free.find(c => off(c, h) < 4 && [1, 2].every(d => free.some(q => q.x === c.x + d && q.z === c.z)))
-      if (row && by) return {striker:by, at:[0, 1, 2].map(d => ({...row, x:row.x + d}))}
-    }
-  }
-  let found = spots(); for (let s = 0; s < 300 && !found && !raised(); s++) { run(1, each); found = spots() }
-  if (raised()) return false
-  assert(found, 'a healer with open ground beside them, and a soldier to strike')
-  const {striker} = found, was = {...body(striker.key)}, model = [...db.folk.iter()].find(f => f.unit === rival + '-fighter' && body(f.key)); assert(model, 'what a soldier of the rival is')
+  const {fallen} = def.towns.find(t => t.name === name).units.find(u => u.creature === name + '-healer').calls, {plan, site} = sites.find(t => t.name === name)
+  const place = (key, c, more = {}) => { db.npcBody.key.update({...body(key), x:c.x, z:c.z, y:c.y, vy:0, crouch:false, grip:0}); db.npc.key.update({...db.npc.key.find(key), x:c.x, z:c.z, ...more}); db.route.key.delete(key) }
+  const healer = folk(name).find(f => f.unit === name + '-healer' && !chance(f))?.key, striker = folk(name).find(f => f.unit === name + '-fighter')?.key, model = folk(rival).sort((p, q) => (q.unit === rival + '-fighter') - (p.unit === rival + '-fighter'))[0]?.key
+  assert(healer, 'a healer of its own'); assert(striker, 'and a soldier'); assert(model, 'and one of the rival to go by')
+  // Seven cells in a row, clear on both sides, as far from everybody and from where anybody fell as there is outside a gate.
+  const s = scene(), others = [...db.npcBody.iter()].filter(o => alive(o.key) && ![healer, striker].includes(o.key)).concat([...db.training.iter()].filter(r => r.unit.startsWith('fell:')).map(r => { const [x, z] = r.unit.slice(5).split(',').map(Number); return {x, z} }))
+  const row = plan.gates.flatMap(g => { const from = {x:site.x + g.out.x, z:site.z + g.out.z}; from.y = standAt(s, from.x, from.z, site.base)
+    const open = new Set(flood({columns:s.columns, solid:s.solid}, from, {inside:(x, z) => off({x, z}, from) < 16}).filter(c => Math.abs(c.y - from.y) < .1).map(c => c.x + ',' + c.z))
+    return [...open].map(k => { const [x, z] = k.split(',').map(Number); return {x, z, y:from.y} }).filter(c => [-1, 0, 1].every(dz => [0, 1, 2, 3, 4, 5, 6].every(dx => open.has((c.x + dx) + ',' + (c.z + dz)))))
+  }).map(c => ({...c, clear:Math.min(...others.map(o => off(o, {x:c.x + 3, z:c.z})))})).sort((p, q) => q.clear - p.clear || p.x - q.x || p.z - q.z)[0]
+  assert(row?.clear > 4, 'open ground outside a gate'); const cell = d => ({x:row.x + d, z:row.z, y:row.y})
   const [falls, stands] = [1, 2].map(n => {
     const spawn = `town:${rival}#${900_000 + n}`, key = room + '/' + spawn
-    db.npc.insert({...db.npc.key.find(model.key), key, spawn, health:wholeOf(model)}); db.npcBody.insert({...body(model.key), key, readyAt:0n, downUntil:0n})
-    db.allegiance.insert({...db.allegiance.key.find('npc:' + model.key), key:'npc:' + key}); db.folk.insert({...db.folk.key.find(model.key), key, job:'', at:'', gold:0, wood:0, foe:'', shun:'', leg:0, legAt:clock, nextAt:clock, raid:true, climbing:false})
+    db.npc.insert({...db.npc.key.find(model), key, spawn, health:3}); db.npcBody.insert({...body(model), key, readyAt:0n, downUntil:0n})
+    db.allegiance.insert({...db.allegiance.key.find('npc:' + model), key:'npc:' + key}); db.folk.insert({...db.folk.key.find(model), key, job:'', at:'', gold:0, wood:0, foe:'', shun:'', leg:0, legAt:clock, nextAt:clock, raid:true, climbing:false})
     return key
   })
-  // A real blow, as soon as their weapon is in hand and they are ready for it, and beside the healer wherever they have got to by then.
-  for (let i = 0; i < 40 && alive(falls); i++) {
-    if ((found = spots(striker)) && body(striker.key).readyAt <= clock) {
-      place(striker.key, found.at[0]); place(falls, found.at[1], {health:1}); place(stands, found.at[2])
-      api.inside.perform(ctx(), api.inside.characterOf(ctx(), 'npc:' + striker.key), {act:'swing', ax:1000, az:0}, scene())
-    }
-    run(.5, each)
-  }
-  assert(!alive(falls), 'one of them falls by a blow')
-  if (body(striker.key)) place(striker.key, was) // or they would have the other as well
-  for (let s = 0; s < lies * 10 && !raised(); s++) run(.1, each)
-  each()
+  // A real blow, as soon as their weapon is in hand: until it lands everybody is held where they are stood.
+  const was = [healer, striker].map(key => ({key, ...body(key)})), hold = () => { place(healer, cell(0)); place(striker, cell(3)); place(falls, cell(4), {health:1}); place(stands, cell(5)) }
+  for (let i = 0; i < 40 && alive(falls); i++) { hold(); if (body(striker).readyAt <= clock) api.inside.perform(ctx(), api.inside.characterOf(ctx(), 'npc:' + striker), {act:'swing', ax:1000, az:0}, scene()); run(.5, each) }
+  assert(!alive(falls), 'one of them falls by a blow'); if (alive(striker)) place(striker, was[1]) // or they would have the other as well
+  const fell = clock, up = () => [...db.training.iter()].find(r => r.unit === 'called:' + healer), whom = () => { const r = up(); return r && body(`${room}/town:${name}#${r.key.split('/').pop()}`) }
+  for (let s = 0; s < fallen * 10 && !up(); s++) run(.1, each)
+  each(); const by = whom(), raised = !!by && off(by, cell(4)) < 3
+  for (const {key, ...c} of was) if (alive(key)) place(key, c)
   for (const key of [falls, stands]) { for (const i of carried(key)) db.item.id.delete(i.id); db.npc.key.delete(key); db.npcBody.key.delete(key); db.allegiance.key.delete('npc:' + key); db.folk.key.delete(key) }
-  return true
+  return {raised, after:Number(clock - fell) / 1e6}
 }
 
 // ---- 2b. Up again, at the town that likes them best ----
@@ -509,12 +501,13 @@ function trades() {
         if (!spire.shots.has(p.id) || hit(p) && !hit(spire.shots.get(p.id))) { spire.shots.set(p.id, {...p, ember:who?.includes('town:ember') ?? spire.shots.get(p.id).ember}); if (hit(p) && spire.shots.get(p.id).ember) spire.hurt++ }
       }
     })
-    // Whether somebody falls near a healer with a foe of theirs still about is up to the battle. A healer who has the chance has to take it. Where nobody had one it is brought about, and the raising is still theirs alone.
+    // Whether somebody falls near a healer with a foe of theirs still about is up to the battle. A healer who has the chance has to take it. Where nobody had one it is brought about there and then, and the raising is still theirs alone: one who raises somebody by themselves after this doesn't count.
     const had = raising.tally; spire.raising = `${had.fell.size} fell in the raid, ${had.near.size} within reach of a healer and ${had.foe.size} of those with a foe in sight; ${had.raised} raised by themselves, ${had.passed.length} let pass`
     assert.deepEqual(had.passed, [], 'no healer lets a real chance go by: ' + spire.raising)
-    spire.staged = ![...spire.called.values()].some(c => c.raised) && fallBeside('ember', calls)
+    spire.staged = ![...spire.called.values()].some(c => c.raised) && fallBeside('ember', raising.chance, () => { calls(); raising.look() })
     assert(gone, 'the caster came down'); assert(spire.hurt, 'and a bolt of theirs hurt one of the rival: ' + spire.shots.size + ' shots'); assert(spire.sigils.size && spire.sigils.size <= spire.shots.size, 'and they leave a sigil where they land'); assert(spire.eyes.size && spire.eyes.size <= spire.shots.size, 'and an eye over it')
-    assert([...spire.called.values()].some(c => c.struck && !c.raised), 'and somebody they called up struck at them: ' + spire.called.size + ' called'); assert([...spire.called.values()].some(c => c.raised), 'and a healer raised somebody who fell') }
+    assert([...spire.called.values()].some(c => c.struck && !c.raised), 'and somebody they called up struck at them: ' + spire.called.size + ' called'); assert([...spire.called.values()].some(c => c.raised), 'and a healer raised somebody who fell')
+    if (spire.staged) assert(spire.staged.raised, 'the healer beside whom one fell raised them, not another somewhere else'); assert.deepEqual(had.passed, [], 'nor let one go by after the raid') }
   quiet(); for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n})
   const g = sites[0].plan.gates.map(g => ({in:{x:site.x + g.in.x, z:site.z + g.in.z, y:base}, out:{x:site.x + g.out.x, z:site.z + g.out.z, y:base}}))
     .find(g => blocksOf(gate.key).some(q => Math.abs(q.x - (g.in.x + g.out.x) / 2) < 8 && Math.abs(q.z - (g.in.z + g.out.z) / 2) < 8))
@@ -561,7 +554,7 @@ function trades() {
   const bolt = [...spire.shots.values()].find(p => p.ember); assert.equal(bolt.kind, 'arcane')
   same('staff', [...mended.shots.values()][0]); same('wand', bolt)
   notes.push(`a healer walked out of the chapel's ward and mended a fighter with ${mended.shots.size} shots of their own kind (${mended.halos.size} halos left, ${mended.veils.size} times unseen), and a player's staff sends the same one`)
-  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${[...spire.called.values()].filter(c => !c.raised).length} were called up, ${[...spire.called.values()].filter(c => c.raised).length} raised where somebody fell (${spire.raising}${spire.staged ? '; then a fall by a healer was staged' : ''}), and ${spire.hurt} of the town's bolts hurt ${rivalOf('ember')}'s people on a raid (${spire.shots.size} sent, ${spire.sigils.size} sigils and ${spire.eyes.size} eyes left), and a player's wand sends the same one`)
+  notes.push(`the spire went up after ${first} pieces of wall; a caster came down from its study on foot, ${[...spire.called.values()].filter(c => !c.raised).length} were called up, ${[...spire.called.values()].filter(c => c.raised).length} raised where somebody fell (${spire.raising}${spire.staged ? `; then, right after those 420 seconds, a fall by a healer was staged, who raised them ${spire.staged.after} s later` : ''}), and ${spire.hurt} of the town's bolts hurt ${rivalOf('ember')}'s people on a raid (${spire.shots.size} sent, ${spire.sigils.size} sigils and ${spire.eyes.size} eyes left), and a player's wand sends the same one`)
   notes.push(`${trade.loads} loads of wood put down in the sawmill, ${trade.made.size} pieces made at the smithy (${[...new Set(trade.made.values())].join(' and ')}), ${trade.taken.size} of them taken by the town's soldiers; riders from the stable, ${trade.watch.size} archers on watch up the tower and ${trade.wall.size} on the wall; a player walked all six, up to the lookout, the chapel's scriptorium and the spire's study (${sizes.join(', ')} open cells)`)
 }
 
