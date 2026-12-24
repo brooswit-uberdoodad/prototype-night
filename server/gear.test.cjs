@@ -54,7 +54,7 @@ for (const t of def.towns) {
   const one = role => { const all = t.units.filter(u => u.role === role); assert.equal(all.length, 1, t.name + ' has one kind of ' + role); return all[0] }
   for (const u of t.units.filter(u => !('master' in u) && u.role !== 'folk' && !TRADES.includes(u.role) && !MOUNTED.includes(u.role))) {
     const heads = t.units.filter(m => m.master === u.creature), m = heads[0], what = u.creature + "'s master"
-    assert.equal(heads.length, 1, what); assert.deepEqual([m.from, m.role, m.at, m.needs, m.station, m.places], [[u.creature], u.role, u.at, u.needs, ['master'], 1], what + ' is one of them, at the same building')
+    assert.equal(heads.length, 1, what); assert.deepEqual([m.from, m.role, m.at, m.needs, m.station[0], m.places], [[u.creature], u.role, u.at, u.needs, 'master', 1], what + ' is one of them, at the same building')
     const [had, has] = [u, m].map(o => o.kit[0]), value = k => Object.values(k).reduce((n, i) => n + priced.get(i), 0)
     assert(value(has) > value(had) && worthOf.get(has['kit0.mainHand']) >= worthOf.get(had['kit0.mainHand']) && JSON.stringify(has) !== JSON.stringify(had), what + ' carries better gear')
     assert.deepEqual([m.health, m.pace], [u.health, u.pace], what + ' is no stronger but for what they carry')

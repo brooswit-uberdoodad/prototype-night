@@ -39,8 +39,7 @@ for (const seed of pack.seeds) for (const t of townsOf(seed)) t.plan.works.forEa
   assert.equal(new Set(stations.map(s => [s.x, s.z, s.y].join())).size, stations.length, what + ': one cell each')
   for (const s of stations) assert(s.x > Math.min(...xs) && s.x < Math.max(...xs) && s.z > Math.min(...zs) && s.z < Math.max(...zs), what + ': indoors')
   for (const [u] of jobs) assert(stations.some(s => u.station.includes(s.name)), `${what} has a place for a ${u.creature}`)
-  // Who heads a job has the one place for that, whichever job of the building's it is.
-  const set = jobs.filter(([, many]) => many), all = set.reduce((n, [u, many]) => u.master ? n : n + many, set.some(([u]) => u.master) ? 1 : 0)
+  const set = jobs.filter(([, many]) => many), all = set.reduce((n, [, many]) => n + many, 0)
   assert(stations.filter(s => set.some(([u]) => u.station.includes(s.name))).length >= all, `${what} has one each for ${all}`)
   least[w.name] = Math.min(least[w.name] ?? Infinity, stations.length)
 })
