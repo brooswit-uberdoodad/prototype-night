@@ -53,9 +53,25 @@ S('Siege Drill', 3, lance({through:1, speed:14}), breach(4), harm(1))
 
 // ---- Thorn: traps, poison, and roots that hold -------------------------------------------
 school = 'thorn'
+S('Thorn Shot', 1, bolt(), harm(1), c.bleeding(8))
+S('Grasping Roots', 2, spot(), c.rooted(3))
+S('Bramble Hedge', 2, line(), c.bleeding(6), c.slowed(2))
 S('Poison Spit', 1, lob(), c.poisoned(9))
+S('Spore Cloud', 3, lob(), zone(2.8, 10, 2, c.poisoned(4)))
+S('Barkskin', 2, self(), c.thorny(12), c.slowed(3))
+S('Creeper Pull', 2, bolt(), pull(6), c.rooted(1))
+S('Festering', 2, bolt(), when('ailing', harm(1), c.withered(8)))
+S('Venom Edge', 1, coat(), c.poisoned(6))
+S('Plague Bearer', 3, touch(), c.poisoned(9), spread(4), c.withered(6))
+S('Seedling Heart', 3, touch(F), after(4, mend(3)))
+S('Undergrowth', 2, nova({radius:5}), c.bleeding(6), user(c.nimble(6)))
+S('Nettle Ward', 3, aura({who:'friends'}), c.thorny(2.5))
+S('Carnivorous Bloom', 3, trap({reach:1.8}), pull(2), after(1.5, harm(2)))
+S('Pollen Sleep', 3, cone(), c.asleep(5))
 S('Rot', 2, lance(), c.withered(8), c.poisoned(6))
 S('Thicket Walk', 2, self(), veil(6), c.unburnt(6))
+S('Bramble Fan', 2, fan(), harm(1), when('bleeding', c.rooted(2)))
+S('Harvest', 2, nova({radius:6}), ends('poisoned', harm(1)), user(mend(1)))
 
 // ---- Light: mends, wards and shows --------------------------------------------------------
 school = 'light'
@@ -94,3 +110,20 @@ S('Rallying Cry', 3, nova({who:'friends', radius:7}), c.keen(8), c.steadfast(8))
 // ---- Rift: places, and who stands in them ---------------------------------------------------
 school = 'rift'
 S('Void Lance', 3, lance(), harm(1), strip)
+
+// ---- Mind: what people believe, want and fear ------------------------------------------------
+school = 'mind'
+S('Lullaby', 2, bolt(), c.asleep(6))
+S('Terror', 2, cone(), c.cowed(5))
+S('Clear Mind', 1, self(), cleanse, c.clearheaded(6))
+S('Nightmare', 2, bolt(), ends('asleep', harm(2), c.cowed(6)))
+S('Panic', 3, spot({radius:3}), c.cowed(4), scatter(3))
+S('Foresight', 2, self(), c.farsighted(10), c.arrowproof(10))
+S('Quicken Thought', 2, self(), c.primed(10), c.clearheaded(10))
+S('Mind Spike', 2, bolt({speed:30}), when('winding', c.silenced(5)), when('aided', harm(1)))
+S('Isolation', 2, bolt(), when('alone', harm(2), c.cowed(3)))
+S('Mesmer Trap', 2, trap(), c.asleep(5), c.marked(8))
+S('Battle Hymn', 3, aura({who:'friends', every:4}), cleanse)
+S('Crowd Fear', 3, nova({radius:6}), c.cowed(3), when('alone', c.disarmed(2)))
+S('Focus', 2, touch(F), c.primed(8), c.hasty(5))
+S('Dream Walk', 2, bolt(), when('asleep', swap), when('asleep', user(veil(4))))
