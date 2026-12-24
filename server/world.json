@@ -1983,7 +1983,7 @@
    {"object": 761, "resource": "ore", "count": 5, "each": 1000000},
    {"object": 762, "resource": "gems", "count": 3, "each": 60, "again": 600},
    {"object": 763, "resource": "food", "count": 4, "each": 40, "again": 240},
-   {"object": 764, "resource": "fiber", "count": 4, "each": 60, "again": 240}
+   {"object": 764, "resource": "fiber", "count": 1, "each": 240, "again": 240}
   ],
   "land": {"road": {"gold": 2}, "plot": {"gold": 10}},
   "grades": {"footing": 700, "stair": 703, "deep": 3, "steps": 4},

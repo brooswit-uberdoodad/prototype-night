@@ -87,7 +87,7 @@ function look() {
       }
     }
     was.set(f.key, f.unit)
-    if (u.role === 'worker' && sorted(wears.get('npc:' + f.key) ?? []) === sorted(Object.values(u.kit[0]))) at[n].worker ??= now()
+    if (['worker', 'militia'].includes(u.role) && sorted(wears.get('npc:' + f.key) ?? []) === sorted(Object.values(u.kit[0]))) at[n][u.role] ??= now()
   }
   for (const n of NAMES) if (at[n].worker) assert(people.filter(f => nameOf(f.town) === n && units.get(f.unit).role === 'worker' && db.npc.key.find(f.key)?.health).length >= def.folk.hands, `${n} keeps hands enough at ${now()} s`)
 }

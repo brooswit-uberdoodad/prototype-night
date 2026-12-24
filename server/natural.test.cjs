@@ -7,7 +7,8 @@
 //     2. A wall round the square it was laid out in, of this game's own pieces: all that stands has a price and a way down to the ground,
 //        none of it is on a road, and there is as much of it as WALL says. Where it is open there is no road: it is too steep to build.
 //     3. Three gates, each with a road out through it, walked on foot from the hall; and a way on foot into every piece.
-//     4. Every kind of building in the order, inside the wall if there is room, with a road to its door and a way in on foot. A farm at most is short.
+//     4. Every kind of building in the order, inside the wall if there is room, with a road to its door and a way in on foot. A farm at most is short,
+//        and a weavery, as the hall makes all that one does.
 'use strict'
 const assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path')
 const [, , engine, only] = process.argv, game = path.join(__dirname, '..'), notes = []
@@ -17,6 +18,10 @@ const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-pac
 const pack = JSON.parse(fs.readFileSync(file, 'utf8')), {towns} = pack
 /** Of the wall's line, how much is wall at least, and how many blocks that takes at most: a little over what the four towns of either seed have. */
 const WALL = {share: 0.7, blocks: 16000}
+
+/** Whether a building is only another place to make what the hall makes too, and nobody has their job there: a town does without it. */
+const makes = name => new Set((towns.buildings[name].recipes ?? []).flatMap(r => Object.keys({...r.to, ...r.items}))), hallToo = name => makes(name).size > 0
+  && !towns.towns.some(t => t.units.some(u => u.at === name)) && [...makes(name)].every(m => makes(towns.hall).has(m))
 
 function build(from) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-natural-')); process.on('exit', () => fs.rmSync(out, {recursive: true, force: true}))
@@ -76,8 +81,9 @@ function land(number) {
       kept = kept.filter(r => r.at(-1).name !== n)
     }
     town.held(town.town())
-    assert.ok(short.length <= 1 && short.every(n => n === 'farm'), `${why} has no room for its ${short}`)
-    notes.push(`${why}: ${ring.length} pieces, ${blocks} blocks, ${Math.round(share * 100)}% of its line, ${gates.length} gates, ${short.length ? 'short of a farm' : 'room for all'}`)
+    const needs = short.filter(n => !hallToo(n))
+    assert.ok(needs.length <= 1 && needs.every(n => n === 'farm') && new Set(short).size === short.length, `${why} has no room for its ${short}`)
+    notes.push(`${why}: ${ring.length} pieces, ${blocks} blocks, ${Math.round(share * 100)}% of its line, ${gates.length} gates, ${short.length ? 'short of a ' + short.join(' and a ') : 'room for all'}`)
   }
 }
 for (const [name, run] of [['old', old], ...towns.natural.seeds.map(n => [String(n), () => land(n)])]) if (!only || only === name) run()
