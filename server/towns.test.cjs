@@ -83,6 +83,7 @@ const made = build(), {api, client, timer, db, survey, rolls} = made
 const {unpackBlocks, SECTION} = require(made.out + '/check/masonry.js')
 const {blockOf, landOf} = require(made.out + '/check/towns.js')
 const {findPath, flood, standAt, steer} = require(made.out + '/check/nav.js')
+const follows = require('./on-foot.cjs')(require(made.out + '/check/walk.js'))
 
 // ---- 1. Where they lie ----
 const spread = [], surfaces = new Map()
@@ -410,7 +411,7 @@ function trades() {
     assert(study.y >= base + up, 'the study is on the third floor')
     // With every bed taken, the spire takes nobody on until somebody dies or a new home is up.
     for (let s = 0; s < 900 && !waits(); s++) run(1, trades)
-    const caster = waits(); assert(caster, 'a caster waits in the study'); let last = {...body(caster.key)}, gone = false
+    const caster = waits(); assert(caster, 'a caster waits in the study'); const look = () => ({...body(caster.key), floorless:!!db.toppled.key.find('npc:' + caster.key)}); let last = look(), gone = false
     db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); spire.shots = new Map(); spire.sigils = new Set(); spire.eyes = new Set(); spire.hurt = 0; spire.called = new Map()
     // Whoever they call up: one each at most, right beside who called them, for as long as the data says.
     const calls = () => {
@@ -422,10 +423,11 @@ function trades() {
       for (const s of db.shotBy.iter()) { const c = spire.called.get(s.who.slice(4)); if (c) c.struck = true }
       for (const [key, c] of spire.called) assert(clock <= c.until + 100_000n || !body(key), 'gone when their time is up')
     }
-    const hit = p => p.hits > 0 // with nobody near, folk take a whole second's steps at once (3.2 cells), on the stairs too; y is 0 on open country
+    const hit = p => p.hits > 0
+    // On foot all the way, or down with a floor the raiders break under them (on-foot.cjs; fall.test.cjs shows what it lets through).
     for (let s = 0; s < 420 && !(spire.hurt && gone && [...spire.called.values()].some(c => c.struck && !c.raised) && [...spire.called.values()].some(c => c.raised)); s++) run(1, () => {
       trades(); calls(); const at = body(caster.key)
-      if (at && db.npc.key.find(caster.key)?.health) { const far = Math.hypot(at.x - last.x, at.z - last.z); assert(far < 3.5 && (!at.y || !last.y || Math.abs(at.y - last.y) < 1.2 + far), `it goes on foot: ${far} cells at once, from ${last.y} to ${at.y}`); last = {...at}; if (at.y < base + 1) gone = true }
+      if (at && db.npc.key.find(caster.key)?.health) { const now = look(), wrong = follows(last, now, (x, z) => scene().columns(x, z)); assert(!wrong, wrong); last = now; if (at.y < base + 1) gone = true }
       for (const p of db.projectile.iter()) if (p.kind === 'sigil') { spire.sigils.add(p.id); assert(!p.vx && !p.vy && !p.vz && spire.shots.size, 'left by a bolt, and stays') } else if (p.kind === 'eye') spire.eyes.add(p.id); else if (p.kind === 'arcane') {
         const who = db.shotBy.id.find(p.id)?.who; if (!spire.shots.has(p.id)) assert(NAMES.some(n => who?.startsWith('npc:' + room + '/town:' + n)), "by a town's own")
         if (!spire.shots.has(p.id) || hit(p) && !hit(spire.shots.get(p.id))) { spire.shots.set(p.id, {...p, ember:who?.includes('town:ember') ?? spire.shots.get(p.id).ember}); if (hit(p) && spire.shots.get(p.id).ember) spire.hurt++ }

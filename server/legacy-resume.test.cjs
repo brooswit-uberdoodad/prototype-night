@@ -96,7 +96,8 @@ const ledge = (x, z) => x >= -6 && x <= 12 && z >= -6 && z <= 6 ? {base:0, spans
 const climb = hands => {
   let w = {x:1.5 - walk.RADIUS, z:0, y:0, vy:0, crouch:false, grip:0}
   w = move(w, 1000, 0, walk.JUMP | walk.HOLD, () => false, ledge, hands)
-  for (let i = 0; i < 40; i++) w = move(w, 1000, 0, walk.HOLD, () => false, ledge, hands)
+  // Up to the ledge with Space held, and over it with a press of its own.
+  for (let i = 0; i < 40; i++) w = move(w, 1000, 0, i === 20 ? walk.JUMP | walk.HOLD : walk.HOLD, () => false, ledge, hands)
   return w.y
 }
 assert.equal(climb(handsSeen), 3, 'and they mantle three cubes')

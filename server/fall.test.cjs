@@ -6,6 +6,8 @@
 // tower's wall or a feathered drop less, that whoever is landed on goes down and takes it instead,
 // once, and that a player and one of a town's people fall alike when the
 // upper floor of a town hall is broken under them, by the doing of who broke it.
+// From its roof, with every floor below broken too, they fall far enough to show what
+// on-foot.cjs takes for a fall and what it doesn't, for the tests that watch people walk.
 // The engine's own landing.test.cjs and towns-collapse.test.cjs cover the rest.
 // The checkout needs network/world/node_modules (ci/engine.sh).
 'use strict'
@@ -134,5 +136,34 @@ for (const c of [B, npc]) {
   if (harms.at(-1)) assert.deepEqual([c.hit().cause, c.hit().by], ['fall', A.key.slice(7)])
 }
 assert(harms[0] === harms[1] && harms[0] === took[Math.floor(best.fall) - 1], `a player and an NPC alike, as from anywhere that high: ${harms} from ${best.fall}`)
+
+// ---- 4. From higher up, as the tests that watch people walk see it ----
+const follows = require('./on-foot.cjs')(walk), highs = []
+let high   // the most of thin floors over one another, with a storey's room over each
+for (const all of columns.values()) {
+  if (all.length < 3 || all.some((s, i) => i && (s.hi - s.lo > .5 || s.lo - all[i - 1].hi < 2))) continue
+  const fall = all.at(-1).hi - all[0].hi; if (fall > (high?.fall ?? 6)) high = {fall, x:all[0].b.x, z:all[0].b.z, y:all.at(-1).hi, to:all[0].hi, break:all.slice(1).map(s => (s.lo + s.hi) / 2)}
+}
+assert(high, 'the hall has two floors over its ground floor somewhere')
+for (const c of [B, npc]) {
+  const whole = () => { for (const row of rows) broken.key.update(row); const was = db.townWork.key.find(hall.key); db.townWork.key.update({...was, stamp:was.stamp + 1n}) }
+  const now = () => ({...timer(clock), timestamp:{microsSinceUnixEpoch:clock}}), seen = () => { const {columns} = api.inside.sceneOf(now(), 'alpha', true); return (x, z) => columns(x, z) }
+  whole()
+  B.set({...away, x:away.x + 3}); npc.set({...away, x:away.x + 6}); c.set({x:high.x, z:high.z, y:high.y})
+  const look = () => ({...c.body(), floorless:!!db.toppled.key.find(c.key)}), looks = [look()]
+  for (const y of high.break) { const t = now(); api.inside.people.breach(t, {key:A.key, faction:'', sparing:false}, {x:high.x, y, z:high.z}, {blows:35, burst:.2}, api.inside.sceneOf(t, 'alpha', true)) }
+  const gone = seen(); looks.push(look()); while (looks.at(-1).vy && looks.length < 40) { run(.1); looks.push(look()) }
+  assert(Math.abs(looks.at(-1).y - high.to) < .01, 'all the way down: ' + looks.map(l => l.y))
+  const pairs = looks.slice(1).map((at, i) => [looks[i], at]), far = pairs.filter(([p, q]) => p.y - q.y >= 1.2)
+  for (const [p, q] of pairs) assert.equal(follows(p, q, gone), undefined)
+  const [p, q] = far.find(([, q]) => q.vy) ?? []; assert(p, 'further in a look than anybody on their feet: ' + looks.map(l => l.y)); highs.push(Math.max(...far.map(([p, q]) => p.y - q.y)))
+  // The same step is wrong for somebody whose floor is still there, at rest, further or less far than their speed takes them, sideways or up.
+  assert.match(follows({...p, floorless:false}, q, gone), /on foot/); assert.match(follows({...p, vy:0}, q, gone), /on foot/)
+  assert.match(follows(p, {...q, y:q.y - .1}, gone), /falling/); assert.match(follows({...p, vy:p.vy - 2}, q, gone), /falling/); assert.match(follows(p, {...q, vy:p.vy}, gone), /falling/)
+  assert.match(follows(p, {...q, x:q.x + 4}, gone), /on foot/); assert.match(follows(q, p, gone), /on foot/)
+  // Through a floor that stands, or at rest in the air.
+  assert.match(follows(p, {...q, vy:0}, gone), /on nothing/); whole()
+  const mid = high.break[0] + (p.y - q.y) / 2; assert.match(follows({...p, y:mid}, {...q, y:mid - p.y + q.y}, seen()), /through a floor/)
+}
 
 console.log(`PASS fall: a drop of 1 to 12 cubes takes ${took.join(' ')} of a player's 3, or ${floated.join(' ')} feathered, a jump nothing, one with Space and Shift held and let go of at the top, ${tops.both.up} up, ${tops.both.harm}, six cubes down the tower's wall ${slid} for ${free}; whoever is landed on goes down and takes it, once; a hall's floor broken ${best.fall} up drops a player and one of the town alike, for ${harms[0]}`)
