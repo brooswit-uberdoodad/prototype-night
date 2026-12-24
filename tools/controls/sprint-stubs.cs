@@ -82,8 +82,8 @@ namespace UnityEngine
             return m < 1e-12 ? 0 : (float)(Math.Acos(Math.Max(-1, Math.Min(1, (a.x * b.x + a.y * b.y + a.z * b.z) / m))) * 180 / Math.PI);
         }
     }
-    public static class Time { public static float time, unscaledTime, deltaTime; }
-    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, K, L, N, R, T, Y, Alpha1, Alpha2 }
+    public static class Time { public static float time, unscaledTime, deltaTime; public static double realtimeSinceStartupAsDouble => unscaledTime; }
+    public enum KeyCode { None, Space, LeftControl, LeftShift, RightShift, Mouse0, Mouse1, B, C, H, K, L, N, R, T, Y }
     public static class Input
     {
         public static float vertical;
@@ -162,7 +162,8 @@ namespace StaticVoid
         }
     }
     public class ItemNames { public string Name(string id) => id; }
-    public class StaticVoidInventory { public ItemNames catalog = new ItemNames(); public UnityEngine.KeyCode KeyFor(string action) => UnityEngine.KeyCode.None; }
+    public class StaticVoidInventory { public ItemNames catalog = new ItemNames(); public UnityEngine.KeyCode KeyFor(string action) => UnityEngine.KeyCode.None; public StaticVoidQuickBar bar; public static string QuickAction(int slot) => ""; }
+    public class StaticVoidQuickBar { public static System.Func<bool> Blocked; public static event System.Action<int, StaticVoidItemState> Pressed { add { } remove { } } public float Height => 0; }
     public class StaticVoidTrading : UnityEngine.MonoBehaviour { public UnityEngine.KeyCode key; public System.Func<uint> nextSequence; }
 }
 
