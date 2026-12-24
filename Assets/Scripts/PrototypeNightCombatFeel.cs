@@ -57,6 +57,9 @@ namespace PrototypeNight
             if (feel == null) feel = session.gameObject.AddComponent<PrototypeNightCombatFeel>();
             feel.session = session;
             feel.Watch();
+            var pose = session.GetComponent<PrototypeNightBlowPose>();
+            if (pose == null) pose = session.gameObject.AddComponent<PrototypeNightBlowPose>();
+            pose.Bind(session);
             // The swing's crescent projectile draws as this game's swipe, and a
             // shot that mends or a wand's bolt as its own.
             StaticVoidShots.CreateShotFor = feel.CreateShot;
@@ -72,7 +75,7 @@ namespace PrototypeNight
         void OnDisable()
         {
             StaticVoidCharacterDriver.SwingConfirmed -= Swung;
-            if (watched != null) watched.StrikesChanged -= Strikes;
+            if (watched != null) { watched.StrikesChanged -= Strikes; watched.Blows.Cleared -= ClearBlowTrails; }
             watched = null;
             trails.Clear();
             RestoreSwordScale();
@@ -81,9 +84,15 @@ namespace PrototypeNight
         void Watch()
         {
             if (session == null || watched == session) return;
-            if (watched != null) watched.StrikesChanged -= Strikes;
+            if (watched != null) { watched.StrikesChanged -= Strikes; watched.Blows.Cleared -= ClearBlowTrails; }
             watched = session;
             session.StrikesChanged += Strikes;
+            session.Blows.Cleared += ClearBlowTrails;
+        }
+
+        void ClearBlowTrails()
+        {
+            trails.Clear(); seenStrikes.Clear(); oldStrikes.Clear();
         }
 
         // ------------------------------------------------------------ strikes
@@ -285,7 +294,8 @@ namespace PrototypeNight
         void LateUpdate()
         {
             float now = Time.time;
-            bool posedLocal = false;
+            bool posedLocal = false, posedOff = false;
+            var blows = session != null ? session.GetComponent<PrototypeNightBlowPose>() : null;
             var viewRig = FindViewRig();
             FitViewSword(viewRig);
             for (int i = trails.Count - 1; i >= 0; i--)
@@ -301,10 +311,11 @@ namespace PrototypeNight
                     trails.RemoveAt(i);
                     continue;
                 }
-                if (t.local && !posedLocal && visualAge < ViewRecovery(t))
+                bool left = t.local && blows != null && blows.LeftOf(t.swing, viewRig);
+                if (t.local && !(left ? posedOff : posedLocal) && visualAge < ViewRecovery(t))
                 {
-                    posedLocal = true;
-                    PoseViewRelease(viewRig, t, t.feet(), t.stopProgress, visualAge);
+                    if (left) posedOff = true; else posedLocal = true;
+                    PoseViewRelease(viewRig, t, t.feet(), t.stopProgress, visualAge, left);
                 }
                 Resolve(t, age);
                 foreach (var c in t.contacts)
@@ -334,7 +345,8 @@ namespace PrototypeNight
                     t.launched = true;
                     t.smearShownAt = now;
                     var rig = t.local ? viewRig : StaticVoidCharacters.Find(StaticVoidCharacters.Player, t.swing.identity);
-                    var held = rig != null && rig.ShownModel("grip.r") == t.swing.weapon ? rig.HeldIn("grip.r") : null;
+                    var gripSocket = left ? "grip.l" : "grip.r";
+                    var held = rig != null && rig.ShownModel(gripSocket) == t.swing.weapon ? rig.HeldIn(gripSocket) : null;
                     var mesh = held != null ? held.GetComponent<MeshFilter>()?.sharedMesh : null;
                     if (mesh != null)
                     {
@@ -467,13 +479,14 @@ namespace PrototypeNight
         // The hand always finishes the cut, since the crescent leaves it.
         static float ViewRecovery(Trail t) => t.viewRecovery;
 
-        void PoseViewRelease(VoxelCharacter rig, Trail t, Vector3 feet, float stop, float age)
+        void PoseViewRelease(VoxelCharacter rig, Trail t, Vector3 feet, float stop, float age, bool left)
         {
             float duration = ViewRecovery(t);
-            if (rig == null || age >= duration || rig.ShownModel("grip.r") != t.swing.weapon) return;
-            var weapon = rig.HeldIn("grip.r");
-            var hand = rig.Bone("hand.r");
-            var forearm = rig.Bone("forearm.r");
+            var suffix = left ? ".l" : ".r";
+            if (rig == null || age >= duration || rig.ShownModel("grip" + suffix) != t.swing.weapon) return;
+            var weapon = rig.HeldIn("grip" + suffix);
+            var hand = rig.Bone("hand" + suffix);
+            var forearm = rig.Bone("forearm" + suffix);
             var mesh = weapon != null ? weapon.GetComponent<MeshFilter>()?.sharedMesh : null;
             if (mesh == null || hand == null || forearm == null) return;
 
@@ -503,7 +516,7 @@ namespace PrototypeNight
             var baseTip = weapon.TransformPoint(localTip);
             var baseRotation = weapon.rotation;
             var grip = tip - offset;
-            var elbow = feet + Vector3.up * (EyeHeight - .79f) + t.right * .20f + t.forward * .10f;
+            var elbow = feet + Vector3.up * (EyeHeight - .79f) + t.right * (left ? -.20f : .20f) + t.forward * .10f;
             var forearmUp = (elbow - grip).normalized;
             var forearmForward = Vector3.ProjectOnPlane(t.forward, forearmUp).normalized;
             if (forearmForward.sqrMagnitude > .0001f)

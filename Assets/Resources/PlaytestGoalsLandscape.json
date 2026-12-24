@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "coast-to-summit",
-  "version": 6,
+  "version": 7,
   "title": "Prototype Night: from the beach to the snow",
   "goals": [
     {
@@ -103,15 +103,15 @@
     },
     {
       "id": "far-buildings",
-      "title": "See the tower and the towns from far away",
+      "title": "See the lodge and towns from far away",
       "kind": "observation",
-      "prompt": "From open or high ground 80 cells or so away, look at the tower, then along the compass to a town. A new town is small at first and grows in the view too. Can you tell a tower, a hall and a wall by their shape, do they stand on the ground, and as you walk up does the real building take over in the same place, with no gap, no double and no stutter?"
+      "prompt": "From open or high ground 80 cells or so away, look toward the lodge and the towns. Do the distant structures become detailed as you approach, without popping in just beside you?"
     },
     {
-      "id": "ruin-floor",
-      "title": "Walk through a ruin on its floor tiles",
+      "id": "town-floor-landscape",
+      "title": "Walk through a town building on its floor tiles",
       "kind": "observation",
-      "prompt": "Go into a ruin near the tower. Do you walk on red tiles from the way in to every corner, with no grass coming through and nothing to step over? Press L and try the other world with a sea."
+      "prompt": "Enter a completed town building. Does its floor follow the building, with a solid foundation, no grass coming through and a reachable doorway?"
     },
     {
       "id": "same-land",
