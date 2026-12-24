@@ -121,7 +121,12 @@ const rows = n => [...db.lot.iter()].filter(l => l.town === room + '/' + n && l.
 // Every bed is taken and every job filled by then. A few soldiers fall, as they do in a raid, and others come out for them.
 const fell = () => { for (const n of NAMES) for (const f of [...db.folk.iter()].filter(f => f.town === room + '/' + n && ['soldier', 'rider', 'pilot'].includes(role(f))).slice(0, 6)) if (db.npc.key.find(f.key)) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
 const built = until(() => NAMES.every(n => work(n, hallAt(0))?.finished), 3000, 'an outpost each', watch); fell()
-const by = built + until(() => NAMES.every(n => work(n, hallAt(0))?.finished && staff(n).length >= wants[n].length && put[n] >= 2), 2400, 'an outpost each, with its people and what they bring', watch)
+// These towns were given what they begin with, and nobody has made anything for its shelves yet: a worker more than the town needs
+// waits for a whole set, and every other building's shelf is as empty. So what the outpost itself has to have by is laid out
+// there by hand until its people have come. That towns make it all themselves is what crafts.test.cjs plays through.
+const lay = () => { for (const n of NAMES) { const k = work(n, hallAt(0)); if (k?.finished && staff(n).length < wants[n].length) for (const [item, floor] of Object.entries(w.api.inside.people.floors(a, k.town, k.key)))
+  for (let i = w.holdings.onShelf(a, k.town, k.key, item).length; i < floor; i++) w.holdings.made(a, room, k.town, item, k.key) } }
+const by = built + until(() => NAMES.every(n => work(n, hallAt(0))?.finished && staff(n).length >= wants[n].length && put[n] >= 2), 2400, 'an outpost each, with its people and what they bring', () => { watch(); if (ticks % 20 === 0) lay() })
 for (const n of NAMES) {
   assert.deepEqual(staff(n).map(role).sort(), wants[n], n + ' has its people there'); assert(!work(n, hallAt(0)).missing)
   assert(![...db.townWork.iter()].some(k => k.key === `${room}/${n}/${hallAt(0) + 1}`), 'no road from home, or to it')

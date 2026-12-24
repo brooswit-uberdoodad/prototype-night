@@ -150,7 +150,7 @@ for (const w of over) {
 const holed = foot.filter(w => w.unit === 'rogue' && w.gate >= 10 && w.hole.length && w.hole.every(s => s === 0)), gated = foot.filter(w => !holed.includes(w))
 assert(gated.filter(w => w.unit === 'fighter').length > 1 && gated.every(w => w.gate < 10), 'everybody else goes in by a gate')
 for (const w of risen) assert(w.unit === 'called' && w.called.after <= w.in && w.called.far < 5, 'and what is called comes up beside who is in already')
-const long = ways.filter(w => w[1] >= 50); assert(long.length && long.every(([there, round]) => there < round), 'because it is shorter: ' + long.join(' '))
+const long = ways.filter(w => w[0] >= 50); assert(long.length && long.every(([there, round]) => there < round), 'because it is shorter: ' + long.join(' '))
 const [there, round] = long.reduce((p, q) => q[0] / q[1] < p[0] / p[1] ? q : p); assert(there < round * .75, `by a quarter or more for some: ${there} steps against ${round}`)
 notes.push(`${over.length} of ${all.filter(w => w.unit === 'rogue').length} went over ${rival.name}'s wall ${Math.round(Math.min(...over.map(w => w.gate)))} cells or more from a gate, ${there} steps against ${round} on foot, in after ${over.map(w => Math.round(w.in)).join(' and ')} s; the ${gated.length} others went in by a gate${holed.length ? `, ${holed.length} through what they broke` : ''}${risen.length ? `, ${risen.length} called up inside` : ''}`)
 fs.rmSync(out, {recursive:true, force:true})
