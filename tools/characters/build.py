@@ -1015,6 +1015,15 @@ for camp in CAMP_PALETTES:
                     'parts': [{**p, 'model': parts.get(p['model'], p['model'])} for p in humanoid['parts']]}
     kinds.append({'kind': f'npc:{camp}-raised', 'rig': raised[camp]['id']})
 
+# Whom an item calls to its user's side (server/world.json callings). Each stands in for now in a body
+# the set has: a knight's, a mossback's, Moonshade's and Brierling's; the last three bare-handed.
+kinds += [
+    {'kind': 'npc:called-banner-bearer', 'rig': 'humanoid', 'worn': ['helmet', 'boots_iron'], 'mainHand': 'sword', 'drawn': True},
+    {'kind': 'npc:called-stone-guard', 'rig': 'creature'},
+    {'kind': 'npc:called-shade', 'rig': raised['dusk']['id']},
+    {'kind': 'npc:called-bramble-hound', 'rig': called['briar']['id']},
+]
+
 # Those who go over a wall sooner than round it: hooded, in the town's coat, a knife in each hand.
 rogues = {}
 for camp in CAMP_PALETTES:

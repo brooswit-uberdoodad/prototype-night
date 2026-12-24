@@ -39843,6 +39843,28 @@
    "rig": "dusk_raised"
   },
   {
+   "kind": "npc:called-banner-bearer",
+   "rig": "humanoid",
+   "worn": [
+    "helmet",
+    "boots_iron"
+   ],
+   "mainHand": "sword",
+   "drawn": true
+  },
+  {
+   "kind": "npc:called-stone-guard",
+   "rig": "creature"
+  },
+  {
+   "kind": "npc:called-shade",
+   "rig": "dusk_raised"
+  },
+  {
+   "kind": "npc:called-bramble-hound",
+   "rig": "briar_called"
+  },
+  {
    "kind": "npc:ember-rogue",
    "rig": "ember_rogue",
    "worn": [

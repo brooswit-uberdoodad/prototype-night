@@ -1995,6 +1995,13 @@
    }
   ]
  },
+ "conjured": {"block": 700, "ramp": 703},
+ "callings": [
+  {"kind": "banner bearer", "creature": "called-banner-bearer", "equipment": "sword", "health": 4, "pace": 0.8, "rest": 1},
+  {"kind": "stone guard", "creature": "called-stone-guard", "equipment": "mace", "health": 4, "pace": 0.8, "rest": 1.4},
+  {"kind": "shade", "creature": "called-shade", "equipment": "mace", "health": 3, "pace": 0.7, "rest": 1.5},
+  {"kind": "bramble hound", "creature": "called-bramble-hound", "equipment": "mace", "health": 4, "pace": 0.8, "rest": 1.4}
+ ],
  "usables": [
   {"id": "potion_healing_draught", "kind": "potion", "form": {"kind": "self", "who": "self"}, "does": [{"do": "mend", "n": 2}], "charges": 4, "every": 10, "cast": 0.8, "recover": 0.3, "motion": "drink", "ai": "hurt", "price": 36},
   {"id": "scroll_ember_dart", "kind": "scroll", "form": {"kind": "bolt", "who": "foes", "speed": 20, "range": 18}, "does": [{"do": "harm", "n": 1}, {"do": "has", "is": "burning", "seconds": 4}], "charges": 4, "every": 10, "cast": 0.4, "recover": 0.3, "motion": "read", "look": "arcane", "ai": "foe", "price": 36},

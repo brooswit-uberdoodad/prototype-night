@@ -49,6 +49,8 @@ node "$game/server/build-usables.mjs"
 node "$game/server/build-usables.test.mjs"
 node "$game/tools/items/usables.mjs"
 check 30 node "$game/server/usables.test.cjs" "$work/engine"
+# Whom the game's items can call to their user's side and the blocks they can raise, before any item does: each has a look, comes, stays and goes.
+check 45 node "$game/server/called.test.cjs" "$work/engine"
 # Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that of the towns only Rogues can.
 check 4 node "$game/server/wallrun.test.cjs" "$work/engine"
 # Falls with these rules: what each height takes, landing on somebody, and a town hall floor broken under a player and an NPC.
