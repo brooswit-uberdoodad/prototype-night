@@ -1,7 +1,7 @@
 // What a player gathers (server/rules.ts resource items), with the pinned engine's
 // real reducers over in-memory tables and this game's rules, world and tile catalog.
-// node server/gather.test.cjs ENGINE_CHECKOUT
-//   1. On both coast worlds, at every town: a stroke at its gold mine and at each
+// node server/gather.test.cjs ENGINE_CHECKOUT [natural]
+//   1. On both coast worlds as rooms begun before natural land have them, or with `natural` on both seeds of towns.natural, at every town: a stroke at its gold mine and at each
 //      kind of deposit round it, and one at a tree, puts what a worker takes into the
 //      player's backpack, takes as much out of what it came from, and leaves every
 //      town's stores as they were.
@@ -18,22 +18,24 @@ const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'n
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/gather.test.cjs ENGINE_CHECKOUT')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
 const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const natural = process.argv[3] === 'natural', land = natural ? path.join(game, lock.world) : require('./levelled.cjs')(path.join(game, lock.world))
 const {towns} = pack, {nodes} = JSON.parse(fs.readFileSync(path.join(game, 'Assets/Resources/PrototypeNightItems.json'), 'utf8'))
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-gather-')); process.on('exit', () => fs.rmSync(out, {recursive:true, force:true}))
-require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
+require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:land, catalog:path.join(game, lock.tiles)})
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 assert.equal(ts.getPreEmitDiagnostics(program).length, 0); program.emit()
 const survey = require(out + '/check/survey.js'), {items, backpackSize} = require(out + '/check/rules.js')
 const {api, client, db, timer, rolls} = require(path.join(world, 'test-module.cjs'))(out), {perform, characterOf, sceneOf} = api.inside
 const reachOf = object => nodes.find(n => n.objects.includes(object)).reach
-const totals = {}, notes = []
+const totals = {}, notes = [], NATURAL = natural ? 2 ** 32 : 0 // what the engine adds to the number of a natural room's seed
 
-for (const [room, seed] of [['alpha', 21], ['beta', 4242]]) {
+for (const [room, number] of natural ? [['alpha', 117], ['beta', 127]] : [['alpha', 21], ['beta', 4242]]) {
+  const seed = number + NATURAL
   const hex = 'c0ffee' + room, a = client({name:room, isEqual(o) { return o === this }, toHexString() { return hex }})
   let clock = 1_000_000n
   a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'host'})
-  assert.equal(db.roomSeed.roomId.find(room).seed, seed)
+  assert.equal(db.roomSeed.roomId.find(room).seed, number)
   // The towns come with the room's first turns, and their first people with them.
   const workers = name => [...db.folk.iter()].filter(f => f.town === room + '/' + name && towns.towns.find(t => t.name === name).units.find(u => u.creature === f.unit).role === 'worker')
   for (let i = 0; i < 4 || i < 4000 && !survey.townsOf(seed).every(t => workers(t.name).length); i++) { clock += 50_000n; while (rolls.length < 64) rolls.push(.5); api.campTurn(timer(clock), {clock:db.campClock.roomId.find(room)}) }
@@ -114,7 +116,7 @@ for (const [room, seed] of [['alpha', 21], ['beta', 4242]]) {
     empty()
   }
   assert.equal(stores(), before, 'no town has any more or less for any of it')
-  notes.push(`seed ${seed}: ${sites.length} towns`)
+  notes.push(`seed ${number}: ${sites.length} towns`)
 }
 assert.deepEqual(Object.keys(totals).sort(), [...towns.deposits.map(d => d.resource), 'gold', 'wood'].sort())
 console.log(`PASS gathering by hand: ${notes.join(', ')}; ${Object.entries(totals).map(([r, n]) => n + ' ' + r).join(', ')}, a stroke at each, out of what the workers gather, as far as the hints say, into the backpack and no town's stores`)

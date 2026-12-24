@@ -23,11 +23,12 @@ const world = path.join(engine, 'network/world')
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/landscape.test.cjs ENGINE_CHECKOUT')
 const game = path.join(__dirname, '..')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
+const oldLand = require('./levelled.cjs')(path.join(game, lock.world)) // rooms begun before natural land
 const ts = require(path.join(world, 'node_modules/typescript'))
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-landscape-'))
 require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules),
-  world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
+  world:oldLand, catalog:path.join(game, lock.tiles)})
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 const errors = ts.getPreEmitDiagnostics(program)
@@ -35,7 +36,7 @@ assert.equal(errors.length, 0, ts.formatDiagnostics(errors, {getCanonicalFileNam
 program.emit()
 
 const {api, client, timer, db, survey} = require(path.join(world, 'test-module.cjs'))(out)
-const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const pack = JSON.parse(fs.readFileSync(oldLand, 'utf8'))
 const {size} = survey, coasts = pack.terrain.profile.seeds
 const TREE = 20, SHRUB = 21, DRY = 0.5
 const rooms = survey.rooms.filter(r => r !== 'playtest') // staging's playtest room is on alpha's
