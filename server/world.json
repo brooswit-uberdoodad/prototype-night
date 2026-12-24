@@ -4,6 +4,8 @@
   "c2002db55b8111ff94042c6f0c19f7adb9f47c793f24f4b5a9f1c4932cc1e17d"
  ],
  "seeds": [
+  117,
+  127,
   21,
   4242,
   1337,
@@ -25,6 +27,8 @@
    "name": "coast-to-summit",
    "version": 1,
    "seeds": [
+    117,
+    127,
     21,
     4242
    ],
@@ -38,629 +42,6 @@
   "clear": 4
  },
  "tilesets": {
-  "keep": {
-   "tileSize": 3,
-   "border": "wall",
-   "entrance": "hall",
-   "floor": 210,
-   "connected": true,
-   "tiles": [
-    {
-     "name": "alcove",
-     "weight": 2,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "wall",
-      "wall",
-      "wall"
-     ],
-     "objects": [
-      {
-       "id": 200,
-       "x": 0,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 0,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 2,
-       "z": 1,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 1,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 0,
-       "z": 1,
-       "turns": 0
-      },
-      {
-       "id": 202,
-       "x": 1,
-       "z": 1,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "name": "hall",
-     "weight": 3,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "wall",
-      "hall",
-      "wall"
-     ],
-     "objects": [
-      {
-       "id": 200,
-       "x": 0,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 0,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 2,
-       "z": 1,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 0,
-       "z": 1,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "name": "turn",
-     "weight": 3,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "hall",
-      "wall",
-      "wall"
-     ],
-     "objects": [
-      {
-       "id": 200,
-       "x": 0,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 0,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 1,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 0,
-       "z": 1,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "name": "junction",
-     "weight": 2,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "hall",
-      "hall",
-      "wall"
-     ],
-     "objects": [
-      {
-       "id": 200,
-       "x": 0,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 0,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 201,
-       "x": 0,
-       "z": 1,
-       "turns": 0
-      }
-     ]
-    },
-    {
-     "name": "crossing",
-     "weight": 1,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "hall",
-      "hall",
-      "hall"
-     ],
-     "objects": [
-      {
-       "id": 200,
-       "x": 0,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 0,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 0,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 200,
-       "x": 2,
-       "z": 2,
-       "turns": 0
-      },
-      {
-       "id": 202,
-       "x": 1,
-       "z": 1,
-       "turns": 0
-      }
-     ]
-    }
-   ]
-  },
-  "tower": {
-   "tileSize": 6,
-   "storeyHeight": 3,
-   "border": "wall",
-   "entrance": "hall",
-   "floor": 602,
-   "stairs": {
-    "foot": "stair-foot",
-    "head": "stair-head"
-   },
-   "legend": {
-    "#": {
-     "id": 600
-    },
-    "o": {
-     "id": 601
-    },
-    "a": {
-     "id": 603,
-     "y": 0
-    },
-    "b": {
-     "id": 603,
-     "y": 1
-    },
-    "c": {
-     "id": 603,
-     "y": 2
-    },
-    "v": {
-     "void": true
-    },
-    "1": {
-     "id": 610,
-     "turns": 0
-    },
-    "2": {
-     "id": 610,
-     "turns": 1
-    },
-    "3": {
-     "id": 610,
-     "turns": 2
-    },
-    "4": {
-     "id": 610,
-     "turns": 3
-    },
-    "5": {
-     "id": 611,
-     "turns": 0
-    },
-    "6": {
-     "id": 611,
-     "turns": 1
-    },
-    "7": {
-     "id": 611,
-     "turns": 2
-    },
-    "8": {
-     "id": 611,
-     "turns": 3
-    },
-    "A": {
-     "id": 612,
-     "turns": 0
-    },
-    "B": {
-     "id": 612,
-     "turns": 1
-    },
-    "C": {
-     "id": 612,
-     "turns": 2
-    },
-    "D": {
-     "id": 612,
-     "turns": 3
-    }
-   },
-   "tiles": [
-    {
-     "name": "chamber",
-     "weight": 4,
-     "rotate": false,
-     "sockets": [
-      "room",
-      "room",
-      "room",
-      "room"
-     ],
-     "rows": [
-      "#....#",
-      "......",
-      "......",
-      "......",
-      "......",
-      "#....#"
-     ]
-    },
-    {
-     "name": "pillared",
-     "weight": 2,
-     "rotate": false,
-     "sockets": [
-      "room",
-      "room",
-      "room",
-      "room"
-     ],
-     "rows": [
-      "#....#",
-      "......",
-      ".o..o.",
-      ".o..o.",
-      "......",
-      "#....#"
-     ]
-    },
-    {
-     "name": "chamber-edge",
-     "weight": 3,
-     "rotate": true,
-     "sockets": [
-      "room",
-      "room",
-      "wall",
-      "room"
-     ],
-     "rows": [
-      "#....#",
-      "......",
-      "......",
-      "......",
-      "......",
-      "#1#5A#"
-     ]
-    },
-    {
-     "name": "chamber-corner",
-     "weight": 3,
-     "rotate": true,
-     "sockets": [
-      "room",
-      "room",
-      "wall",
-      "wall"
-     ],
-     "rows": [
-      "#....#",
-      "4.....",
-      "#.....",
-      "8.....",
-      "D.....",
-      "#1#5A#"
-     ]
-    },
-    {
-     "name": "chamber-strip",
-     "weight": 2,
-     "rotate": true,
-     "sockets": [
-      "room",
-      "wall",
-      "room",
-      "wall"
-     ],
-     "rows": [
-      "#....#",
-      "4....B",
-      "#....6",
-      "8....#",
-      "D....2",
-      "#....#"
-     ]
-    },
-    {
-     "name": "chamber-door",
-     "weight": 3,
-     "rotate": true,
-     "sockets": [
-      "room",
-      "room",
-      "hall",
-      "room"
-     ],
-     "rows": [
-      "#....#",
-      "......",
-      "......",
-      "......",
-      "......",
-      "##..##"
-     ]
-    },
-    {
-     "name": "room-door",
-     "weight": 2,
-     "rotate": true,
-     "sockets": [
-      "room",
-      "wall",
-      "hall",
-      "wall"
-     ],
-     "rows": [
-      "#....#",
-      "4....B",
-      "#....6",
-      "8....#",
-      "D....2",
-      "##..##"
-     ]
-    },
-    {
-     "name": "corridor",
-     "weight": 2,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "wall",
-      "hall",
-      "wall"
-     ],
-     "rows": [
-      "##..##",
-      "4#..#B",
-      "##..#6",
-      "8#..##",
-      "D#..#2",
-      "##..##"
-     ]
-    },
-    {
-     "name": "bend",
-     "weight": 3,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "hall",
-      "wall",
-      "wall"
-     ],
-     "rows": [
-      "##..##",
-      "4#..##",
-      "##....",
-      "8#....",
-      "D#####",
-      "#1#5A#"
-     ]
-    },
-    {
-     "name": "tee",
-     "weight": 2,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "hall",
-      "wall",
-      "hall"
-     ],
-     "rows": [
-      "##..##",
-      "##..##",
-      "......",
-      "......",
-      "######",
-      "#1#5A#"
-     ]
-    },
-    {
-     "name": "cross",
-     "weight": 1,
-     "rotate": false,
-     "sockets": [
-      "hall",
-      "hall",
-      "hall",
-      "hall"
-     ],
-     "rows": [
-      "##..##",
-      "##..##",
-      "......",
-      "......",
-      "##..##",
-      "##..##"
-     ]
-    },
-    {
-     "name": "dead-end",
-     "weight": 1,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "wall",
-      "wall",
-      "wall"
-     ],
-     "rows": [
-      "##..##",
-      "4#..#B",
-      "##..#6",
-      "8#..##",
-      "D####2",
-      "#1#5A#"
-     ]
-    },
-    {
-     "name": "solid",
-     "weight": 1,
-     "rotate": false,
-     "sockets": [
-      "wall",
-      "wall",
-      "wall",
-      "wall"
-     ],
-     "rows": [
-      "#C7#3#",
-      "4####B",
-      "#####6",
-      "8#####",
-      "D####2",
-      "#1#5A#"
-     ]
-    },
-    {
-     "name": "stair-foot",
-     "weight": 1,
-     "rotate": true,
-     "sockets": [
-      "wall",
-      "wall",
-      "hall",
-      "wall"
-     ],
-     "rows": [
-      "#C7#3#",
-      "4####B",
-      "##cc#6",
-      "8#bb##",
-      "D#aa#2",
-      "##..##"
-     ]
-    },
-    {
-     "name": "stair-head",
-     "weight": 1,
-     "rotate": true,
-     "sockets": [
-      "hall",
-      "wall",
-      "wall",
-      "wall"
-     ],
-     "rows": [
-      "##..##",
-      "4....B",
-      "##vv#6",
-      "8#vv##",
-      "D#vv#2",
-      "#1#5A#"
-     ]
-    }
-   ]
-  },
   "lodge": {
    "tileSize": 6,
    "storeyHeight": 4,
@@ -739,61 +120,7 @@
    ]
   }
  },
- "spawnLists": {
-  "camp-folk": {
-   "empty": 2,
-   "entries": [
-    {
-     "creature": "trader",
-     "weight": 3,
-     "stance": "friendly"
-    },
-    {
-     "creature": "wanderer",
-     "weight": 2,
-     "stance": "neutral"
-    }
-   ]
-  },
-  "tower-guard": {
-   "empty": 1,
-   "entries": [
-    {
-     "creature": "knight",
-     "weight": 4,
-     "stance": "hostile",
-     "health": 3
-    },
-    {
-     "creature": "archer",
-     "weight": 2,
-     "stance": "hostile",
-     "health": 2
-    },
-    {
-     "creature": "captive",
-     "weight": 1,
-     "stance": "friendly"
-    }
-   ]
-  },
-  "ruin-dwellers": {
-   "empty": 3,
-   "entries": [
-    {
-     "creature": "scavenger",
-     "weight": 3,
-     "stance": "neutral"
-    },
-    {
-     "creature": "bandit",
-     "weight": 2,
-     "stance": "hostile",
-     "health": 2
-    }
-   ]
-  }
- },
+ "spawnLists": {},
  "structures": [
   {
    "id": 1,
@@ -821,179 +148,11 @@
    ],
    "object": 21
   },
-  {
-   "id": 10,
-   "name": "camp",
-   "root": true,
-   "radius": 5,
-   "oneIn": 3,
-   "maxSlope": 0.4,
-   "flatten": true,
-   "object": 205,
-   "children": [
-    {
-     "structure": "tent",
-     "x": -3,
-     "z": 0,
-     "turns": 1
-    },
-    {
-     "structure": "tent",
-     "x": 3,
-     "z": 0,
-     "turns": 1
-    },
-    {
-     "structure": "tent",
-     "x": 0,
-     "z": 3
-    },
-    {
-     "structure": "supplies",
-     "x": 0,
-     "z": -3
-    }
-   ],
-   "spawns": [
-    {
-     "list": "camp-folk",
-     "x": -2,
-     "z": 2
-    },
-    {
-     "list": "camp-folk",
-     "x": 2,
-     "z": 2
-    },
-    {
-     "list": "camp-folk",
-     "x": -2,
-     "z": -2
-    },
-    {
-     "list": "camp-folk",
-     "x": 2,
-     "z": -2
-    }
-   ]
-  },
-  {
-   "id": 11,
-   "name": "tent",
-   "radius": 1,
-   "object": 204
-  },
-  {
-   "id": 12,
-   "name": "supplies",
-   "radius": 1,
-   "object": 203
-  },
-  {
-   "id": 30,
-   "name": "tower",
-   "root": true,
-   "radius": 13,
-   "landmark": {
-    "min": 20,
-    "max": 24
-   },
-   "flatten": true,
-   "tower": {
-    "tileset": "tower",
-    "width": 4,
-    "depth": 4,
-    "storeys": 4
-   },
-   "spawns": [
-    {
-     "list": "tower-guard",
-     "x": -9,
-     "z": -9
-    },
-    {
-     "list": "tower-guard",
-     "x": 3,
-     "z": -9
-    },
-    {
-     "list": "tower-guard",
-     "x": 9,
-     "z": -3
-    },
-    {
-     "list": "tower-guard",
-     "x": -3,
-     "z": -3
-    },
-    {
-     "list": "tower-guard",
-     "x": 3,
-     "z": 3
-    },
-    {
-     "list": "tower-guard",
-     "x": -9,
-     "z": 3
-    },
-    {
-     "list": "tower-guard",
-     "x": 9,
-     "z": 9
-    },
-    {
-     "list": "tower-guard",
-     "x": -3,
-     "z": 9
-    },
-    {
-     "list": "tower-guard",
-     "x": -9,
-     "z": 9
-    }
-   ]
-  },
-  {
-   "id": 21,
-   "name": "ruin",
-   "root": true,
-   "radius": 5,
-   "oneIn": 5,
-   "maxSlope": 0.5,
-   "flatten": true,
-   "build": {
-    "tileset": "keep",
-    "width": 3,
-    "depth": 3
-   },
-   "spawns": [
-    {
-     "list": "ruin-dwellers",
-     "x": -3,
-     "z": -3
-    },
-    {
-     "list": "ruin-dwellers",
-     "x": 0,
-     "z": -3
-    },
-    {
-     "list": "ruin-dwellers",
-     "x": 3,
-     "z": 0
-    },
-    {
-     "list": "ruin-dwellers",
-     "x": 0,
-     "z": 3
-    },
-    {
-     "list": "ruin-dwellers",
-     "x": -3,
-     "z": 3
-    }
-   ]
-  },
+  {"id": 10, "root": true, "radius": 5, "oneIn": 3, "maxSlope": 0.4, "flatten": true, "name": "clearing-a", "groundOnly": "raw", "children": [{"structure": "clearance-a", "x": -3, "z": 0, "turns": 1}, {"structure": "clearance-a", "x": 3, "z": 0, "turns": 1}, {"structure": "clearance-a", "x": 0, "z": 3}, {"structure": "clearance-b", "x": 0, "z": -3}]},
+  {"id": 11, "radius": 1, "name": "clearance-a", "groundOnly": "reserve"},
+  {"id": 12, "radius": 1, "name": "clearance-b", "groundOnly": "reserve"},
+  {"id": 30, "root": true, "radius": 13, "landmark": {"min": 20, "max": 24}, "flatten": true, "name": "clearing-b", "groundOnly": "cell"},
+  {"id": 21, "root": true, "radius": 5, "oneIn": 5, "maxSlope": 0.5, "flatten": true, "name": "clearing-c", "groundOnly": "cell"},
   {"id": 31, "name": "lodge", "root": true, "radius": 11, "landmark": {"min": 40, "max": 48}, "flatten": true, "tower": {"tileset": "lodge", "width": 3, "depth": 3, "storeys": 2}}
  ],
  "ridables": {
@@ -1312,6 +471,12 @@
       "rotate": true
      },
      {
+      "name": "postern",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", "......", "......", "......", "......", "......"]
+     },
+     {
       "name": "walk",
       "group": "walk",
       "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
@@ -1497,6 +662,41 @@
       "sockets": ["open", "open|solid", "solid", "open|solid"],
       "rows": ["......", "......", "......", "......", ".luul.", "......"],
       "rotate": true,
+      "weight": 2
+     },
+     {
+      "name": "postern-stores",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", ".S..R.", "......", "......", ".B..Y.", "......"],
+      "weight": 3
+     },
+     {
+      "name": "postern-watch",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", ".R..G.", "......", "......", ".T..B.", "......"],
+      "weight": 3
+     },
+     {
+      "name": "postern-rest",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", ".K..K.", "......", "......", ".T..H.", "......"],
+      "weight": 2
+     },
+     {
+      "name": "rampart-signal",
+      "group": "rampart-walk",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", ".G..N.", "......", "......", ".C..B.", "......"],
+      "weight": 2
+     },
+     {
+      "name": "rampart-lookout",
+      "group": "rampart-walk",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", ".B..R.", "......", "......", ".C..G.", "......"],
       "weight": 2
      }
     ],
@@ -1717,6 +917,32 @@
      {"level": 1, "side": 1, "at": 0, "socket": "open", "name": "walk-east"}
     ]
    },
+   "rampart": {
+    "tileset": "town",
+    "width": 3,
+    "depth": 1,
+    "border": "solid",
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
+   },
+   "bulwark": {
+    "tileset": "town",
+    "width": 2,
+    "depth": 1,
+    "border": "solid",
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
+   },
+   "sentry": {
+    "tileset": "town",
+    "width": 1,
+    "depth": 1,
+    "border": "solid",
+    "roof": true,
+    "links": [],
+    "levels": [{"groups": ["postern"], "frame": "wall"}],
+    "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
+   },
    "corner": {
     "tileset": "town",
     "width": 1,
@@ -1825,7 +1051,10 @@
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege"],
    ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege", "yard", "house", "guardhouse", "house"]
   ],
-  "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4},
+  "natural": {"seeds": [117, 127],
+   "first": ["temple", "arcane", "siege", "barracks", "smith", "stable", "mill", "tower", "yard", "house", "guardhouse", "smelter"]},
+  "ring": {"gate": "gate", "corner": "corner", "runs": ["wall", "bastion"], "watch": 4,
+   "land": {"runs": ["rampart", "bulwark", "sentry"], "gates": 3, "deep": 8}},
   "outposts": {
    "building": "outpost", "plot": 12, "margin": 2, "far": 130, "apart": 80, "walk": 260, "most": 2, "saves": 40, "gains": 40,
    "footing": 700, "deep": 3, "after": 12, "again": 300,
