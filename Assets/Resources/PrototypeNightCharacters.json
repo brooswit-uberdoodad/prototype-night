@@ -10422,6 +10422,33 @@
    ]
   },
   {
+   "id": "use_bramble_seed",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "N=#3c6733",
+    "W=#644427",
+    "w=#946a40"
+   ],
+   "layers": [
+    ".........../.........../N....N....N/.........../...........",
+    ".........../.....N...../.N..NNN..N./.....N...../...........",
+    ".....w...../....WwW..../..NwWwWwN../....WwW..../.....w.....",
+    "....www..../..WwwwwwW../NNWwwwwwWNN/..WwwwwwW../....www....",
+    "...NwWwN.../..wNwWwNw../.wwNwWwNww./..wNwWwNw../...NwWwN...",
+    "..WwwwwwW../.wWwwwwwWw./NwWwwwwwWwN/.wWwwwwwWw./..WwwwwwW..",
+    "...wNwNw.../..wwNwNww../.wwwNwNwww./..wwNwNww../...wNwNw...",
+    "....www..../..wWwwwWw../NNwWwwwWwNN/..wWwwwWw../....www....",
+    ".....W...../....wWw..../..NwwWwwN../....wWw..../.....W.....",
+    ".........../.....N...../.N..NNN..N./.....N...../...........",
+    ".........../.........../N....N....N/.........../..........."
+   ]
+  },
+  {
    "id": "use_briar_thorn",
    "voxel": 0.03438,
    "pivot": [
@@ -10476,6 +10503,32 @@
     ".../mmm/...",
     ".../MmM/...",
     ".../.m./..."
+   ]
+  },
+  {
+   "id": "use_chime_thread",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "W=#644427",
+    "g=#d3a83e",
+    "w=#946a40",
+    "x=#c9ad6e"
+   ],
+   "layers": [
+    ".........../W.........W/...........",
+    ".........../w....G....w/...........",
+    ".........../W...gGg...W/...........",
+    ".........../w.gGg.gGg.w/...........",
+    ".........../W..g.g.g..W/...........",
+    ".........../w..gxxxg..w/...........",
+    ".........../Wxxx...xxxW/...........",
+    ".........../w.........w/..........."
    ]
   },
   {
@@ -10534,6 +10587,59 @@
     "..z../.zzz./..z..",
     "...../..m../.....",
     "...../..m../....."
+   ]
+  },
+  {
+   "id": "use_dull_glass",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "K=#6c6964",
+    "Z=#7fa9ad",
+    "a=#d9dee8",
+    "z=#bfe0e0"
+   ],
+   "layers": [
+    "........./........./...KaK.../........./.........",
+    "........./........./....K..../........./.........",
+    "........./....K..../...KKK.../....K..../.........",
+    "....z..../...zzz.../..KzzzK../...zzz.../....z....",
+    "...ZzZ.../..zZzZz../.KzZzZzK./..zZzZz../...ZzZ...",
+    "...zzz.../..ZzzzZ../.KZzzzZK./..ZzzzZ../...zzz...",
+    "...zZz.../..zzZzz../.KzzZzzK./..zzZzz../...zZz...",
+    "...Z.Z.../..zZzZz../.KzZzZzK./..zZzZz../...Z.Z...",
+    "........./...z.z.../..KzzzK../...z.z.../.........",
+    "........./........./..Ka.aK../........./........."
+   ]
+  },
+  {
+   "id": "use_ember_pot",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    3.5
+   ],
+   "palette": [
+    "K=#6c6964",
+    "k=#2d2833",
+    "o=#ef8533",
+    "x=#c9ad6e"
+   ],
+   "layers": [
+    "........./........./........./..kkkkk../........./........./.........",
+    "........./........./..KoKoK../.KKoKoKK./..KoKoK../........./.........",
+    "........./..oKoKo../.KoKoKoK./KKoKoKoKK/.KoKoKoK./..oKoKo../.........",
+    "...KoK.../..KKoKK../.oKKoKKo./KoKKoKKoK/.oKKoKKo./..KKoKK../...KoK...",
+    "...KKK.../..KKKKK../.KKKKKKK./KKKKKKKKK/.KKKKKKK./..KKKKK../...KKK...",
+    "....K..../...kKk.../..kkKkk../.KkkKkkK./..kkKkk../...kKk.../....K....",
+    "........./....K..../...KKK.../..KKKKK../...KKK.../....K..../.........",
+    "........./........./....o..../...xox.../....o..../........./.........",
+    "........./........./........./...xxx.../........./........./........."
    ]
   },
   {
@@ -10635,6 +10741,33 @@
    ]
   },
   {
+   "id": "use_gathering_star",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "V=#553a86",
+    "a=#d9dee8",
+    "v=#9068c8",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    ".........../.........../.v.......v./.........../...........",
+    ".........../.........../.vV.vVv.Vv./.........../...........",
+    ".........../....VaV..../..vVVaVVv../....VaV..../...........",
+    "....aaa..../...VaaaV.../..vVaaaVv../...VaaaV.../....aaa....",
+    "...aayaa.../..VaayaaV../.vVaayaaVv./..VaayaaV../...aayaa...",
+    "....aaa..../...VaaaV.../vvvVaaaVvvv/...VaaaV.../....aaa....",
+    ".....a...../....VaV..../...vVaVv.../....VaV..../.....a.....",
+    ".........../.....V...../....vVv..../.....V...../...........",
+    ".........../.........../.....v...../.........../...........",
+    ".........../.........../.....v...../.........../..........."
+   ]
+  },
+  {
    "id": "use_hook_axe",
    "voxel": 0.03438,
    "pivot": [
@@ -10729,6 +10862,35 @@
    ]
   },
   {
+   "id": "use_jar_of_wind",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "T=#2c7a72",
+    "W=#644427",
+    "f=#e6ecf2",
+    "t=#51b9a6",
+    "x=#c9ad6e",
+    "z=#bfe0e0"
+   ],
+   "layers": [
+    "........./........./.zzzzzzz./........./.........",
+    "........./.TttzttT./zTttzttTz/.TttzttT./.........",
+    "..ftttf../.fftttff./zfftttffz/.fftttff./..ftttf..",
+    "..zftfz../.zzftfzz./zzzftfzzz/.zzftfzz./..zftfz..",
+    "..tffft../.ztffftz./zztffftzz/.ztffftz./..tffft..",
+    "..tzzzt../.ftzzztf./zftzzztfz/.ftzzztf./..tzzzt..",
+    "...fzf.../..ffzff../.zffzffz./..ffzff../...fzf...",
+    "....z..../...zzz.../..zzzzz../...zzz.../....z....",
+    "........./...WWW.../..WWWWW../...WWW.../.........",
+    "........./........./..xxxxx../........./........."
+   ]
+  },
+  {
    "id": "use_kind_dart",
    "voxel": 0.03438,
    "pivot": [
@@ -10789,6 +10951,35 @@
    ]
   },
   {
+   "id": "use_leaping_plate",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "I=#565d66",
+    "W=#644427",
+    "g=#d3a83e",
+    "n=#69a34c",
+    "w=#946a40",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "WW.WWWWW.WW/WW.WWWWW.WW/WWgWWWWWgWW/WW.WWWWW.WW/WW.WWWWW.WW",
+    "wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww",
+    ".........../.........../.I.I...I.I./.........../...........",
+    ".........../.........../I.I.III.I.I/.........../...........",
+    ".........../.........../.I.I...I.I./.........../...........",
+    "wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww",
+    "W.WWWWWWW.W/WgWWWWWWWgW/WgWWWWWWWgW/WgWWWWWWWgW/W.WWWWWWW.W",
+    "wwwnnnnnwww/wwwnnnnnwww/wwwnnnnnwww/wwwnnnnnwww/wwwnnnnnwww",
+    "..n.....n../..nyyyyyn../..nyyyyyn../..nyyyyyn../..n.....n..",
+    "...nnnnn.../...nnnnn.../...nnnnn.../...nnnnn.../...nnnnn..."
+   ]
+  },
+  {
    "id": "use_long_needle",
    "voxel": 0.03438,
    "pivot": [
@@ -10818,6 +11009,35 @@
     ".m.",
     ".m.",
     ".m."
+   ]
+  },
+  {
+   "id": "use_mercy_censer",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "A=#8f97a8",
+    "a=#d9dee8",
+    "r=#cf4433",
+    "x=#c9ad6e",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "........./........./..raaar../........./.........",
+    "........./..rArAr../.rrArArr./..rArAr../.........",
+    "..aaaaa../.raaaaar./rraaaaarr/.raaaaar./..aaaaa..",
+    "..yArAy../.AyArAyA./rAyArAyAr/.AyArAyA./..yArAy..",
+    "..aaaaa../.aaaaaaa./aaaaaaaaa/.aaaaaaa./..aaaaa..",
+    "........./..AyAyA../.aAyAyAa./..AyAyA../.........",
+    "........./........./..aaaaa../........./.........",
+    "........./........./..x...x../........./.........",
+    "........./........./...x.x.../........./.........",
+    "........./........./...x.x.../........./.........",
+    "........./........./....x..../........./........."
    ]
   },
   {
@@ -10971,6 +11191,33 @@
    ]
   },
   {
+   "id": "use_rime_rune",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "K=#6c6964",
+    "b=#86cdea",
+    "f=#e6ecf2",
+    "q=#a7a196"
+   ],
+   "layers": [
+    "qqqqq.qqqqq/qqqqqbqqqqq/qqqqq.qqqqq",
+    "qKbKKbKKbKq/qKbKKbKKbKq/qKbKKbKKbKq",
+    "qKKbKbKbKKq/qKKbKbKbKKq/qKKbKbKbKKq",
+    "qbKKbfbKKbq/qbKKbfbKKbq/qbKKbfbKKbq",
+    "qKbbfffbbKq/qKbbfffbbKq/qKbbfffbbKq",
+    "qbKKbfbKKbq/qbKKbfbKKbq/qbKKbfbKKbq",
+    "qKKbKbKbKKq/qKKbKbKbKKq/qKKbKbKbKKq",
+    "qKbKKbKKbKq/qKbKKbKKbKq/qKbKKbKKbKq",
+    "qKKKbbbKKKq/qKKKbbbKKKq/qKKKbbbKKKq",
+    ".qqqqqqqqq./.qqqqqqqqq./.qqqqqqqqq."
+   ]
+  },
+  {
    "id": "use_rime_shiv",
    "voxel": 0.03438,
    "pivot": [
@@ -11033,6 +11280,34 @@
    ]
   },
   {
+   "id": "use_scatter_pod",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "N=#3c6733",
+    "n=#69a34c",
+    "w=#946a40",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    ".........../.........../.....w...../.........../...........",
+    ".........../.....N...../.n..nNn..n./.....N...../...........",
+    ".........../.y...N...y./nynnnNnnnyn/.y...N...y./...........",
+    ".........../.y.......y./nyn..n..nyn/.y.......y./...........",
+    ".........../.....n...../.nn.nnn.nn./.....n...../...........",
+    ".........../.....y...../..n.nyn.n../.....y...../...........",
+    ".........../..y..y..y../.nynnynnyn./..y..y..y../...........",
+    ".........../..y.....y../.nyn.N.nyn./..y.....y../...........",
+    ".........../.....n...../..n.nnn.n../.....n...../...........",
+    ".........../.....N...../....nNn..../.....N...../...........",
+    ".........../.........../.....n...../.........../..........."
+   ]
+  },
+  {
    "id": "use_scroll_ember_dart",
    "voxel": 0.01562,
    "pivot": [
@@ -11075,6 +11350,33 @@
    ]
   },
   {
+   "id": "use_shelter_stone",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "K=#6c6964",
+    "q=#a7a196",
+    "t=#51b9a6"
+   ],
+   "layers": [
+    "KqKqKqKqK/KqKqKqKqK/KqKqKqKqK/KqKqKqKqK/KqKqKqKqK",
+    "qKKK.KKKq/qKKKtKKKq/qKKKtKKKq/qKKKtKKKq/qKKK.KKKq",
+    "KKKtttKKK/KKKtttKKK/KKKtttKKK/KKKtttKKK/KKKtttKKK",
+    "qKtKKKtKq/qKtKKKtKq/qKtKKKtKq/qKtKKKtKq/qKtKKKtKq",
+    "KKtKtKtKK/KKtKtKtKK/KKtKtKtKK/KKtKtKtKK/KKtKtKtKK",
+    "qKtKtKtKq/qKtKtKtKq/qKtKtKtKq/qKtKtKtKq/qKtKtKtKq",
+    ".K.KKK.K./.KtKKKtK./.KtKKKtK./.KtKKKtK./.K.KKK.K.",
+    ".qKtttKq./.qKtttKq./.qKtttKq./.qKtttKq./.qKtttKq.",
+    "..qKKKq../..qKKKq../..qKKKq../..qKKKq../..qKKKq..",
+    "...qKq.../...qKq.../...qKq.../...qKq.../...qKq...",
+    "....q..../....q..../....q..../....q..../....q...."
+   ]
+  },
+  {
    "id": "use_shield_biter",
    "voxel": 0.03438,
    "pivot": [
@@ -11105,6 +11407,87 @@
     "..iiiWiiI./mMiiiWiiIi/..iiiWiiI.",
     ".....w..../.mMiiwiiIi/.....w....",
     ".....w..../mm...w..../.....w...."
+   ]
+  },
+  {
+   "id": "use_sleeping_bell",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "I=#565d66",
+    "K=#6c6964",
+    "g=#d3a83e",
+    "k=#2d2833",
+    "q=#a7a196"
+   ],
+   "layers": [
+    ".K.KKK.K./.K.KKK.K./qKqKKKqKq/.K.KKK.K./.K.KKK.K.",
+    "KKKKKKKKK/KKKKKKKKK/KKKKKKKKK/KKKKKKKKK/KKKKKKKKK",
+    "........./........./....I..../........./.........",
+    "........./....g..../.gGgggGg./....g..../.........",
+    "....g..../.ggggggg./ggggggggg/.ggggggg./....g....",
+    "...kkk.../..GkkkG../.gGkkkGg./..GkkkG../...kkk...",
+    "...gGg.../..ggGgg../.gggGggg./..ggGgg../...gGg...",
+    "....g..../..GgggG../.gGgggGg./..GgggG../....g....",
+    "........./....g..../..ggggg../....g..../.........",
+    "........./........./....g..../........./........."
+   ]
+  },
+  {
+   "id": "use_snapper",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "I=#565d66",
+    "K=#6c6964",
+    "g=#d3a83e",
+    "i=#8f979f"
+   ],
+   "layers": [
+    ".i.i.i.i.i./.i.i.i.i.i./.i.i.i.i.i.",
+    "iiIiIiIiIii/iiIiIiIiIii/iiIiIiIiIii",
+    "iI.......Ii/iI.......Ii/iI.......Ii",
+    "i.........i/i...KKK...i/i.........i",
+    "iI...g...Ii/iI..KgK..Ii/iI...g...Ii",
+    "i.........i/i...KKK...i/i.........i",
+    "iI.......Ii/iI.......Ii/iI.......Ii",
+    "iiiiiiiiiii/iiiiiiiiiii/iiiiiiiiiii",
+    "i.i.i.i.i.i/i.i.i.i.i.i/i.i.i.i.i.i"
+   ]
+  },
+  {
+   "id": "use_snare_vine",
+   "voxel": 0.02813,
+   "pivot": [
+    5.0,
+    2,
+    1.5
+   ],
+   "palette": [
+    "N=#3c6733",
+    "n=#69a34c",
+    "r=#cf4433"
+   ],
+   "layers": [
+    ".....n..../....Nn..../.....n....",
+    "n...nn..../n...nn..../n...nn....",
+    "....n...../.N..n...../....n.....",
+    "..nnnnnn../..nnnnnn../..nnnnnn..",
+    ".nn....n../.nn...rnN./.nn....n..",
+    "n........n/nN......Nn/n........n",
+    "n.......nn/n.......nn/n.......nn",
+    "n.......n./nN.r...Nn./n.......n.",
+    ".n....nn../.nN...nn../.n....nn..",
+    "..nnnnn.../..nnnnn.../..nnnnn..."
    ]
   },
   {
@@ -11139,6 +11522,61 @@
     "..ii.W.../..iiIWii./MmiiIWiiI/..iiIWii./..ii.W...",
     ".....w.../..ii.w.../mMiiiwiI./..ii.w.../.....w...",
     ".....w.../.....w.../.mmm.w.../.....w.../.....w..."
+   ]
+  },
+  {
+   "id": "use_spring_plate",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "I=#565d66",
+    "W=#644427",
+    "i=#8f979f",
+    "w=#946a40"
+   ],
+   "layers": [
+    "WWiWWWWWiWW/WWiWWWWWiWW/WWiWWWWWiWW/WWiWWWWWiWW/WWiWWWWWiWW",
+    "wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww",
+    ".III...III./.III...III./.III...III./.III...III./.III...III.",
+    "...IIIII.../...IIIII.../...IIIII.../...IIIII.../...IIIII...",
+    ".III...III./.III...III./.III...III./.III...III./.III...III.",
+    "...IIIII.../...IIIII.../...IIIII.../...IIIII.../...IIIII...",
+    "..I.....I../..I.....I../..I.....I../..I.....I../..I.....I..",
+    "wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww",
+    "WiWWWWWWWiW/WiWWWWWWWiW/WiWWWWWWWiW/WiWWWWWWWiW/WiWWWWWWWiW",
+    "wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww/wwwwwwwwwww"
+   ]
+  },
+  {
+   "id": "use_tell_tale_rune",
+   "voxel": 0.02813,
+   "pivot": [
+    5.5,
+    2,
+    1.5
+   ],
+   "palette": [
+    "K=#6c6964",
+    "k=#2d2833",
+    "q=#a7a196",
+    "r=#cf4433",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "..qqqqqqq../..qqqqqqq../..qqqqqqq..",
+    ".qKKKKKKKq./.qKKKKKKKq./.qKKKKKKKq.",
+    ".qKKyyyKKq./.qKKyyyKKq./.qKKyyyKKq.",
+    "qKyyKKKyyKq/qKyyKKKyyKq/qKyyKKKyyKq",
+    "qyKKkrkKKyq/qyKKkrkKKyq/qyKKkrkKKyq",
+    "qyKKkkkKKyq/qyKKkkkKKyq/qyKKkkkKKyq",
+    "qKyyKKKyyKq/qKyyKKKyyKq/qKyyKKKyyKq",
+    ".qKKyyyKKq./.qKKyyyKKq./.qKKyyyKKq.",
+    "..qKKKKKq../..qKKKKKq../..qKKKKKq..",
+    "...qqqqq.../...qqqqq.../...qqqqq..."
    ]
   },
   {
@@ -11213,6 +11651,124 @@
     "....../..dd../.hcch./.hcch./..MM../......",
     "....../....../..hh../..hh../....../......",
     "....../....../..hh../..hh../....../......"
+   ]
+  },
+  {
+   "id": "use_thunder_bell",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    3.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "I=#565d66",
+    "g=#d3a83e",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "........./........./........./....I..../........./........./.........",
+    "........./........./........./....I..../........./........./.........",
+    "........./........./....G..../gGGGGGGGg/....G..../........./.........",
+    "........./....y..../..GyyyG../.gGyyyGg./..GyyyG../....y..../.........",
+    "....y..../...gyg.../..ggygg../.gggyggg./..ggygg../...gyg.../....y....",
+    "....g..../...ygy.../..yygyy../.gyygyyg./..yygyy../...ygy.../....g....",
+    "........./...yGy.../..gyGyg../.ggyGygg./..gyGyg../...yGy.../.........",
+    "........./........./...gGg.../..ggGgg../...gGg.../........./.........",
+    "........./........./........./...ggg.../........./........./.........",
+    "........./........./........./...g.g.../........./........./.........",
+    "........./........./........./...ggg.../........./........./........."
+   ]
+  },
+  {
+   "id": "use_watch_candle",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "U=#b9ad90",
+    "g=#d3a83e",
+    "k=#2d2833",
+    "o=#ef8533",
+    "u=#ece4cf",
+    "y=#ffdc7a"
+   ],
+   "layers": [
+    "........./........./.ggggggg./........./.........",
+    "........./..GGGGG../gGGGGGGGg/..GGGGG../.........",
+    "..uuuuu../..uuuuu../..uuuuu../..uuuuu../..uuuuu..",
+    "..uUuUu../..uUuUu../..uUuUu../..uUuUu../..uUuUu..",
+    "..uuUuu../..uuUuu../..uuUuu../..uuUuu../..uuUuu..",
+    ".uuuuuuu./.uuuuuuu./.uuuuuuu./.uuuuuuu./.uuuuuuu.",
+    "..uUuUu../..uUuUu../..uUuUu../..uUuUu../..uUuUu..",
+    "..uuuuu../..uuuuu../..uuuuu../..uuuuu../..uuuuu..",
+    "........./........./....k..../........./.........",
+    "........./........./....o..../........./.........",
+    "........./....y..../...oyo.../....y..../.........",
+    "........./........./....y..../........./........."
+   ]
+  },
+  {
+   "id": "use_wildfire_lantern",
+   "voxel": 0.02813,
+   "pivot": [
+    4.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "G=#8d6a26",
+    "g=#d3a83e",
+    "o=#ef8533",
+    "y=#ffdc7a",
+    "z=#bfe0e0"
+   ],
+   "layers": [
+    "gGGGGGGGg/gGGGGGGGg/gGGGGGGGg/gGGGGGGGg/gGGGGGGGg",
+    ".gGGGGGg./.gGGGGGg./.gGGGGGg./.gGGGGGg./.gGGGGGg.",
+    ".g.ooo.g./.gzooozg./.gzooozg./.gzooozg./.g.ooo.g.",
+    ".g.oyo.g./.gooyoog./.gooyoog./.gooyoog./.g.oyo.g.",
+    ".g.yyy.g./.goyyyog./.goyyyog./.goyyyog./.g.yyy.g.",
+    ".g.oyo.g./.gooyoog./.gooyoog./.gooyoog./.g.oyo.g.",
+    ".g.ooo.g./.gzooozg./.gzooozg./.gzooozg./.g.ooo.g.",
+    ".ggggggg./.ggggggg./.ggggggg./.ggggggg./.ggggggg.",
+    "...ggg.../...ggg.../...ggg.../...ggg.../...ggg...",
+    "..g...g../..g...g../..g...g../..g...g../..g...g..",
+    "...ggg.../...ggg.../...ggg.../...ggg.../...ggg..."
+   ]
+  },
+  {
+   "id": "use_winter_flask",
+   "voxel": 0.02813,
+   "pivot": [
+    3.5,
+    2,
+    2.5
+   ],
+   "palette": [
+    "B=#3a76ad",
+    "W=#644427",
+    "b=#86cdea",
+    "f=#e6ecf2",
+    "w=#946a40",
+    "z=#bfe0e0"
+   ],
+   "layers": [
+    "......./......./.BbBbB./......./.......",
+    "......./.bfbfb./bbfbfbb/.bfbfb./.......",
+    "..bbb../.fbbbf./bfbbbfb/.fbbbf./..bbb..",
+    "..bfb../.bbfbb./bbbfbbb/.bbfbb./..bfb..",
+    "..fbf../.bfbfb./zbfbfbz/.bfbfb./..fbf..",
+    "...b.../..bbb../.zbbbz./..bbb../...b...",
+    "......./...b.../..zbz../...b.../.......",
+    "......./...z.../..zzz../...z.../.......",
+    "......./...W.../..WWW../...W.../.......",
+    "......./......./..www../......./......."
    ]
   }
  ],
@@ -39816,6 +40372,11 @@
    ]
   },
   {
+   "id": "bramble_seed",
+   "held": "use_bramble_seed",
+   "grip": 1
+  },
+  {
    "id": "briar_thorn",
    "held": "use_briar_thorn",
    "grip": 1
@@ -39826,6 +40387,11 @@
    "grip": 1
   },
   {
+   "id": "chime_thread",
+   "held": "use_chime_thread",
+   "grip": 1
+  },
+  {
    "id": "cinder_axe",
    "held": "use_cinder_axe",
    "grip": 1
@@ -39833,6 +40399,16 @@
   {
    "id": "drowse_dart",
    "held": "use_drowse_dart",
+   "grip": 1
+  },
+  {
+   "id": "dull_glass",
+   "held": "use_dull_glass",
+   "grip": 1
+  },
+  {
+   "id": "ember_pot",
+   "held": "use_ember_pot",
    "grip": 1
   },
   {
@@ -39851,6 +40427,11 @@
    "grip": 1
   },
   {
+   "id": "gathering_star",
+   "held": "use_gathering_star",
+   "grip": 1
+  },
+  {
    "id": "hook_axe",
    "held": "use_hook_axe",
    "grip": 1
@@ -39866,6 +40447,11 @@
    "grip": 1
   },
   {
+   "id": "jar_of_wind",
+   "held": "use_jar_of_wind",
+   "grip": 1
+  },
+  {
    "id": "kind_dart",
    "held": "use_kind_dart",
    "grip": 1
@@ -39876,8 +40462,18 @@
    "grip": 1
   },
   {
+   "id": "leaping_plate",
+   "held": "use_leaping_plate",
+   "grip": 1
+  },
+  {
    "id": "long_needle",
    "held": "use_long_needle",
+   "grip": 1
+  },
+  {
+   "id": "mercy_censer",
+   "held": "use_mercy_censer",
    "grip": 1
   },
   {
@@ -39901,6 +40497,11 @@
    "grip": 1
   },
   {
+   "id": "rime_rune",
+   "held": "use_rime_rune",
+   "grip": 1
+  },
+  {
    "id": "rime_shiv",
    "held": "use_rime_shiv",
    "grip": 1
@@ -39911,8 +40512,18 @@
    "grip": 1
   },
   {
+   "id": "scatter_pod",
+   "held": "use_scatter_pod",
+   "grip": 1
+  },
+  {
    "id": "scroll_ember_dart",
    "held": "use_scroll_ember_dart",
+   "grip": 1
+  },
+  {
+   "id": "shelter_stone",
+   "held": "use_shelter_stone",
    "grip": 1
   },
   {
@@ -39921,8 +40532,33 @@
    "grip": 1
   },
   {
+   "id": "sleeping_bell",
+   "held": "use_sleeping_bell",
+   "grip": 1
+  },
+  {
+   "id": "snapper",
+   "held": "use_snapper",
+   "grip": 1
+  },
+  {
+   "id": "snare_vine",
+   "held": "use_snare_vine",
+   "grip": 1
+  },
+  {
    "id": "splitting_axe",
    "held": "use_splitting_axe",
+   "grip": 1
+  },
+  {
+   "id": "spring_plate",
+   "held": "use_spring_plate",
+   "grip": 1
+  },
+  {
+   "id": "tell_tale_rune",
+   "held": "use_tell_tale_rune",
    "grip": 1
   },
   {
@@ -39933,6 +40569,26 @@
   {
    "id": "throwing_knife",
    "held": "use_throwing_knife",
+   "grip": 1
+  },
+  {
+   "id": "thunder_bell",
+   "held": "use_thunder_bell",
+   "grip": 1
+  },
+  {
+   "id": "watch_candle",
+   "held": "use_watch_candle",
+   "grip": 1
+  },
+  {
+   "id": "wildfire_lantern",
+   "held": "use_wildfire_lantern",
+   "grip": 1
+  },
+  {
+   "id": "winter_flask",
+   "held": "use_winter_flask",
    "grip": 1
   }
  ],
