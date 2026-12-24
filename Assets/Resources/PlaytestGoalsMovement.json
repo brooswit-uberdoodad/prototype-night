@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 22,
+  "version": 23,
   "title": "Prototype Night: jump, crouch, slides, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {

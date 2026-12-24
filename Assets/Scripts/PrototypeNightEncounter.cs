@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using StaticVoid;
 using UnityEngine;
 
@@ -402,6 +403,10 @@ namespace PrototypeNight
             return key == KeyCode.None ? fallback : key.ToString();
         }
 
+        // The quick slots' keys as this player has them: "1 2 3 4".
+        string QuickKeys => string.Join(" ", new[] { 0, 1, 2, 3 }.Select(slot =>
+            QuickWords.Key(Key(StaticVoidInventory.QuickAction(slot), "Alpha" + (slot + 1)))));
+
         // How much of the bottom of the screen the quick slots take.
         float BarHeight => inventory != null && inventory.bar != null ? inventory.bar.Height : 0;
 
@@ -454,7 +459,8 @@ namespace PrototypeNight
                 text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move" +
                     "\nNo attacks or guard while sprinting or just after." +
                     $"\nHold Space + forward to climb with hands free." +
-                    $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits  •  1 to 4 quick slots" +
+                    $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +
+                    $"\n{QuickKeys} use the quick slots, with the off hand free" +
                     "\nRight mouse guards with a shield  •  B bashes or kicks" +
                     "\nT gets on a mount or catapult, and off it" +
                     "\nG playtest goals  •  Esc releases mouse" +

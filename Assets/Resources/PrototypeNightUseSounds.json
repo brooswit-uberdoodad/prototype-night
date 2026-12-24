@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "sounds": [
+    {"event": "use", "of": "knife", "clips": ["CombatSounds/swing"], "volume": 0.5, "near": 1, "far": 24},
+    {"event": "use", "of": "dart", "clips": ["CombatSounds/swing_2"], "volume": 0.4, "near": 1, "far": 20},
+    {"event": "use", "of": "axe", "clips": ["CombatSounds/swing_3"], "volume": 0.7, "near": 1, "far": 30},
+    {"event": "use", "of": "bomb", "clips": ["MovementSounds/jump_2"], "volume": 0.45, "near": 1, "far": 22},
+    {"event": "use", "of": "trap", "clips": ["MovementSounds/land_1"], "volume": 0.35, "near": 1, "far": 16},
+    {"event": "use", "of": "ward", "clips": ["MovementSounds/land_heavy"], "volume": 0.35, "near": 1, "far": 18}
+  ]
+}

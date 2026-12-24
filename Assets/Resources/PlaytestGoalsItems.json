@@ -1,8 +1,8 @@
 {
   "format": 1,
   "milestone": "items-and-kits",
-  "version": 2,
-  "title": "Prototype Night: items and weapon kits",
+  "version": 3,
+  "title": "Prototype Night: items, weapon kits and quick slots",
   "goals": [
     {
       "id": "pick-up",
@@ -41,7 +41,7 @@
       "id": "use",
       "title": "Hit with a drawn weapon",
       "kind": "observation",
-      "prompt": "With a weapon drawn, press Space next to the creature (or in line with it, with the bow). Did the creature take the hit?"
+      "prompt": "With a weapon drawn, click next to the creature (or in line with it, with the bow). Did the creature take the hit?"
     },
     {
       "id": "drop",
@@ -74,6 +74,36 @@
       "title": "Two kits, draw and swap make sense",
       "kind": "observation",
       "prompt": "Put a sword and shield in Kit 1 and the bow in Kit 2 (quiver in the Quiver slot). Swap with Q: does it stay holstered until you press F?"
+    },
+    {
+      "id": "quick-use",
+      "title": "1 to 4 use your quick slots",
+      "kind": "observation",
+      "prompt": "Pick up a potion, scroll, throwable or device (E), open the equipment screen (I), click it and then a quick slot. Close the screen and press that slot’s number. The item itself comes up in your left hand and is drunk, read, thrown or put down; the bar shows one charge fewer and counts down to the next one. A second player sees the same thing in your hand."
+    },
+    {
+      "id": "quick-offhand",
+      "title": "A taken left hand stops a quick item, and costs nothing",
+      "kind": "observation",
+      "prompt": "Draw a kit with a shield in its off hand, or a two-handed weapon: the quick bar dims and says so. Press a filled slot: nothing happens but a line over the bar, and no charge is gone. Holster with F and press it again: it works, though the weapon is still on your back. A one-handed weapon with nothing in the off hand never stops it, and stays in your right hand the whole time."
+    },
+    {
+      "id": "quick-same-item",
+      "title": "What you see used is what you pressed",
+      "kind": "observation",
+      "prompt": "Use an item, and while it is still coming up open the equipment screen and put another item in that slot. You never see the new item used in place of the first one: either the first one takes effect, or it stops and no charge is gone."
+    },
+    {
+      "id": "quick-recharge",
+      "title": "Nothing brings a charge back early",
+      "kind": "observation",
+      "prompt": "Use up every charge of an item, then drop it and pick it up again, move it to another slot, and reload the page and join again. Is the countdown where it should be each time?"
+    },
+    {
+      "id": "quick-keys",
+      "title": "1 to 4 never touch your weapons",
+      "kind": "observation",
+      "prompt": "With weapons in both kits, press 1 to 4 with the slots empty and with items in them: no kit is ever drawn, swapped or put away. F draws and holsters, Q swaps. If you had put one of those jobs on 1 to 4 before, look at the keys on the equipment screen (I): that job has gone back to its own key."
     }
   ]
 }
