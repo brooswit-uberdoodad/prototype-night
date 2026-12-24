@@ -152,22 +152,48 @@ for b in (bow, longbow):
     drawn = Model(b.id + '_drawn', b.w, b.h, b.d, b.pivot)
     drawn.grid = [[['.' if ch == 'u' else ch for ch in row] for row in layer] for layer in b.grid]
     add(drawn)
-# The crossbow stands along its stock: the butt at the bottom, the bow across the
-# front, a bolt lying on top (+z). Its string and bolt are part of it, always
-# spanned. A plain placeholder, for the art pass to finish.
+# A compact fantasy crossbow: warm walnut, bronze fittings, dark steel limbs,
+# pale wood highlights and a dark leather wrap. Preserve the original grip
+# pivot, held dimensions and bolt-facing axis so equipment sockets stay put.
 crossbow = add(Model('crossbow', 13, 18, 3, [6.5, 8, 1.5]))
-crossbow.fill('W', x0=6, x1=6, y0=0, y1=16, z0=1, z1=1).fill('W', x0=6, x1=6, y0=0, y1=3, z0=0, z1=0)  # stock, deeper at the butt
-crossbow.fill('i', x0=6, x1=6, y0=5, y1=5, z0=0, z1=0)          # trigger
-crossbow.fill('L', x0=6, x1=6, y0=7, y1=9, z0=0, z1=0)          # wrap at the front hand
-for out in range(1, 7):                                          # the bow, bent back to its tips
+crossbow.dye = {'W':'#67402b','w':'#a36e40','l':'#805034','L':'#382a25',
+                'g':'#c6a25b','i':'#75828c','I':'#404c57','m':'#b9c8d1',
+                'M':'#95a8b1','u':'#d5c3a2'}
+# Substantial shaded wooden stock with a broader shoulder end and sculpted neck.
+crossbow.fill('W', x0=6, x1=6, y0=0, y1=16, z0=0, z1=1)
+crossbow.fill('w', x0=5, x1=7, y0=1, y1=3, z0=1, z1=1)
+crossbow.fill('W', x0=5, x1=7, y0=4, y1=4, z0=1, z1=1)
+crossbow.fill('I', x0=5, x1=7, y0=0, y1=0, z0=1, z1=1)
+crossbow.fill('l', x0=6, x1=6, y0=1, y1=3, z0=2, z1=2)
+crossbow.fill('g', x0=6, x1=6, y0=4, y1=4, z0=2, z1=2)
+# Layered dark leather hand wrap with bronze-toned end bands.
+crossbow.fill('L', x0=5, x1=7, y0=7, y1=9, z0=1, z1=1)
+crossbow.fill('L', x0=6, x1=6, y0=7, y1=9, z0=0, z1=0)
+crossbow.fill('g', x0=6, x1=6, y0=7, y1=7, z0=0, z1=0)
+crossbow.fill('g', x0=6, x1=6, y0=9, y1=9, z0=0, z1=0)
+crossbow.fill('I', x0=6, x1=6, y0=5, y1=5, z0=0, z1=0)
+crossbow.fill('g', x0=5, x1=7, y0=12, y1=12, z0=1, z1=1)
+# Distinctive steel silhouette and inlaid edge highlights.
+for out in range(1, 7):
     for x in (6 - out, 6 + out):
-        crossbow.fill('i', x0=x, x1=x, y0=15 - out // 2, y1=16 - out // 2, z0=1, z1=1)
-for x in range(13):                                              # the string, drawn back to the nut
+        y = 15 - out // 2
+        crossbow.fill('I', x0=x, x1=x, y0=y, y1=y+1, z0=1, z1=1)
+        crossbow.fill('i', x0=x, x1=x, y0=y+1, y1=y+1, z0=1, z1=1)
+        if out <= 3:
+            crossbow.fill('m', x0=x, x1=x, y0=y+1, y1=y+1, z0=2, z1=2)
+        elif out == 6:
+            crossbow.fill('g', x0=x, x1=x, y0=y, y1=y, z0=1, z1=1)
+crossbow.fill('i', x0=5, x1=7, y0=15, y1=16, z0=0, z1=1)
+for x in range(13):
     if x != 6:
         y = 6 + abs(x - 6)
         crossbow.fill('u', x0=x, x1=x, y0=y, y1=y, z0=1, z1=1)
 crossbow.fill('u', x0=6, x1=6, y0=6, y1=6, z0=2, z1=2)
-crossbow.fill('w', x0=6, x1=6, y0=7, y1=15, z0=2, z1=2).fill('M', x0=6, x1=6, y0=16, z0=2, z1=2)  # bolt
+# Pale contrasting in-hand bolt visual from the baseline.
+crossbow.fill('w', x0=6, x1=6, y0=7, y1=15, z0=2, z1=2)
+crossbow.fill('u', x0=5, x1=7, y0=7, y1=7, z0=2, z1=2)
+crossbow.fill('M', x0=6, x1=6, y0=16, y1=16, z0=2, z1=2)
+crossbow.fill('m', x0=6, x1=6, y0=17, y1=17, z0=2, z1=2)
 # The scattergun stands along its stock the same way: a short, wide barrel with a
 # flared mouth. A plain placeholder too.
 scattergun = add(Model('scattergun', 5, 18, 3, [2.5, 7, 1.5]))

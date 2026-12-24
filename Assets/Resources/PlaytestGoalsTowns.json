@@ -344,6 +344,12 @@
       "prompt": "Come back to an outpost some time after its road is done. Workers of the same town lay another road on from it, then raise an ordinary building at the end: a farm, a cottage, a workshop. Do the roads join up all the way back to the outpost's door? Can you walk into each new building? Do people live and work there, in the town's colours, and does the ground between look all right?"
     },
     {
+      "id": "streets",
+      "title": "Follow a road outside the walls",
+      "kind": "observation",
+      "prompt": "Find a road and a path that a town laid outside its walls since this update, best on a slope: by an outpost, or out from a gate once the town has built all of its own plan. Does the road go up and down with the ground in steps you can walk, with no gap or wall in it? Does the narrower path lead right to a building's door? Along some of them runs a low or higher fence of picket, plank, brick or stone: is every door and crossing open? Break a piece of road or fence and see whether a worker puts it back. Buildings there stand level, on stone footings where the ground falls away: does any corner float?"
+    },
+    {
       "id": "raid",
       "title": "See a raid",
       "kind": "observation",
