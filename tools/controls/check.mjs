@@ -191,6 +191,19 @@ assert.match(mendShot, /const string Kind = "mend";/)
 assert(!/\bowner\b|\bsession\b/.test(mendShot.replace(/\/\/.*$/gm, '')), 'a mending shot looks different by who sent it')
 assert.match(mendShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the light needs the unlit see-through material')
 assert(!/staff|wand|sling/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff, a wand or a sling has no string and no nocked arrow')
+// Bow camera presentation is a closed visual loop and only runs on the local
+// view rig after the actual bow/longbow mesh gate. The shared shot stays intact.
+const bowView = read('Assets/Scripts/PrototypeNightBowString.cs')
+assert(bowView.indexOf('model != "bow" && model != "longbow"') < bowView.indexOf('PoseViewBow(c, held)'))
+assert.match(bowView, /c\.Rig\.id == StaticVoidCharacters\.ViewModel[\s\S]*?PoseViewBow\(c, held\)/)
+assert.match(bowView, /arm\.position \+= grip - held\.position/, 'the forearm pose must preserve the attached grip')
+assert.match(bowView, /view\.RotateAround\(grip, cam\.transform\.forward, roll\)/, 'only rotate the visual rig around the held grip')
+const rolls = bowView.match(/ViewRoll = \{([^}]+)\}/)[1].split(',').map(Number)
+assert.equal(rolls[0], rolls.at(-1), 'recovery returns to the ready pose')
+assert(Math.min(...rolls) <= -15, 'recovery has a readable visual change')
+assert.match(bowView, /float t = c\.State == Shoot \? Mathf\.Clamp01\(c\.StateTime\) : 0/)
+assert(bowView.indexOf('PoseViewBow(c, held)') < bowView.indexOf('held.InverseTransformPoint(hand.position)'), 'draw the string after the attached hand pose')
+
 
 // And the halo it leaves by whom it mends: as wide as it shelters.
 const halo = read('Assets/Scripts/PrototypeNightHalo.cs'), wards = rules.match(/^ {2}staff: .*wards:\{(.*?)\}/m)[1]

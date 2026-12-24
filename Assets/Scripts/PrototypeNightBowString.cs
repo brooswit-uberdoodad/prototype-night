@@ -86,6 +86,14 @@ namespace PrototypeNight
             var filter = held.GetComponent<MeshFilter>();
             if (drawnMesh != null && filter != null && filter.sharedMesh != drawnMesh) filter.sharedMesh = drawnMesh;
 
+            // The first-person bow is composed in camera space, not as a
+            // tiny weapon bobbing at the side of the screen. Preserve the
+            // authored hand/socket geometry, so the string and arrow are
+            // still drawn from the same visual rig after the pose changes.
+            if (c.Rig.id == StaticVoidCharacters.ViewModel &&
+                (c.State == Shoot || c.State == "idle" || c.State == "walk" || c.State == "run" || c.State == "crouch" || c.State == "crouchWalk"))
+                PoseViewBow(c, held);
+
             float v = library.Voxel;
             float half = model == "longbow" ? 13f : 10f;   // pivot to one voxel in from a tip
             var top = new Vector3(0, half * v, StringBack * v);
@@ -116,6 +124,50 @@ namespace PrototypeNight
             }
             int layer = held.gameObject.layer;
             d.top.gameObject.layer = d.bottom.gameObject.layer = d.arrow.gameObject.layer = layer;
+        }
+
+        // Cinematic pose offsets for the fictional first-person view only.
+        // All positions are camera-local presentation units; no changes to
+        // the aim, projectile, release event, or shared character mechanics.
+        static readonly float[] ViewKeys = { 0, .07f, .24f, .40f, NockedAt, .76f, .94f, 1f };
+        static readonly float[] ViewRoll = { 0, -8, -22, -26, -16, -4, 0, 0 };
+        static readonly Vector3[] ViewShift = {
+            Vector3.zero, new Vector3(.015f, -.025f, .015f),
+            new Vector3(.07f, -.14f, -.035f), new Vector3(.085f, -.17f, -.04f),
+            new Vector3(.045f, -.09f, -.025f), new Vector3(.01f, -.025f, 0),
+            Vector3.zero, Vector3.zero,
+        };
+
+        static void PoseViewBow(VoxelCharacter c, Transform held)
+        {
+            var cam = Camera.main;
+            var view = c.Bone("view");
+            var arm = c.Bone("forearm.l");
+            var hand = c.Bone("hand.l");
+            if (cam == null || view == null || arm == null || hand == null) return;
+            // A visible forearm comes into frame from low on the left.
+            // Rotate the visual forearm and preserve its attached hand and
+            // grip in space; avoids a detached wrist or moving the arrow.
+            var grip = held.position;
+            var handRotation = hand.rotation;
+            var from = arm.TransformDirection(Vector3.down);
+            var line = cam.transform.TransformDirection(new Vector3(.20f, .42f, .885f).normalized);
+            arm.rotation = Quaternion.FromToRotation(from, line) * arm.rotation;
+            hand.rotation = handRotation;
+            arm.position += grip - held.position;
+
+            // The whole connected silhouette dips/cants during recovery,
+            // then rises back. The user can immediately see the difference
+            // between release, recovery and a ready bow. Do not roll the
+            // actual camera or apply the pose to any other held item.
+            float t = c.State == Shoot ? Mathf.Clamp01(c.StateTime) : 0;
+            int i = 0;
+            while (i + 1 < ViewKeys.Length - 1 && t > ViewKeys[i + 1]) i++;
+            var u = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(ViewKeys[i], ViewKeys[i + 1], t));
+            float roll = -10 + Mathf.Lerp(ViewRoll[i], ViewRoll[i + 1], u);
+            var shift = new Vector3(.025f, -.025f, 0) + Vector3.Lerp(ViewShift[i], ViewShift[i + 1], u);
+            view.RotateAround(grip, cam.transform.forward, roll);
+            view.position += cam.transform.TransformVector(shift);
         }
 
         static void Segment(Transform t, Vector3 a, Vector3 b, float thickness)
