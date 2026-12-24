@@ -24,7 +24,7 @@ const SCHOOLS = [
   'wind', 'rift',   // arcane
 ]
 const brews = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school))
-const BREWS = brews.map(e => e.id), BUILDING = new Map(brews.map(e => [e.id, e.building]))
+const BREWS = brews.map(e => e.id)
 // Throwables, devices and artifacts that are in the game, beside one of each below that a new room starts with (tools/usables/throwables-artifacts).
 const THROWABLES = [
   'briar_thorn', 'changeling_dagger', 'cinder_axe', 'drowse_dart', 'fan_of_knives', 'gale_axe', 'hook_axe',
@@ -44,12 +44,13 @@ const ARTIFACTS = [
   'swift_ring', 'thorn_girdle', 'tinkers_bandolier',
 ]
 export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...DEVICES, ...ARTIFACTS, ...BREWS])]
-// The shops of potions and scrolls that are open, by building: what is theirs is made and sold there. Until a building has the
+// The shops of usable items and artifacts that are open, by building: what is theirs is made and sold there. Until a building has the
 // counter, the shopkeeper, the bench and the materials it takes (shops() below, and the recipes), its items are in the game's
 // data and on nobody's shelf.
 const OPEN = []
 // Those of them a shop makes and sells: each needs a recipe with a target, and a shop that shops() below passes.
-export const SOLD = BREWS.filter(id => OPEN.includes(BUILDING.get(id)))
+export const sold = open => { const all = catalog(); return IN_GAME.filter(id => open.includes(all.get(id)?.building)) }
+export const SOLD = sold(OPEN)
 
 const NOT_THE_SERVERS = ['name', 'text', 'school', 'family', 'terms', 'building', 'recipe', 'flagship']
 
@@ -112,8 +113,10 @@ export function shops(world, entries) {
     if (always > most) bad.push(`${name}: its flagships are ${always} pieces, more than ${most}`)
     // The rest take turns, by the day, in the room the flagships leave (`staple` in the engine): each has to fit there.
     for (const e of mine) if (!e.flagship && e.recipe.target > shelf - always) bad.push(`${name}: no room for ${e.recipe.target} of ${e.id} beside its flagships`)
-    const {levels, tileset} = towns.structures[b.structure]
-    const places = new Set(levels.flatMap(l => towns.tilesets[tileset].tiles.filter(t => t.room && l.groups.includes(t.group) && l.rooms?.includes(t.room)).flatMap(t => t.stations ?? [])).map(s => s.kind))
+    // The places every such building has, as the engine counts them (`furnished`, mason.ts): those of its rooms, and at a door only what each tile that can stand there has.
+    const {levels, openings = [], tileset} = towns.structures[b.structure], on = l => towns.tilesets[tileset].tiles.filter(t => l.groups.includes(t.group)), kinds = t => (t.stations ?? []).map(s => s.kind)
+    const doors = openings.map(o => on(levels[o.level]).filter(t => !t.room && t.sockets.some(s => s.split('|').includes(o.socket))).map(kinds))
+    const places = new Set([...levels.flatMap(l => on(l).filter(t => t.room && l.rooms?.includes(t.room)).flatMap(kinds)), ...doors.flatMap(could => could[0]?.filter(k => could.every(c => c.includes(k))) ?? [])])
     for (const e of mine) if (!e.recipe.station.some(kind => places.has(kind))) bad.push(`${name}: no ${e.recipe.station.join(' or ')} to make ${e.id} at`)
     if (!places.has('counter')) bad.push(`${name}: no counter to sell at`)
     for (const t of towns.towns) if (!t.units.some(u => u.role === 'shopkeeper' && (u.at === name || b.jobs?.[u.creature]))) bad.push(`${name}: nobody in ${t.name} keeps shop there`)

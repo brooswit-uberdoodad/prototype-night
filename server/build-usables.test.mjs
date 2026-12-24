@@ -2,7 +2,7 @@
 //   node server/build-usables.test.mjs
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {catalog, shops, stock, ware, IN_GAME} from './build-usables.mjs'
+import {catalog, shops, sold, stock, ware, IN_GAME} from './build-usables.mjs'
 
 const text = readFileSync(new URL('world.json', import.meta.url), 'utf8')
 const placesOf = ({towns}, name) => { const {levels, tileset} = towns.structures[towns.buildings[name].structure]
@@ -32,6 +32,14 @@ refused(pack({shelf: 4}), [piece('a', 3, true), piece('b', 1), piece('c', 1)])
 refused(pack({shelf: 4}), [piece('a', 4, true), piece('b', 1)], /no room for 1 of b beside its flagships/)
 refused(pack({shelf: 40}), [piece('a', 17, true)], /its flagships are 17 pieces, more than 16/)
 refused(pack({counter: false}), [piece('a', 1, true)], /no counter to sell at/)
+// By the door too, which is of no room: only where every tile that can stand there has one, since any of them may be the one that does.
+const door = some => { const world = pack({counter: false}), {towns} = world, {levels, openings: [o], tileset} = towns.structures[towns.buildings[at].structure], {tiles} = towns.tilesets[tileset]
+  const could = tiles.filter(t => !t.room && levels[o.level].groups.includes(t.group) && t.sockets.some(s => s.split('|').includes(o.socket)))
+  assert(could.length); for (const t of could) t.stations = [...t.stations ?? [], {kind: 'counter'}]
+  if (some) tiles.push({...could[0], name: 'other', stations: []})
+  return world }
+refused(door(), [piece('a', 1, true)])
+refused(door(true), [piece('a', 1, true)], /no counter to sell at/)
 refused(pack({keeper: false}), [piece('a', 1, true)], ...whole.towns.towns.map(t => new RegExp(`nobody in ${t.name} keeps shop there`)))
 refused(pack(), [piece('a', 1, true, ['nowhere'])], /no nowhere to make a at/)
 refused(pack(), [{id: 'a', building: at, flagship: true}], /a flagship that no shop makes/)
@@ -52,4 +60,8 @@ assert.equal(stock(put, at, []), none)
 // Every entry written so far, whether in the game yet or not: each is of a building there is, and one shop's flagships fit its shelf beside those of the other files.
 const all = [...catalog().values()].filter(e => e.flagship || e.recipe?.target), over = shops(whole, all).filter(b => /no building|its flagships are|that no shop makes|no room for/.test(b))
 assert.deepEqual(over, [])
+// One switch for all of them: an open building sells whatever in the game is its own, of every file, and a closed one nothing.
+const kept = catalog(), homes = [...new Set(IN_GAME.map(id => kept.get(id).building))]
+assert.deepEqual(sold([]), []); assert.deepEqual(sold(homes), IN_GAME)
+for (const b of homes) assert.deepEqual(sold([b]), IN_GAME.filter(id => kept.get(id).building === b))
 console.log(`PASS shops: what ${at} may not be left without, and ${IN_GAME.length} items in the game`)
