@@ -17,6 +17,7 @@ Shader "Prototype Night/Distant Land"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
+            #include "PrototypeNightDaylight.cginc"
             #include "Packages/com.brooswit.staticvoid/Runtime/StaticVoidLand.cginc"
             #include "PrototypeNightCoast.cginc"
 
@@ -40,9 +41,9 @@ Shader "Prototype Night/Distant Land"
             fixed4 frag(v2f i) : SV_Target
             {
                 float3 normal = normalize(i.normal);
-                float light = _Ambient + (1 - _Ambient) * saturate(dot(normal, normalize(_Sun.xyz)));
+                float light = PNLight(normal,_Sun.xyz,_Ambient,1-_Ambient);
                 float3 paint = PrototypeNightCoast(i.color, i.world, normal, distance(i.world, _WorldSpaceCameraPos));
-                return fixed4(lerp(paint * light * 1.25, _Fog.rgb, StaticVoidHaze(i.world)), 1);
+                return fixed4(lerp(PNLightTint(paint * light * 1.25), PNFog(_Fog.rgb), StaticVoidHaze(i.world)), 1);
             }
             ENDCG
         }
