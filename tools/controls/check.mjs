@@ -191,6 +191,19 @@ assert.match(mendShot, /const string Kind = "mend";/)
 assert(!/\bowner\b|\bsession\b/.test(mendShot.replace(/\/\/.*$/gm, '')), 'a mending shot looks different by who sent it')
 assert.match(mendShot, /Resources\.Load<Material>\("PrototypeNightSwipe"\)/, 'the light needs the unlit see-through material')
 assert(!/staff|wand|sling/.test(read('Assets/Scripts/PrototypeNightBowString.cs')), 'a staff, a wand or a sling has no string and no nocked arrow')
+// Bow camera presentation is a closed visual loop and only runs on the local
+// view rig after the actual bow/longbow mesh gate. The shared shot stays intact.
+const bowView = read('Assets/Scripts/PrototypeNightBowString.cs')
+assert(bowView.indexOf('model != "bow" && model != "longbow"') < bowView.indexOf('PoseViewBow(c, held)'))
+assert.match(bowView, /c\.Rig\.id == StaticVoidCharacters\.ViewModel[\s\S]*?PoseViewBow\(c, held\)/)
+assert.match(bowView, /arm\.position \+= grip - held\.position/, 'the forearm pose must preserve the attached grip')
+assert.match(bowView, /view\.RotateAround\(grip, cam\.transform\.forward, roll\)/, 'only rotate the visual rig around the held grip')
+const rolls = bowView.match(/ViewRoll = \{([^}]+)\}/)[1].split(',').map(Number)
+assert.equal(rolls[0], rolls.at(-1), 'recovery returns to the ready pose')
+assert(Math.min(...rolls) <= -15, 'recovery has a readable visual change')
+assert.match(bowView, /float t = c\.State == Shoot \? Mathf\.Clamp01\(c\.StateTime\) : 0/)
+assert(bowView.indexOf('PoseViewBow(c, held)') < bowView.indexOf('held.InverseTransformPoint(hand.position)'), 'draw the string after the attached hand pose')
+
 
 // And the halo it leaves by whom it mends: as wide as it shelters.
 const halo = read('Assets/Scripts/PrototypeNightHalo.cs'), wards = rules.match(/^ {2}staff: .*wards:\{(.*?)\}/m)[1]
@@ -257,11 +270,15 @@ assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
 assert(/only for the ground/.test(crouch) && /hold C/.test(movement.goals.find(g => g.id === 'crouch-air').prompt), 'crouching is for the ground, and a goal tries C in the air')
-assert(movement.version >= 19, 'the combined movement list (crouch on C and only on the ground, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering, falls) has a new version')
+assert(movement.version >= 21, 'the combined movement list (crouch on C and only on the ground, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering, falls) has a new version')
 for (const id of ['wallrun', 'walljump', 'wallslide']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
-for (const id of ['wallrun', 'wallrun-hands', 'walljump', 'wallslide']) {
+for (const id of ['wallrun', 'wallrun-hands']) {
   const {title, prompt} = movement.goals.find(g => g.id === id)
   assert(/\bShift\b/.test(prompt) && !/(hold|holding|let go of|Hold) Space|Space held/.test(title + prompt), `${id} goes by Shift, not Space`)
+}
+for (const id of ['walljump', 'wallslide']) {
+  const {title, prompt} = movement.goals.find(g => g.id === id)
+  assert(/hold Shift/.test(prompt) && /^Press Space\b/.test(title) && !/let go of Shift[^.]*(: you|and you) leap/i.test(prompt), `${id} leaps on a press of Space while Shift holds the wall`)
 }
 for (const id of ['feather', 'feather-wallrun']) assert(/\bSpace\b/.test(movement.goals.find(g => g.id === id).prompt), `${id} goes by Space`)
 for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(doc), 'docs still offer Ctrl in the browser')

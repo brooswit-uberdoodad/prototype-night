@@ -89,14 +89,16 @@ for (let index = 0; index < world.seeds.length; index++) {
     return h
   }
   // Walk up to a wall from the open ground and push into it with Space held.
-  // With pause, Space is let go for that many ticks once the hands reach the top.
+  // With pause, Space is let go for that many ticks once the hands reach the top,
+  // and then pressed again.
   const climbUp = (x, z, dx, dz, pause = 0) => {
     // Start in the middle of the ground cell just outside and walk in.
     let w = {x: x - dx, z: z - dz, y: 0, vy: 0, crouch: false, grip: 0}
-    let climbed = 0, best = 0, hung = 0, paused = 0, rest
+    let climbed = 0, best = 0, hung = 0, paused = 0, again = false, rest
     for (let i = 0; i < 400; i++) {
       const letGo = hanging(w.grip) && paused < pause
-      w = move(w, dx * 1000, dz * 1000, i === 0 ? JUMP | HOLD : letGo ? 0 : HOLD, solid, columns)
+      w = move(w, dx * 1000, dz * 1000, i === 0 || again ? JUMP | HOLD : letGo ? 0 : HOLD, solid, columns)
+      again = letGo && paused === pause - 1
       if (letGo) { paused++; rest = w }
       if (climbing(w.grip)) climbed++
       if (hanging(w.grip)) hung++
@@ -111,19 +113,21 @@ for (let index = 0; index < world.seeds.length; index++) {
     if (!kind || seen[kind]) continue
     if (solid(f.x + f.dx, f.z + f.dz) || columns(f.x + f.dx, f.z + f.dz)) continue
     assert.equal(tagged(f.x, f.z, -f.dx, -f.dz), top, 'seed ' + index + ': the ' + kind + ' at ' + f.x + ',' + f.z + ' runs up the whole tower')
-    const {w, climbed} = climbUp(f.x, f.z, -f.dx, -f.dz)
-    assert(climbed > 0, 'seed ' + index + ': climbs the ' + kind)
-    assert(Math.abs(w.y - top) < 1e-9 && w.grip === 0 && inTower(walk.cellOf(w.x), walk.cellOf(w.z)),
-      'seed ' + index + ': tops out on the wall above the ' + kind + ': ' + JSON.stringify(w))
-    // The top is a hang: let go there and keep hanging, hold again and climb over.
+    // The top is a hang, and the Space of the climb held on does nothing there.
     // Outside the tower feet count from the ground, which its base stands on.
-    const held = climbUp(f.x, f.z, -f.dx, -f.dz, 20)
+    const {w: stays, climbed} = climbUp(f.x, f.z, -f.dx, -f.dz)
+    assert(climbed > 0, 'seed ' + index + ': climbs the ' + kind)
+    assert(hanging(stays.grip) && Math.abs(stays.y - (top - r.base - 2)) < 1e-9 && stays.vy === 0,
+      'seed ' + index + ': hangs at the top of the ' + kind + ' with Space held on: ' + JSON.stringify(stays))
+    // Let go there and keep hanging, press again and climb over.
+    const held = climbUp(f.x, f.z, -f.dx, -f.dz, 20), w = held.w
     assert(held.hung > 0 && hanging(held.rest.grip) && Math.abs(held.rest.y - (top - r.base - 2)) < 1e-9 && held.rest.vy === 0,
       'seed ' + index + ': letting go at the top of the ' + kind + ' hangs from the edge: ' + JSON.stringify(held.rest))
-    assert(Math.abs(held.w.y - top) < 1e-9 && held.w.grip === 0, 'seed ' + index + ': holding again climbs over the ' + kind)
+    assert(Math.abs(w.y - top) < 1e-9 && w.vy === 0 && w.grip === 0 && inTower(walk.cellOf(w.x), walk.cellOf(w.z)),
+      'seed ' + index + ': a fresh Space climbs over the ' + kind + ' onto the wall above it: ' + JSON.stringify(w))
     // Up there the way back out is a drop of the whole tower: walking and
     // sprinting stop at the edge, crouch goes over it into a hang from the
-    // edge, which Space climbs again and the next crouch lets go of.
+    // edge, which a fresh Space climbs again and the next crouch lets go of.
     const out = (from, act, ticks) => {
       let s = from
       for (let i = 0; i < ticks; i++) s = move(s, f.dx * 1000, f.dz * 1000, act, solid, columns)
@@ -144,8 +148,8 @@ for (let index = 0; index < world.seeds.length; index++) {
     const let_go = move(move(s, 0, 0, 0, solid, columns), 0, 0, DUCK, solid, columns)
     assert(!hanging(let_go.grip) && !climbing(let_go.grip), 'seed ' + index + ': the next crouch lets go')
     let up = s
-    for (let i = 0; i < 60 && (up.grip || i < 1); i++) up = move(up, -f.dx * 1000, -f.dz * 1000, HOLD, solid, columns)
-    assert(up.grip === 0 && Math.abs(up.y - top) < 1e-9, 'seed ' + index + ': Space climbs back over: ' + JSON.stringify(up))
+    for (let i = 0; i < 60 && (up.grip || up.vy !== 0 || i < 1); i++) up = move(up, -f.dx * 1000, -f.dz * 1000, i ? HOLD : JUMP | HOLD, solid, columns)
+    assert(up.grip === 0 && Math.abs(up.y - top) < 1e-9, 'seed ' + index + ': a fresh Space climbs back over: ' + JSON.stringify(up))
     // Partway up, Space let go and pressed again leaps straight out from the
     // face; only let go, it holds on a moment more and drops. At the top, with
     // the back to the edge, Space leaps out too.
@@ -168,8 +172,8 @@ for (let index = 0; index < world.seeds.length; index++) {
     // Space held from there on the hands climb on over the top.
     const facing = move(held.rest, 0, 0, JUMP | HOLD, solid, columns)
     assert(!hanging(facing.grip) && facing.vy > 0 && facing.y > held.rest.y, 'seed ' + index + ': facing the edge, a fresh Space jumps up: ' + JSON.stringify(facing))
-    const pulls = move(held.rest, 0, 0, HOLD, solid, columns)
-    assert(hanging(pulls.grip) && pulls.y > held.rest.y, 'seed ' + index + ': Space held since the catch pulls up: ' + JSON.stringify(pulls))
+    const still = move(stays, 0, 0, HOLD, solid, columns)
+    assert(hanging(still.grip) && still.y === stays.y, 'seed ' + index + ': Space held since the catch only hangs: ' + JSON.stringify(still))
     // A plain wall beside it: the same push only jumps and falls back.
     for (const side of [1, -1]) {
       const px = f.x + (f.dz ? side : 0), pz = f.z + (f.dx ? side : 0)
@@ -217,4 +221,4 @@ for (const act of [0, SPRINT]) {
     else assert(s.y === y && s.x < 4, 'stops on the stair ' + y + ' up: ' + JSON.stringify(s))
   }
 }
-console.log('PASS climbing: ladders, vines and brick faces on the tower\'s outer walls only, each climbed from the ground to the top beside a plain wall that only jumps, the top a hang that needs Space held to climb over, an edge that walking and sprinting stop at and crouch goes over into a hang, a fresh press of Space a leap straight out, partway up or with the back to the edge; off a crate and the low steps of a town\'s stair on foot, not off its high ones; ' + notes.join(', '))
+console.log('PASS climbing: ladders, vines and brick faces on the tower\'s outer walls only, each climbed from the ground to the top beside a plain wall that only jumps, the top a hang that needs a fresh Space to climb over, an edge that walking and sprinting stop at and crouch goes over into a hang, a fresh press of Space a leap straight out, partway up or with the back to the edge; off a crate and the low steps of a town\'s stair on foot, not off its high ones; ' + notes.join(', '))

@@ -5,7 +5,7 @@
 // beside a plain outer wall of the tower a jump with Shift held goes higher and
 // comes down slower for the seconds the rules give, with a way asked for or
 // none, letting go stops the count, only landing gives the time back, and it is
-// no way up a tall wall. Let go with more than a second left, and a second of the
+// no way up a tall wall. Press Space with more than a second left, and a second of the
 // time goes on a leap (walljump there): up off a run, straight out off a slide,
 // whichever way is asked for. All of it takes both hands free: a
 // sword or a shield drawn on the way ends it. Nobody in the world pack has any.
@@ -147,9 +147,8 @@ assert(most > 0 && aloft > 0, 'each on its own time')
   assert.equal(floated(), airs, 'no more than there is')
 }
 
-// Down a long wall it runs out after just those seconds. Tapped with no more
-// than one of them left, so that letting go is no leap, it lasts through the
-// gaps. The tower isn't tall enough for that: near its foot, the
+// Down a long wall it runs out after just those seconds. Tapped, it lasts through
+// the gaps. The tower isn't tall enough for that: near its foot, the
 // first few times, the walker goes on from further up.
 const fall = (hold, from = 0) => {
   stand()
@@ -172,11 +171,12 @@ const through = fall(() => true), tapped = fall(n => n % 4 < 2, all - SECOND)
 assert.equal(through.last, all, 'all of it is used: ' + JSON.stringify(through))
 assert(tapped.rests > 5 && tapped.last > all - SECOND, 'tapped: ' + JSON.stringify(tapped))
 
-// A leap: against the wall with so much of the time used, then let go. Coming
+// A leap: against the wall with so much of the time used, then a fresh press of
+// Space, unless press says otherwise. Coming
 // down beside it they slide; two ticks of sprinting along it and they run
 // (from a little back, to stay beside the same bit of it).
 let risen
-const off = (spent, mz, kept = 0, along = 0) => {
+const off = (spent, mz, kept = 0, along = 0, press = JUMP | HOLD) => {
   stand()
   db.motion.identity.update({...at(), x:wall - Math.sign(along) * .4, y:floor + 5, vy:-1})
   while (used() < spent) {
@@ -186,7 +186,7 @@ const off = (spent, mz, kept = 0, along = 0) => {
   }
   assert.equal(used(), spent)
   assert.equal(ride() % 4, along ? walk.RUN : walk.SLIDE, along ? 'a run' : 'a slide')
-  const from = at(), first = tick(kept, mz, along), cost = used() - spent
+  const from = at(), first = tick(kept | press, mz, along), cost = used() - spent
   let last = first, high = first.y, out = first.z
   for (let i = 1; i < Math.round(leap.push / TICK_SECONDS); i++) { last = tick(0, 0); out = last.z }
   while (at().vy > 0) high = Math.max(high, tick(0, 0).y)
@@ -209,9 +209,13 @@ for (const along of [0, 1000]) {
   const none = off(all - SECOND, 0, 0, along)
   assert(none.cost === 0 && none.up <= 0 && none.out === 0, 'no leap with exactly a second left: ' + JSON.stringify(none))
 }
-// Space held on the way out doesn't stop it, since only Shift is let go of.
-const floating = off(10, 1000, HOLD)
-assert(floating.cost === SECOND && floating.out === away.out, 'a leap with Space held is the same: ' + JSON.stringify(floating))
+// With Shift held on it is the same leap, and Shift let go of without a press is none.
+const shifted = off(10, 1000, SPRINT)
+assert(shifted.cost === SECOND && shifted.out === away.out, 'a leap with Shift held is the same: ' + JSON.stringify(shifted))
+for (const along of [0, 1000]) for (const [why, keys] of [['', 0], [' with Space held since before', HOLD]]) {
+  const none = off(10, 0, 0, along, keys)
+  assert(none.cost === 0 && none.up <= 0 && none.out === 0, `letting go of Shift${why} only falls: ` + JSON.stringify(none))
+}
 
 // Free hands: with either thing drawn there is no wallrun and no leap, drawing
 // it on the way ends both at once, and put away it goes on where it was.
@@ -236,10 +240,10 @@ for (const [kit, what] of [[0, 'a sword'], [1, 'only a shield']]) {
   drawn(kit, true)
   const before = at(), after = tick(SPRINT)
   assert(used() === 5 && after.vy <= before.vy - .9, `${what} drawn ends it: ` + JSON.stringify({before:before.vy, after:after.vy}))
-  const let_off = tick(0, 1000)
+  const let_off = tick(JUMP | HOLD, 1000)
   assert(used() === 5 && let_off.vy < after.vy, `and no leap with ${what} drawn`)
   drawn(kit, false); tick(SPRINT); tick(SPRINT)
   assert(used() > 5, 'put away it goes on')
 }
 
-console.log(`PASS wallrun: ${seconds} s for players; a jump with Shift held beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)} without it, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; for one second of more than one a leap goes ${risen.up.toFixed(2)} up off a run and ${away.out.toFixed(2)} out off a slide; a sword or a shield drawn allows neither and ends both; feathering, ${rules.skills.feather} s for players, a jump with Space held rises ${float.high.toFixed(2)} and lasts ${(float.ticks * TICK_SECONDS).toFixed(2)} s against ${(let_go.ticks * TICK_SECONDS).toFixed(2)}, ${both.high.toFixed(2)} with Shift too, and a weapon doesn't stop it`)
+console.log(`PASS wallrun: ${seconds} s for players; a jump with Shift held beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)} without it, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; for one second of more than one a fresh Space leaps ${risen.up.toFixed(2)} up off a run and ${away.out.toFixed(2)} out off a slide; a sword or a shield drawn allows neither and ends both; feathering, ${rules.skills.feather} s for players, a jump with Space held rises ${float.high.toFixed(2)} and lasts ${(float.ticks * TICK_SECONDS).toFixed(2)} s against ${(let_go.ticks * TICK_SECONDS).toFixed(2)}, ${both.high.toFixed(2)} with Shift too, and a weapon doesn't stop it`)
