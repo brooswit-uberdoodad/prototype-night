@@ -146,7 +146,7 @@ export function encounterRequest(choice:number) {
 type Hand = 'one' | 'versatile' | 'two' | 'off';
 type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, drawMicros?:bigint, stowMicros?:bigint, worth?:number};
 // Melee swing timing (Static Void's network/world/README.md, "Telegraphed
 // melee"): one press winds up for windupMicros where everyone can read it,
 // the blade crosses the arc in activeMicros (a quick woosh, the same short
@@ -156,25 +156,32 @@ type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, t
 // PLACEHOLDER numbers for John to tune; server/rules.test.mjs keeps the order.
 const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
   ({windupMicros:BigInt(windupMs * 1000), activeMicros:BigInt(activeMs * 1000), recoveryMicros:BigInt(recoveryMs * 1000)});
+// How long each weapon takes to bring to hand and to put away (Static Void's
+// network/world/README.md, "Changing gear"). Until then nobody, player or NPC,
+// attacks, blocks or climbs with it, and swapping one kit for the other takes
+// putting away and then bringing out. Short enough to change in a fight: light
+// ones quickest, two-handed ones slowest. PLACEHOLDER numbers for John to tune;
+// server/rules.test.mjs keeps the order.
+const hold = (drawMs:number, stowMs:number) => ({drawMicros:BigInt(drawMs * 1000), stowMicros:BigInt(stowMs * 1000)});
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
-  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
-  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
-  shield:     {hand:'off', block:true},
-  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
+  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330), ...hold(350, 300)},
+  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220), ...hold(200, 150)},
+  shield:     {hand:'off', block:true, ...hold(300, 250)},
+  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400), ...hold(400, 300)},
   // All wood, for the towns' militia: about as slow as a mace, without its Impact.
-  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380)},
-  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
-  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
-  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
-  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
-  bow:        {worth:1, hand:'two', equipment:'bow'},
-  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
-  crossbow:   {worth:1, hand:'two', equipment:'crossbow'},
-  staff:      {worth:1, hand:'two', equipment:'staff'},
-  wand:       {worth:1, hand:'two', equipment:'wand'},
-  sling:      {worth:1, hand:'two', equipment:'sling'},
+  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380), ...hold(350, 300)},
+  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360), ...hold(300, 250)},
+  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620), ...hold(650, 500)},
+  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560), ...hold(600, 500)},
+  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320), ...hold(350, 300)},
+  bow:        {worth:1, hand:'two', equipment:'bow', ...hold(450, 350)},
+  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1, ...hold(550, 450)},
+  crossbow:   {worth:1, hand:'two', equipment:'crossbow', ...hold(500, 400)},
+  staff:      {worth:1, hand:'two', equipment:'staff', ...hold(400, 350)},
+  wand:       {worth:1, hand:'two', equipment:'wand', ...hold(250, 200)},
+  sling:      {worth:1, hand:'two', equipment:'sling', ...hold(300, 250)},
   // Nobody carries one: it is what the catapult brings whoever is up on it
   // (server/world.json ridables).
   catapult:   {worth:0, hand:'two', equipment:'catapult'},
