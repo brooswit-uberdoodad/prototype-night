@@ -26,9 +26,10 @@ const path = require('node:path')
 const engine = path.resolve(process.argv[2] || ''), world = path.join(engine, 'network/world'), game = path.join(__dirname, '..')
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/support.test.cjs ENGINE_CHECKOUT')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
-const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8')), {towns} = pack, notes = []
+const oldLand = require('./levelled.cjs')(path.join(game, lock.world)) // rooms begun before natural land
+const pack = JSON.parse(fs.readFileSync(oldLand, 'utf8')), {towns} = pack, notes = []
 const ts = require(path.join(world, 'node_modules/typescript')), out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-support-'))
-require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:path.join(game, lock.world), catalog:path.join(game, lock.tiles)})
+require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:oldLand, catalog:path.join(game, lock.tiles)})
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'support', 'towns'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 assert.equal(ts.getPreEmitDiagnostics(program).length, 0)

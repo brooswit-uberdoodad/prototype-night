@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "ledges-and-beams",
-  "version": 1,
+  "version": 2,
   "title": "Prototype Night: the lodge's ledges and beams",
   "goals": [
     {
@@ -19,7 +19,7 @@
           "value": "lodge"
         }
       ],
-      "prompt": "The lodge is a stone and timber house of two storeys, 40 to 48 cells from the middle of the world. The gray Tower mark on the compass leads to the middle; once you are near the lodge, a yellow Lodge mark points to it.",
+      "prompt": "The lodge is a two-storey stone and timber house 40 to 48 cells from the middle. Track this list for the gray Lodge vicinity compass mark and the yellow Lodge target when nearby.",
       "evidence": [
         "region",
         "distance",

@@ -194,7 +194,7 @@ static class GoalsCheck
         Resources.Folder = args[0];
         Reload();
         Frame();
-        Assert(GUI.Placed.Count == 1 && Panel.Run.List.milestone == "climbable-tower", "the panel starts closed, on the tower's list");
+        Assert(GUI.Placed.Count == 1 && Panel.Run.List.milestone == "rival-towns", "the panel starts closed, on the town list");
         Frame(GUI.Placed.Keys.Single());
 
         // Progress made on another list first, then on Items.
@@ -211,7 +211,7 @@ static class GoalsCheck
         Assert(Panel.Run.Completed == 3, "three Items goals met: " + Panel.Run.Completed);
 
         // Away and back, and after the page is loaded again.
-        Pick("Tower"); Assert(!Panel.Run.State.tracking && Panel.Run.Completed == 0, "Tower took nothing from Items");
+        Pick("Towns"); Assert(!Panel.Run.State.tracking && Panel.Run.Completed == 0, "Towns took nothing from Items");
         PlaytestEvents.Raise("items.equipped", ("item", "sword"), ("slot", "kit0.mainHand"));
         Pick("Items");
         Assert(Panel.Run.State.tracking && Panel.Run.Completed == 3 && Panel.Run.ResultOf("quick-use").note == "it works" && Panel.Run.ResultOf("equip").status == PlaytestRun.Pending,
@@ -246,7 +246,7 @@ static class GoalsCheck
                 Assert(at[i].width >= GUI.skin.button.CalcSize(new GUIContent(names[i])).x, names[i] + " is cut short at " + w + "x" + h);
                 for (int j = 0; j < i; j++) Assert(!at[i].Overlaps(at[j]), names[i] + " is over " + names[j] + " at " + w + "x" + h);
             }
-            Pick("Tower"); Pick("Items"); Assert(Panel.Run.Completed == 3, "progress is kept at " + w + "x" + h);
+            Pick("Towns"); Pick("Items"); Assert(Panel.Run.Completed == 3, "progress is kept at " + w + "x" + h);
         }
         Assert(oneButton == 2, "the smallest screens get one button: " + oneButton);
         Console.WriteLine("PASS goals: Items can be picked at 13 screen sizes, each list keeps its own progress away, back and after a reload");
