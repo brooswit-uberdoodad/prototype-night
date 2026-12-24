@@ -57,6 +57,8 @@ const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   delete t.buildings.hall.jobs; delete t.folk.wanders; delete t.folk.shelters
   for (const set of Object.values(t.tilesets)) for (const tile of set.tiles) delete tile.stations
   for (const o of t.towns) for (const u of o.units) delete u.station
+  // Who rode a beast or a catapult was a soldier like the rest, and nobody went along to guard the pilot.
+  for (const o of t.towns) { o.units = o.units.filter(u => u.role !== 'escort'); for (const u of o.units) if (['rider', 'pilot'].includes(u.role)) u.role = 'soldier' }
   delete t.deposits; delete t.land
   if (t.outposts) { delete t.buildings[t.outposts.building]; delete t.outposts }
   t.start = {gold:900, wood:900, food:120, metal:3000, built:4, workers:10}
