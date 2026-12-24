@@ -19,6 +19,7 @@ const SCHOOLS = [
   'recovery', 'resistance', 'light',   // temple
   'thorn', 'mind',   // temple
   'battle', 'oils', 'war',   // smith
+  'ember', 'frost',   // arcane
 ]
 const BREWS = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school)).map(e => e.id)
 export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...BREWS])]
