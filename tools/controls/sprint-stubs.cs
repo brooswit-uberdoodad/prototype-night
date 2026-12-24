@@ -162,7 +162,6 @@ namespace StaticVoid
     }
     public class ItemNames { public string Name(string id) => id; }
     public class StaticVoidInventory { public ItemNames catalog = new ItemNames(); public UnityEngine.KeyCode KeyFor(string action) => UnityEngine.KeyCode.None; public StaticVoidQuickBar bar; public static string QuickAction(int slot) => ""; }
-    public static class QuickWords { public static string Key(string name) => name; }
     public class StaticVoidQuickBar { public static System.Func<bool> Blocked; public static event System.Action<int, StaticVoidItemState> Pressed { add { } remove { } } public float Height => 0; }
 }
 
