@@ -21,6 +21,7 @@
     {"event": "use", "of": "war", "clips": [], "volume": 0.6, "near": 1, "far": 28},
     {"event": "use", "of": "rift", "clips": [], "volume": 0.6, "near": 1, "far": 28},
     {"event": "use", "of": "mind", "clips": [], "volume": 0.6, "near": 1, "far": 28},
+    {"event": "trigger", "of": "artifact", "clips": [], "volume": 0.6, "near": 1, "far": 24},
     {"event": "broken", "of": "", "clips": [], "volume": 0.4, "near": 1, "far": 16},
     {"event": "refused", "of": "", "clips": [], "volume": 0.4, "near": 1, "far": 4}
   ]
