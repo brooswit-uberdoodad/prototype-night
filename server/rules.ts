@@ -98,17 +98,21 @@ export function primaryAction(player:Cell & {equipment:string}, entity:Cell & {h
 // more, and those that saved players carry still work. PLACEHOLDER numbers for John to tune.
 // The crossbow's bolt is quicker, flatter and harder than an arrow, and has to be
 // loaded first ("Loading"): a click loads it over `windupMicros`, at `loads` of
-// their walk for whoever does, and the next one shoots. A scattershot, once there
-// is one, takes longer to load. No weapon here ever runs out.
+// their walk for whoever does, and the next one shoots. The Scattershot is loaded
+// the same way and takes longer: its shot is several that do an arrow's harm each,
+// spread round where it is aimed (scatter, "Scattering"), so it hits hardest up
+// close and doesn't reach far. No weapon here ever runs out.
 type Shot = {speed:number, range:number, gravity:number, damage:number, cooldownMicros:bigint, windupMicros?:bigint, loads?:number, pierce?:number, mends?:number,
   kind?:string, burst?:{radius:number, damage:number},
   leaves?:{kind:string, radius:number, damage:number, seconds:number, every:number},
   wards?:{kind:string, radius:number, seconds:number, takes:number},
-  veils?:{kind:string, seconds:number}, reveals?:{kind:string, radius:number, seconds:number}};
+  veils?:{kind:string, seconds:number}, reveals?:{kind:string, radius:number, seconds:number},
+  scatter?:{count:number, spread:number}};
 const bows: Record<string, Shot> = {
   bow:     {speed:24, range:16, gravity:6, damage:1, cooldownMicros:1_000_000n},
   longbow: {speed:30, range:24, gravity:4, damage:1, cooldownMicros:1_200_000n, pierce:1},
   crossbow: {speed:40, range:20, gravity:3, damage:2, windupMicros:2_100_000n, loads:0.4, cooldownMicros:300_000n},
+  scattergun: {speed:36, range:9, gravity:3, damage:1, windupMicros:3_600_000n, loads:0.4, cooldownMicros:400_000n, scatter:{count:4, spread:12}},
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
   wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
   sling:   {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, kind:'stone', burst:{radius:1.4, damage:1}},
@@ -172,6 +176,8 @@ export const items: Record<string, ItemDef> = {
   bow:        {worth:1, hand:'two', equipment:'bow'},
   longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
   crossbow:   {worth:1, hand:'two', equipment:'crossbow'},
+  // The Scattershot.
+  scattergun: {worth:1, hand:'two', equipment:'scattergun'},
   staff:      {worth:1, hand:'two', equipment:'staff'},
   wand:       {worth:1, hand:'two', equipment:'wand'},
   sling:      {worth:1, hand:'two', equipment:'sling'},
@@ -300,7 +306,7 @@ export const fall = {safe:10, full:20, damage:3, curve:1};
 // the start (cells west and south sit in chunks whose neighbours aren't
 // streamed in yet), off the creature's row.
 const groundItems = ['sword', 'shield', 'bow', 'quiver_basic', 'knife', 'knife', 'handaxe', 'battleaxe',
-  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield', 'crossbow'];
+  'greatsword', 'sword', 'boots_leather', 'helmet', 'longbow', 'mace', 'katana', 'shield', 'crossbow', 'scattergun'];
 export function roomItems(origin:Cell, ground:Ground) {
   const placed:{item:string, x:number, z:number}[] = [];
   for (let z = origin.z + 1; z <= origin.z + 8 && placed.length < groundItems.length; z++)
