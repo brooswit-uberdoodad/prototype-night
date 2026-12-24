@@ -102,15 +102,23 @@ for (const [handler, event] of [['Swung', 'SwingsChanged'], ['Hit', 'HitsChanged
   assert(encounter.includes(`session.${event} += encounter.${handler};`), `${handler} listens to ${event}`)
 for (const raised of encounter.matchAll(/PlaytestEvents\.Raise\("([\w.]+)"/g))
   assert(['combat.swing', 'combat.reaction', 'combat.bash', 'combat.block', 'ride.ended'].includes(raised[1]), `raises ${raised[1]}`)
-const update = encounter.slice(encounter.indexOf('private void Update()'), encounter.indexOf('private void DrawKit'))
+const update = encounter.slice(encounter.indexOf('private void Update()'), encounter.indexOf('uint NextSeq()'))
 assert(!/PlaytestEvents/.test(update), 'a key press raises a playtest event')
 
-// 1 and 2 draw the real kits through the engine's stance reducers; there are
+// F and Q work the kits (the engine's equipment keys) and 1 to 4 are the quick
+// slots', which do nothing in a panel, out of play or while down; there are
 // no loadout weapons, so a holstered kit always leaves the hands free to mantle.
-assert.match(encounter, /GetKeyDown\(KeyCode\.Alpha1\)\) DrawKit\(0\);/, '1 draws kit 1')
-assert.match(encounter, /GetKeyDown\(KeyCode\.Alpha2\)\) DrawKit\(1\);/, '2 draws kit 2')
-assert.match(encounter, /session\.SetKit\(kit\)/)
-assert.match(encounter, /session\.SetDrawn\(true\)/)
+assert(!/KeyCode\.Alpha\d/.test(encounter), 'the fight still listens to a number key')
+assert(!/session\.Set(Kit|Drawn)\(/.test(encounter), 'the fight works the kits itself')
+assert.match(encounter, /StaticVoidQuickBar\.Blocked = encounter\.NotPlaying;/)
+// A press is asked for once, naming the very item that was shown in the slot.
+assert.match(encounter, /StaticVoidQuickBar\.Pressed \+= encounter\.Use;/)
+assert.match(encounter, /StaticVoidQuickBar\.Pressed -= Use;/)
+assert.match(encounter, /void Use\(int slot, StaticVoidItemState item\) => session\.SendUse\(NextSeq\(\), slot, item\.id, View\.forward\);/)
+assert.match(encounter, /bool NotPlaying\(\) => !joined \|\| me\.health == 0 \|\| PrototypeNightPointerLock\.PanelOpen \|\| !PrototypeNightPointerLock\.InPlay;/)
+assert.match(encounter, /\{QuickKeys\} use the quick slots/, 'the key help names the quick slots as bound')
+for (const doc of ['README.md', 'Assets/Resources/PlaytestGoalsMovement.json', 'Assets/Resources/PlaytestGoalsCombat.json', 'Assets/Resources/PlaytestGoalsItems.json'])
+  assert(!/[Pp]ress(ing)? [12]\b(?! to 4)|\([12] or [12]\)|\*\*1 \/ 2/.test(read(doc)), `${doc} still draws a kit with 1 or 2`)
 assert(!/\b(Sword|Bow|UseSword|UseBow)\b\s*[=,)]/.test(encounter.replace(/\/\/.*$/gm, '')), 'the fight still sends loadout picks')
 assert(!/me\.equipment/.test(encounter), 'the fight reads the old loadout equipment')
 const rules = read('server/rules.ts')
@@ -158,20 +166,38 @@ function clipsThere(s) {
     assert(existsSync(join(game, `Assets/Resources/${clip}.${found[0]}.meta`)), `${clip} has its .meta`)
   }
 }
+// And what they do with their gear. The game has no clips for it yet: a row
+// without one is silent, and says which sound is still to be made.
+assert.match(read('Assets/Scripts/PrototypeNightBootstrap.cs'), /StaticVoidGearSounds\.Install\(Resources\.Load<TextAsset>\("PrototypeNightGearSounds"\)\);/)
+const gear = JSON.parse(read('Assets/Resources/PrototypeNightGearSounds.json'))
+assert.equal(gear.format, 1)
+for (const s of gear.sounds) {
+  assert(['draw', 'stow', 'swap', 'equip', 'unequip', 'move'].includes(s.event), `${s.event} is no gear sound`)
+  assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event} ${s.item}: volume over 0 to 1, near over 0, far beyond near`)
+  if (s.clips.length) clipsThere(s)
+}
 // How everybody moves is heard the same way, from a table of its own.
 assert.match(read('Assets/Scripts/PrototypeNightBootstrap.cs'), /StaticVoidMovementSounds\.Install\(Resources\.Load<TextAsset>\("PrototypeNightMovementSounds"\)\);/)
 const moving = JSON.parse(read('Assets/Resources/PrototypeNightMovementSounds.json'))
 const movements = ['step', 'wallstep', 'climb', 'jump', 'land', 'catch', 'mantle', 'slide']
+// These two loop while they last. Without a clip yet they are silent, and said so at the end.
+const airy = ['feather', 'fall']
 assert.equal(moving.format, 1)
 assert(moving.stride > 0 && moving.lengthen >= 0 && moving.rung > 0, 'a stride and a hold have a length')
 for (const event of movements)
   assert.equal(moving.sounds.filter(s => s.event === event && !s.from).length, 1, `${event} has one sound from any speed`)
 for (const s of moving.sounds) {
-  assert(movements.includes(s.event), `${s.event} is no movement`)
+  assert(movements.includes(s.event) || airy.includes(s.event), `${s.event} is no movement`)
   assert(s.volume > 0 && s.volume <= 1 && s.near > 0 && s.far > s.near, `${s.event}: volume over 0 to 1, near over 0, far beyond near`)
-  assert(!s.full && s.soft === undefined || s.full > (s.from ?? 0) && s.soft >= 0 && s.soft <= 1, `${s.event}: soft, 0 to 1, grows to all of it at full, beyond from`)
-  clipsThere(s)
+  assert(!s.full && (s.soft === undefined || s.event === 'fall' && s.soft >= 0 && s.soft <= 1) || s.full > (s.from ?? 0) && s.soft >= 0 && s.soft <= 1, `${s.event}: soft, 0 to 1, grows to all of it at full, beyond from`)
+  if (s.clips.length || !airy.includes(s.event)) clipsThere(s)
 }
+// How loud a fall rushes is the engine's to say, from the server's fall rule and
+// the health of whoever falls: no speeds here, which could only disagree with it.
+const rushes = moving.sounds.filter(s => s.event === 'fall')
+assert(rushes.length === 1 && !rushes[0].from && !rushes[0].full, 'one sound for every fall that would hurt, at no speed of its own')
+assert.match(rules, /^export const fall = \{/m, 'falls hurt, or nobody would hear one')
+const silent = moving.sounds.filter(s => !s.clips.length).map(s => s.event)
 
 assert.match(read('Assets/Scripts/PrototypeNightCrescentShot.cs'), /IStaticVoidShotView[\s\S]*feel\.DrawCrescent\(this, row, from, at, along, flying, seconds\)/)
 assert.match(feel, /CutGripHeight\(phase\) \+ offset.y - \.60f \* lower/)
@@ -270,7 +296,7 @@ assert(/Space/.test(movement.goals.find(g => g.id === 'space-not-attack').prompt
 const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
 assert(/only for the ground/.test(crouch) && /hold C/.test(movement.goals.find(g => g.id === 'crouch-air').prompt), 'crouching is for the ground, and a goal tries C in the air')
-assert(movement.version >= 22, 'the combined movement list (crouch on C and only on the ground, slides off a walk or a sprint, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering, falls) has a new version')
+assert(movement.version >= 23, 'the combined movement list (crouch on C and only on the ground, slides off a walk or a sprint, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering, falls) has a new version')
 for (const id of ['wallrun', 'walljump', 'wallslide']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
 for (const id of ['wallrun', 'wallrun-hands']) {
   const {title, prompt} = movement.goals.find(g => g.id === id)
@@ -285,7 +311,7 @@ for (const doc of [read('README.md'), bootstrap]) assert(!/Left Ctrl or C/.test(
 
 // The engine jumps and crouches only on its own keys, never on a mouse button.
 // The HUD guides a real pickup/equip/draw loop without covering or controlling panels.
-assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[\s\S]*?return;\s*\}[\s\S]*?DrawKit\(0\)/)
+assert.match(encounter, /if \(PrototypeNightPointerLock\.PanelOpen\)\s*\{[\s\S]*?return;\s*\}[\s\S]*?Swing\(\)/)
 assert.match(encounter, /\|\| PrototypeNightPointerLock\.PanelOpen \|\|\s*!PrototypeNightPointerLock\.InPlay\) return;/)
 assert.match(encounter, /inventory\.KeyFor\(action\)/, 'equipment prompts follow custom bindings')
 assert.match(encounter, /GetKeyDown\(KeyCode\.H\)\) showControls = !showControls;/)
@@ -302,4 +328,5 @@ if (engine) {
   assert(!/GetMouseButton|KeyCode\.Mouse/.test(player), 'the engine moves on a mouse button')
   assert.match(player, /\((?:!up && )?Input\.GetKey\(jumpKey\) \? StaticVoidWalk\.Hold : 0\)/, 'the engine mantles on a held jumpKey')
 }
-console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 and 2 draw real kits, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+console.log(`PASS controls: Space jumps, C crouches (Left Ctrl too in the editor), Shift sprints and stops every attack until it is over, ${keys.attack} swings (held: keeps swinging) or shoots, ${keys.block} holds the shield up and ${keys.bash} bashes once the pointer is captured, 1 to 4 are left to the quick slots, and none of them does another's job${engine ? ' (engine checked)' : ''}`)
+if (silent.length) console.log(`NO CLIP YET: ${silent.join(', ')} (silent until PrototypeNightMovementSounds.json names one)`)

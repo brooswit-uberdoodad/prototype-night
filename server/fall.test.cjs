@@ -79,6 +79,17 @@ B.set(away)
 for (let h = 1; h <= 12; h++) { A.set(over(h), -1 / 4096); down(A); took.push(3 - A.health()); }
 assert.deepEqual(took, [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3], 'what a drop of one to twelve cubes takes')
 A.set(over(0)); next(); A.walk(JUMP); down(A); assert.equal(A.health(), 3, 'a jump takes nothing')
+// Each client hears the air past whoever falls or feathers by what it is told here,
+// themselves and everybody else alike (StaticVoidMovementSounds). The rule told is
+// this game's own, and prices the fastest each drop above gets as the server does.
+const told = api.fallRulesView(ids.B); assert.deepEqual(told, [{...rules.fall}], 'the fall rule clients are told')
+const takes = speed => Math.floor(told[0].damage * Math.min(1, Math.max(0, speed - told[0].safe) / (told[0].full - told[0].safe)) ** told[0].curve + .5)
+const rushed = took.map((_, i) => { let fastest = 0; A.set(over(i + 1), -1 / 4096); do { next(); A.walk(); fastest = Math.max(fastest, -A.body().vy) } while (A.body().vy); return takes(fastest) })
+assert.deepEqual(rushed, took, 'air is heard past exactly the drops that hurt')
+// Feathering, both clients are told alike how much of it is used up, which grows only while it is done.
+A.set(over(6), -1 / 4096); const used = [0, HOLD, HOLD, 0].map(act => { next(); A.walk(act); return [ids.A, ids.B].map(c => api.feathersInMyRoom(c).find(r => r.key === A.key)?.used ?? 0) })
+assert.deepEqual(used, [[0, 0], [1, 1], [2, 2], [2, 2]], 'feathering as each client is told it')
+down(A)
 // With Space held the same drops are slower, and take less or the same.
 const floated = took.map((_, i) => { A.set(over(i + 1), -1 / 4096); down(A, HOLD); return 3 - A.health() })
 assert(floated.every((n, i) => n <= took[i]) && floated[5] === 0 && floated[9] < took[9], 'feathered they take less: ' + floated)
