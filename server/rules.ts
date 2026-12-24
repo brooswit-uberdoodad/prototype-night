@@ -143,10 +143,13 @@ export function encounterRequest(choice:number) {
 // better than what it holds (Static Void's network/world/README.md, "Items":
 // it only trades up, and only between weapons that fight its own way), never a
 // stat of the item. PLACEHOLDER order for John to tune.
+// `price` is what a piece is worth in gold where towns trade in it, whole numbers
+// from 4: a fence gives a quarter of it and asks three. What has none isn't traded.
+// PLACEHOLDER numbers for John to tune.
 type Hand = 'one' | 'versatile' | 'two' | 'off';
 type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, worth?:number, price?:number};
 // Melee swing timing (Static Void's network/world/README.md, "Telegraphed
 // melee"): one press winds up for windupMicros where everyone can read it,
 // the blade crosses the arc in activeMicros (a quick woosh, the same short
@@ -159,40 +162,40 @@ const swing = (windupMs:number, activeMs:number, recoveryMs:number):Swing =>
 export const equipmentSlots = ['head', 'chest', 'hands', 'feet', 'belt', 'amulet', 'ringLeft', 'ringRight', 'ammo'];
 export const backpackSize = 24;
 export const items: Record<string, ItemDef> = {
-  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
-  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
-  shield:     {hand:'off', block:true},
-  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
+  sword:      {price:60, worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330)},
+  knife:      {price:20, worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220)},
+  shield:     {price:48, hand:'off', block:true},
+  mace:       {price:72, worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400)},
   // All wood, for the towns' militia: about as slow as a mace, without its Impact.
-  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380)},
-  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
-  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
-  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
-  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
-  bow:        {worth:1, hand:'two', equipment:'bow'},
-  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1},
-  crossbow:   {worth:1, hand:'two', equipment:'crossbow'},
-  staff:      {worth:1, hand:'two', equipment:'staff'},
-  wand:       {worth:1, hand:'two', equipment:'wand'},
+  club:       {price:24, worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380)},
+  handaxe:    {price:40, worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360)},
+  battleaxe:  {price:140, worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620)},
+  greatsword: {price:160, worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560)},
+  katana:     {price:140, worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320)},
+  bow:        {price:48, worth:1, hand:'two', equipment:'bow'},
+  longbow:    {price:100, worth:2, hand:'two', equipment:'longbow', pierce:1},
+  crossbow:   {price:120, worth:1, hand:'two', equipment:'crossbow'},
+  staff:      {price:160, worth:1, hand:'two', equipment:'staff'},
+  wand:       {price:180, worth:1, hand:'two', equipment:'wand'},
   sling:      {worth:1, hand:'two', equipment:'sling'},
   // Nobody carries one: it is what the catapult brings whoever is up on it
   // (server/world.json ridables).
   catapult:   {worth:0, hand:'two', equipment:'catapult'},
   // The quiver is a worn slot and a look, never an ammunition count: bows
   // shoot without limit.
-  quiver_basic: {slots:['ammo']},
-  boots_leather: {slots:['feet']},
-  helmet:     {slots:['head']},
+  quiver_basic: {price:16, slots:['ammo']},
+  boots_leather: {price:16, slots:['feet']},
+  helmet:     {price:32, slots:['head']},
   // What the rival towns' people wear and leave behind (server/world.json
   // towns, each unit's gear). Looks only, like every other armour so far.
-  ember_coat:   {slots:['chest']},
-  ember_helmet: {slots:['head']},
-  tide_coat:    {slots:['chest']},
-  tide_helmet:  {slots:['head']},
-  briar_coat:   {slots:['chest']},
-  briar_helmet: {slots:['head']},
-  dusk_coat:    {slots:['chest']},
-  dusk_helmet:  {slots:['head']},
+  ember_coat:   {price:32, slots:['chest']},
+  ember_helmet: {price:32, slots:['head']},
+  tide_coat:    {price:32, slots:['chest']},
+  tide_helmet:  {price:32, slots:['head']},
+  briar_coat:   {price:32, slots:['chest']},
+  briar_helmet: {price:32, slots:['head']},
+  dusk_coat:    {price:32, slots:['chest']},
+  dusk_helmet:  {price:32, slots:['head']},
 };
 
 // The melee swing (Static Void's network/world/README.md, "The front-arc

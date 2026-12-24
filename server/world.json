@@ -1702,7 +1702,7 @@
   "road": 707,
   "hall": "hall",
   "buildings": {
-   "hall": {"structure": "hall", "label": "Great hall", "homes": 15, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1}},
+   "hall": {"structure": "hall", "label": "Great hall", "homes": 18, "jobs": {"ember-militia": 2, "ember-guard": 1, "tide-militia": 2, "tide-guard": 1, "briar-militia": 2, "briar-guard": 1, "dusk-militia": 2, "dusk-guard": 1}},
    "farm": {"structure": "farm", "label": "Farmstead", "homes": 4, "grows": {"each": 60, "again": 90, "room": "granary"}},
    "house": {"structure": "house", "label": "Cottage", "homes": 7},
    "yard": {"structure": "yard", "label": "Militia yard", "needs": ["farm"]},
@@ -1721,11 +1721,11 @@
    },
    "stable": {"structure": "stable", "label": "Stable", "needs": ["mill"]},
    "tower": {"structure": "tower", "label": "Watchtower", "needs": ["smith"], "watch": 2},
-   "temple": {"structure": "temple", "label": "Chapel", "needs": ["mill"]},
-   "arcane": {"structure": "arcane", "label": "Sigil spire", "needs": ["smith"]},
+   "temple": {"structure": "temple", "label": "Chapel", "homes": 1, "jobs": {"ember-shopkeeper": 1, "tide-shopkeeper": 1, "briar-shopkeeper": 1, "dusk-shopkeeper": 1}, "needs": ["mill"]},
+   "arcane": {"structure": "arcane", "label": "Sigil spire", "homes": 1, "jobs": {"ember-shopkeeper": 1, "tide-shopkeeper": 1, "briar-shopkeeper": 1, "dusk-shopkeeper": 1}, "needs": ["smith"]},
    "siege": {"structure": "siege", "label": "Siege works", "needs": ["smith"]},
    "smelter": {"structure": "smelter", "label": "Smeltery", "needs": ["smith"], "makes": {"from": {"ore": 20, "wood": 5}, "to": {"metal": 10}, "seconds": 8}},
-   "outpost": {"structure": "outpost", "label": "Outpost", "homes": 4, "takes": ["gold", "wood", "stone", "ore", "gems", "food"]}
+   "outpost": {"structure": "outpost", "label": "Outpost", "homes": 6, "takes": ["gold", "wood", "stone", "ore", "gems", "food"]}
   },
   "order": ["hall", "farm", "barracks", "farm", "mill", "smith", "stable", "tower", "temple", "ring", "farm", "ring", "ring", "farm", "ring", "arcane", "farm", "siege", "yard", "house", "guardhouse", "house", "smelter"],
   "former": [
@@ -1743,7 +1743,8 @@
    "building": "outpost", "plot": 12, "margin": 2, "far": 130, "apart": 80, "walk": 260, "most": 2, "saves": 40, "gains": 40,
    "footing": 700, "deep": 3, "after": 12, "again": 300,
    "jobs": {"ember-worker": 2, "ember-militia": 1, "ember-guard": 1, "tide-worker": 2, "tide-militia": 1, "tide-guard": 1,
-    "briar-worker": 2, "briar-militia": 1, "briar-guard": 1, "dusk-worker": 2, "dusk-militia": 1, "dusk-guard": 1},
+    "briar-worker": 2, "briar-militia": 1, "briar-guard": 1, "dusk-worker": 2, "dusk-militia": 1, "dusk-guard": 1,
+    "ember-fence": 1, "ember-custodian": 1, "tide-fence": 1, "tide-custodian": 1, "briar-fence": 1, "briar-custodian": 1, "dusk-fence": 1, "dusk-custodian": 1},
    "grows": {"order": ["farm", "house", "yard", "house", "mill", "guardhouse"], "most": 4, "near": 40, "gap": 2, "after": 43, "each": 2, "hall": 3}
   },
   "start": {"gold": 900, "wood": 900, "stone": 300, "food": 120, "metal": 300, "built": 4, "workers": 10},
@@ -1967,6 +1968,48 @@
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
+     },
+     {
+      "creature": "ember-shopkeeper",
+      "label": "Embermonger",
+      "role": "shopkeeper",
+      "at": "hall",
+      "station": ["desk", "tend", "study"],
+      "places": 1,
+      "cost": {"gold": 40},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "ember-fence",
+      "label": "Ashpeddler",
+      "role": "fence",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 30},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "ember-custodian",
+      "label": "Cindersweep",
+      "role": "custodian",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 20},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "ember_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
      }
     ],
     "called": [
@@ -2193,6 +2236,48 @@
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
+     },
+     {
+      "creature": "tide-shopkeeper",
+      "label": "Tidemonger",
+      "role": "shopkeeper",
+      "at": "hall",
+      "station": ["desk", "tend", "study"],
+      "places": 1,
+      "cost": {"gold": 40},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "tide-fence",
+      "label": "Driftpeddler",
+      "role": "fence",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 30},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "tide-custodian",
+      "label": "Wracksweep",
+      "role": "custodian",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 20},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "tide_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
      }
     ],
     "called": [
@@ -2419,6 +2504,48 @@
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
+     },
+     {
+      "creature": "briar-shopkeeper",
+      "label": "Briarmonger",
+      "role": "shopkeeper",
+      "at": "hall",
+      "station": ["desk", "tend", "study"],
+      "places": 1,
+      "cost": {"gold": 40},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "briar-fence",
+      "label": "Hedgepeddler",
+      "role": "fence",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 30},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "briar-custodian",
+      "label": "Leafsweep",
+      "role": "custodian",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 20},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "briar_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
      }
     ],
     "called": [
@@ -2645,6 +2772,48 @@
       "health": 5,
       "pace": 0.8,
       "rest": 1.2
+     },
+     {
+      "creature": "dusk-shopkeeper",
+      "label": "Duskmonger",
+      "role": "shopkeeper",
+      "at": "hall",
+      "station": ["desk", "tend", "study"],
+      "places": 1,
+      "cost": {"gold": 40},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "dusk-fence",
+      "label": "Nightpeddler",
+      "role": "fence",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 30},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
+     },
+     {
+      "creature": "dusk-custodian",
+      "label": "Gloamsweep",
+      "role": "custodian",
+      "at": "hall",
+      "station": ["desk"],
+      "places": 1,
+      "cost": {"gold": 20},
+      "seconds": 8,
+      "equipment": "",
+      "gear": [{"chest": "dusk_coat", "feet": "boots_leather"}],
+      "health": 3,
+      "pace": 0.8
      }
     ],
     "called": [

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 25,
+  "version": 26,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -264,6 +264,12 @@
       "title": "Jump its stump",
       "kind": "observation",
       "prompt": "Is there a stump where the tree stood? It should stop you when you walk at it, and one jump should clear it."
+    },
+    {
+      "id": "custodian",
+      "title": "See a sword carried to the fence",
+      "kind": "observation",
+      "prompt": "Drop a sword inside a town that has no quarrel with you and stay near it. Does a custodian walk to it, pick it up and carry it to the great hall?"
     },
     {
       "id": "yard",

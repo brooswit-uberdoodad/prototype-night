@@ -972,6 +972,9 @@ for camp in CAMP_PALETTES:
          'mainHand': 'club', 'drawn': True},
         {'kind': f'npc:{camp}-guard', 'rig': defenders[camp,'guard']['id'], 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'sword', 'offHand': 'shield', 'drawn': True},
+        # Who minds the town's trade and picks up what lies about: its coat, and bare hands.
+        *({'kind': f'npc:{camp}-{role}', 'rig': rig, 'worn': [f'{camp}_coat', 'boots_leather']}
+          for role, rig in (('shopkeeper', folk[camp]['id']), ('fence', 'humanoid'), ('custodian', workers[camp]['id']))),
         # Townfolk have clothing built into their base body, not lootable equipment.
         {'kind': f'npc:{camp}-folk', 'rig': folk[camp]['id'], 'worn': []},
     ]

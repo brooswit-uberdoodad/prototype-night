@@ -80,7 +80,7 @@ for (const had of came.values()) assert.deepEqual(had, Object.fromEntries(Object
 notes.push(`three Rogues trained after ${took} s`)
 
 // ---- 3. Over the wall ----
-const {site, plan} = rival, armed = new Set(def.towns.find(t => t.name === rival.name).units.filter(u => !['folk', 'worker'].includes(u.role ?? 'worker')).map(u => u.creature))
+const {site, plan} = rival, armed = new Set(def.towns.find(t => t.name === rival.name).units.filter(u => !['folk', 'worker', 'shopkeeper', 'fence', 'custodian'].includes(u.role ?? 'worker')).map(u => u.creature))
 const gates = plan.gates.map(g => ({x:site.x + (g.in.x + g.out.x) / 2, z:site.z + (g.in.z + g.out.z) / 2})), togate = b => Math.min(...gates.map(g => Math.hypot(b.x - g.x, b.z - g.z)))
 // Inside is past the line the gates stand in: outside it whoever follows the wall round is still on the town's ground.
 const line = Math.min(...plan.gates.map(g => { const x = (g.in.x + g.out.x) / 2, z = (g.in.z + g.out.z) / 2; return Math.min(x, z, site.size - x, site.size - z) }))

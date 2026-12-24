@@ -72,7 +72,8 @@ function run(seconds, look = () => {}, people = true) {
       const now = state(n); if (!lost(was[k], now)) return
       broke[n] += lost(was[k], now); if (n !== rival) return
       for (const [key, s] of was[k]) if (now.get(key) !== s) for (let i = 0; i < s.length; i++) if (parseInt(now.get(key)[i], 36) < parseInt(s[i], 36)) {
-        const at = sites.find(t => t.name === rival), {front} = at.plan.works[db.townWork.key.find(db.townBlocks.key.find(key).work).index], q = {x:at.site.x + front.x, z:at.site.z + front.z}
+        const at = sites.find(t => t.name === rival), front = at.plan.works[db.townWork.key.find(db.townBlocks.key.find(key).work).index]?.front; if (!front) break // an outpost of theirs, on the way there
+        const q = {x:at.site.x + front.x, z:at.site.z + front.z}
         hits.push({key, off:Math.min(...folk('ember', 'crew').filter(f => f.raid).map(f => Math.hypot(q.x - body(f).x, q.z - body(f).z)))})
       }
     })
@@ -120,7 +121,7 @@ const whole = state(rival)
 const from = clock; let drove = 0, rode = 0; const beside = []  // how far the escort was from the pilot, while both were out
 // What the crews do is the subject, not who wins: nobody armed is left to meet them, and none who march along get
 // there to break anything by hand.
-const armed = new Set(def.towns.find(t => t.name === rival).units.filter(u => !['folk', 'worker'].includes(u.role ?? 'worker')).map(u => u.creature))
+const armed = new Set(def.towns.find(t => t.name === rival).units.filter(u => !['folk', 'worker', 'shopkeeper', 'fence', 'custodian'].includes(u.role ?? 'worker')).map(u => u.creature))
 // Nor does anybody mend it meanwhile: a block that takes two stones would be whole again before the second.
 const mender = new Set(def.towns.find(t => t.name === rival).units.filter(u => u.role === 'worker' || !u.role).map(u => u.creature))
 const unheld = () => { for (const f of folk(rival)) if (mender.has(f.unit)) db.folk.key.update({...db.folk.key.find(f.key), nextAt:clock + 1_000_000n}); for (const f of [...folk(rival).filter(f => armed.has(f.unit)), ...folk('ember').filter(f => f.raid && !['ember-crew', 'ember-escort'].includes(f.unit) && Math.hypot(body(f).x - sites[0].site.x, body(f).z - sites[0].site.z) > 150)]) db.npc.key.update({...db.npc.key.find(f.key), health:0}) }
@@ -129,7 +130,9 @@ const breach = () => [...state(rival)].reduce((n, [k, s]) => !whole.has(k) ? n :
 const ring = new Set(works(rival).filter(w => w.name === 'ring').map(w => w.key)), far = () => hits.filter(h => whole.has(h.key) && !ring.has(h.key.slice(0, h.key.lastIndexOf('/'))))
 until(() => broke[rival] >= 6 && breach() && far().length, 400, `blocks of what stood in ${rival} are broken, one right out and one from afar`, () => { unheld(); if (machines('ember')[0]?.rider) drove++; rode += folk('ember', 'rider').some(r => r.raid && [...db.ridable.iter()].some(m => m.kind !== 'catapult' && m.rider === 'npc:' + r.key)); const [p] = folk('ember', 'crew'), [e] = folk('ember', 'escort'); if (p?.raid && e?.raid) beside.push(Math.hypot(body(p).x - body(e).x, body(p).z - body(e).z)) })
 assert(drove, 'the pilot drove it there'); assert(rode, 'and a rider rode out')
-const close = [...beside].sort((p, q) => p - q)[Math.floor(beside.length / 2)]
+// Far from any player both go in strides of a second, each at a moment of their own: how near it is counts once it has taken its own.
+const each = beside.map((_, i) => i).filter(i => i % 10 === 0).map(i => Math.min(...beside.slice(i, i + 10)))
+const close = each.sort((p, q) => p - q)[Math.floor(each.length / 2)]
 assert(beside.length > 20 && close < 8 && Math.max(...beside) < 14, `its escort went along, ${close} cells off and ${Math.max(...beside)} at most`)
 const own = () => [...stones.values()].filter(p => p.by?.startsWith(`npc:${room}/town:ember`)).length // the rival's crews lob theirs at the raiders
 const took = Number((clock - from) / 1_000_000n), mine = own(); assert(mine, 'by its own stones'); assert(NAMES.every(n => n === rival || !broke[n]), "and nobody else's are touched, nor its own")

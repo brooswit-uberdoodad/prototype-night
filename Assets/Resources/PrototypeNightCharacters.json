@@ -37007,6 +37007,30 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-shopkeeper",
+   "rig": "ember_folk",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:ember-fence",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:ember-custodian",
+   "rig": "ember_worker",
+   "worn": [
+    "ember_coat",
+    "boots_leather"
+   ]
+  },
+  {
    "kind": "npc:ember-folk",
    "rig": "ember_folk",
    "worn": []
@@ -37120,6 +37144,30 @@
    "mainHand": "sword",
    "offHand": "shield",
    "drawn": true
+  },
+  {
+   "kind": "npc:tide-shopkeeper",
+   "rig": "tide_folk",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:tide-fence",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:tide-custodian",
+   "rig": "tide_worker",
+   "worn": [
+    "tide_coat",
+    "boots_leather"
+   ]
   },
   {
    "kind": "npc:tide-folk",
@@ -37237,6 +37285,30 @@
    "drawn": true
   },
   {
+   "kind": "npc:briar-shopkeeper",
+   "rig": "briar_folk",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:briar-fence",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:briar-custodian",
+   "rig": "briar_worker",
+   "worn": [
+    "briar_coat",
+    "boots_leather"
+   ]
+  },
+  {
    "kind": "npc:briar-folk",
    "rig": "briar_folk",
    "worn": []
@@ -37350,6 +37422,30 @@
    "mainHand": "sword",
    "offHand": "shield",
    "drawn": true
+  },
+  {
+   "kind": "npc:dusk-shopkeeper",
+   "rig": "dusk_folk",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:dusk-fence",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ]
+  },
+  {
+   "kind": "npc:dusk-custodian",
+   "rig": "dusk_worker",
+   "worn": [
+    "dusk_coat",
+    "boots_leather"
+   ]
   },
   {
    "kind": "npc:dusk-folk",

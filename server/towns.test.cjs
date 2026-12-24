@@ -523,7 +523,7 @@ let veteran, foe
     if (door) Object.assign(from, {x:site.x + door.x, z:site.z + door.z, y:site.base})
     const spot = flood(g(), from, {inside:(x, z) => Math.hypot(x - from.x, z - from.z) < 9}).filter(n => Math.abs(n.y - from.y) < .1 && (door ? Math.hypot(n.x - body.x, n.z - body.z) < 11 : Math.hypot(n.x - from.x, n.z - from.z) > 5))[k * 3]
     assert(spot, 'open ground by the gate')
-    const lay = (def, x, z) => { const i = [...db.item.iter()].find(i => i.def === def && !i.owner && i.roomId === room); assert(i, 'a spare ' + def); db.item.id.update({...i, x, z}); return i }
+    const lay = (def, x, z) => { const i = [...db.item.iter()].find(i => i.def === def && (!i.owner || i.owner.startsWith('fence:')) && i.roomId === room); assert(i, 'a spare ' + def); db.item.id.update({...i, owner:'', slot:'', scope:room, x, z}); return i } // what was brought in is spare as well
     if (!k) lay('sword', from.x, from.z)   // no better than its own, and at its feet
     return {key:cast[k].key, old, better:lay(def, spot.x, spot.z)}
   })
