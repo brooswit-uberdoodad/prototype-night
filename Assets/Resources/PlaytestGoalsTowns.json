@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "rival-towns",
-  "version": 25,
+  "version": 26,
   "title": "Prototype Night: the rival towns",
   "goals": [
     {
@@ -264,6 +264,24 @@
       "title": "Jump its stump",
       "kind": "observation",
       "prompt": "Is there a stump where the tree stood? It should stop you when you walk at it, and one jump should clear it."
+    },
+    {
+      "id": "by-hand",
+      "title": "Gather by hand",
+      "kind": "observation",
+      "prompt": "Stand at a tree and look at it until the line at the bottom says Y: gather Wood. Hold Y. Does wood come into your backpack a load at a time, and does the tree fall when it has none left? Then try the gold mine, and the rocks, the gems and the berry bushes outside the walls."
+    },
+    {
+      "id": "side-by-side",
+      "title": "Work beside a worker",
+      "kind": "observation",
+      "prompt": "Find a worker at the gold mine, a rock or a bush and hold Y beside them. Do you both go on, and does the town keep only what its own workers carry home? What you take is yours."
+    },
+    {
+      "id": "full-pack",
+      "title": "Fill the backpack",
+      "kind": "observation",
+      "prompt": "Hold Y at a grey or orange rock until every place in the backpack is taken. Does nothing more come off then, and does it go on once you have dropped something?"
     },
     {
       "id": "yard",

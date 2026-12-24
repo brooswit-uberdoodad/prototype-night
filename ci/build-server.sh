@@ -60,6 +60,8 @@ node "$game/server/jobs.test.cjs" "$work/engine"
 node "$game/server/rogue.test.cjs" "$work/engine"
 # They gather stone, ore, gems and berries round them, smelt ore, and arm soldiers with the metal of it.
 node "$game/server/resources.test.cjs" "$work/engine"
+# A player gathers from the same mines, deposits and trees as the towns' workers, into the backpack.
+node "$game/server/gather.test.cjs" "$work/engine"
 # The towns' outposts: a place for each on every seed that stands by itself, and a saved room that builds, staffs and uses them and grows round them.
 node "$game/server/outposts.test.cjs" "$work/engine"
 # A town grown under the game as it was keeps all it has and builds what is new next.
