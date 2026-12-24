@@ -301,6 +301,18 @@ for (const state of ['flinch', 'stagger', 'knockdown']) for (const kind of ['pla
 for (const state of ['block', 'bash', 'kick', 'swing_rl', 'swing_lr']) assert(stateOf('player', state), `player has no ${state} clip`)
 for (const state of ['swing_rl', 'swing_lr']) assert(stateOf('viewmodel', state), `viewmodel has no ${state} clip`)
 const view = rigs.get(kinds.get('viewmodel').rig)
+// Using a quick slot's item: every person and the first-person arms have a socket for it
+// and all four motions, each with its moment of use, and a person's ends at rest.
+for (const rig of rigs.values()) if (rig.sockets.length) {
+  assert(rig.sockets.some(s => s.name === 'use.l'), `${rig.id} has nowhere to show an item in use`)
+  for (const state of ['useDrink', 'useRead', 'useThrow', 'usePlace']) {
+    const clip = clips.get(rig.states.find(s => s.state === state)?.clip)
+    assert(clip && !clip.loop && clip.active > 0 && clip.active < clip.length, `${rig.id} ${state}`)
+    assert(clip.tracks.some(t => t.bone === 'hand.l') && !clip.tracks.some(t => t.bone.endsWith('.r')), `${rig.id} ${state} is the off hand's`)
+    if (rig.id !== 'viewmodel') for (const t of clip.tracks) assert.deepEqual([...t.rotations.slice(0, 3), ...t.rotations.slice(-3)], [0, 0, 0, 0, 0, 0], `${state} ${t.bone} starts and ends at rest`)
+  }
+}
+for (const m of models.values()) assert(m.voxel === undefined || m.voxel > 0, `model ${m.id} voxel size`)
 assert(view.bones.some(b => b.name === view.swingBone), 'the viewmodel sweeps one of its own bones')
 // The block clip poses only the arms, so a raised shield never stops the legs.
 for (const t of clips.get(stateOf('player', 'block').clip).tracks) assert(/^(arm|forearm|hand)\./.test(t.bone), `block poses ${t.bone}`)

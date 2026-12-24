@@ -468,6 +468,11 @@ def scroll(Model, item, school, form):
     return carve(Model, item, rows, 3, thin='pP12', block='Wg', dye={'1': ribbon, '2': shadow, '3': ink}, raised=raised)
 
 
+# The size of one voxel for each kind, as a share of the set's own: these are drawn
+# finely, and a flask has to fit in a hand.
+SIZES = {'potion': .42, 'scroll': .5, 'throwable': .55, 'device': .45, 'artifact': .42}
+
+
 def usable_art(Model, items):
     """(models, character-set items) for the usable ones among the game's items."""
     drawn = drawings()
@@ -484,6 +489,7 @@ def usable_art(Model, items):
             rows, deep, thin, block = drawn[name]
             m = carve(Model, name, rows, deep, thin, block)
         m.id = f'use_{name}'
+        m.size = SIZES[kind]
         models.append(m)
         looks.append({'id': name, 'held': m.id, 'grip': 1})
     return models, looks
