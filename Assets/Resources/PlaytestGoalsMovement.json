@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 23,
+  "version": 24,
   "title": "Prototype Night: jump, crouch, slides, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
@@ -26,7 +26,7 @@
       "id": "step-down",
       "title": "Walk down one cube, stop at anything deeper",
       "kind": "observation",
-      "prompt": "In a town building, jump onto a crate or a table and walk off it, then sprint off it: you step off and drop, with no key held. Do the same sideways off the lowest steps of a straight staircase. Higher up the staircase, on a roof and on top of the tower's wall you stop at the edge, walking or sprinting. Do you ever snap down, sink into something or stop where you expected to step off?"
+      "prompt": "In a town building, jump onto a crate or a table and walk off it, then sprint off it: you step off and drop, with no key held. Do the same sideways off the lowest steps of a straight staircase. Higher up the staircase, on a roof and on top of a town wall you stop at the edge, walking or sprinting. Do you ever snap down, sink into something or stop where you expected to step off?"
     },
     {
       "id": "sprint",
@@ -168,9 +168,9 @@
     },
     {
       "id": "climb-tagged",
-      "title": "Climb a ladder, vines or a brick face up the tower's outside",
+      "title": "Climb a ladder or climbable face",
       "kind": "observation",
-      "prompt": "Walk around the outside of the tower. Every stretch of outer wall has a ladder, vines and a brick face, each in its own colour. With your weapon holstered, walk into one and hold Space: you climb steadily, past three cubes, as far as the coloured face goes, and hang from the top edge. Inside the tower the stairs are still the way up."
+      "prompt": "Find a ladder or a climbable surface on a current town building. Holster the weapon, walk into it and hold Space: you climb until you hang from the top edge."
     },
     {
       "id": "climb-plain",
@@ -218,7 +218,7 @@
       "id": "duck-drop",
       "title": "Hold C to go over a big edge and hang from it",
       "kind": "observation",
-      "prompt": "Climb a ladder to the top of the tower's wall with your weapon holstered. Walk to the outer edge: you stop. Hold C and keep walking out: you go over and end up hanging from that edge, facing the wall, still hanging while C stays down. Only a new press drops you: let go of C and you still hang, then press it again to let go and fall, or hold Space to climb back up. If you find an edge with something low over it, try the same there. With a sword drawn, C takes you over the edge and you just fall, standing up. Is it smooth, with no snap, and did you ever go over when you didn't mean to?"
+      "prompt": "Climb a ladder to the top of a town wall with your weapon holstered. Walk to the outer edge: you stop. Hold C and keep walking out: you go over and end up hanging from that edge, facing the wall, still hanging while C stays down. Only a new press drops you: let go of C and you still hang, then press it again to let go and fall, or hold Space to climb back up. If you find an edge with something low over it, try the same there. With a sword drawn, C takes you over the edge and you just fall, standing up. Is it smooth, with no snap, and did you ever go over when you didn't mean to?"
     },
     {
       "id": "ledge-leap",
@@ -254,7 +254,7 @@
       "id": "ladder-top",
       "title": "The top of a ladder is a ledge a new press of Space climbs over",
       "kind": "observation",
-      "prompt": "Climb a ladder, vines or a brick face up the tower's outside. When your hands reach the top edge you hang from it, also with Space still held. Let go of Space and you go on hanging; press it again and hold it, and you climb over onto the top. Inside the tower the stairs still lead all the way up."
+      "prompt": "Climb a ladder on a town building. At the upper ledge you hang even with Space held. Release it and press again to climb over. Look for proper hand contact."
     },
     {
       "id": "ledge-others",
@@ -290,7 +290,7 @@
       "id": "hear-others",
       "title": "Everybody else sounds the same, from where they are",
       "kind": "observation",
-      "prompt": "Stand still near a town or a camp and close your eyes. The people walking there have footsteps like yours, louder as they come near and from their own side, and so do their jumps and landings. With two players in the room, one runs, jumps, climbs and mantles while the other listens. Is anything heard twice, late or from the wrong place, also just after joining or reconnecting?"
+      "prompt": "Stand still near a town or an outpost and close your eyes. The people walking there have footsteps like yours, louder as they come near and from their own side, and so do their jumps and landings. With two players in the room, one runs, jumps, climbs and mantles while the other listens. Is anything heard twice, late or from the wrong place, also just after joining or reconnecting?"
     },
     {
       "id": "fall-safe",
@@ -302,7 +302,7 @@
       "id": "fall-damage",
       "title": "A long fall hurts, and a longer one hurts more",
       "kind": "observation",
-      "prompt": "From the town wall or partway up the tower, walk off an edge four to six cubes up: landing takes 1 of your 3 health. From about eight it takes 2, and from ten or more all 3. Do the heights that start to hurt, and the ones that kill, feel right?"
+      "prompt": "From the town wall or partway up the town wall, walk off an edge four to six cubes up: landing takes 1 of your 3 health. From about eight it takes 2, and from ten or more all 3. Do the heights that start to hurt, and the ones that kill, feel right?"
     },
     {
       "id": "fall-slowed",
