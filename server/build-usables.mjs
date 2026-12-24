@@ -18,6 +18,7 @@ const every = file => JSON.parse(readFileSync(new URL('usables/' + file, import.
 const SCHOOLS = [
   'recovery', 'resistance', 'light',   // temple
   'thorn', 'mind',   // temple
+  'battle', 'oils', 'war',   // smith
 ]
 const brews = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school))
 const BREWS = brews.map(e => e.id), BUILDING = new Map(brews.map(e => [e.id, e.building]))
