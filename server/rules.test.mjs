@@ -240,10 +240,10 @@ assert(tapHold && /tap/i.test(tapHold.prompt) && /hold/i.test(tapHold.prompt) &&
   'the goal asks for a tap, a hold while switching strafe, then letting go')
 for (const id of ['sword-contact', 'swing-miss', 'shield-raised', 'shield-bash', 'kick', 'knockback-wall', 'knockback-crowd', 'axe-pierce', 'tell-apart'])
   assert(combat.goals.some(g => g.id === id), `combat goals lack ${id}`)
-// Tower stays the default list; Combat, Movement, Landscape and Towns are picked under the open panel, never in its place.
+// Tower stays the default list; the others are picked under the open panel, never in its place.
 const chooser = readFileSync(new URL('../Assets/Scripts/PrototypeNightGoalLists.cs', import.meta.url), 'utf8')
 const offered = [...chooser.matchAll(/\("(\w+)", "(\w+)"\)/g)].map(m => [m[1], m[2]])
-assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding']], 'the lists offered, Tower first')
+assert.deepEqual(offered, [['Tower', 'PlaytestGoals'], ['Combat', 'PlaytestGoalsCombat'], ['Movement', 'PlaytestGoalsMovement'], ['Landscape', 'PlaytestGoalsLandscape'], ['Towns', 'PlaytestGoalsTowns'], ['Riding', 'PlaytestGoalsRiding'], ['Items', 'PlaytestGoalsItems']], 'the lists offered, Tower first')
 // Each offered list loads as the engine's PlaytestRun.Parse would take it, and
 // has its own milestone, so the engine keeps each list's progress apart.
 const milestones = new Set()
@@ -259,6 +259,9 @@ for (const [name, resource] of offered) {
   assert(!milestones.has(list.milestone), `${name} shares a milestone with another offered list`)
   milestones.add(list.milestone)
 }
+// The five quick slot goals are on a list a tester can pick, and say where the first items are.
+for (const id of ['quick-use', 'quick-offhand', 'quick-same-item', 'quick-recharge', 'quick-keys']) assert(goals.goals.some(g => g.id === id), `the offered items list lacks ${id}`)
+assert.match(goals.goals.find(g => g.id === 'quick-use').prompt, /fresh one \(Play solo in the desktop app, or staging’s playtest room\)/, 'the first quick slot goal sends testers to a fresh room')
 const movementList = JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsMovement.json', import.meta.url)))
 for (const id of ['climb-tagged', 'climb-plain', 'climb-let-go', 'climb-others', 'ledge-catch', 'ledge-pull-peek', 'ledge-drop', 'ladder-top', 'ledge-others'])
   assert(movementList.goals.some(g => g.id === id), `the offered movement list lacks ${id}`)

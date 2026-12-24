@@ -83,7 +83,10 @@ const kept = was => { const now = rows(); for (const name in was) { const there 
 runIn(STAGING)
 const A = open('A', 'alpha', 'host'), B = open('B', 'alpha', 'join'); arm(A, 'battleaxe'); arm(B, 'bow')
 run(90, 'alpha'); leave(B); assert(db.town.count() && db.folk.count() && db.lastTile.count() === 1)
-const before = rows()
+// A new room has one each of the first usable items, and gets them once.
+const FIRST = ['ember_rune', 'phoenix_feather', 'potion_healing_draught', 'scroll_ember_dart', 'throwing_knife']
+const usables = () => [...db.item.iter()].filter(i => FIRST.includes(i.def)), lying = room => usables().filter(i => i.roomId === room && !i.owner).map(i => i.def).sort()
+const before = rows(), older = usables().length
 for (const [first, second] of [['P', 'Q'], ['Q', 'P']]) for (const x of ['host', 'join']) for (const y of ['host', 'join']) {
   const one = open(first, 'playtest', x); arm(one, 'sword')
   const room = text([db.room.roomId.find('playtest'), db.roomSeed.roomId.find('playtest'), ...[...db.town.iter()].filter(t => t.roomId === 'playtest')])
@@ -92,6 +95,10 @@ for (const [first, second] of [['P', 'Q'], ['Q', 'P']]) for (const x of ['host',
   assert.deepEqual([gear(one), gear(two)], [['sword'], []]); assert.deepEqual([me(one).roomId, me(two).roomId], ['playtest', 'playtest'])
   assert.deepEqual([...db.explorer.iter()].filter(p => p.roomId === 'playtest').map(p => p.identity.name).sort(), ['P', 'Q'], 'both there, each a player of their own')
   assert.deepEqual(api.itemsInMyRoom(one).map(i => i.id).sort(), api.itemsInMyRoom(two).map(i => i.id).sort())
+  assert.deepEqual(lying('playtest'), FIRST, 'a new playtest room has one of each to try')
+  const knife = usables().find(i => i.roomId === 'playtest' && i.def === 'throwing_knife'), where = {x:me(one).x, z:me(one).z}
+  db.item.id.update({...knife, ...where}); api.pickUp(one, {itemId:knife.id}); assert.deepEqual(gear(one), ['sword', 'throwing_knife'])
+  leave(two); open(second, 'playtest', y); assert.equal(usables().length, older + FIRST.length, 'nobody who comes back brings a second set')
   kept(before)
   leave(one); leave(two); later(10n * MINUTE + 1n); beat(); api.playtestTurn(timer(clock), {clock:db.playtestClock.roomId.find('playtest')})
   assert.deepEqual(rows(), before)

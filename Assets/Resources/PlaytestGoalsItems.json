@@ -79,7 +79,7 @@
       "id": "quick-use",
       "title": "1 to 4 use your quick slots",
       "kind": "observation",
-      "prompt": "Pick up a potion, scroll, throwable or device (E), open the equipment screen (I), click it and then a quick slot. Close the screen and press that slot’s number. The item itself comes up in your left hand and is drunk, read, thrown or put down; the bar shows one charge fewer and counts down to the next one. A second player sees the same thing in your hand."
+      "prompt": "A new room has one each of a potion, a scroll, a knife, a rune and a feather on the ground, just north of where its first player came in; a room made before them has none, so try this in a fresh one (Play solo in the desktop app, or staging’s playtest room). Pick one up (E), open the equipment screen (I), click it and then a quick slot. Close the screen and press that slot’s number. The item itself comes up in your left hand and is drunk, read, thrown or put down; the bar shows one charge fewer and counts down to the next one. A second player sees the same thing in your hand."
     },
     {
       "id": "quick-offhand",
