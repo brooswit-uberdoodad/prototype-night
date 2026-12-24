@@ -56,8 +56,9 @@ const world = path.join(engine, 'network/world')
 assert(fs.existsSync(path.join(world, 'test-module.cjs')), 'usage: node server/towns.test.cjs ENGINE_CHECKOUT')
 const game = path.join(__dirname, '..')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
+const oldLand = require('./levelled.cjs')(path.join(game, lock.world)) // rooms begun before natural land
 const ts = require(path.join(world, 'node_modules/typescript'))
-const pack = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const pack = JSON.parse(fs.readFileSync(oldLand, 'utf8'))
 const catalog = JSON.parse(fs.readFileSync(path.join(game, lock.tiles), 'utf8'))
 const def = pack.towns, NAMES = ['ember', 'tide', 'briar', 'dusk'], notes = []
 const beta = process.argv[3] === 'beta'
@@ -69,7 +70,7 @@ assert.deepEqual(def.towns.map(t => t.name), NAMES)
 
 function build(change) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-towns-'))
-  let file = path.join(game, lock.world)
+  let file = oldLand
   if (change) { const p = JSON.parse(JSON.stringify(pack)); change(p); file = out + '/World.json'; fs.writeFileSync(file, JSON.stringify(p)) }
   require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.rules), world:file, catalog:path.join(game, lock.tiles)})
   const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
