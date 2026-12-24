@@ -18,7 +18,13 @@ const every = file => JSON.parse(readFileSync(new URL('usables/' + file, import.
 const SCHOOLS = [
 ]
 const BREWS = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school)).map(e => e.id)
-export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...BREWS])]
+// Throwables, devices and artifacts that are in the game, beside one of each below that a new room starts with (tools/usables/throwables-artifacts).
+const THROWABLES = [
+  'briar_thorn', 'changeling_dagger', 'cinder_axe', 'drowse_dart', 'fan_of_knives', 'gale_axe', 'hook_axe',
+  'hunters_mark', 'hush_dart', 'kind_dart', 'lantern_dart', 'long_needle', 'red_thimble', 'reed_dart', 'rime_shiv',
+  'rootbound_axe', 'shield_biter', 'splitting_axe', 'throwing_axe',
+]
+export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...BREWS])]
 // Those of them a shop makes and sells: each needs a recipe with a target, and a shop that shops() below passes.
 export const SOLD = [...BREWS]
 
