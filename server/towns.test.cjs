@@ -490,8 +490,14 @@ let veteran, foe
   // Of whichever of Emberhold's rivals has both: after the war so far one may have hardly anybody.
   const foes = () => NAMES.slice(1).find(n => one(n, 'fighter', 'sword') && one(n, 'archer', 'bow'))
   for (let s = 0; s < 240 && !(foes() && one('ember', 'fighter')); s++) run(1)
-  foe = foes(); assert(foe, 'a fighter and an archer of one of its rivals')
-  const cast = [one(foe, 'fighter', 'sword'), one(foe, 'archer', 'bow')]
+  // One in four comes with a better weapon than those, and others soon take one up: with no such two after
+  // all that, a fighter and an archer of one of them are handed the plain ones, to have something to trade up from.
+  foe = foes() ?? NAMES.slice(1).find(n => one(n, 'fighter') && one(n, 'archer')); assert(foe, 'a fighter and an archer of one of its rivals')
+  const cast = [['fighter', 'sword'], ['archer', 'bow']].map(([role, def]) => {
+    const f = one(foe, role, def) ?? one(foe, role), arm = held(f.key)
+    if (arm.def !== def) { db.item.id.update({...arm, def}); db.npcBody.key.update({...db.npcBody.key.find(f.key), equipment:'item:' + def}) }
+    return f
+  })
   // Nobody new, nobody else about.
   for (const n of NAMES) db.town.key.update({...town(n), nextAt:clock + 3_600_000_000n, raidAt:clock + 3_600_000_000n})
   const rival = one('ember', 'fighter'), keep = new Set([...cast, rival].map(f => f.key))
