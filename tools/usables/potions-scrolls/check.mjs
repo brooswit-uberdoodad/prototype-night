@@ -9,6 +9,7 @@ import {createRequire} from 'node:module'
 import {catalog, STATION, WORTH, walk} from './build.mjs'
 import {FORMS, PARTS, CONDITIONS, TESTS, STEPS, IN_BURST} from './parts.mjs'
 const WHOLE = false
+const HURTS = ['burning', 'poisoned', 'bleeding']
 const all = [...catalog.potions, ...catalog.scrolls], num = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, bad = []
 const no = (ok, e, why) => ok || bad.push(`${e.id}: ${why}`)
 
@@ -55,6 +56,9 @@ for (const e of all) {
     if (d.do === 'user') no(e.form.kind !== 'self' || inside, e, 'user inside self')
   })
   no(ground < 3, e, 'zones')
+  // Friends may be any player there is no quarrel with (Static Void #179): nothing that reaches them may hurt. What is for the user or a foe inside it may.
+  const kind = (does, who) => { for (const d of does) { if (who === 'friends') no(!['harm', 'push', 'pull'].includes(d.do) && !HURTS.includes(d.is), e, `${d.is ?? d.do} is not for friends`); if (d.then) kind(d.then, d.do === 'user' ? 'self' : d.who ?? who) } }
+  kind(e.does, f.who)
   if (e.kind === 'potion') no(['self', 'coat'].includes(e.form.kind), e, 'a potion is drunk or put on a weapon')
 }
 for (const [load, who] of pay) if (who.length > 6) bad.push(`${load}: carried by ${who.length} entries: ${who}`)
