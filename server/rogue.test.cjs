@@ -11,7 +11,9 @@
 //      nobody armed left there to meet them. A Rogue compares both ways in, and
 //      one goes over the wall where the gate is far: with nothing in their hands
 //      on the way up, down on the other side, and with their knives again to
-//      strike what is there. Every fighter goes in by a gate.
+//      strike what is there. Every fighter goes in by a gate. What a caster calls
+//      goes in nowhere: it comes up beside them. A Rogue who breaks the wall from
+//      outside may stand in the hole they made, and in no other part of it.
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -85,6 +87,13 @@ const line = Math.min(...plan.gates.map(g => { const x = (g.in.x + g.out.x) / 2,
 const inside = b => b.x > site.x + line && b.z > site.z + line && b.x < site.x + site.size - line && b.z < site.z + site.size - line
 // Over it is up on it too, for who climbed, on whatever part of it they come up: what stands against the wall they break from there.
 const grounds = b => b.x > site.x - 1 && b.z > site.z - 1 && b.x < site.x + site.size && b.z < site.z + site.size, up = b => grounds(b) && (b.y > site.base + 2 || inside(b))
+// The blocks of whatever the rival built that this one's body stands in the place of, up to its head, not the floors it
+// stands on, and whether each is there. A cell reaches half a cube round its middle.
+const {unpackBlocks, SECTION} = require(out + '/check/masonry.js'), {BODY, RADIUS} = require(out + '/check/walk.js')
+const floors = new Set(JSON.parse(fs.readFileSync(path.join(game, lock.tiles), 'utf8')).definitions.filter(d => d.shape === 'floor').map(d => d.id))
+const within = (c, v) => Math.abs(c - v) < .5 + RADIUS
+const places = b => [...db.townPlan.iter()].filter(p => p.key.startsWith(room + '/' + rival.name + '/')).flatMap(p => unpackBlocks(p.blocks).flatMap((c, i) =>
+  !floors.has(c.id) && within(c.x, b.x) && within(c.z, b.z) && c.y >= b.y && c.y < b.y + BODY ? [parseInt(db.townBlocks.key.find(p.key + '/' + Math.floor(i / SECTION)).state[i % SECTION], 36)] : []))
 const seen = new Map(), ways = [], find = nav.findPath; let t = 0
 // Every look at what a skill is good for that found a leap worth it, beside the way on foot between the same two places.
 nav.findPath = (ground, from, goals, how = {}) => {
@@ -98,10 +107,16 @@ run(85, () => {
   // None of theirs who fight, and nobody out before the walls, where a raider would stop for them: the way in is the subject.
   for (const f of folk(rival.name)) if (armed.has(f.unit) || !grounds(body(f))) db.npc.key.update({...npc(f), health:0})
   for (const f of folk(RAIDERS)) if (f.raid) {
-    const b = body(f), was = seen.get(f.key) ?? {unit:f.unit.slice(RAIDERS.length + 1), bare:true}; seen.set(f.key, was)
+    const b = body(f), was = seen.get(f.key) ?? {unit:f.unit.slice(RAIDERS.length + 1), bare:true, first:t}; seen.set(f.key, was)
     const move = JSON.parse(db.route.key.find(f.key)?.legs ?? '[]')[4 * f.leg + 3]
     if (/^leap/.test(move ?? '') && b.vy) { was.leap ??= move; was.bare &&= f.climbing; was.top = Math.max(was.top ?? -99, b.y - site.base) }
-    if (was.in === undefined && (was.leap && b.y >= site.base ? up(b) : inside(b))) { was.in = t; was.gate = togate(b) }
+    if (was.in === undefined && (was.leap && b.y >= site.base ? up(b) : inside(b))) {
+      was.in = t; was.gate = togate(b)
+      if (was.gate >= 10) was.hole = places(b)
+      // Come up in here, and who called it is beside it.
+      const by = was.first === t && db.training.key.find(f.town + '/called/' + f.key.split('#')[1])?.unit.replace(/^called:/, ''), who = by && body({key:by})
+      if (who) was.called = {after:seen.get(by).in, far:Math.hypot(who.x - b.x, who.z - b.z)}
+    }
     if (was.leap && !b.vy && !b.grip && up(b) && b.y >= site.base && was.landed === undefined) { was.landed = t; was.hurt = was.health - npc(f).health }
     was.health = npc(f).health
     const blow = db.attack.key.find('npc:' + f.key)
@@ -109,14 +124,17 @@ run(85, () => {
   }
 })
 nav.findPath = find
-const all = [...seen.values()], over = all.filter(w => w.leap), foot = all.filter(w => !w.leap && w.in !== undefined)
+const all = [...seen.values()], over = all.filter(w => w.leap), risen = all.filter(w => w.called), foot = all.filter(w => !w.leap && w.in !== undefined && !w.called)
 assert(over.length, 'a Rogue goes over the wall')
 for (const w of over) {
   assert.equal(w.unit, 'rogue', 'nobody else can'); assert(w.bare, 'with nothing in their hands'); assert(w.gate > 20, 'far from any gate: ' + w.gate)
   assert(w.landed && w.landed - w.in < 15, 'and lands inside'); assert.equal(w.hurt, 0, 'unhurt by the fall'); assert(w.struck && !w.struck.bare && w.struck.holds, 'where they strike with what they hold again')
 }
-assert(foot.filter(w => w.unit === 'fighter').length > 1 && foot.every(w => w.gate < 10), 'everybody else goes in by a gate')
+// A Rogue on foot far from any gate stands where blocks of the wall were, and none of those is there any more.
+const holed = foot.filter(w => w.unit === 'rogue' && w.gate >= 10 && w.hole.length && w.hole.every(s => s === 0)), gated = foot.filter(w => !holed.includes(w))
+assert(gated.filter(w => w.unit === 'fighter').length > 1 && gated.every(w => w.gate < 10), 'everybody else goes in by a gate')
+for (const w of risen) assert(w.unit === 'called' && w.called.after <= w.in && w.called.far < 5, 'and what is called comes up beside who is in already')
 const [there, round] = ways.reduce((p, q) => q[0] > p[0] ? q : p); assert(there < round * .75, `because it is much shorter: ${there} steps against ${round}`)
-notes.push(`${over.length} of ${all.filter(w => w.unit === 'rogue').length} went over ${rival.name}'s wall ${Math.round(Math.min(...over.map(w => w.gate)))} cells or more from a gate, ${there} steps against ${round} on foot, in after ${over.map(w => Math.round(w.in)).join(' and ')} s; the ${foot.length} others went in by a gate`)
+notes.push(`${over.length} of ${all.filter(w => w.unit === 'rogue').length} went over ${rival.name}'s wall ${Math.round(Math.min(...over.map(w => w.gate)))} cells or more from a gate, ${there} steps against ${round} on foot, in after ${over.map(w => Math.round(w.in)).join(' and ')} s; the ${gated.length} others went in by a gate${holed.length ? `, ${holed.length} through what they broke` : ''}${risen.length ? `, ${risen.length} called up inside` : ''}`)
 fs.rmSync(out, {recursive:true, force:true})
 console.log(notes.join('; ')); console.log('PASS rogue')
