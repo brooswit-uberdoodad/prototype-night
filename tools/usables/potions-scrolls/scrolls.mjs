@@ -167,6 +167,29 @@ S('Leech Field', 3, spot({delay:0.8}), zone(2.5, 8, 2, harm(1), user(mend(1))))
 S('Eclipse', 4, nova({radius:8}), c.dazed(4), c.silenced(4))
 S('Doubt', 1, bolt(), c.dulled(8), c.clumsy(4))
 
+// ---- Wind: moves you, and moves them -------------------------------------------------------
+school = 'wind'
+S('Gust', 1, cone(), push(2))
+S('Updraft', 1, self(), leap(12, 0), c.surefooted(4))
+S('Dash', 1, self(), leap(2, 13))
+S('Air Step', 2, self(), c.springy(10), c.surefooted(10))
+S('Vacuum', 2, spot({radius:4}), pull(4))
+S('Tailwind', 2, nova(F), c.quick(6))
+S('Whirlwind', 3, lob(), zone(2.5, 7, 1, pull(1), lift(6)))
+S('Feather Fall', 1, nova({who:'friends', radius:5}), c.surefooted(12))
+S('Arrow Ward', 2, aura({who:'friends', every:3}), c.arrowproof(3.5))
+S('Skyhook', 2, bolt(), lift(9), when('mounted', push(3)))
+S('Wall Runner', 1, self(), c.wallborne(12))
+S('Slipstream', 2, self(), c.swift(8), c.nimble(8))
+S('Parting Gale', 2, nova({radius:3}), push(3), user(leap(4, -8)))
+S('Zephyr Edge', 1, coat({hits:4}), push(1), user(c.quick(2)))
+S('Windborne Friend', 2, bolt(F), leap(11, 0), c.surefooted(6))
+S('Shearing Fan', 2, fan({count:3, arc:30}), harm(1), strip)
+S('Eye of Calm', 2, self(), zone(3, 8, 1, c.mirrored(1.5), c.arrowproof(1.5)))
+S('Spring Trap', 1, trap(), leap(10, 6))
+S('Thin Air', 2, bolt(), c.clumsy(5), when('airborne', c.grounded(4)))
+S('Hurricane', 4, aura({radius:5, seconds:6, every:1.5}), push(2), c.dazed(1))
+
 // ---- War: weapons, warbands and marks ------------------------------------------------------
 school = 'war'
 S('Keen Edge', 1, self(), c.keen(12))
@@ -191,7 +214,27 @@ S('Trophy Hunter', 2, bolt(), harm(1), fell(6, user(mend(1), c.keen(8))))
 
 // ---- Rift: places, and who stands in them ---------------------------------------------------
 school = 'rift'
+S('Blink', 1, self(), blink(7))
+S('Trade Places', 2, bolt(), swap)
+S('Anchor Point', 2, self(), anchor(12))
+S('Banish', 2, bolt(), scatter(8))
+S('Rescue', 3, bolt({who:'friends', range:22}), fetch, c.shelled(4))
+S('Summon Foe', 2, bolt({range:22}), fetch, c.clumsy(3))
+S('Unravel', 2, touch(), scatter(5), strip)
+S('Blink Strike', 2, self(), blink(5), c.keen(2))
+S('Rift Snare', 2, trap(), scatter(10), c.dazed(3))
+S('Fold Space', 3, spot({radius:3}), fetch)
+S('Emergency Door', 2, self(), when('hurt', scatter(12), veil(4)))
+S('Time Loop', 3, bolt(), anchor(4))
+S('Echo Bolt', 2, bolt(), harm(1), after(2, harm(1)))
+S('Phase Walk', 2, self(), c.ghostly(8), c.arrowproof(8))
+S('Mirror Trade', 2, bolt(F), swap, user(c.shelled(5)))
+S('Scattering Nova', 3, nova({radius:3}), scatter(6))
+S('Gravity Well', 3, lob(), zone(3.5, 6, 0.5, pull(1)), after(6, burst(3.5, push(3))))
+S('Delayed Arrival', 2, self(), after(3, blink(12)))
 S('Void Lance', 3, lance(), harm(1), strip)
+S('Rift Edge', 1, coat({hits:1}), scatter(4))
+S('Crossing', 2, line({seconds:10}), scatter(6))
 
 // ---- Mind: what people believe, want and fear ------------------------------------------------
 school = 'mind'
