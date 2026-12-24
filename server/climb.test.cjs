@@ -26,7 +26,7 @@ const game = path.join(__dirname, '..')
 const lock = JSON.parse(fs.readFileSync(path.join(game, 'staging/static-void-package.lock.json'), 'utf8'))
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-climb-'))
 require(path.join(engineWorld, 'stage.cjs')).stage(out, {rules: path.join(game, lock.rules),
-  world: path.join(game, lock.world), catalog: path.join(game, lock.tiles)})
+  world: require('./legacy-world.cjs')(path.join(game, lock.world)), catalog: path.join(game, lock.tiles)})
 const program = ts.createProgram(['survey', 'walk'].map(f => out + '/src/' + f + '.ts'),
   {strict: true, skipLibCheck: true, target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, outDir: out + '/check'})
 const errors = ts.getPreEmitDiagnostics(program)
@@ -42,7 +42,7 @@ for (const id of Object.keys(kinds)) {
   const d = catalog.definitions.find(d => d.id === Number(id))
   assert(d && d.shape === 'block' && d.height === 3 && d.climb.join() === 's', kinds[id] + ' is a storey-tall block tagged on one side')
 }
-const world = JSON.parse(fs.readFileSync(path.join(game, lock.world), 'utf8'))
+const world = JSON.parse(fs.readFileSync(require('./legacy-world.cjs')(path.join(game, lock.world)), 'utf8'))
 const tower = world.structures.find(s => s.tower)
 assert.equal(world.tilesets[tower.tower.tileset].stairs.foot, 'stair-foot', 'the tower keeps its stairs')
 

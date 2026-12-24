@@ -1,6 +1,6 @@
 // Ground too steep to stand on (server/world.json terrain.steep) cuts no place
-// off, in any of this game's worlds: from where people start, every tower, town
-// and ruin within R cells is reached and left again, nobody who can get
+// off, in any of this game's worlds: from where people start, every current town
+// and lodge within R cells is reached and left again, nobody who can get
 // somewhere is stuck there, and on the coast worlds the snow is still reached.
 // It goes by the pinned engine's own ground, solid cells and slope rule.
 // node server/steep.test.cjs ENGINE_CHECKOUT [SEED]
@@ -75,16 +75,17 @@ const spread = (rule, back) => {
 }
 const walls = spread(false), there = spread(true), back = spread(true, true)
 
-let reached = 0
+let reached = 0; const destinations = new Set()
 for (const p of places) {
   let open = 0, both = 0
   for (let z = p.minZ - 2; z <= p.maxZ + 2; z++) for (let x = p.minX - 2; x <= p.maxX + 2; x++)
     if (inside(x, z) && walls[at(x, z)]) { open++; if (there[at(x, z)] && back[at(x, z)]) both++ }
   if (!open) continue // cut by the edge of what is looked at
   assert(both, `seed ${seed}: ${p.name} at ${p.minX},${p.minZ} can't be reached and left`)
-  reached++
+  reached++; destinations.add(p.name)
 }
-assert(reached >= 10, `seed ${seed}: only ${reached} places`)
+for (const name of [...pack.towns.towns.map(t => t.name), ...pack.structures.filter(t => t.tower && !t.groundOnly).map(t => t.name)])
+  assert(destinations.has(name), `seed ${seed}: required current destination ${name} is absent or unreachable`)
 let snow = Infinity, cells = 0, cliffs = 0
 for (let z = -R; z < R; z++) for (let x = -R; x < R; x++) {
   const i = at(x, z)
