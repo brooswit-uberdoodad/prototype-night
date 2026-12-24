@@ -29,7 +29,14 @@ const DEVICES = [
   'mercy_censer', 'rime_rune', 'scatter_pod', 'shelter_stone', 'sleeping_bell', 'snapper', 'snare_vine',
   'spring_plate', 'tell_tale_rune', 'thunder_bell', 'watch_candle', 'wildfire_lantern', 'winter_flask',
 ]
-export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...DEVICES, ...BREWS])]
+const ARTIFACTS = [
+  'boar_grips', 'captains_pin', 'cat_charm', 'clear_water_ring', 'climbers_gloves', 'couriers_sash', 'cutpurse_ring',
+  'echo_ring', 'falcon_eye', 'fencers_gloves', 'first_bite_ring', 'fletchers_tab', 'glass_heart', 'grudge_coin',
+  'hoarfrost_ring', 'ironbark_sash', 'jugglers_gloves', 'kite_belt', 'last_candle', 'menders_gloves', 'peddlers_belt',
+  'quiet_bell', 'red_garnet_ring', 'sand_locket', 'second_wind_belt', 'shared_cup_ring', 'spark_ring', 'storm_medal',
+  'swift_ring', 'thorn_girdle', 'tinkers_bandolier',
+]
+export const IN_GAME = [...new Set(['potion_healing_draught', 'scroll_ember_dart', 'throwing_knife', 'ember_rune', 'phoenix_feather', ...THROWABLES, ...DEVICES, ...ARTIFACTS, ...BREWS])]
 // Those of them a shop makes and sells: each needs a recipe with a target, and a shop that shops() below passes.
 export const SOLD = [...BREWS]
 
