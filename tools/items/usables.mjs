@@ -2,12 +2,14 @@
 // The client's rows for usable items: name, tooltip, charges and cue, taken from
 // the same files the server's rules are made from (server/usables/*.json), so
 // the two can't tell a player different things. It writes them into
-// Assets/Resources/PrototypeNightItems.json for the usable items the server has
+// Assets/Resources/PrototypeNightItems.json, with the names of the conditions
+// they put on somebody, for the usable items the server has
 // (`usables` in server/world.json), or for the ones named by --only, and without
 // --write says what would change. Then run python3 tools/characters/build.py,
 // which gives each of them its model.
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
+import {CONDITIONS} from '../usables/potions-scrolls/parts.mjs'
 
 const game = new URL('../../', import.meta.url)
 export const QUICK = ['quick:0', 'quick:1', 'quick:2', 'quick:3']
@@ -35,6 +37,24 @@ export function row(entry) {
   return {...out, charges, every, ...(cast ? {cast} : {})}
 }
 
+/** Every condition these entries can put on somebody, in the order CONDITIONS has them, as the quick bar names it to whoever has it. */
+export function conditions(entries) {
+  const ids = new Set()
+  const walk = value => {
+    if (Array.isArray(value)) return value.forEach(walk)
+    if (!value || typeof value !== 'object') return
+    if (typeof value.is === 'string') ids.add(value.is)
+    Object.values(value).forEach(walk)
+  }
+  walk(entries.map(({does, form, while: worn}) => ({does, form, worn})))
+  for (const id of ids) if (!CONDITIONS[id]) throw Error(`no such condition as ${id}`)
+  return Object.entries(CONDITIONS).filter(([id]) => ids.has(id)).map(([id, {bad, rule}]) => {
+    const text = rule.replace(/\bharm\b/g, 'damage').replace(/\bit is\b/g, 'you are').replace('it stops or turns', 'you stop or turn')
+      .replace('it lands', 'you land').replace(/\bits\b/g, 'your').replace(/\bit\b(?! came)/g, 'you')
+    return {id, name: id[0].toUpperCase() + id.slice(1), text: text[0].toUpperCase() + text.slice(1) + '.', bad}
+  })
+}
+
 const line = value => '    ' + JSON.stringify(value).replace(/^\{/, '{').replace(/":/g, '": ').replace(/,"/g, ', "')
 
 /** PrototypeNightItems.json with these entries as its only usable items; everything else in it stays as written. */
@@ -45,7 +65,8 @@ export function merge(text, entries) {
   const plain = text.slice(start, to).split('\n').map(l => l.replace(/,$/, '')).filter(l => !JSON.parse(l).kind)
   const usable = [...entries].sort((a, b) => a.id < b.id ? -1 : 1).map(e => line(row(e)))
   const slots = `  "quickSlots": ${JSON.stringify(QUICK).replace(/,/g, ', ')},\n`
-  const out = head.replace(slots, '') + (usable.length ? slots : '') + '  "items": [\n' + [...plain, ...usable].join(',\n') + text.slice(to)
+  const named = conditions(entries), block = named.length ? '  "conditions": [\n' + named.map(line).join(',\n') + '\n  ],\n' : ''
+  const out = head.replace(slots, '').replace(/  "conditions": \[\n[^]*?\n  \],\n/, '') + (usable.length ? slots : '') + block + '  "items": [\n' + [...plain, ...usable].join(',\n') + text.slice(to)
   JSON.parse(out)
   return out
 }

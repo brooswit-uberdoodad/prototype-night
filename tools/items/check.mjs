@@ -4,7 +4,7 @@
 // one of its own. Prints what still has no sound.
 import assert from 'node:assert/strict'
 import {existsSync, readFileSync} from 'node:fs'
-import {catalog, merge, row, QUICK} from './usables.mjs'
+import {catalog, conditions, merge, row, QUICK} from './usables.mjs'
 
 const game = new URL('../../', import.meta.url)
 const text = readFileSync(new URL('Assets/Resources/PrototypeNightItems.json', game), 'utf8'), items = JSON.parse(text)
@@ -28,9 +28,22 @@ const full = JSON.parse(merge(bare, [flask, axe]))
 assert.deepEqual([full.quickSlots, full.items.slice(-2).map(i => i.id)], [QUICK, ['axe', 'flask']])
 assert.equal(full.items.length, JSON.parse(bare).items.length + 2, 'another item is lost')
 
+// The quick bar names each condition an item can put on somebody, inside whatever does it, once.
+const pot = {...axe, id: 'pot', does: [{do: 'burst', radius: 2, does: [{do: 'has', is: 'burning', seconds: 4}, {do: 'has', is: 'brittle', seconds: 6}]}]}
+const charm = {...sash, id: 'charm', while: [{is: 'keen'}, {is: 'burning'}]}
+const named = JSON.parse(merge(bare, [pot, charm])).conditions
+assert.deepEqual(named, [
+  {id: 'burning', name: 'Burning', text: 'Takes 1 damage every 2 seconds.', bad: true},
+  {id: 'brittle', name: 'Brittle', text: 'The next hit on you has 2 more Impact, which ends this.', bad: true},
+  {id: 'keen', name: 'Keen', text: 'Your next hit does 1 more damage, which ends this.', bad: false}])
+assert(!('conditions' in full), 'conditions nobody can have are named')
+assert.equal(merge(merge(bare, [pot]), []), bare, 'the conditions stay when the item goes')
+assert.throws(() => conditions([{does: [{do: 'has', is: 'sleepy'}]}]), /no such condition/)
+
 // Every usable item shown says what the server's file says.
 const all = catalog()
 for (const item of usable) if (all.has(item.id)) assert.deepEqual(item, row(all.get(item.id)), `${item.id}: run node tools/items/usables.mjs --write`)
+assert.deepEqual(items.conditions ?? [], conditions(usable.map(i => all.get(i.id)).filter(Boolean)), 'conditions: run node tools/items/usables.mjs --write')
 
 const table = JSON.parse(readFileSync(new URL('Assets/Resources/PrototypeNightUseSounds.json', game)))
 assert.equal(table.format, 1)
