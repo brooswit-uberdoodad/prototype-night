@@ -1508,6 +1508,41 @@
       "rows": ["......", "......", "......", "......", ".luul.", "......"],
       "rotate": true,
       "weight": 2
+     },
+     {
+      "name": "postern-stores",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", ".S..R.", "......", "......", ".B..Y.", "......"],
+      "weight": 3
+     },
+     {
+      "name": "postern-watch",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", ".R..G.", "......", "......", ".T..B.", "......"],
+      "weight": 3
+     },
+     {
+      "name": "postern-rest",
+      "group": "postern",
+      "sockets": ["solid", "open|door|solid", "entry", "open|door|solid"],
+      "rows": ["......", ".K..K.", "......", "......", ".T..H.", "......"],
+      "weight": 2
+     },
+     {
+      "name": "rampart-signal",
+      "group": "rampart-walk",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", ".G..N.", "......", "......", ".C..B.", "......"],
+      "weight": 2
+     },
+     {
+      "name": "rampart-lookout",
+      "group": "rampart-walk",
+      "sockets": ["open|solid", "open|solid", "open|solid", "open|solid"],
+      "rows": ["......", ".B..R.", "......", "......", ".C..G.", "......"],
+      "weight": 2
      }
     ],
     "links": [
@@ -1732,7 +1767,7 @@
     "width": 3,
     "depth": 1,
     "border": "solid",
-    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
    },
    "bulwark": {
@@ -1740,7 +1775,7 @@
     "width": 2,
     "depth": 1,
     "border": "solid",
-    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "stair"], "frame": "walk"}],
+    "levels": [{"groups": ["gallery", "postern", "stair"], "frame": "wall"}, {"groups": ["walk", "rampart-walk", "stair"], "frame": "walk"}],
     "openings": [{"level": 0, "side": 2, "socket": "entry", "name": "postern"}]
    },
    "sentry": {
