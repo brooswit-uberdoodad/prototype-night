@@ -129,8 +129,8 @@ namespace PrototypeNight
         /// from the rest: until it does, and with a server that never does, nobody
         /// knows, which is not the same as having none.
         public static string Stock(StaticVoidTown t) => t.stocked
-            ? $"Stone {t.stone}  •  Ore {t.ore}  •  Metal {t.metal}  •  Gems {t.gems}  •  Food {t.food}"
-            : "Stone, ore, metal, gems and food: unknown";
+            ? $"Stone {t.stone}  •  Ore {t.ore}  •  Metal {t.metal}  •  Gems {t.gems}  •  Food {t.food}  •  Fiber {t.fiber}  •  Cloth {t.cloth}"
+            : "Stone, ore, metal, gems, food, fiber and cloth: unknown";
 
         /// The notice's lines under the town's name: what it does, what it has, and,
         /// where the server keeps scores, what it makes of this player.

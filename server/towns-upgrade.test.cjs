@@ -51,6 +51,7 @@ function build(engine, game, change) {
 const next = build(engine, game), def = next.pack.towns, last = def.former.length - 1, had = new Set(def.former[last])
 const fresh = [...new Set(def.order)].filter(n => !had.has(n)), notes = []
 assert(fresh.length, 'this game has buildings the one before had not')
+const price = require('./kit-price.cjs')(def)
 const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   t.order = t.former.pop(); t.towns = t.towns.slice(0, 2)
   for (const n of fresh) delete t.buildings[n]
@@ -58,6 +59,10 @@ const old = oldGame ? build(oldEngine, oldGame) : build(engine, game, t => {
   delete t.buildings.hall.jobs; delete t.folk.wanders; delete t.folk.shelters
   for (const set of Object.values(t.tilesets)) for (const tile of set.tiles) delete tile.stations
   for (const o of t.towns) for (const u of o.units) delete u.station
+  // Nobody made what people came with, nor went on from one job to the next: all of it was paid for as they were trained.
+  t.buildings.smith.forges = t.buildings.smith.recipes.filter(r => r.items.katana || r.items.longbow).map(r => ({item:Object.keys(r.items)[0], cost:r.from, seconds:r.seconds}))
+  for (const o of t.towns) { o.units = o.units.filter(u => !u.from || u.role === 'guard'); for (const u of o.units) { u.cost = price(u); delete u.cost.cloth; delete u.cost.stone; for (const k of ['kit', 'least', 'from', 'cooldown']) delete u[k] } }
+  for (const b of Object.values(t.buildings)) delete b.recipes
   // Who rode a beast or a catapult was a soldier like the rest, and nobody went along to guard the pilot.
   for (const o of t.towns) { o.units = o.units.filter(u => u.role !== 'escort'); for (const u of o.units) if (['rider', 'pilot'].includes(u.role)) u.role = 'soldier' }
   delete t.deposits; delete t.land
@@ -76,10 +81,16 @@ assert.deepEqual(def.towns.map(t => t.name).slice(0, names.length), names, 'the 
 
 // ---- 1. Room for it ----
 const all = [...new Set(def.order)], tight = new Set()
+let unwoven = 0
+/** Whether a town makes everything a building would have made for it in others it has, and nobody was to learn a job there. */
+const elsewhere = (name, works) => !def.towns.some(t => t.units.some(u => u.at === name)) && def.buildings[name].recipes.every(r => works.some(w => w.name !== name
+  && def.buildings[w.name]?.recipes?.some(o => Object.keys({...r.items, ...r.to}).every(k => ({...o.items, ...o.to})[k]))))
 const room = (seed, name, works, was, why) => {
   // What the former game itself had found no room for, a town that is tight already goes on without.
-  const lacks = all.filter(n => !works.some(w => w.name === n) && (fresh.includes(n) || was.some(w => w.name === n)))
-  // One is full up: the old Tidewatch of 4242 has no plot left for a smeltery, and its smithy makes all its metal.
+  let lacks = all.filter(n => !works.some(w => w.name === n) && (fresh.includes(n) || was.some(w => w.name === n)))
+  // A full one goes on without a weavery: nobody learns a job there, and all it makes is made at the hall too, only slower.
+  if (lacks.includes('weavery')) { lacks = lacks.filter(n => n !== 'weavery'); unwoven++; assert(elsewhere('weavery', works), 'cloth and clothes are made all the same') }
+  // One is full up: the old Tidewatch of 4242 has no plot left for a smeltery, and its smithy makes all its metal. It trains no scattergunners.
   if (seed === 4242 && name === 'tide' && lacks.join() === 'smelter') { tight.add(name + ' of ' + seed); assert(works.some(w => def.buildings[w.name]?.makes?.to.metal), 'it still makes metal'); return }
   assert(!lacks.length, `seed ${seed}: ${name} ${why} has no room for its ${lacks}`)
   const many = (of, n) => of.filter(w => w.name === n).length
@@ -104,7 +115,8 @@ for (const seed of old.pack.seeds) for (const [i, today] of next.survey.townsOf(
     }
   }
 }
-notes.push(`room for ${fresh.join(', ')} and all they were still to have in ${cuts + twice} towns stopped anywhere on ${old.pack.seeds.length} seeds, ${twice} of them changed once before; but no smeltery in ${[...tight].join() || 'none'}`)
+notes.push(`room for ${fresh.join(', ')} and all they were still to have in ${cuts + twice} towns stopped anywhere on ${old.pack.seeds.length} seeds, ${twice} of them changed once before; but no smeltery in ${[...tight].join() || 'none'}, and in ${unwoven} no weavery, where the hall weaves`)
+assert(unwoven < (cuts + twice) / 10, 'most have room for a weavery')
 
 // ---- 2. A grown room ----
 let clock = 1_000_000n, ticks = 0, dice = 2463534242

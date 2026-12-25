@@ -38,8 +38,13 @@ const plain = v => Array.isArray(v) ? v.map(plain) : !v || typeof v !== 'object'
 /** How a town of the room lies, as this game has it from the row that is kept: each work it has begun, by where it is, how
  * big and which way round, and the ground over the whole town and round what it has farther off. */
 function lie(w, name) {
-  const {db, data: {towns}} = w, row = db.town.key.find('alpha/' + name), [seed, , past = ''] = row.plan.split(':'), {townsOf, townSince} = w.from('survey'), {groundAt} = w.from('country')
-  const today = townsOf(+seed).find(t => t.name === name), here = townSince(+seed, today, past.split(',').filter(Boolean).map(p => { const [order, until] = p.split('@').map(Number); return {order, until} }))
+  const {db, data: {towns}} = w, row = db.town.key.find('alpha/' + name), [seed, mark, past = ''] = row.plan.split(':'), {townsOf, townSince} = w.from('survey'), {groundAt} = w.from('country')
+  const today = townsOf(+seed).find(t => t.name === name), said = past.split(',').filter(Boolean).map(p => { const [order, until] = p.split('@').map(Number); return {order, until} })
+  // A row says by which former orders it lies only from its next turn on: till then its mark tells, as the engine reads it (townsfolk.ts laidAs).
+  const share = key => { let h = 7; for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193) >>> 0; return h }
+  const markOf = ({site: {x, z, size, base, front}, plan}) => plan.works.slice(0, row.next).reduce((all, {kind, name, tx, tz, turns, structure, cells, front: door}) => { const s = towns.structures[structure]; return String(share(JSON.stringify([all, kind, name, tx, tz, turns, s?.width, s?.depth, cells, door]))) }, String(share(JSON.stringify([x, z, size, base, front]))))
+  const ways = [said, ...towns.former.map((_, order) => [...said, {order, until: row.next}]).slice((said[said.length - 1]?.order ?? -1) + 1).reverse()]
+  const here = ways.map(way => townSince(+seed, today, way)).find(t => markOf(t) === mark); assert(here, name + ' is a town this game still has')
   const {site} = here, works = here.plan.works.slice(0, row.next).map(k => { const s = towns.structures[k.structure]; return {name: k.name, tx: k.tx, tz: k.tz, turns: k.turns, front: k.front && {x: k.front.x, z: k.front.z}, cells: k.cells, size: s && [s.width, s.depth]} })
   const boxes = [{minX: site.x - 6, minZ: site.z - 6, maxX: site.x + site.size + 6, maxZ: site.z + site.size + 6}, ...['outpost', 'lot'].flatMap(t => [...db[t].iter()].filter(o => o.town === row.key).sort((a, b) => a.n - b.n))]
   const land = boxes.map(({minX, minZ, maxX, maxZ}) => { const y = []; for (let z = minZ - 4; z <= maxZ + 4; z++) for (let x = minX - 4; x <= maxX + 4; x++) y.push(Math.round(groundAt('alpha', +seed, x, z) * 1000)); return {minX, minZ, maxX, maxZ, y} })

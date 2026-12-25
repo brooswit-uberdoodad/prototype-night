@@ -141,16 +141,23 @@ for (const town of worldPack.towns.towns) for (const unit of town.units) {
   }
   const coat = kind.worn.flatMap(id => items.get(id).parts).find(p => p.part === 'torso')?.model
   assert(coat, `${unit.creature} wears no coat of its town's`)
-  assert((coats.get(coat) ?? town.name) === town.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
-  coats.set(coat, town.name)
+  // A knight's plate is the same everywhere: the helmet over it says whose they are.
+  const plated = kind.worn.includes('plate'), clothes = plated ? `${town.name}_helmet` : `${town.name}_coat`
+  if (plated) assert(kind.worn.includes(clothes), `${unit.creature} wears its town's helmet over the plate`)
+  else {
+    assert((coats.get(coat) ?? town.name) === town.name, `${unit.creature} wears ${coats.get(coat)}'s coat`)
+    coats.set(coat, town.name)
+  }
   // What it really carries (gear, sets of slot: item) is drawn from these same
   // items, on it and on the ground after it falls; the kind is the usual set.
-  assert(unit.gear?.length, `${unit.creature} carries real gear`)
-  for (const set of unit.gear) {
+  // Who comes with the town is given `gear`; everybody after is fitted out from what it made (`kit`), the same sets.
+  assert(unit.kit?.length, `${unit.creature} carries real gear`)
+  if (unit.gear) assert.deepEqual(new Set(unit.gear.map(set => JSON.stringify(set))), new Set(unit.kit.map(set => JSON.stringify(set))), `${unit.creature}'s gear is what the town can make`)
+  for (const set of unit.kit) {
     for (const id of Object.values(set)) assert(items.has(id), `${unit.creature} carries ${id}, which has no art`)
-    assert(Object.values(set).includes(`${town.name}_coat`), `every ${unit.creature} wears its town's coat`)
+    assert(Object.values(set).includes(clothes), `every ${unit.creature} wears its town's ${plated ? 'helmet' : 'coat'}`)
   }
-  assert.deepEqual(Object.values(unit.gear[0]).sort(), [...kind.worn, kind.mainHand, kind.offHand].filter(Boolean).sort(), `${unit.creature}'s first set is how its kind looks`)
+  assert.deepEqual(Object.values(unit.kit[0]).sort(), [...kind.worn, kind.mainHand, kind.offHand].filter(Boolean).sort(), `${unit.creature}'s first set is how its kind looks`)
 }
 // Those a town's casters call up and its healers raise have a body of their own and nothing on it or in
 // its hands: what the server gives them to fight with is their fists.
@@ -323,7 +330,7 @@ assert(view.bones.some(b => b.name === view.swingBone), 'the viewmodel sweeps on
 // The block clip poses only the arms, so a raised shield never stops the legs.
 for (const t of clips.get(stateOf('player', 'block').clip).tracks) assert(/^(arm|forearm|hand)\./.test(t.bone), `block poses ${t.bone}`)
 // Every item a hand can hold shows in the hand: a sword, axe, mace, club and shield look different.
-const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'club', 'shield', 'bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'sling']
+const held = ['sword', 'knife', 'katana', 'greatsword', 'handaxe', 'battleaxe', 'mace', 'club', 'shield', 'bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'greatstaff', 'greatwand', 'sling']
 for (const id of held) assert(items.get(id)?.held, `${id} has no held model`)
 // The militia's club is all wood: nothing on it is drawn in a metal's colour.
 assert(!/[mMiIJU]/.test(models.get('club').layers.join('')), 'metal on the wooden club')

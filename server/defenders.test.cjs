@@ -25,11 +25,12 @@ const def = pack.towns, NAMES = def.towns.map(t => t.name), PLACES = ['yard', 'g
 const unit = (n, ...roles) => def.towns.find(t => t.name === n).units.filter(u => roles.includes(u.role)), RAID = ['soldier', 'rider', 'pilot', 'escort']
 
 // ---- 1. What they cost ----
+const price = require('./kit-price.cjs')(def)
 for (const n of NAMES) {
   const [[militia], [guard]] = [unit(n, 'militia'), unit(n, 'guard')]
   assert.deepEqual([militia.at, guard.at], PLACES, n + ' trains each in its own building')
-  assert(militia.cost.gold && militia.cost.wood && !militia.cost.metal, n + "'s militia cost gold and wood, and no metal")
-  for (const u of [guard, ...unit(n, ...RAID)]) assert(u.cost.gold && u.cost.metal, u.creature + ' costs gold and metal')
+  const its = price(militia); assert(its.gold && its.wood && !its.metal, n + "'s militia cost gold and wood, and no metal")
+  for (const u of [guard, ...unit(n, ...RAID)]) assert(price(u).gold && price(u).metal, u.creature + ' costs gold and metal')
   assert(militia.equipment === 'club' && militia.gear.every(g => g['kit0.mainHand'] === 'club'), 'a wooden club')
   assert(guard.gear.every(g => g['kit0.offHand'] === 'shield'), 'a shield')
 }
@@ -63,7 +64,9 @@ const work = (n, name) => [...db.townWork.iter()].find(w => w.town === room + '/
 const folk = (n, name) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && npc(f)?.health && (!name || f.unit === n + '-' + name))
 // Whom the town itself has: an outpost of theirs has its own.
 const held = n => ['militia', 'guard'].map(k => folk(n, k).filter(f => !db.posted.key.find(f.key))), off = (p, q) => Math.hypot(p.x - q.x, p.z - q.z)
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !(i.def === 'gold' && /^pack:[0-9]+$/.test(i.slot) && Number(i.slot.slice(5)) >= 3)).map(i => [i.slot, i.def]).sort())
+// What they have on. What an earlier job left them is theirs too, and in their backpack.
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !i.slot.startsWith('pack:')).map(i => [i.slot, i.def]).sort())
+const packed = f => [...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && i.slot.startsWith('pack:') && def.towns.some(t => t.units.some(u => u.gear?.some(g => Object.values(g).includes(i.def))))).map(i => i.def)
 function run(seconds, look = () => {}, people = true) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
@@ -79,20 +82,32 @@ const sites = survey.townsOf(survey.seedFor(room, 0))
 /** Whom Emberhold raids: the nearest of the others. */
 const rival = (() => { const [{site:from}, ...rest] = sites, off = s => Math.hypot(s.site.x - from.x, s.site.z - from.z); return rest.reduce((p, q) => off(q) < off(p) ? q : p).name })()
 until(() => NAMES.every(n => PLACES.every(p => work(n, p)?.finished)), 120, 'both buildings stand in every town')
+// Every shelf is empty then. Nobody gets anything here but what the towns make.
 // The hall takes on some of each too.
 const many = ['militia', 'guard'].map(r => unit('ember', r)[0].places + (def.buildings.hall.jobs?.['ember-' + r] ?? 0))
-const first = new Map() // what each had on their first day: a guard may fetch a better blade from the smithy later
+const first = new Map() // what each had on their first day in each job, militia who become guards too: a guard may fetch a better blade from the smithy later
 const filled = until(() => NAMES.every(n => held(n).every((all, i) => all.length === many[i])), 900, 'every place is filled', () => {
-  for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key)) first.set(f.key, [f.unit, carried(f), body(f).equipment])
+  for (const n of NAMES) for (const f of held(n).flat()) if (!first.has(f.key + f.unit)) first.set(f.key + f.unit, [f.unit, carried(f), body(f).equipment, packed(f)])
 })
-for (const [who, had, wields] of first.values()) {
+for (const [who, had, wields, kept] of first.values()) {
   const u = def.towns.flatMap(t => t.units).find(u => u.creature === who)
-  assert.deepEqual(had, Object.fromEntries(Object.entries(u.gear[0]).sort()), who + ' carries what they are given'); assert.equal(wields, 'item:' + u.equipment)
+  // Militia may begin with the least their job names, a club, and with more of the same set where there is some: workers
+  // wear those coats and boots as well. A guard has all of theirs, the coat and boots they wore before among it.
+  if (u.role === 'militia') assert(u.least.every(slot => had[slot]) && Object.entries(had).every(([slot, item]) => u.gear[0][slot] === item), who + ' carries some of what they are given: ' + JSON.stringify(had))
+  else {
+    assert.deepEqual(had, Object.fromEntries(Object.entries(u.gear[0]).sort()), who + ' carries what they are given')
+    assert(kept.includes('club'), who + ' keeps the club they had: ' + kept)
+  }
+  assert.equal(wields, 'item:' + u.equipment)
 }
+for (const n of NAMES) assert.equal([...first.values()].filter(([who]) => who === n + '-guard').length, many[1], n + ': every guard was looked at on their first day')
 for (const n of NAMES) for (const f of held(n)[0]) assert.equal(carried(f)['kit0.mainHand'], 'club', 'militia keep to their clubs')
 notes.push(`${many[0]} militia with clubs and ${many[1]} guards with shields in each after ${filled} s`)
 
 // ---- 4. They hold the town ----
+// Those on a lookout stay behind, and so does whoever is being taught: neither is part of a band.
+const staying = () => [...db.townWork.iter()].filter(w => w.town === room + '/ember' && w.finished).reduce((n, w) => n + (def.buildings[w.name]?.watch ?? 0), 0)
+const armed = until(() => folk('ember').filter(f => unit('ember', ...RAID).some(u => u.creature === f.unit) && !db.hiring.key.find(f.key)).length >= def.raid.size + staying(), 900, 'Emberhold has a band to send'); notes.push(`a band to send ${armed} s later`)
 db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); let marched = 0
 until(() => folk('ember').some(f => f.raid), 120, 'Emberhold marches')
 run(60, () => { marched += held('ember').flat().filter(f => now(f)?.raid).length })
@@ -109,7 +124,8 @@ const near = (role, by, at) => { // a raider turns up there, or beside one of th
   const foe = folk(rival, 'fighter')[0], spot = at ?? {...body(all().find(by))}, there = new Set(), begun = clock
   db.npc.key.update({...npc(foe), health:20, x:Math.round(spot.x), z:Math.round(spot.z)}); db.npcBody.key.update({...body(foe), x:spot.x, z:spot.z, y:spot.y, vy:0, grip:0})
   db.folk.key.update({...now(foe), nextAt:clock + 900_000_000n})
-  until(() => !npc(foe)?.health, 240, 'the raider is down', () => { if (npc(foe)?.health) for (const f of all()) if (off(body(f), body(foe)) < 3) there.add(f.key) })
+  // Workers hit back at a raider beside them. That alone doesn't settle it: it keeps its health until one of those who hold the town is there.
+  until(() => !npc(foe)?.health, 240, 'the raider is down', () => { if (!npc(foe)?.health) return; for (const f of all()) if (off(body(f), body(foe)) < 3) there.add(f.key); if (!there.size) db.npc.key.update({...npc(foe), health:20}) })
   assert(there.size, 'by somebody of theirs')
   until(() => held('ember').flat().every(f => !now(f).foe && !now(f).job.startsWith('call')), 90, 'and they go back to what they did')
   return [there.size, Number((clock - begun) / 1_000_000n)]

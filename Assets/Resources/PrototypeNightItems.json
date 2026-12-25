@@ -18,7 +18,8 @@
     {"objects": [760], "item": "stone", "reach": 1.6},
     {"objects": [761], "item": "ore", "reach": 1.6},
     {"objects": [762], "item": "gems", "reach": 1.6},
-    {"objects": [763], "item": "food", "reach": 1.6}
+    {"objects": [763], "item": "food", "reach": 1.6},
+    {"objects": [764], "item": "fiber", "reach": 1.6}
   ],
   "quickSlots": ["quick:0", "quick:1", "quick:2", "quick:3"],
   "conditions": [
@@ -91,11 +92,14 @@
     {"id": "scattergun", "name": "Scattershot", "color": "#6b4a2f", "length": 1.0, "width": 0.09},
     {"id": "staff", "name": "Mending staff", "color": "#8a6038", "length": 1.6, "width": 0.05},
     {"id": "wand", "name": "Sigil wand", "color": "#8a55d6", "length": 1.3, "width": 0.05},
+    {"id": "greatstaff", "name": "Great mending staff", "color": "#b98a4a", "length": 1.8, "width": 0.06},
+    {"id": "greatwand", "name": "Great sigil wand", "color": "#a873f0", "length": 1.5, "width": 0.06},
     {"id": "sling", "name": "Siege sling", "color": "#8a6038", "length": 1.6, "width": 0.05},
     {"id": "catapult", "name": "Catapult", "color": "#7a5230", "length": 1.6, "width": 0.05},
     {"id": "quiver_basic", "name": "Quiver", "color": "#5b3a1e", "length": 0.6, "width": 0.12},
     {"id": "boots_leather", "name": "Leather boots", "color": "#3d2b1f", "length": 0.35, "width": 0.14},
     {"id": "helmet", "name": "Helmet", "color": "#7d858c", "length": 0.3, "width": 0.15},
+    {"id": "plate", "name": "Plate armour", "color": "#8f979f", "length": 0.6, "width": 0.3},
     {"id": "ember_coat", "name": "Ember coat", "color": "#c24a2e", "length": 0.6, "width": 0.3},
     {"id": "ember_helmet", "name": "Ember helmet", "color": "#a13a2b", "length": 0.3, "width": 0.15},
     {"id": "tide_coat", "name": "Tide coat", "color": "#2f68cc", "length": 0.6, "width": 0.3},

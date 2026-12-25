@@ -55,7 +55,8 @@ const town = n => db.town.key.find(room + '/' + n), body = f => db.npcBody.key.f
 const works = n => [...db.townWork.iter()].filter(w => w.town === room + '/' + n).sort((p, q) => p.index - q.index)
 const work = (n, name) => works(n).find(w => w.name === name)
 const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && db.npc.key.find(f.key)?.health && (!unit || f.unit === n + '-' + unit))
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !(i.def === 'gold' && /^pack:[0-9]+$/.test(i.slot) && Number(i.slot.slice(5)) >= 3)).map(i => [i.slot, i.def]).sort())
+// What they have on. What an earlier job left them is theirs too, and in their backpack.
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !i.slot.startsWith('pack:')).map(i => [i.slot, i.def]).sort())
 const state = n => { const all = new Map(); for (const s of db.townBlocks.iter()) if (s.work.split('/')[1] === n) all.set(s.key, s.state); return all }
 const lost = (was, now) => { let n = 0; for (const [k, s] of was) { const t = now.get(k); if (t !== s) for (let i = 0; i < s.length; i++) n += parseInt(t[i], 36) < parseInt(s[i], 36) } return n }
 const stones = new Map(), broke = Object.fromEntries(NAMES.map(n => [n, 0])), hits = []  // hits: how far Emberhold's pilot was from the door of each of the rival's works as a block of it was hit
@@ -73,7 +74,9 @@ function run(seconds, look = () => {}, people = true) {
       const now = state(n); if (!lost(was[k], now)) return
       broke[n] += lost(was[k], now); if (n !== rival) return
       for (const [key, s] of was[k]) if (now.get(key) !== s) for (let i = 0; i < s.length; i++) if (parseInt(now.get(key)[i], 36) < parseInt(s[i], 36)) {
-        const at = sites.find(t => t.name === rival), {front} = at.plan.works[db.townWork.key.find(db.townBlocks.key.find(key).work).index], q = {x:at.site.x + front.x, z:at.site.z + front.z}
+        // What a town builds at an outpost isn't in its own plan, so it has no door in there to measure from. A stone may meet it on the way.
+        const at = sites.find(t => t.name === rival), w = db.townWork.key.find(db.townBlocks.key.find(key).work), hit = at.plan.works[w.index]; if (!hit) continue
+        const {front} = hit, q = {x:at.site.x + front.x, z:at.site.z + front.z}
         hits.push({key, off:Math.min(...folk('ember', 'crew').filter(f => f.raid).map(f => Math.hypot(q.x - body(f).x, q.z - body(f).z)))})
       }
     })
@@ -91,6 +94,13 @@ until(() => NAMES.every(n => work(n, 'siege')?.finished), 120, 'every siege work
 const machines = n => [...db.ridable.iter()].filter(r => r.kind === 'catapult' && r.health && r.home.startsWith(`${room}/${n}/`))
 
 // ---- 2. Crews ----
+// Towns begin here with everything built and nothing on any shelf, as no town that built it all by itself ever is: what
+// metal comes in would go into gear for everybody else before a catapult. What a crew does is the subject, so each building
+// has one set laid out by hand for each place there is, which is what a town keeps by before it sells any. That towns make
+// all of it by themselves is in crafts.test.cjs.
+const lay = () => { for (const w of [...db.townWork.iter()].filter(w => w.finished))
+  for (const [item, floor] of Object.entries(made.api.inside.people.floors(a, w.town, w.key))) for (let i = made.holdings.onShelf(a, w.town, w.key, item).length; i < floor; i++) made.holdings.made(a, room, w.town, item, w.key) }
+lay()
 const given = new Map() // what each pilot and escort had when first seen: later they may fetch a better blade from the smithy
 const meet = () => { for (const n of NAMES) for (const f of [...folk(n, 'crew'), ...folk(n, 'escort')]) if (!given.has(f.key)) given.set(f.key, {unit:f.unit, had:carried(f)}) }
 const trained = until(() => NAMES.every(n => folk(n, 'crew').length && (OLD.includes(n) || folk(n, 'escort').length)), 900, 'a pilot trained in each, and an escort where there are any', () => {
@@ -104,6 +114,7 @@ const kept = () => ['folk', 'npc', 'item', 'ridable', 'townWork', 'townBlocks', 
 const was = kept(), pilots = OLD.map(n => [folk(n, 'crew')[0].key, machines(n)[0].key])
 made = stage(out + '/room', pack, db); ({api, client, timer, rolls} = made); a = {...client(id), connectionId:a.connectionId}; a.timestamp.microsSinceUnixEpoch = clock
 assert.deepEqual(kept(), was, 'the update changes nothing')
+lay() // for the escort's place, which the first two towns have from now on
 const joined = until(() => OLD.every(n => folk(n, 'escort').length), 900, 'an escort where there was none before', () => {
   meet()
   assert.deepEqual(OLD.map(n => [folk(n, 'crew')[0]?.key, machines(n)[0]?.key]), pilots, 'the pilots and catapults there were, and no others')

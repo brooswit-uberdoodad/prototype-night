@@ -116,6 +116,9 @@ const bows: Record<string, Shot> = {
   scattergun: {speed:36, range:9, gravity:3, damage:1, windupMicros:3_600_000n, loads:0.4, cooldownMicros:400_000n, scatter:{count:4, spread:12}},
   staff:   {speed:14, range:10, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:1, wards:{kind:'halo', radius:1.6, seconds:4, takes:2}, veils:{kind:'veil', seconds:5}},
   wand:    {speed:13, range:14, gravity:0, damage:2, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
+  // What the masters of the chapel and the spire carry: the same spells, stronger.
+  greatstaff: {speed:14, range:12, gravity:0, damage:0, cooldownMicros:1_500_000n, mends:2, wards:{kind:'halo', radius:1.6, seconds:4, takes:3}, veils:{kind:'veil', seconds:5}},
+  greatwand: {speed:13, range:16, gravity:0, damage:3, cooldownMicros:2_200_000n, kind:'arcane', burst:{radius:1.6, damage:1}, leaves:{kind:'sigil', radius:1.6, damage:1, seconds:4, every:2}, reveals:{kind:'eye', radius:9, seconds:5}},
   sling:   {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, kind:'stone', burst:{radius:1.4, damage:1}},
   catapult: {speed:16, range:24, gravity:11, damage:2, cooldownMicros:6_000_000n, windupMicros:1_200_000n, kind:'stone', burst:{radius:1.4, damage:1}},
 };
@@ -148,10 +151,13 @@ export function encounterRequest(choice:number) {
 // better than what it holds (Static Void's network/world/README.md, "Items":
 // it only trades up, and only between weapons that fight its own way), never a
 // stat of the item. PLACEHOLDER order for John to tune.
+// `price` is what a piece is worth in gold where towns trade in it, whole
+// numbers from 4: the least a fence can still give something for.
+// PLACEHOLDER numbers for John to tune.
 type Hand = 'one' | 'versatile' | 'two' | 'off';
 type Swing = {windupMicros:bigint, activeMicros:bigint, recoveryMicros:bigint};
 type ItemDef = {slots?:string[], hand?:Hand, dual?:boolean, equipment?:string, twoHandedEquipment?:string,
-  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, drawMicros?:bigint, stowMicros?:bigint, worth?:number};
+  pierce?:number, cleave?:number, impact?:number, block?:boolean, swing?:Swing, drawMicros?:bigint, stowMicros?:bigint, worth?:number, price?:number};
 // Melee swing timing (Static Void's network/world/README.md, "Telegraphed
 // melee"): one press winds up for windupMicros where everyone can read it,
 // the blade crosses the arc in activeMicros (a quick woosh, the same short
@@ -175,7 +181,7 @@ export const backpackSize = 24;
 // the same trees, mines and deposits as the towns' workers, a stroke at a time, and
 // it is theirs until they sell it. One item is up to `stack` units and fills one place
 // in the backpack; gold packs closer, being what the others are paid in. Metal and
-// cloth lie nowhere: towns make them, of ore and of fiber, and nothing gives fiber yet. `hundred` is what a
+// cloth lie nowhere: towns make them, of ore and of fiber. `hundred` is what a
 // hundred units usually cost in gold; what a town gives and asks moves round it with
 // what it has and needs. A stroke takes as much of anything, gold too, so what costs
 // 100 is worth a gold miner's time only where a town is short of it, and the few
@@ -184,42 +190,46 @@ type Units = {resource?:string, stack?:number, hundred?:number};
 const resource = (what:string, hundred?:number):Record<string, ItemDef & Units> =>
   ({[what]: hundred ? {resource:what, stack:150, hundred} : {resource:what, stack:1000}});
 export const items: Record<string, ItemDef> = {
-  sword:      {worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330), ...hold(350, 300)},
-  knife:      {worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220), ...hold(200, 150)},
-  shield:     {hand:'off', block:true, ...hold(300, 250)},
-  mace:       {worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400), ...hold(400, 300)},
+  sword:      {price:60, worth:2, hand:'versatile', dual:true, equipment:'sword', twoHandedEquipment:'sword', swing:swing(200, 20, 330), ...hold(350, 300)},
+  knife:      {price:20, worth:1, hand:'one', dual:true, equipment:'knife', swing:swing(120, 20, 220), ...hold(200, 150)},
+  shield:     {price:48, hand:'off', block:true, ...hold(300, 250)},
+  mace:       {price:72, worth:3, hand:'one', equipment:'mace', impact:1, swing:swing(240, 20, 400), ...hold(400, 300)},
   // All wood, for the towns' militia: about as slow as a mace, without its Impact.
-  club:       {worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380), ...hold(350, 300)},
-  handaxe:    {worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360), ...hold(300, 250)},
-  battleaxe:  {worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620), ...hold(650, 500)},
-  greatsword: {worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560), ...hold(600, 500)},
-  katana:     {worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320), ...hold(350, 300)},
-  bow:        {worth:1, hand:'two', equipment:'bow', ...hold(450, 350)},
-  longbow:    {worth:2, hand:'two', equipment:'longbow', pierce:1, ...hold(550, 450)},
-  crossbow:   {worth:1, hand:'two', equipment:'crossbow', ...hold(500, 400)},
+  club:       {price:24, worth:1, hand:'one', equipment:'club', swing:swing(230, 20, 380), ...hold(350, 300)},
+  handaxe:    {price:40, worth:3, hand:'one', equipment:'handaxe', pierce:1, swing:swing(210, 20, 360), ...hold(300, 250)},
+  battleaxe:  {price:140, worth:6, hand:'two', equipment:'battleaxe', pierce:3, cleave:2, swing:swing(380, 20, 620), ...hold(650, 500)},
+  greatsword: {price:160, worth:5, hand:'two', equipment:'greatsword', pierce:1, cleave:1, swing:swing(340, 20, 560), ...hold(600, 500)},
+  katana:     {price:140, worth:4, hand:'versatile', equipment:'katana', twoHandedEquipment:'katana', pierce:1, swing:swing(190, 20, 320), ...hold(350, 300)},
+  bow:        {price:48, worth:1, hand:'two', equipment:'bow', ...hold(450, 350)},
+  longbow:    {price:100, worth:2, hand:'two', equipment:'longbow', pierce:1, ...hold(550, 450)},
+  crossbow:   {price:120, worth:1, hand:'two', equipment:'crossbow', ...hold(500, 400)},
   // The Scattershot.
-  scattergun: {worth:1, hand:'two', equipment:'scattergun', ...hold(550, 450)},
-  staff:      {worth:1, hand:'two', equipment:'staff', ...hold(400, 350)},
-  wand:       {worth:1, hand:'two', equipment:'wand', ...hold(250, 200)},
+  scattergun: {price:160, worth:1, hand:'two', equipment:'scattergun', ...hold(550, 450)},
+  staff:      {price:160, worth:1, hand:'two', equipment:'staff', ...hold(400, 350)},
+  wand:       {price:180, worth:1, hand:'two', equipment:'wand', ...hold(250, 200)},
+  greatstaff: {price:320, worth:2, hand:'two', equipment:'greatstaff', ...hold(500, 400)},
+  greatwand:  {price:360, worth:2, hand:'two', equipment:'greatwand', ...hold(300, 250)},
   sling:      {worth:1, hand:'two', equipment:'sling', ...hold(300, 250)},
   // Nobody carries one: it is what the catapult brings whoever is up on it
   // (server/world.json ridables).
   catapult:   {worth:0, hand:'two', equipment:'catapult'},
   // The quiver is a worn slot and a look, never an ammunition count: bows
   // shoot without limit.
-  quiver_basic: {slots:['ammo']},
-  boots_leather: {slots:['feet']},
-  helmet:     {slots:['head']},
+  quiver_basic: {price:16, slots:['ammo']},
+  boots_leather: {price:16, slots:['feet']},
+  helmet:     {price:32, slots:['head']},
   // What the rival towns' people wear and leave behind (server/world.json
   // towns, each unit's gear). Looks only, like every other armour so far.
-  ember_coat:   {slots:['chest']},
-  ember_helmet: {slots:['head']},
-  tide_coat:    {slots:['chest']},
-  tide_helmet:  {slots:['head']},
-  briar_coat:   {slots:['chest']},
-  briar_helmet: {slots:['head']},
-  dusk_coat:    {slots:['chest']},
-  dusk_helmet:  {slots:['head']},
+  ember_coat:   {price:32, slots:['chest']},
+  ember_helmet: {price:32, slots:['head']},
+  tide_coat:    {price:32, slots:['chest']},
+  tide_helmet:  {price:32, slots:['head']},
+  briar_coat:   {price:32, slots:['chest']},
+  briar_helmet: {price:32, slots:['head']},
+  dusk_coat:    {price:32, slots:['chest']},
+  dusk_helmet:  {price:32, slots:['head']},
+  // A knight's, in every town the same: the helmet over it says whose.
+  plate:        {price:180, slots:['chest']},
   ...resource('gold'),
   ...resource('wood', 100),
   ...resource('stone', 100),

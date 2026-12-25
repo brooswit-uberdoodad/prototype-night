@@ -120,7 +120,7 @@
       "id": "jobs",
       "title": "See somebody take up a job",
       "kind": "observation",
-      "prompt": "A town's people come out of its homes without a job: Emberfolk in Emberhold, Tidefolk in Tidewatch. Follow one that turns to go somewhere. Does it walk into a building that has work, stand for a few seconds at a free place among the furniture, and come out as a worker, a soldier or one of the militia?"
+      "prompt": "A town's people come out of its homes without a job: Emberfolk in Emberhold, Tidefolk in Tidewatch. Follow one that turns to go somewhere. Does it walk into a building that has work, stand for a few seconds at a free place among the furniture, and come out as a worker, a soldier or one of the militia, dressed and armed for it?"
     },
     {
       "id": "stations",
@@ -156,7 +156,7 @@
       "id": "quarry",
       "title": "Find what lies outside the walls",
       "kind": "observation",
-      "prompt": "Walk round a town along the two sides that have no gate. Patches of grey rock, dark rock with orange ore, violet gems and berry bushes lie there. Do workers walk out to them, dig or pick with their hands, and carry what they got home on foot?"
+      "prompt": "Walk round a town along the two sides that have no gate. Patches of grey rock, dark rock with orange ore, violet gems, berry bushes and golden flax lie there. Do workers walk out to them, dig or pick with their hands, and carry what they got home on foot?"
     },
     {
       "id": "mill",
@@ -166,9 +166,9 @@
     },
     {
       "id": "smithy",
-      "title": "See the Smithy arm a soldier",
+      "title": "See the Smithy make a knight",
       "kind": "observation",
-      "prompt": "The Smithy follows the Sawmill, 17 to 37 minutes into a new town. Wait by the anvil: does a katana or a longbow appear there, and does a soldier walk in, take it and leave the old weapon behind? You can take it first."
+      "prompt": "The Smithy follows the Sawmill, 17 to 37 minutes into a new town. Do workers stand at the anvil and make weapons and armour, and does a fighter, an Ashguard or a Reefguard, walk in now and then and come out a knight, with a greatsword and in plate? No two in a row, and only once each."
     },
     {
       "id": "stable",
@@ -311,7 +311,19 @@
       "id": "smeltery",
       "title": "Look round the Smeltery",
       "kind": "observation",
-      "prompt": "It is the last building a town raises, more than an hour and a half into a new one. A town saved before it can go without: Tidewatch on the beta room's coast has no plot left for it. Is there room to fight round its forge?"
+      "prompt": "It follows the second Cottage, more than an hour and a half into a new town. A town saved before it can go without: Tidewatch on the beta room's coast has no plot left for it. Is there room to fight round its forge, and does an archer walk in and come out with a scattergun?"
+    },
+    {
+      "id": "weavery",
+      "title": "See where the cloth comes from",
+      "kind": "observation",
+      "prompt": "Nobody gets a coat for nothing any more. Workers bring fiber home from the flax, and one at the hall weaves it by hand. The Weavery, with a loom and a tailoring bench, is the last building a town raises, and one too full for it goes without. Do people stand at the looms and benches, and does the next one to take up a job come out in a coat?"
+    },
+    {
+      "id": "further",
+      "title": "Follow an archer to the Sawmill",
+      "kind": "observation",
+      "prompt": "Does an archer walk into the Sawmill, stand for a while at a place of their own and come out with a crossbow, a Flarebolt in Emberhold? Up in the Watchtower a fighter becomes a veteran with a battle axe the same way. Does a new archer or fighter take the place they left?"
     },
     {
       "id": "gate",

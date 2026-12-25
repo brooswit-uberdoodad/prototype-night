@@ -28,16 +28,17 @@ const def = pack.towns, NAMES = def.towns.map(t => t.name), RAIDERS = 'briar', n
 
 // ---- 1. The data ----
 const plain = (n, u) => JSON.parse(JSON.stringify({...u, label:''}).replaceAll(n + '-', '').replaceAll(n + '_', ''))
+const price = require('./kit-price.cjs')(def)
 const rogueOf = n => def.towns.find(t => t.name === n).units.find(u => u.creature === n + '-rogue')
 for (const {name, units} of def.towns) {
   const u = rogueOf(name); assert(u?.label, name + ' has a Rogue')
   assert.deepEqual(plain(name, u), plain(NAMES[0], rogueOf(NAMES[0])), 'the same in every town')
   assert.deepEqual([u.role, u.at, u.needs, u.skills], ['soldier', 'barracks', ['smith'], {wallrun:4, feather:4}])
-  assert(u.cost.gold && u.cost.wood && u.cost.metal, 'paid for')
+  assert(price(u).gold && price(u).wood && price(u).metal, 'paid for')
   for (const g of u.gear) assert.deepEqual([g['kit0.mainHand'], g['kit0.offHand']], ['knife', 'knife'])
   assert.deepEqual(units.filter(o => o.skills), [u], 'and nobody else has a skill')
   const others = units.filter(o => o !== u && ['soldier', 'rider', 'pilot'].includes(o.role))
-  for (const [k, n] of Object.entries(u.cost)) assert(others.some(o => (o.cost[k] ?? 0) >= n), `no dearer in ${k} than every other soldier`)
+  for (const [k, n] of Object.entries(price(u))) assert(others.some(o => (price(o)[k] ?? 0) >= n), `no dearer in ${k} than every other soldier`)
 }
 assert.equal(new Set(NAMES.map(n => rogueOf(n).label)).size, NAMES.length, 'each by a name of its own')
 
@@ -50,13 +51,14 @@ require(path.join(world, 'stage.cjs')).stage(out, {rules:path.join(game, lock.ru
 const program = ts.createProgram(['survey', 'walk', 'items', 'arrow', 'spawns', 'impact', 'sweep', 'rules', 'nav', 'leaps', 'masonry', 'towns'].map(f => out + '/src/' + f + '.ts'),
   {strict:true, skipLibCheck:true, target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.CommonJS, outDir:out + '/check'})
 assert.equal(ts.getPreEmitDiagnostics(program).length, 0); program.emit()
-const nav = require(out + '/check/nav.js'), survey = require(out + '/check/survey.js'), {api, client, timer, db, rolls} = require(path.join(world, 'test-module.cjs'))(out)
+const nav = require(out + '/check/nav.js'), survey = require(out + '/check/survey.js'), {api, holdings, client, timer, db, rolls} = require(path.join(world, 'test-module.cjs'))(out)
 const room = 'alpha', id = {name:'A', isEqual(o) { return o === this }, toHexString() { return 'c0ffeeA' }}
 let clock = 1_000_000n, ticks = 0, dice = 2463534242, a = client(id)
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
 const town = n => db.town.key.find(room + '/' + n), body = f => db.npcBody.key.find(f.key), npc = f => db.npc.key.find(f.key)
 const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && npc(f)?.health && (!unit || f.unit === n + '-' + unit))
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !(i.def === 'gold' && /^pack:[0-9]+$/.test(i.slot) && Number(i.slot.slice(5)) >= 3)).map(i => [i.slot, i.def]).sort())
+// What they have on. What an earlier job left them is theirs too, and in their backpack.
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !i.slot.startsWith('pack:')).map(i => [i.slot, i.def]).sort())
 function run(seconds, look = () => {}) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
@@ -71,8 +73,13 @@ a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'
 const sites = survey.townsOf(survey.seedFor(room, 0)), home = sites.find(t => t.name === RAIDERS)
 const rival = (() => { const off = s => Math.hypot(s.site.x - home.site.x, s.site.z - home.site.z); return sites.filter(t => t !== home).reduce((p, q) => off(q) < off(p) ? q : p) })()
 run(1); for (const n of NAMES) if (n !== RAIDERS && n !== rival.name) db.town.key.update({...town(n), nextAt:clock + 36_000_000_000n})
+// The raid is the subject, not the making of gear, and a town with this much gold hires for every job at once. So until the
+// Rogues have come the barracks' shelf, for fighters and Rogues, is kept by hand at one set for each place there is, which is
+// what a town keeps by. Every other building has to make its own. That towns make all of it is in crafts.test.cjs.
+const lay = () => { for (const w of [...db.townWork.iter()].filter(w => w.name === 'barracks' && w.finished))
+  for (const [item, floor] of Object.entries(api.inside.people.floors(a, w.town, w.key))) for (let i = holdings.onShelf(a, w.town, w.key, item).length; i < floor; i++) holdings.made(a, room, w.town, item, w.key) }
 const learning = new Set(), came = new Map(); let took = 0
-for (; took < 400 && folk(RAIDERS, 'rogue').length < 3; took++) run(1, () => {
+for (; took < 400 && folk(RAIDERS, 'rogue').length < 3; took++, lay()) run(1, () => {
   for (const r of db.hiring.iter()) if (r.unit === RAIDERS + '-rogue' && r.until) learning.add(r.key + r.until)
   for (const f of folk(RAIDERS, 'rogue')) if (!came.has(f.key)) came.set(f.key, carried(f))
 })
@@ -112,8 +119,9 @@ db.town.key.update({...town(RAIDERS), raidAt:clock, raidUntil:0n})
 run(85, () => {
   t += .05
   for (const w of works()) if (!aims.has(w.key)) db.townWork.key.update({...w, missing:w.total})
-  // None of theirs who fight, and nobody out before the walls, where a raider would stop for them: the way in is the subject.
-  for (const f of folk(rival.name)) if (armed.has(f.unit) || !grounds(body(f))) db.npc.key.update({...npc(f), health:0})
+  // None of theirs who fight, and nobody in a gate or out before the walls, workers with their axes among them, where a raider
+  // would stop for them: the way in is the subject.
+  for (const f of folk(rival.name)) if (armed.has(f.unit) || !grounds(body(f)) || togate(body(f)) < 8) db.npc.key.update({...npc(f), health:0})
   for (const f of folk(RAIDERS)) if (f.raid) {
     const b = body(f), was = seen.get(f.key) ?? {unit:f.unit.slice(RAIDERS.length + 1), bare:true, first:t}; seen.set(f.key, was)
     const move = JSON.parse(db.route.key.find(f.key)?.legs ?? '[]')[4 * f.leg + 3]

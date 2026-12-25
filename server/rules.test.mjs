@@ -26,7 +26,7 @@ assert.equal(r.items.katana.twoHandedEquipment, 'katana')
 // the middle, two-handed weapons slowest. The cut itself stays a quick woosh
 // (at most 150 ms) and shorter than either side of it.
 const light = ['knife'], oneHanded = ['sword', 'katana', 'handaxe', 'mace', 'club'], heavy = ['greatsword', 'battleaxe']
-const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'sling', 'catapult'].includes(d.equipment)).map(([id]) => id)
+const swinging = Object.entries(r.items).filter(([, d]) => d.equipment && !['bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'greatstaff', 'greatwand', 'sling', 'catapult'].includes(d.equipment)).map(([id]) => id)
 assert.deepEqual([...swinging].sort(), [...light, ...oneHanded, ...heavy].sort(), 'every swing-capable weapon is classed')
 const ms = v => Number(v) / 1000
 for (const id of swinging) {
@@ -65,7 +65,7 @@ assert.equal(r.projectile({x:0, z:0, equipment:'bow boots_leather'}), bow, 'boot
 assert.equal(r.projectile({x:0, z:0, equipment:'sword'}), undefined, 'swords don\'t shoot')
 assert.equal(r.projectile({x:0, z:0, equipment:''}), undefined)
 // Within what the engine flies (arrow.ts MAX_SPEED, MAX_RANGE, MAX_PIERCE, MAX_GRAVITY).
-for (const equipment of ['bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'sling', 'catapult']) {
+for (const equipment of ['bow', 'longbow', 'crossbow', 'scattergun', 'staff', 'wand', 'greatstaff', 'greatwand', 'sling', 'catapult']) {
   const s = r.projectile({x:0, z:0, equipment})
   assert(s.speed <= 120 && s.range <= 64 && (s.pierce ?? 0) <= 15 && s.gravity <= 100, equipment)
   assert.equal(r.items[equipment].equipment, equipment, `the ${equipment} item shoots as ${equipment}`)
@@ -111,6 +111,11 @@ for (const equipment of ['bow', 'longbow', 'sling']) assert.deepEqual([r.project
 for (const equipment of ['bow', 'longbow', 'staff', 'sling']) assert.equal(r.projectile({x:0, z:0, equipment}).leaves, undefined, `the ${equipment} leaves nothing`)
 for (const equipment of ['bow', 'longbow', 'staff']) assert.equal(r.projectile({x:0, z:0, equipment}).burst, undefined, `the ${equipment} doesn't burst`)
 // The siege sling alone breaks blocks, by the kind of its shot.
+// The masters' greatstaff and greatwand are the same spells, stronger and no quicker.
+const greatstaff = r.projectile({x:0, z:0, equipment:'greatstaff'}), greatwand = r.projectile({x:0, z:0, equipment:'greatwand'})
+assert(greatstaff.mends > staff.mends && greatstaff.wards.takes > staff.wards.takes && greatstaff.damage === 0 && greatstaff.cooldownMicros === staff.cooldownMicros)
+assert(greatwand.damage > wand.damage && greatwand.kind === wand.kind && greatwand.cooldownMicros === wand.cooldownMicros)
+assert.deepEqual([greatwand.leaves, greatwand.reveals, greatwand.burst, greatstaff.veils, greatstaff.wards.radius], [wand.leaves, wand.reveals, wand.burst, staff.veils, staff.wards.radius], 'and look the same on the floor')
 const sling = r.projectile({x:0, z:0, equipment:'sling'}), shots = ['bow', 'longbow', 'staff', 'wand', 'sling'].map(equipment => r.projectile({x:0, z:0, equipment}))
 assert(sling.speed ** 2 / sling.gravity >= sling.range * .9, 'a stone can be thrown nearly as far as its range')
 assert(shots.every(s => s === sling || s.cooldownMicros < sling.cooldownMicros), 'and is the slowest to follow up')

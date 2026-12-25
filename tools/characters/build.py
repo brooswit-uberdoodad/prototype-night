@@ -363,6 +363,27 @@ wand.fill('g',x0=3,x1=3,y0=17,y1=18,z0=0,z1=0)
 wand.fill('g',x0=3,x1=3,y0=17,y1=18,z0=2,z1=2)
 wand.dye = {'c':'#8153c5','C':'#e6ccff','g':'#d8aa66','w':'#342c40','W':'#806a94','L':'#564052'}
 
+# The masters' staff and wand: the same work, longer, with a brighter stone and gilt
+# where the plain ones have wood. Plain placeholders, for the art pass to finish.
+greatstaff = add(Model('greatstaff', 9, 34, 3, [4.5, 14, 1.5]))
+greatstaff.fill('W', x0=4, x1=4, y0=0, y1=25, z0=1, z1=1)
+for y in (2, 9, 17, 24):
+    greatstaff.fill('g', x0=3, x1=5, y0=y, y1=y, z0=1, z1=1).fill('g', x0=4, x1=4, y0=y, y1=y)
+for out, y0, y1 in ((1, 25, 26), (2, 26, 27), (3, 27, 28), (4, 28, 32), (3, 33, 33)):
+    for x in (4 - out, 4 + out):
+        greatstaff.fill('g', x0=x, x1=x, y0=y0, y1=y1, z0=1, z1=1)
+greatstaff.fill('c', x0=3, x1=5, y0=28, y1=31, z0=1, z1=1).fill('c', x0=4, x1=4, y0=28, y1=31).fill('C', x0=4, x1=4, y0=29, y1=32, z0=1, z1=1)
+greatstaff.dye = {'c': '#58e0b8', 'C': '#eafff2', 'g': '#f0c266', 'W': '#d9d2c0'}
+greatwand = add(Model('greatwand', 9, 29, 3, [4.5, 10, 1.5]))
+greatwand.fill('w', x0=4, x1=4, y0=0, y1=19, z0=1, z1=1)
+for y in (0, 6, 13, 18):
+    greatwand.fill('g', x0=3, x1=5, y0=y, y1=y, z0=1, z1=1).fill('g', x0=4, x1=4, y0=y, y1=y)
+for out, y0, y1 in ((1, 19, 19), (2, 20, 20), (3, 21, 21), (4, 22, 25), (3, 26, 27), (2, 28, 28)):
+    for x in (4 - out, 4 + out):
+        greatwand.fill('g', x0=x, x1=x, y0=y0, y1=y1, z0=1, z1=1)
+greatwand.fill('c', x0=3, x1=5, y0=21, y1=26, z0=1, z1=1).fill('c', x0=4, x1=4, y0=20, y1=27).fill('C', x0=4, x1=4, y0=22, y1=25, z0=2, z1=2)
+greatwand.dye = {'c': '#a35cf0', 'C': '#f3e3ff', 'g': '#f0c266', 'w': '#241c30'}
+
 # Creature: hunched, broad, horned; clawed feet the boots replace.
 c_head = add(Model('creature_head', 8, 7, 8, [4, 0, 4]).fill('c').fill('C', y0=0, y1=1))
 c_head.fill('r', x0=1, x1=2, y0=4, y1=4, z0=7, z1=7).fill('r', x0=5, x1=6, y0=4, y1=4, z0=7, z1=7)
@@ -399,6 +420,10 @@ for camp in CAMP_PALETTES:
         fitted = add(sculpt(next(m for m in models if m.id == base), camp, Model))
         if base == 'helm_expedition':
             add(helmet_display(fitted, Model))
+# A knight's plate: the coat's own cut in iron, the same in every town.
+PLATE = {'t': '#a4acb4', 'T': '#6f7880', 'l': '#c9a23a', 'L': '#8a6d25', 's': '#a4acb4', 'S': '#6f7880'}
+for base in COAT.values():
+    add(next(m for m in models if m.id == base).dyed('plate_' + base, PLATE))
 
 # ---------------------------------------------------------------- rigs
 def bone(name, parent, pivot, rest=(0, 0, 0)):
@@ -928,6 +953,10 @@ items = [
     {'id': 'staff', 'held': 'staff', 'grip': 2, 'socket': 'staff.l', 'holster': 'back', 'pose': 'bowReady'},
     # The weavers' wand, the same way.
     {'id': 'wand', 'held': 'wand', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    # Their masters' own.
+    {'id': 'greatstaff', 'held': 'greatstaff', 'grip': 2, 'socket': 'staff.l', 'holster': 'back', 'pose': 'bowReady'},
+    {'id': 'greatwand', 'held': 'greatwand', 'grip': 2, 'socket': 'bow.l', 'holster': 'back', 'pose': 'bowReady'},
+    {'id': 'plate', 'parts': [{'part': part, 'model': 'plate_' + base} for part, base in COAT.items()]},
 ]
 for camp in CAMP_PALETTES:
     items += [
@@ -984,6 +1013,16 @@ for camp in CAMP_PALETTES:
         # Who goes along with the pilot and guards them: a fighter's clothes, a mace and a shield.
         {'kind': f'npc:{camp}-escort', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
          'mainHand': 'mace', 'offHand': 'shield', 'drawn': True},
+        # Whom a second building made more of: knights in plate with a greatsword and
+        # veterans with a battle axe, crossbowmen and scattergunners in a helmet.
+        {'kind': f'npc:{camp}-knight', 'rig': 'humanoid', 'worn': ['plate', f'{camp}_helmet', 'boots_leather'],
+         'mainHand': 'greatsword', 'grip': 2, 'drawn': True},
+        {'kind': f'npc:{camp}-veteran', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
+         'mainHand': 'battleaxe', 'grip': 2, 'drawn': True},
+        {'kind': f'npc:{camp}-crossbowman', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather', 'quiver_basic'],
+         'mainHand': 'crossbow', 'grip': 2, 'drawn': True},
+        {'kind': f'npc:{camp}-scattergunner', 'rig': 'humanoid', 'worn': [f'{camp}_coat', f'{camp}_helmet', 'boots_leather'],
+         'mainHand': 'scattergun', 'grip': 2, 'drawn': True},
         # The town's own defenders: militia in cloth with a wooden club, guards
         # in a helmet with a sword and a shield.
         {'kind': f'npc:{camp}-militia', 'rig': defenders[camp,'militia']['id'], 'worn': [f'{camp}_coat', 'boots_leather'],

@@ -8,7 +8,8 @@
 //      for walls, gold for ground. Militia, workers and townsfolk need none of it.
 //   2. Round every town on every seed lie stone, ore, gems and berries, clear of
 //      all it builds, and it has room for a smeltery.
-//   3. The towns with a smithy and no metal, stone or gems at all: workers carry
+//   3. The towns with a smithy and a temple, which has a use for gems, and no
+//      metal, stone or gems at all: workers carry
 //      ore home, the smithy makes metal of it, and only then is a soldier armed.
 //      Every bar of it comes from twice the ore.
 //   4. The towns with all their buildings smelt at the smeltery as well.
@@ -25,10 +26,12 @@ const ts = require(path.join(world, 'node_modules/typescript')), pack = JSON.par
 const def = pack.towns, NAMES = def.towns.map(t => t.name), notes = [], out = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-resources-'))
 
 // ---- 1. What costs what ----
+// Somebody's own price is in gold. What they are fitted out with takes the rest, before they come.
+const price = require('./kit-price.cjs')(def)
 for (const {name, units, studies} of def.towns) {
   for (const u of units) {
-    assert.equal(!!u.cost.metal, ['soldier', 'rider', 'pilot', 'escort', 'guard'].includes(u.role), `${u.creature} and metal`)
-    assert.equal(!!u.cost.gems, ['temple', 'arcane'].includes(u.at), `${u.creature} and gems`)
+    assert.equal(!!price(u).metal, ['soldier', 'rider', 'pilot', 'escort', 'guard'].includes(u.role), `${u.creature} and metal`)
+    assert.equal(!!price(u).gems, ['temple', 'arcane'].includes(u.at), `${u.creature} and gems`)
     assert(u.role === 'folk' ? u.cost.food && !u.cost.gold : u.cost.gold, u.creature + ' costs food or gold')
   }
   for (const s of studies) assert(['temple', 'arcane'].includes(s.at) ? s.cost.gems : s.at !== 'smith' || s.cost.metal, `${name}'s ${s.name}`)
@@ -38,7 +41,7 @@ assert(def.land.road.gold && def.land.plot.gold)
 const makers = Object.keys(def.buildings).filter(n => def.buildings[n].makes)
 assert.deepEqual(makers, ['smith', 'smelter'])
 for (const n of makers) assert(def.buildings[n].makes.from.ore && def.buildings[n].makes.to.metal, n + ' makes metal of ore')
-const KINDS = def.deposits.map(d => d.resource); assert.deepEqual([...KINDS].sort(), ['food', 'gems', 'ore', 'stone'])
+const KINDS = def.deposits.map(d => d.resource); assert.deepEqual([...KINDS].sort(), ['fiber', 'food', 'gems', 'ore', 'stone'])
 
 // ---- 2. What lies round them ----
 const {survey} = stage('plan', pack)
@@ -67,6 +70,7 @@ function play(name, built, seconds, done) {
   const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
   a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'host'})
   const at = Object.fromEntries(NAMES.map(n => [n, {batches:new Set()}])), of = n => room + '/' + n
+  // What a town has lies in its hall (town_stock) and in its other buildings, each where it was made or brought to (work_stock).
   const has = (n, what) => [...db.townStock.iter(), ...db.workStock.iter()].filter(r => r.town === of(n) && r.resource === what).reduce((sum, r) => sum + r.amount + r.war, 0)
   for (let i = 0; i < seconds * 20 && !NAMES.every(n => done(at[n])); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
@@ -84,7 +88,7 @@ function play(name, built, seconds, done) {
 
 // ---- 3. From ore to a soldier ----
 {
-  const at = play('smithy', Math.max(...survey.townsOf(pack.seeds[0]).map(t => t.plan.works.findIndex(w => w.name === 'smith') + 1)), 1500, m => m.soldier && m.stone && m.gems)
+  const at = play('smithy', Math.max(...survey.townsOf(pack.seeds[0]).map(t => t.plan.works.findIndex(w => w.name === 'temple') + 1)), 1500, m => m.soldier && m.stone && m.gems)
   for (const n of NAMES) {
     const m = at[n]; assert(m.soldier && m.stone && m.gems, `${n} got there: ` + JSON.stringify({...m, batches:m.batches.size}))
     assert(m['carried ore'] <= m.ore && m.ore <= m.smith && m.smith < m.metal && m.metal <= m.soldier, `${n}: ore, then metal, then a soldier: ` + JSON.stringify(m))

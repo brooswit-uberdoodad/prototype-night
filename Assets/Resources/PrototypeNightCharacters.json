@@ -1180,6 +1180,101 @@
    ]
   },
   {
+   "id": "greatstaff",
+   "pivot": [
+    4.5,
+    14,
+    1.5
+   ],
+   "palette": [
+    "C=#eafff2",
+    "W=#d9d2c0",
+    "c=#58e0b8",
+    "g=#f0c266"
+   ],
+   "layers": [
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "....g..../...ggg.../....g....",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "....g..../...ggg.../....g....",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "....g..../...ggg.../....g....",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "........./....W..../.........",
+    "....g..../...ggg.../....g....",
+    "........./...gWg.../.........",
+    "........./..gg.gg../.........",
+    "........./.gg...gg./.........",
+    "....c..../gg.ccc.gg/....c....",
+    "....c..../g..cCc..g/....c....",
+    "....c..../g..cCc..g/....c....",
+    "....c..../g..cCc..g/....c....",
+    "........./g...C...g/.........",
+    "........./.g.....g./........."
+   ]
+  },
+  {
+   "id": "greatwand",
+   "pivot": [
+    4.5,
+    10,
+    1.5
+   ],
+   "palette": [
+    "C=#f3e3ff",
+    "c=#a35cf0",
+    "g=#f0c266",
+    "w=#241c30"
+   ],
+   "layers": [
+    "....g..../...ggg.../....g....",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "....g..../...ggg.../....g....",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "....g..../...ggg.../....g....",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "........./....w..../.........",
+    "....g..../...ggg.../....g....",
+    "........./...gwg.../.........",
+    "....c..../..g.c.g../....c....",
+    "....c..../.g.ccc.g./....c....",
+    "....c..../g..ccc..g/....C....",
+    "....c..../g..ccc..g/....C....",
+    "....c..../g..ccc..g/....C....",
+    "....c..../g..ccc..g/....C....",
+    "....c..../.g.ccc.g./....c....",
+    "....c..../.g..c..g./....c....",
+    "........./..g...g../........."
+   ]
+  },
+  {
    "id": "creature_head",
    "pivot": [
     4,
@@ -2338,6 +2433,130 @@
     ".........../.........../.........../...ggmgg.../..m......../.........../.........../...........",
     ".........../.........../.........../..mgg.ggm../...mm....../.........../.........../...........",
     ".........../.........../.........../..m.....m../.........../.........../.........../..........."
+   ]
+  },
+  {
+   "id": "plate_torso",
+   "pivot": [
+    4.5,
+    0,
+    2.5
+   ],
+   "palette": [
+    "1=#f4c291",
+    "4=#538c90",
+    "5=#18313e",
+    "6=#aa7354",
+    "J=#546c82",
+    "L=#8a6d25",
+    "O=#e7ce87",
+    "S=#6f7880",
+    "T=#6f7880",
+    "g=#d8a764",
+    "l=#c9a23a",
+    "s=#a4acb4",
+    "t=#a4acb4"
+   ],
+   "layers": [
+    ".LLLLLLL./.lllllll./.lllllll./.lllllll./.LLL6LLL.",
+    ".6LLLLL6./.lllllll./.lllllll./.lllllll./.6LlgOL6.",
+    ".444tt4T./.ttttttt./.ttttttt./.ttttttt./.6lTt44t.",
+    ".4tt4t4T./.ttttttt./.ttttttt./.ttttttt./.4l6t4tt.",
+    ".44ttt4T./tttttttt4/tttttttt4/4tttttttt/.t4L64t4.",
+    ".4tt4t4T./tttttttt4/tttttttt4/4tttttttt/.444l6tt.",
+    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.J665l6J.",
+    ".4tt4t44./tttttttt4/tttttttt4/4tttttttt/.JJSstJJ.",
+    "..44T44../tttttttt4/tttttttt4/4tttttttt/..s1s4T.."
+   ]
+  },
+  {
+   "id": "plate_upper_arm_l",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "4=#538c90",
+    "5=#18313e",
+    "T=#6f7880",
+    "t=#a4acb4"
+   ],
+   "layers": [
+    "TTT/TTT/5T5",
+    "t4t/ttt/tt4",
+    "t4t/ttt/tTt",
+    "t4t/ttt/4tt",
+    "t4t/ttt/T4T"
+   ]
+  },
+  {
+   "id": "plate_upper_arm_r",
+   "pivot": [
+    1.5,
+    5,
+    1.5
+   ],
+   "palette": [
+    "4=#538c90",
+    "5=#18313e",
+    "T=#6f7880",
+    "t=#a4acb4"
+   ],
+   "layers": [
+    "TTT/TTT/5T5",
+    "t4t/ttt/4tt",
+    "t4t/ttt/tTt",
+    "t4t/ttt/tt4",
+    "t4t/ttt/T4T"
+   ]
+  },
+  {
+   "id": "plate_forearm_l",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "5=#18313e",
+    "6=#aa7354",
+    "L=#8a6d25",
+    "O=#e7ce87",
+    "T=#6f7880",
+    "b=#925639",
+    "l=#c9a23a",
+    "s=#a4acb4"
+   ],
+   "layers": [
+    "sss/sss/lOL",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
+   ]
+  },
+  {
+   "id": "plate_forearm_r",
+   "pivot": [
+    1.5,
+    4,
+    1.5
+   ],
+   "palette": [
+    "5=#18313e",
+    "6=#aa7354",
+    "L=#8a6d25",
+    "O=#e7ce87",
+    "T=#6f7880",
+    "b=#925639",
+    "l=#c9a23a",
+    "s=#a4acb4"
+   ],
+   "layers": [
+    "sss/sss/LOl",
+    "sss/sss/b6b",
+    "sss/sss/L6L",
+    "TTT/TTT/5T5"
    ]
   },
   {
@@ -48662,6 +48881,47 @@
    "pose": "bowReady"
   },
   {
+   "id": "greatstaff",
+   "held": "greatstaff",
+   "grip": 2,
+   "socket": "staff.l",
+   "holster": "back",
+   "pose": "bowReady"
+  },
+  {
+   "id": "greatwand",
+   "held": "greatwand",
+   "grip": 2,
+   "socket": "bow.l",
+   "holster": "back",
+   "pose": "bowReady"
+  },
+  {
+   "id": "plate",
+   "parts": [
+    {
+     "part": "torso",
+     "model": "plate_torso"
+    },
+    {
+     "part": "arm.upper.l",
+     "model": "plate_upper_arm_l"
+    },
+    {
+     "part": "arm.upper.r",
+     "model": "plate_upper_arm_r"
+    },
+    {
+     "part": "arm.lower.l",
+     "model": "plate_forearm_l"
+    },
+    {
+     "part": "arm.lower.r",
+     "model": "plate_forearm_r"
+    }
+   ]
+  },
+  {
    "id": "ember_coat",
    "parts": [
     {
@@ -50662,6 +50922,55 @@
    "drawn": true
   },
   {
+   "kind": "npc:ember-knight",
+   "rig": "humanoid",
+   "worn": [
+    "plate",
+    "ember_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-veteran",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "ember_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-crossbowman",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "ember_helmet",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "crossbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:ember-scattergunner",
+   "rig": "humanoid",
+   "worn": [
+    "ember_coat",
+    "ember_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "scattergun",
+   "grip": 2,
+   "drawn": true
+  },
+  {
    "kind": "npc:ember-militia",
    "rig": "ember_militia",
    "worn": [
@@ -50774,6 +51083,55 @@
    ],
    "mainHand": "mace",
    "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-knight",
+   "rig": "humanoid",
+   "worn": [
+    "plate",
+    "tide_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-veteran",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "tide_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-crossbowman",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "tide_helmet",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "crossbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:tide-scattergunner",
+   "rig": "humanoid",
+   "worn": [
+    "tide_coat",
+    "tide_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "scattergun",
+   "grip": 2,
    "drawn": true
   },
   {
@@ -50892,6 +51250,55 @@
    "drawn": true
   },
   {
+   "kind": "npc:briar-knight",
+   "rig": "humanoid",
+   "worn": [
+    "plate",
+    "briar_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-veteran",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "briar_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-crossbowman",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "briar_helmet",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "crossbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:briar-scattergunner",
+   "rig": "humanoid",
+   "worn": [
+    "briar_coat",
+    "briar_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "scattergun",
+   "grip": 2,
+   "drawn": true
+  },
+  {
    "kind": "npc:briar-militia",
    "rig": "briar_militia",
    "worn": [
@@ -51004,6 +51411,55 @@
    ],
    "mainHand": "mace",
    "offHand": "shield",
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-knight",
+   "rig": "humanoid",
+   "worn": [
+    "plate",
+    "dusk_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "greatsword",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-veteran",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "dusk_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "battleaxe",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-crossbowman",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "dusk_helmet",
+    "boots_leather",
+    "quiver_basic"
+   ],
+   "mainHand": "crossbow",
+   "grip": 2,
+   "drawn": true
+  },
+  {
+   "kind": "npc:dusk-scattergunner",
+   "rig": "humanoid",
+   "worn": [
+    "dusk_coat",
+    "dusk_helmet",
+    "boots_leather"
+   ],
+   "mainHand": "scattergun",
+   "grip": 2,
    "drawn": true
   },
   {
