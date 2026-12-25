@@ -1,0 +1,21 @@
+{
+  "documents": [
+    {"id": "outpost-art", "label": "Outpost looks", "looks": {"keys": ["factions"], "rows": {"at": "factions", "keys": ["town", "roof", "pattern"]}}}
+  ],
+  "types": [
+    {"id": "outpost-look", "label": "Outpost look", "document": "outpost-art", "shape": "list", "at": ["factions"], "key": "town", "keyTo": "town", "fields": [
+      {"key": "town", "kind": "ref", "label": "Town", "to": "town", "required": true},
+      {"key": "roof", "kind": "text", "label": "Roof", "required": true, "help": "#rrggbb"},
+      {"key": "tile", "kind": "text", "label": "Roof tiles", "required": true, "help": "#rrggbb"},
+      {"key": "light", "kind": "text", "label": "Light roof tiles", "required": true, "help": "#rrggbb"},
+      {"key": "trim", "kind": "text", "label": "Edges", "required": true, "help": "#rrggbb"},
+      {"key": "metal", "kind": "text", "label": "Metal", "required": true, "help": "#rrggbb"},
+      {"key": "cloth", "kind": "text", "label": "Banner", "required": true, "help": "#rrggbb"},
+      {"key": "mark", "kind": "text", "label": "Mark on the banner", "required": true, "help": "#rrggbb"},
+      {"key": "pattern", "kind": "list", "label": "Mark", "of": {"kind": "text"}, "max": 7, "required": true, "help": "Seven rows of seven: x is the mark, . the cloth."},
+      {"key": "courses", "kind": "int", "label": "Rows of tiles to a block", "min": 2, "max": 4, "required": true},
+      {"key": "across", "kind": "int", "label": "Tiles across a block", "min": 2, "max": 3, "required": true},
+      {"key": "turned", "kind": "bool", "label": "Rows run the other way", "required": true}
+    ]}
+  ]
+}
