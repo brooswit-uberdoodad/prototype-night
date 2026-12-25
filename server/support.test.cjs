@@ -119,7 +119,7 @@ function run(seconds) {
 now(); api.joinRoom(a, {roomId:room, intent:'host'}); api.joinRoom(b, {roomId:room, intent:'join'})
 const me = () => db.player.identity.find(a.sender), body = () => db.motion.identity.find(a.sender)
 const {id:sword} = db.item.insert({id:0n, roomId:room, def:'sword', owner:'', slot:'', scope:room, x:Math.round(me().x), z:Math.round(me().z)})
-for (const [what, args] of [['pickUp', {itemId:sword}], ['moveItem', {itemId:sword, to:'kit0.mainHand'}], ['setDrawn', {drawn:true}]]) api[what](a, args)
+for (const [what, args] of [['pickUp', {itemId:sword}], ['moveItem', {itemId:sword, to:'kit0.mainHand'}]]) api[what](a, args)
 assert.equal(db.item.id.find(sword).slot, 'kit0.mainHand')
 for (let i = 0; i < 4; i++) { run(0.1); api.campTurn(timer(clock), {clock:db.campClock.roomId.find(room)}) } // the towns are founded
 const t = survey.townsOf(survey.seedFor(room, 0))[0], {base} = t.site, town = room + '/' + t.name

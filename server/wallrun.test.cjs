@@ -217,16 +217,17 @@ for (const along of [0, 1000]) for (const [why, keys] of [['', 0], [' with Space
   assert(none.cost === 0 && none.up <= 0 && none.out === 0, `letting go of Shift${why} only falls: ` + JSON.stringify(none))
 }
 
-// Free hands: with either thing drawn there is no wallrun and no leap, drawing
-// it on the way ends both at once, and put away it goes on where it was.
+// Free hands: with an armed kit selected there is no wallrun or leap.
+// Swapping to it on the way ends both; selecting the empty kit lets it resume.
 const put = (def, slot) => {
   const it = [...db.item.iter()].find(i => i.def === def && i.owner === '')
   assert(it, `a ${def} lies on the ground`)
   db.item.id.update({...it, owner:p.sender.toHexString(), slot, x:0, z:0})
+  return it.id
 }
 const free = () => db.stance.identity.find(p.sender).handsFree
-const drawn = (kit, on) => {
-  api.setKit(p, {kit}); api.setDrawn(p, {drawn:on})
+const select = (kit, on) => {
+  api.setKit(p, {kit: on ? kit : 1 - kit})
   assert.equal(free(), false, 'no hand for a wall while it is drawn, or still being put away')
   if (on) return
   // Until it is put away (server/rules.ts hold), in ticks of the hands' clock.
@@ -236,25 +237,27 @@ const drawn = (kit, on) => {
   }
   assert.equal(free(), true, 'put away')
 }
-put('sword', 'kit0.mainHand'); put('shield', 'kit1.offHand')
-for (const [kit, what] of [[0, 'a sword'], [1, 'only a shield']]) {
-  drawn(kit, true)
+for (const [kit, what, def, slot] of [[0, 'a sword', 'sword', 'kit0.mainHand'], [1, 'only a shield', 'shield', 'kit1.offHand']]) {
+  api.setKit(p, {kit:1-kit}) // start with the empty set; equip the other one
+  const item = put(def, slot)
+  select(kit, true)
   stand(); most = 0
   const busy = jump(floor, SPRINT)
   assert(most === 0 && busy.high === let_go.high && busy.ticks === let_go.ticks, `no wallrun with ${what} drawn: ` + JSON.stringify(busy))
   assert.deepEqual(jump(floor, HOLD, 0), float, `but feathering with ${what} drawn is the same`)
-  drawn(kit, false)
+  select(kit, false)
   stand()
   db.motion.identity.update({...at(), y:floor + 6, vy:-1})
   for (let i = 0; i < 5; i++) tick(SPRINT)
-  assert.equal(used(), 5, 'holstered it runs')
-  drawn(kit, true)
+  assert.equal(used(), 5, 'the empty kit permits wallrunning')
+  select(kit, true)
   const before = at(), after = tick(SPRINT)
   assert(used() === 5 && after.vy <= before.vy - .9, `${what} drawn ends it: ` + JSON.stringify({before:before.vy, after:after.vy}))
   const let_off = tick(JUMP | HOLD, 1000)
   assert(used() === 5 && let_off.vy < after.vy, `and no leap with ${what} drawn`)
-  drawn(kit, false); tick(SPRINT); tick(SPRINT)
-  assert(used() > 5, 'put away it goes on')
+  select(kit, false); tick(SPRINT); tick(SPRINT)
+  assert(used() > 5, 'with the empty kit it goes on')
+  db.item.id.update({...db.item.id.find(item), slot:'pack:'+kit})
 }
 
 console.log(`PASS wallrun: ${seconds} s for players; a jump with Shift held beside the tower's wall rises ${held.high.toFixed(2)} cells against ${let_go.high.toFixed(2)} without it, a long fall uses all ${all} ticks, letting go stops the count, landing gives it back; for one second of more than one a fresh Space leaps ${risen.up.toFixed(2)} up off a run and ${away.out.toFixed(2)} out off a slide; a sword or a shield drawn allows neither and ends both; feathering, ${rules.skills.feather} s for players, a jump with Space held rises ${float.high.toFixed(2)} and lasts ${(float.ticks * TICK_SECONDS).toFixed(2)} s against ${(let_go.ticks * TICK_SECONDS).toFixed(2)}, ${both.high.toFixed(2)} with Shift too, and a weapon doesn't stop it`)
