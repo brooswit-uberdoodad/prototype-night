@@ -146,7 +146,7 @@ const still = () => !old.db.attackClock.roomId.find('alpha') && !old.db.shotCloc
 const ready = () => [...old.db.training.iter()].some(r => !r.unit.includes(':')) && [...old.db.felling.iter()].some(f => f.left > 0) && still()
 for (let i = 0; i < 6 && !ready(); i++) {
   for (const t of [...old.db.town.iter()]) {
-    old.db.town.key.update({...t, wood:0})
+    old.db.town.key.update({...t, wood:0, raidAt:clock + 600_000_000n}) // and still no war on
     const lost = [...old.db.folk.iter()].find(f => f.town === t.key && f.unit.endsWith('-archer')); if (lost) old.db.npc.key.update({...old.db.npc.key.find(lost.key), health:0})
   }
   run(old, 180, ready)
