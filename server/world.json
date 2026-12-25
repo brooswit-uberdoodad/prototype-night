@@ -5774,7 +5774,8 @@
        "......"
       ],
       "rotate": true,
-      "room": "reserve-armory"
+      "room": "reserve-armory",
+      "stations": [{"kind": "store", "x": 2, "z": 3}]
      },
      {
       "name": "reserve-armory-crates",
@@ -5794,7 +5795,8 @@
        "......"
       ],
       "rotate": true,
-      "room": "reserve-armory"
+      "room": "reserve-armory",
+      "stations": [{"kind": "store", "x": 2, "z": 3}]
      },
      {
       "name": "root-cellar-racks",
@@ -10052,7 +10054,7 @@
    },
    "barracks": {
     "tileset": "town",
-    "width": 5,
+    "width": 4,
     "depth": 4,
     "border": "solid",
     "roof": true,
@@ -10084,40 +10086,15 @@
       "rooms": [
        "barracks-bunks",
        "master-archer",
-       "master-rogue"
+       "master-rogue",
+       "drill-gallery"
       ],
       "footprints": [
        {
         "x": 0,
         "z": 0,
-        "width": 5,
+        "width": 4,
         "depth": 4
-       }
-      ]
-     },
-     {
-      "groups": [
-       "program",
-       "room",
-       "stair"
-      ],
-      "frame": "timber-eaves",
-      "rooms": [
-       "drill-gallery",
-       "stockroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       },
-       {
-        "x": 1,
-        "z": 1,
-        "width": 4,
-        "depth": 3
        }
       ]
      }
@@ -10731,21 +10708,17 @@
    },
    "house": {
     "tileset": "town",
-    "width": 4,
-    "depth": 4,
+    "width": 3,
+    "depth": 2,
     "border": "solid",
     "roof": true,
-    "links": [
-     "stairs",
-     "spiral"
-    ],
+    "links": [],
     "levels": [
      {
       "groups": [
        "hall",
        "program",
-       "room",
-       "stair"
+       "room"
       ],
       "frame": "timber-eaves",
       "rooms": [
@@ -10753,29 +10726,6 @@
        "bedroom",
        "bedroom",
        "home-storage"
-      ]
-     },
-     {
-      "groups": [
-       "hall",
-       "program",
-       "room",
-       "stair"
-      ],
-      "frame": "timber-eaves",
-      "rooms": [
-       "bedroom",
-       "bedroom",
-       "bedroom",
-       "bedroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-       }
       ]
      }
     ],
