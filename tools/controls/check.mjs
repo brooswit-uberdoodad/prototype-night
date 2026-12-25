@@ -121,11 +121,13 @@ for (const raised of encounter.matchAll(/PlaytestEvents\.Raise\("([\w.]+)"/g))
 const update = encounter.slice(encounter.indexOf('private void Update()'), encounter.indexOf('uint NextSeq()'))
 assert(!/PlaytestEvents/.test(update), 'a key press raises a playtest event')
 
-// F and Q work the kits (the engine's equipment keys) and 1 to 4 are the quick
+// Q swaps kits (the engine's equipment key) and 1 to 4 are the quick
 // slots', which do nothing in a panel, out of play or while down; there are
-// no loadout weapons, so a holstered kit always leaves the hands free to mantle.
+// no loadout weapons, so an empty kit always leaves the hands free to mantle.
 assert(!/KeyCode\.Alpha\d/.test(encounter), 'the fight still listens to a number key')
 assert(!/session\.Set(Kit|Drawn)\(/.test(encounter), 'the fight works the kits itself')
+assert(!/drawHolster|holster|KeyCode\.F\b/i.test(encounter), 'the fight still hints at a separate put-away control')
+assert(encounter.includes('Kit {activeKit + 1}: {kitName}') && encounter.includes('empty Kit {otherKit + 1} (hands free)'), 'the HUD shows selected and empty kits')
 assert.match(encounter, /StaticVoidQuickBar\.Blocked = encounter\.NotPlaying;/)
 // A press is asked for once, naming the very item that was shown in the slot.
 assert.match(encounter, /StaticVoidQuickBar\.Pressed \+= encounter\.Use;/)
@@ -318,7 +320,7 @@ const crouch = movement.goals.find(g => g.id === 'crouch').prompt
 assert(/Hold C\b/.test(crouch) && /C and W/.test(crouch) && !/Ctrl/.test(crouch), 'the crouch goal uses C and checks C with W')
 assert(/only for the ground/.test(crouch) && /hold C/.test(movement.goals.find(g => g.id === 'crouch-air').prompt), 'crouching is for the ground, and a goal tries C in the air')
 assert(movement.version >= 23, 'the combined movement list (crouch on C and only on the ground, slides off a walk or a sprint, small and big edges, mantle, climbing, ledge hang, leaps off both, sprint, wallrun with free hands and a leaning view, leaps up off a run and out off a slide, poses, movement sounds, feathering, falls) has a new version')
-for (const id of ['wallrun', 'walljump', 'wallslide']) assert(/^With your weapon holstered/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
+for (const id of ['wallrun', 'walljump', 'wallslide']) assert(/^With an empty kit selected/.test(movement.goals.find(g => g.id === id).prompt), `${id} needs free hands`)
 for (const id of ['wallrun', 'wallrun-hands']) {
   const {title, prompt} = movement.goals.find(g => g.id === id)
   assert(/\bShift\b/.test(prompt) && !/(hold|holding|let go of|Hold) Space|Space held/.test(title + prompt), `${id} goes by Shift, not Space`)

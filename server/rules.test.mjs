@@ -266,7 +266,7 @@ assert.equal(JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsT
 // A town's land is a tower to the engine too, so the ledge goals name the lodge.
 for (const goal of JSON.parse(readFileSync(new URL('../Assets/Resources/PlaytestGoalsLedges.json', import.meta.url))).goals.filter(g => /^world\.(region|storey)/.test(g.event ?? '')))
   assert(goal.where?.some(w => w.key === 'region' && w.value === 'lodge'), `${goal.id} would tick in a town`)
-const confirmed = ['items.pickedUp', 'items.equipped', 'items.drawn', 'items.dropped', 'items.takenByOther']
+const confirmed = ['items.pickedUp', 'items.equipped', 'items.swapped', 'items.dropped', 'items.takenByOther']
 for (const goal of goals.goals)
   if (goal.kind === 'event') assert(confirmed.includes(goal.event), `${goal.id} waits on ${goal.event}, which nothing confirms`)
 assert.equal(goals.goals.find(goal => goal.id === 'use')?.kind, 'observation')

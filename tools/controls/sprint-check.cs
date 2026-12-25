@@ -104,12 +104,13 @@ static class SprintCheck
             items = off == "" ? new[] { new StaticVoidItemState { id = "1", def = weapon, owner = "me", slot = "kit0.mainHand" } } :
                 new[] { new StaticVoidItemState { id = "1", def = weapon, owner = "me", slot = "kit0.mainHand" },
                 new StaticVoidItemState { id = "2", def = off, owner = "me", slot = "kit0.offHand" } },
-            stances = new[] { new StaticVoidStanceState { identity = "me", roomId = session.roomId, drawn = drawn, handsFree = !drawn,
-                twoHanded = twoHanded, blocking = blocking } } }); }
+            stances = new[] { new StaticVoidStanceState { identity = "me", roomId = session.roomId, activeKit = armedSelected ? 0u : 1u,
+                drawn = !forcedDisarm, handsFree = !armedSelected, twoHanded = armedSelected && twoHanded, blocking = blocking } } }); }
         string off = "shield";
-        bool drawn = true, twoHanded;
-        /// What the hands hold: the off hand's item ("" for none), both on the weapon, or the kit put away.
-        public void Hands(string offhand, bool both = false, bool ready = true) { off = offhand; twoHanded = both; drawn = ready; Items(false); Run(.1f); }
+        bool armedSelected = true, twoHanded, forcedDisarm;
+        /// Kit 0 contains the weapon(s); Kit 1 is deliberately empty. Temporary
+        /// disarm is not the same as choosing the empty kit.
+        public void Hands(string offhand, bool both = false, bool armed = true, bool forced = false) { off = offhand; twoHanded = both; armedSelected = armed; forcedDisarm = forced; Items(false); Run(.1f); }
         void Row(double x, double z, uint sequence) => session.ApplyMotion(new StaticVoidMotionFrame { roomId = session.roomId,
             rows = new[] { new StaticVoidMotionState { identity = "me", roomId = session.roomId, x = x, z = z, sequence = sequence } } });
         void Attack(uint seq, string phase) => session.ApplyAttacks(new StaticVoidAttackFrame { roomId = session.roomId,
@@ -389,20 +390,21 @@ static class SprintCheck
 
         // The right button kicks, once a click, with a free off hand only.
         foreach (var hand in new[] {
-            new { name = "a sword alone", off = "", both = false, drawn = true, kicks = 1 },
-            new { name = "a kit put away", off = "shield", both = false, drawn = false, kicks = 1 },
-            new { name = "a shield", off = "shield", both = false, drawn = true, kicks = 0 },
-            new { name = "a second blade", off = "knife", both = false, drawn = true, kicks = 0 },
-            new { name = "both hands on the weapon", off = "", both = true, drawn = true, kicks = 0 } })
+            new { name = "a sword alone", off = "", both = false, armed = true, forced = false, kicks = 1 },
+            new { name = "an empty kit selected", off = "shield", both = false, armed = false, forced = false, kicks = 1 },
+            new { name = "a shield", off = "shield", both = false, armed = true, forced = false, kicks = 0 },
+            new { name = "a disarmed shield kit", off = "shield", both = false, armed = true, forced = true, kicks = 0 },
+            new { name = "a second blade", off = "knife", both = false, armed = true, forced = false, kicks = 0 },
+            new { name = "both hands on the weapon", off = "", both = true, armed = true, forced = false, kicks = 0 } })
         {
             var g = new Game("sword", walksFirst);
-            g.Hands(hand.off, hand.both, hand.drawn);
+            g.Hands(hand.off, hand.both, hand.armed, hand.forced);
             g.Press(Block); g.Run(.5f); g.Release(Block); g.Run(.2f);
             Expect(g.Count(Bash) == hand.kicks && g.Stray == 0, "right click with " + hand.name + ": " + g.Count(Bash) + " kicks" + order);
-            Expect(g.GuardUps > 0 == (hand.off == "shield" && hand.drawn), "right click with " + hand.name + ": the shield" + order);
+            Expect(g.GuardUps > 0 == (hand.off == "shield" && hand.armed && !hand.forced), "right click with " + hand.name + ": the shield" + order);
         }
 
-        // Free hands punch, and so does a kit put away.
+        // An empty selected kit gives free hands that punch.
         var bare = new Game("sword", walksFirst);
         bare.Hands("", false, false);
         First(bare, Click, WindUp, "bare hands" + order);

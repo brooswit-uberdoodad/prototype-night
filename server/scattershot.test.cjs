@@ -47,7 +47,7 @@ const hold = (def, kit) => {
   api.pickUp(a, {itemId:it.id})
   api.moveItem(a, {itemId:it.id, to:`kit${kit}.mainHand`})
   api.setKit(a, {kit})
-  api.setDrawn(a, {drawn:true})
+
   assert.equal(db.item.id.find(it.id).slot, `kit${kit}.mainHand`)
 }
 hold('scattergun', 0)

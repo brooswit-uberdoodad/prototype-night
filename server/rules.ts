@@ -14,7 +14,7 @@ const creatureHealth = 3;
 // Choice numbers the client sends with actionIntent. Weapons come only from
 // the player's real weapon kits (items below): the old 1 sword / 2 bow
 // loadout picks (1 to 4) are refused, so no weapon exists outside the kits and
-// F always frees the hands. F and Q work the kits; 1 to 4 are the quick slots.
+// selecting an empty kit frees both hands. Q swaps kits; 1 to 4 are quick slots.
 export const SWORD = 1, BOW = 2;           // retired loadout picks, refused
 export const USE_SWORD = 3, USE_BOW = 4;   // retired equipment switches, refused
 export const RECOVER = 10, NEXT = 11;      // stand up, or call the next creature

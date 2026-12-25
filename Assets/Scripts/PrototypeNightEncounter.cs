@@ -75,13 +75,12 @@ namespace PrototypeNight
         private void Update()
         {
             if (session == null || !session.IsConnected || !joined) return;
-            // F draws and holsters the active weapon kit and Q swaps kits (the
-            // engine's equipment keys); 1 to 4 use the quick slots
-            // (StaticVoidQuickBar). There is no weapon outside the kits, so a
-            // holstered one always leaves the hands free to mantle.
+            // Q selects the other weapon kit (the engine's equipment key);
+            // 1 to 4 use the quick slots (StaticVoidQuickBar). Select an empty
+            // kit to leave both hands free to mantle.
             if (PrototypeNightPointerLock.PanelOpen)
             {
-                // A note or key binding in a panel must not draw a kit,
+                // A note or key binding in a panel must not swap kits,
                 // recover, advance the encounter or change the whole room's seed.
                 session.HoldGuard(false, View.forward);
                 LoseAttack();
@@ -109,7 +108,7 @@ namespace PrototypeNight
             // The shield is up while the right button is held (and a shield is
             // drawn), facing where the camera looks: it takes a melee strike from
             // within 60 degrees of that (meleeBlockArc in server/rules.ts). The
-            // server lowers it by itself on a holster, a swap or a flinch,
+            // server lowers it by itself on a kit swap or a flinch,
             // stagger or knockdown; HoldGuard keeps the facing current and
             // raises it again once the reaction is over if the button is still
             // held, and lowers it once on release. Sprinting lowers it too, and
@@ -294,7 +293,7 @@ namespace PrototypeNight
         string ShootPrompt => !session.TryLoading(out var load) || load.weapon != Wielded ? "Left click to shoot" :
             load.loaded ? "Loaded: left click to shoot" : load.loading ? "Loading: you walk slower" : "Left click to load";
 
-        // The drawn kit's off hand holds the shield (only the shield blocks).
+        // The active kit's off hand holds the shield (only the shield blocks).
         bool ShieldDrawn => OffHand == "shield";
         string OffHand
         {
@@ -473,30 +472,38 @@ namespace PrototypeNight
                 !PrototypeNightPointerLock.InPlay) return;
             StyleHud();
             GUI.depth = 80;
-            string pick = Key("pickUp", "E"), bag = Key("inventory", "I"), holster = Key("drawHolster", "F");
+            string pick = Key("pickUp", "E"), bag = Key("inventory", "I"), swap = Key("swapKit", "Q");
             string melee = Melee;
             bool bare = melee == "fists";
             string weapon = bare ? null : melee;
             bool packed = false;
-            // The kit with a weapon in it, the active one first.
-            int activeKit = session.TryStance(session.Identity, out var stance) ? (int)stance.activeKit + 1 : 1, readyKit = 0;
-            if (weapon == null && session.Items?.items != null)
+            int activeKit = session.TryStance(session.Identity, out var stance) ? (int)stance.activeKit : 0;
+            int otherKit = activeKit == 0 ? 1 : 0;
+            string[] main = new string[2], off = new string[2];
+            if (session.Items?.items != null)
                 foreach (var item in session.Items.items)
                 {
                     if (item.owner != session.Identity) continue;
                     packed = true;
-                    int kit = item.slot == "kit0.mainHand" ? 1 : item.slot == "kit1.mainHand" ? 2 : 0;
-                    if (kit != 0 && (readyKit == 0 || kit == activeKit)) readyKit = kit;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        if (item.slot == "kit" + k + ".mainHand") main[k] = item.def;
+                        if (item.slot == "kit" + k + ".offHand") off[k] = item.def;
+                    }
                 }
+            bool empty = main[activeKit] == null && off[activeKit] == null;
+            bool otherEmpty = main[otherKit] == null && off[otherKit] == null;
+            string kitName = empty ? (session.HandsFree ? "Empty hands" : "Empty kit") : main[activeKit] == null ? ItemName(off[activeKit]) :
+                ItemName(main[activeKit]) + (off[activeKit] == null ? "" : " + " + ItemName(off[activeKit]));
+            string swapPrompt = otherEmpty ? $"{swap} empty Kit {otherKit + 1} (hands free)" : $"{swap} swap to Kit {otherKit + 1}";
             bool captured = PrototypeNightPointerLock.Captured;
             bool riding = session.TryRiding(out var under, out var mount);
             var text = me.health == 0 ? "R to stand up." :
                 !captured ? "Click the world to look around. Esc frees the mouse." :
                 riding ? (string.IsNullOrEmpty(mount.weapon) ? "" : "Left click to launch  •  ") + "T to get off" :
-                weapon != null ? (Ranged ? $"{ShootPrompt}  •  {holster} to holster" : $"Click to swing, hold to keep swinging  •  {holster} to holster") :
-                readyKit > 0 ? (readyKit == activeKit ? $"Press {holster} to draw your weapon. Holster it to climb." :
-                    $"Press {Key("swapKit", "Q")} to swap to your weapon, then {holster} to draw it.") :
-                packed ? $"Open equipment with {bag}. To equip a weapon, select it, then select a kit’s Main slot." :
+                weapon != null ? (Ranged ? $"{ShootPrompt}  •  {swapPrompt}" : $"Click to swing, hold to keep swinging  •  {swapPrompt}") :
+                !otherEmpty || !empty ? $"{swapPrompt}. Select an empty kit to climb." :
+                packed ? $"Open equipment with {bag}. Select a weapon, then a kit's Main slot." :
                 $"Walk up to gear and press {pick} to pick it up.";
             if (captured && me.health > 0 && bare) text = "Click to punch, hold to keep punching\n" + text;
             if (captured && me.health > 0 && !riding && Beside(out var near))
@@ -507,7 +514,7 @@ namespace PrototypeNight
                 text += $"\n\nWASD moves  •  Shift sprints  •  Space jumps  •  {PrototypeNightControls.CrouchKeys} crouches, slides on the move" +
                     "\nNo attacks or guard while sprinting or just after." +
                     $"\nHold Space + forward to climb with hands free." +
-                    $"\n{bag} equipment  •  {holster} holster  •  {Key("swapKit", "Q")} swap kits" +
+                    $"\n{bag} equipment  •  {swap} swap kits (empty kit for free hands)" +
                     $"\n{QuickKeys} use the quick slots, with the off hand free" +
                     "\nRight mouse guards with a shield  •  B bashes or kicks" +
                     "\nT gets on a mount or catapult, and off it" +
@@ -518,7 +525,7 @@ namespace PrototypeNight
             text += showControls ? "\n\nH  Hide controls" : "\nH  Controls  •  G  Playtest goals";
             float width = Mathf.Min(336, Screen.width - 24);
             float left = 12, top = 66;
-            string headline = me.health == 0 ? "You are down" : $"Health {me.health}  /  {ItemName(weapon)}";
+            string headline = me.health == 0 ? "You are down" : $"Health {me.health}  /  Kit {activeKit + 1}: {kitName}";
             if (me.health > 0 && riding) headline += $"  /  {RidableName(under.kind)} {under.health}";
             if (creature != null && creature.health > 0 && showControls) headline += $"  /  Foe {creature.health}";
             float headingHeight = hudTitle.CalcHeight(new GUIContent(headline), width - 24);

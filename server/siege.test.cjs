@@ -216,7 +216,7 @@ function walkTo(goal, why) {
   const count = {}
   for (const def of ['bow', 'longbow', 'staff', 'wand', 'sling']) {
     const it = db.item.insert({id:0n, roomId:room, def, owner:'', slot:'', scope:room, x:at().x, z:at().z}); api.pickUp(a, {itemId:it.id})
-    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); api.setDrawn(a, {drawn:true}); run(7, () => {}, false)
+    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); run(7, () => {}, false)
     const was = broke.ember, had = db.projectile.count(), dx = wall.x - me().x, dy = wall.y - me().y - 1, dz = wall.z - me().z, l = Math.hypot(dx, dy, dz) * 1.001
     api.shootIntent(a, {sequence:db.player.identity.find(id).actionSeq + 1, ax:Math.round(dx / l * 1e6), ay:Math.round(dy / l * 1e6), az:Math.round(dz / l * 1e6)})
     assert.equal(db.projectile.count(), had + 1, def + ' shoots'); run(3, () => {}, false); count[def] = broke.ember - was; api.dropItem(a, {itemId:it.id})
