@@ -48,6 +48,8 @@ node "$game/server/build-usables.mjs"
 # No shop can be left without what it is always to have: its flagships fit the shelf, and it has a bench, a counter and a shopkeeper.
 node "$game/server/build-usables.test.mjs"
 node "$game/tools/items/usables.mjs"
+# Whose each record is, by hand or a script's, as static-void.json tells Static Void and its editor.
+node "$game/server/build-manifest.mjs"
 check 30 node "$game/server/usables.test.cjs" "$work/engine"
 # Wallrunning with these rules: how long players can, beside the tower's own walls, the leap off one, and that of the towns only Rogues can.
 check 4 node "$game/server/wallrun.test.cjs" "$work/engine"
