@@ -13,7 +13,7 @@
     {"event": "catch", "clips": ["MovementSounds/catch_1", "MovementSounds/catch_2"], "volume": 0.5, "near": 2, "far": 22},
     {"event": "mantle", "clips": ["MovementSounds/catch_1", "MovementSounds/catch_2"], "volume": 0.4, "near": 2, "far": 20},
     {"event": "slide", "clips": ["MovementSounds/slide"], "volume": 0.22, "near": 2, "far": 18},
-    {"event": "feather", "clips": [], "volume": 0.2, "near": 2, "far": 16},
-    {"event": "fall", "soft": 0.12, "clips": [], "volume": 0.7, "near": 2, "far": 28}
+    {"event": "feather", "clips": ["MovementSounds/feather_air"], "volume": 0.2, "near": 2, "far": 16},
+    {"event": "fall", "soft": 0.12, "clips": ["MovementSounds/fall_wind"], "volume": 0.7, "near": 2, "far": 28}
   ]
 }
