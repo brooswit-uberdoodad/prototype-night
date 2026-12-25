@@ -516,7 +516,8 @@ namespace PrototypeNight
                     $"\nHold Space + forward to climb with hands free." +
                     $"\n{bag} equipment  •  {swap} swap kits (empty kit for free hands)" +
                     $"\n{QuickKeys} use the quick slots, with the off hand free" +
-                    "\nRight mouse guards with a shield  •  B bashes or kicks" +
+                    "\nRight mouse guards with a shield, or kicks with the off hand free" +
+                    "\nB bashes with the shield up, otherwise kicks" +
                     "\nT gets on a mount or catapult, and off it" +
                     $"\nHold {PrototypeNightControls.Gather} at a tree, a mine, rocks or bushes to gather" +
                     (TryGetComponent<StaticVoidTrading>(out _) ? $"\n{PrototypeNightControls.Trade} beside a shopkeeper or a fence to trade" : "") +
