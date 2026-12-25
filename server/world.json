@@ -2431,26 +2431,6 @@
       ]
      },
      {
-      "name": "granary",
-      "group": "room",
-      "sockets": [
-       "open|door",
-       "part|solid",
-       "part|solid",
-       "part|solid"
-      ],
-      "rows": [
-       "......",
-       ".Z..Z.",
-       ".Y..B.",
-       ".B..Y.",
-       ".ZYYZ.",
-       "......"
-      ],
-      "rotate": true,
-      "room": "granary"
-     },
-     {
       "name": "tools",
       "group": "room",
       "sockets": [
@@ -3951,48 +3931,6 @@
       ]
      },
      {
-      "name": "granary-side-aisle",
-      "group": "room",
-      "sockets": [
-       "open|door",
-       "part|solid",
-       "part|solid",
-       "part|solid"
-      ],
-      "rows": [
-       "......",
-       ".Z..B.",
-       ".Z..Y.",
-       ".Y..Z.",
-       ".BYZY.",
-       "......"
-      ],
-      "rotate": true,
-      "room": "granary",
-      "weight": 2
-     },
-     {
-      "name": "granary-alcoves",
-      "group": "room",
-      "sockets": [
-       "open|door",
-       "part|solid",
-       "part|solid",
-       "part|solid"
-      ],
-      "rows": [
-       "......",
-       ".Z..B.",
-       ".Y..Z.",
-       ".Y..Y.",
-       ".BZZY.",
-       "......"
-      ],
-      "rotate": true,
-      "room": "granary",
-      "weight": 2
-     },
-     {
       "name": "tools-side-aisle",
       "group": "room",
       "sockets": [
@@ -4780,35 +4718,6 @@
         "x": 2,
         "z": 3
        }
-      ]
-     },
-     {
-      "name": "granary-beam-bay",
-      "group": "room",
-      "sockets": [
-       "open|door",
-       "part|solid",
-       "part|solid",
-       "part|solid"
-      ],
-      "rows": [
-       "......",
-       ".P..P.",
-       ".Z..Y.",
-       ".Y..Z.",
-       ".BYZY.",
-       "......"
-      ],
-      "rotate": true,
-      "room": "granary",
-      "weight": 3,
-      "over": [
-       "......",
-       "..--..",
-       "......",
-       "......",
-       "......",
-       "......"
       ]
      },
      {
@@ -5816,7 +5725,14 @@
        "......"
       ],
       "rotate": true,
-      "room": "root-cellar"
+      "room": "root-cellar",
+      "stations": [
+       {
+        "kind": "store",
+        "x": 2,
+        "z": 3
+       }
+      ]
      },
      {
       "name": "root-cellar-crates",
@@ -5836,7 +5752,14 @@
        "......"
       ],
       "rotate": true,
-      "room": "root-cellar"
+      "room": "root-cellar",
+      "stations": [
+       {
+        "kind": "store",
+        "x": 2,
+        "z": 3
+       }
+      ]
      },
      {
       "name": "timber-cellar-racks",
@@ -7547,6 +7470,768 @@
         "kind": "rack",
         "x": 1,
         "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-bedroom-side",
+      "group": "program",
+      "room": "bedroom-store",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".K..C.",
+       "....T.",
+       ".C..T.",
+       ".S....",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "bed",
+        "x": 2,
+        "z": 4
+       },
+       {
+        "kind": "personal-store",
+        "x": 2,
+        "z": 1
+       },
+       {
+        "kind": "store",
+        "x": 3,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-bedroom-rear",
+      "group": "program",
+      "room": "bedroom-store",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".C..K.",
+       ".T....",
+       ".T..C.",
+       "....S.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "bed",
+        "x": 3,
+        "z": 4
+       },
+       {
+        "kind": "personal-store",
+        "x": 3,
+        "z": 1
+       },
+       {
+        "kind": "store",
+        "x": 2,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "twin-bedroom-aisle",
+      "room": "twin-bedroom",
+      "group": "program",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".K..K.",
+       "......",
+       "......",
+       ".C..C.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "bed",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "bed",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "personal-store",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "personal-store",
+        "x": 4,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "name": "twin-bedroom-screen",
+      "room": "twin-bedroom",
+      "group": "program",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".K..K.",
+       "......",
+       "......",
+       ".S..S.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "bed",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "bed",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "personal-store",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "personal-store",
+        "x": 4,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "name": "compact-barracks-armory-1",
+      "group": "program",
+      "room": "compact-armory",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".N..R.",
+       "......",
+       "......",
+       "....B.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 1
+       },
+       {
+        "kind": "master-fighter",
+        "x": 3,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-barracks-armory-2",
+      "group": "program",
+      "room": "compact-armory",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".R..N.",
+       "......",
+       "......",
+       "....R.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 1
+       },
+       {
+        "kind": "master-fighter",
+        "x": 3,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-barracks-bunks-1",
+      "group": "program",
+      "room": "compact-bunks",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".C..C.",
+       "......",
+       "......",
+       "....R.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "rack",
+        "x": 1,
+        "z": 1
+       },
+       {
+        "kind": "master-rogue",
+        "x": 3,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-barracks-bunks-2",
+      "group": "program",
+      "room": "compact-bunks",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".R..C.",
+       "......",
+       "......",
+       "....B.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "rack",
+        "x": 1,
+        "z": 1
+       },
+       {
+        "kind": "master-rogue",
+        "x": 3,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-shop-side",
+      "group": "program",
+      "room": "compact-recruit-shop",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".C..C.",
+       ".T..T.",
+       ".T..T.",
+       ".F..F.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "counter",
+        "x": 2,
+        "z": 3
+       },
+       {
+        "kind": "master-archer",
+        "x": 3,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-shop-rear",
+      "group": "program",
+      "room": "compact-recruit-shop",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".C..C.",
+       ".F..F.",
+       ".T..T.",
+       ".C..C.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "counter",
+        "x": 2,
+        "z": 3
+       },
+       {
+        "kind": "master-archer",
+        "x": 3,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "compact-master-council-desk",
+      "group": "program",
+      "room": "master-council",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".B..R.",
+       "......",
+       "......",
+       ".C..C.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "master-worker",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "master-militia",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "master-guard",
+        "x": 4,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "name": "compact-master-council-shelf",
+      "group": "program",
+      "room": "master-council",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".R..B.",
+       "......",
+       "......",
+       ".C..C.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "master-worker",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "master-militia",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "master-guard",
+        "x": 4,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "name": "farm-granary-twin-bedroom-aisle",
+      "room": "granary",
+      "group": "program",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".K..K.",
+       "......",
+       "......",
+       ".Z..Z.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "bed",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "bed",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "personal-store",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "personal-store",
+        "x": 4,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "name": "farm-granary-twin-bedroom-screen",
+      "room": "granary",
+      "group": "program",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".K..K.",
+       "......",
+       "......",
+       ".Z..Z.",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "bed",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "bed",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "personal-store",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "personal-store",
+        "x": 4,
+        "z": 3
+       }
+      ]
+     },
+     {
+      "name": "public-stock-shop-side",
+      "group": "program",
+      "room": "public-stock-shop",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".C....",
+       "......",
+       "......",
+       ".R....",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "counter",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "desk",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "store",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "post",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "post",
+        "x": 4,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "public-stock-shop-rear",
+      "group": "program",
+      "room": "public-stock-shop",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".C....",
+       "......",
+       "......",
+       ".R....",
+       "......"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "stations": [
+       {
+        "kind": "counter",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "desk",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "store",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "post",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "post",
+        "x": 4,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "retail-store-front",
+      "group": "program",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".C..S.",
+       ".C....",
+       ".T....",
+       ".F..S.",
+       "......"
+      ],
+      "rotate": true,
+      "room": "retail-store",
+      "stations": [
+       {
+        "kind": "counter",
+        "x": 2,
+        "z": 3
+       },
+       {
+        "kind": "store",
+        "x": 4,
+        "z": 2
+       }
+      ]
+     },
+     {
+      "name": "retail-store-back",
+      "group": "program",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rows": [
+       "......",
+       ".S..C.",
+       ".T....",
+       ".C....",
+       ".S..F.",
+       "......"
+      ],
+      "rotate": true,
+      "room": "retail-store",
+      "stations": [
+       {
+        "kind": "counter",
+        "x": 2,
+        "z": 3
+       },
+       {
+        "kind": "store",
+        "x": 4,
+        "z": 2
        }
       ]
      }
@@ -9841,7 +10526,7 @@
   "structures": {
    "temple-compact": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 4,
     "border": "solid",
     "roof": true,
@@ -9876,14 +10561,6 @@
        "scriptorium",
        "master-healer",
        "stockroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-       }
       ]
      }
     ],
@@ -9898,7 +10575,7 @@
    },
    "arcane-compact": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 4,
     "border": "solid",
     "roof": true,
@@ -9932,14 +10609,6 @@
       "rooms": [
        "library",
        "master-caster"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-       }
       ]
      },
      {
@@ -9965,8 +10634,8 @@
    },
    "hall": {
     "tileset": "town",
-    "width": 6,
-    "depth": 4,
+    "width": 4,
+    "depth": 3,
     "border": "solid",
     "roof": true,
     "links": [
@@ -9983,10 +10652,8 @@
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "council",
-       "stores",
-       "shop",
-       "master-worker"
+       "public-stock-shop",
+       "master-council"
       ]
      },
      {
@@ -9998,34 +10665,8 @@
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "chamber",
-       "master-militia",
-       "master-guard",
-       "council"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 6,
-        "depth": 4
-       }
-      ]
-     },
-     {
-      "groups": [
-       "hall",
-       "program",
-       "room",
-       "stair"
-      ],
-      "frame": "timber-eaves",
-      "rooms": [
-       "bedroom",
-       "bedroom",
-       "bedroom",
-       "bedroom",
-       "home-storage"
+       "twin-bedroom",
+       "twin-bedroom"
       ]
      }
     ],
@@ -10054,7 +10695,7 @@
    },
    "barracks": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 4,
     "border": "solid",
     "roof": true,
@@ -10067,35 +10708,26 @@
       "groups": [
        "program",
        "room",
-       "stair"
+       "stair",
+       "hall"
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "barracks-armory",
-       "shop",
-       "master-fighter"
+       "compact-armory",
+       "compact-recruit-shop"
       ]
      },
      {
       "groups": [
        "program",
        "room",
-       "stair"
+       "stair",
+       "hall"
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "barracks-bunks",
-       "master-archer",
-       "master-rogue",
+       "compact-bunks",
        "drill-gallery"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-       }
       ]
      }
     ],
@@ -10124,7 +10756,7 @@
    },
    "mill": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 4,
     "border": "solid",
     "roof": true,
@@ -10143,8 +10775,7 @@
       "frame": "timber-eaves",
       "rooms": [
        "saws",
-       "stores",
-       "shop"
+       "retail-store"
       ]
      },
      {
@@ -10156,19 +10787,12 @@
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "master-crossbowman",
-       "stockroom"
+       "master-crossbowman"
       ],
       "footprints": [
        {
         "x": 0,
         "z": 0,
-        "width": 3,
-        "depth": 3
-       },
-       {
-        "x": 1,
-        "z": 1,
         "width": 3,
         "depth": 3
        }
@@ -10200,8 +10824,8 @@
    },
    "smith": {
     "tileset": "town",
-    "width": 5,
-    "depth": 4,
+    "width": 4,
+    "depth": 3,
     "border": "solid",
     "roof": true,
     "links": [
@@ -10219,8 +10843,7 @@
       "frame": "timber-eaves",
       "rooms": [
        "forge",
-       "armory",
-       "shop"
+       "retail-store"
       ]
      },
      {
@@ -10232,19 +10855,13 @@
       ],
       "frame": "stone-gallery",
       "rooms": [
-       "master-knight",
-       "stockroom"
+       "armory",
+       "master-knight"
       ],
       "footprints": [
        {
         "x": 0,
         "z": 0,
-        "width": 4,
-        "depth": 3
-       },
-       {
-        "x": 1,
-        "z": 1,
         "width": 4,
         "depth": 3
        }
@@ -10276,8 +10893,8 @@
    },
    "stable": {
     "tileset": "town",
-    "width": 4,
-    "depth": 4,
+    "width": 3,
+    "depth": 3,
     "border": "solid",
     "roof": true,
     "links": [
@@ -10295,8 +10912,7 @@
       "frame": "timber-eaves",
       "rooms": [
        "stalls",
-       "tack",
-       "shop"
+       "tack"
       ]
      },
      {
@@ -10309,21 +10925,7 @@
       "frame": "timber-eaves",
       "rooms": [
        "master-rider",
-       "stockroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 3,
-        "depth": 4
-       },
-       {
-        "x": 1,
-        "z": 0,
-        "width": 3,
-        "depth": 4
-       }
+       "retail-store"
       ]
      }
     ],
@@ -10338,8 +10940,8 @@
    },
    "tower": {
     "tileset": "town",
-    "width": 4,
-    "depth": 4,
+    "width": 3,
+    "depth": 3,
     "border": "solid",
     "links": [
      "stairs",
@@ -10355,7 +10957,7 @@
       "frame": "stone-gallery",
       "rooms": [
        "armory",
-       "shop"
+       "retail-store"
       ]
      },
      {
@@ -10366,22 +10968,7 @@
       ],
       "frame": "stone-gallery",
       "rooms": [
-       "master-veteran",
-       "stockroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       },
-       {
-        "x": 0,
-        "z": 1,
-        "width": 4,
-        "depth": 3
-       }
+       "master-veteran"
       ]
      },
      {
@@ -10397,12 +10984,6 @@
       "footprints": [
        {
         "x": 0,
-        "z": 1,
-        "width": 3,
-        "depth": 2
-       },
-       {
-        "x": 1,
         "z": 1,
         "width": 3,
         "depth": 2
@@ -10572,8 +11153,8 @@
    },
    "siege": {
     "tileset": "town",
-    "width": 5,
-    "depth": 4,
+    "width": 4,
+    "depth": 3,
     "border": "solid",
     "roof": true,
     "links": [
@@ -10607,20 +11188,6 @@
        "armory",
        "master-escort",
        "master-pilot"
-      ],
-      "footprints": [
-       {
-        "x": 1,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       },
-       {
-        "x": 0,
-        "z": 1,
-        "width": 4,
-        "depth": 3
-       }
       ]
      }
     ],
@@ -10635,8 +11202,8 @@
    },
    "farm": {
     "tileset": "town",
-    "width": 4,
-    "depth": 3,
+    "width": 2,
+    "depth": 2,
     "border": "solid",
     "roof": true,
     "links": [
@@ -10649,37 +11216,12 @@
        "hall",
        "mill",
        "room",
-       "stair"
+       "stair",
+       "program"
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "granary",
-       "stores"
-      ]
-     },
-     {
-      "groups": [
-       "program",
-       "room",
-       "stair"
-      ],
-      "frame": "timber-eaves",
-      "rooms": [
-       "home-storage"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 3,
-        "depth": 2
-       },
-       {
-        "x": 1,
-        "z": 1,
-        "width": 3,
-        "depth": 2
-       }
+       "granary"
       ]
      }
     ],
@@ -10708,8 +11250,8 @@
    },
    "house": {
     "tileset": "town",
-    "width": 3,
-    "depth": 2,
+    "width": 2,
+    "depth": 3,
     "border": "solid",
     "roof": true,
     "links": [],
@@ -10724,8 +11266,7 @@
       "rooms": [
        "bedroom",
        "bedroom",
-       "bedroom",
-       "home-storage"
+       "bedroom-store"
       ]
      }
     ],
@@ -10740,7 +11281,7 @@
    },
    "yard": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 3,
     "border": "solid",
     "roof": true,
@@ -10771,14 +11312,6 @@
       "rooms": [
        "master-militia",
        "stockroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       }
       ]
      }
     ],
@@ -10793,7 +11326,7 @@
    },
    "guardhouse": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 3,
     "border": "solid",
     "roof": true,
@@ -10822,17 +11355,8 @@
       ],
       "frame": "stone-gallery",
       "rooms": [
-       "shop",
-       "master-guard",
-       "stockroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       }
+       "retail-store",
+       "master-guard"
       ]
      }
     ],
@@ -10847,7 +11371,7 @@
    },
    "smelter": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 3,
     "border": "solid",
     "roof": true,
@@ -10880,14 +11404,6 @@
       "rooms": [
        "master-scattergunner",
        "stockroom"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       }
       ]
      }
     ],
@@ -10902,8 +11418,8 @@
    },
    "outpost": {
     "tileset": "town",
-    "width": 5,
-    "depth": 4,
+    "width": 4,
+    "depth": 3,
     "border": "solid",
     "roof": true,
     "links": [
@@ -10920,10 +11436,8 @@
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "stores",
-       "master-worker",
-       "master-militia",
-       "master-guard"
+       "public-stock-shop",
+       "master-council"
       ]
      },
      {
@@ -10935,29 +11449,7 @@
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "bedroom",
-       "bedroom",
-       "home-storage"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-       },
-       {
-        "x": 1,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-       },
-       {
-        "x": 0,
-        "z": 0,
-        "width": 5,
-        "depth": 4
-       }
+       "twin-bedroom"
       ]
      }
     ],
@@ -12152,7 +12644,6 @@
       "frame": "stone-gallery",
       "rooms": [
        "bulk-store",
-       "bulk-store",
        "bulk-store"
       ]
      },
@@ -12166,21 +12657,8 @@
       "frame": "stone-gallery",
       "rooms": [
        "bulk-store",
+       "bulk-store",
        "bulk-store"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       },
-       {
-        "x": 0,
-        "z": 1,
-        "width": 4,
-        "depth": 3
-       }
       ]
      }
     ],
@@ -12211,7 +12689,7 @@
    },
    "weavery": {
     "tileset": "town",
-    "width": 4,
+    "width": 3,
     "depth": 3,
     "border": "solid",
     "roof": true,
@@ -12243,14 +12721,6 @@
       "frame": "timber-eaves",
       "rooms": [
        "textile-loft"
-      ],
-      "footprints": [
-       {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 3
-       }
       ]
      }
     ],
