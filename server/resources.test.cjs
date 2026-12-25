@@ -34,7 +34,9 @@ for (const {name, units, studies} of def.towns) {
   for (const s of studies) assert(['temple', 'arcane'].includes(s.at) ? s.cost.gems : s.at !== 'smith' || s.cost.metal, `${name}'s ${s.name}`)
 }
 assert(Object.values(def.blocks).every(b => !b.gold), 'gold pays for people and ground, not for blocks')
-assert(def.land.road.gold && def.land.plot.gold)
+assert(def.land.road.gold)
+// Ground for a building is 1 gold a cell, and land.plot is for a whole tile of it.
+for (const {tileset} of Object.values(def.structures)) assert.equal(def.land.plot.gold, def.tilesets[tileset].tileSize ** 2, 'a gold for each cell a building claims')
 const makers = Object.keys(def.buildings).filter(n => def.buildings[n].makes)
 assert.deepEqual(makers, ['smith', 'smelter'])
 for (const n of makers) assert(def.buildings[n].makes.from.ore && def.buildings[n].makes.to.metal, n + ' makes metal of ore')
