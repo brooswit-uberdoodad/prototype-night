@@ -1072,7 +1072,7 @@
    {"object": 762, "resource": "gems", "count": 3, "each": 60, "again": 600},
    {"object": 763, "resource": "food", "count": 4, "each": 40, "again": 240}
   ],
-  "land": {"road": {"gold": 2}, "plot": {"gold": 10}},
+  "land": {"road": {"gold": 2}, "plot": {"gold": 36}},
   "grades": {"footing": 700, "stair": 703, "deep": 3, "steps": 4},
   "streets": {"road": {"size": 4, "rises": 2}, "path": {"size": 2, "rises": 1, "most": 4}, "every": 3, "fences": [
     {"name": "none", "tall": 0, "weight": 3},

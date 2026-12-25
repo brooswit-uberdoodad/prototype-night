@@ -72,6 +72,8 @@ function run(seconds, look = () => {}, people = true) {
     NAMES.forEach((n, k) => {
       const now = state(n); if (!lost(was[k], now)) return
       broke[n] += lost(was[k], now); if (n !== rival) return
+      // How far off is measured from a building's door. The town's wall has none, and what goes up at an outpost isn't in the town's own plan.
+      const {plan} = sites.find(t => t.name === rival); was[k] = new Map([...was[k]].filter(([key]) => plan.works[db.townWork.key.find(db.townBlocks.key.find(key).work).index]?.front))
       for (const [key, s] of was[k]) if (now.get(key) !== s) for (let i = 0; i < s.length; i++) if (parseInt(now.get(key)[i], 36) < parseInt(s[i], 36)) {
         const at = sites.find(t => t.name === rival), {front} = at.plan.works[db.townWork.key.find(db.townBlocks.key.find(key).work).index], q = {x:at.site.x + front.x, z:at.site.z + front.z}
         hits.push({key, off:Math.min(...folk('ember', 'crew').filter(f => f.raid).map(f => Math.hypot(q.x - body(f).x, q.z - body(f).z)))})
