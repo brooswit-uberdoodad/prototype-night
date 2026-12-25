@@ -105,6 +105,8 @@ assert(encounter.includes('PrototypeNightControls.Bashes(Input.GetKeyDown(Protot
 assert.equal(encounter.split('PrototypeNightControls.Kicks(').length - 1, 1, 'one place decides a kick on the right button')
 assert(encounter.includes('PrototypeNightControls.Kicks(Input.GetKeyDown(PrototypeNightControls.Block), session.OffhandFree && !session.TryRiding(out _, out _), captured)'), 'a right click kicks with a free off hand')
 assert(encounter.includes('PrototypeNightControls.Blocks(Input.GetKey(PrototypeNightControls.Block), captured) && ShieldDrawn'), 'with a shield drawn it guards')
+assert(encounter.includes('Right mouse guards with a shield, or kicks with the off hand free') && encounter.includes('B bashes with the shield up, otherwise kicks'),
+  'the H guide names both ways to kick')
 // Gathering is the engine's one stroke for everybody: the game only says when, no sooner than the
 // server takes the next, never in a sprint, and never what comes off. The hint names the same key.
 assert.equal(encounter.split('PrototypeNightControls.Gathers(').length - 1, 1, 'one place decides a stroke')
