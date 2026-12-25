@@ -22,6 +22,7 @@ const SCHOOLS = [
   'ember', 'frost',   // arcane
   'storm', 'shade',   // arcane
   'wind', 'rift',   // arcane
+  'movement', 'utility', 'stone',   // hall, siege works
 ]
 const brews = [...every('potions.json'), ...every('scrolls.json')].filter(e => SCHOOLS.includes(e.school))
 const BREWS = brews.map(e => e.id), BUILDING = new Map(brews.map(e => [e.id, e.building]))
