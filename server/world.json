@@ -6257,6 +6257,11 @@
         "kind": "master-crossbowman",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -6285,6 +6290,11 @@
         "kind": "master-crossbowman",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -6313,6 +6323,11 @@
         "kind": "master-knight",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -6341,6 +6356,11 @@
         "kind": "master-knight",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -6425,6 +6445,11 @@
         "kind": "master-veteran",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -6453,6 +6478,11 @@
         "kind": "master-veteran",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -6705,6 +6735,11 @@
         "kind": "master-scattergunner",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -6733,6 +6768,11 @@
         "kind": "master-scattergunner",
         "x": 2,
         "z": 3
+       },
+       {
+        "kind": "oath",
+        "x": 3,
+        "z": 2
        }
       ]
      },
@@ -7047,10 +7087,10 @@
       ],
       "rows": [
        "......",
-       ".R..R.",
-       ".R..R.",
-       ".B..C.",
-       ".RRRR.",
+       ".J..F.",
+       "......",
+       "......",
+       ".N..R.",
        "......"
       ],
       "rotate": true,
@@ -7058,18 +7098,23 @@
       "stations": [
        {
         "kind": "drill",
-        "x": 2,
-        "z": 4
+        "x": 1,
+        "z": 2
        },
        {
         "kind": "drill",
-        "x": 2,
+        "x": 1,
         "z": 3
        },
        {
         "kind": "drill",
-        "x": 3,
+        "x": 4,
         "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
        }
       ]
      },
@@ -7084,10 +7129,10 @@
       ],
       "rows": [
        "......",
-       ".R..B.",
-       ".R..C.",
-       ".R..R.",
-       ".RRRR.",
+       ".F..J.",
+       "......",
+       "......",
+       ".R..N.",
        "......"
       ],
       "rotate": true,
@@ -7095,18 +7140,23 @@
       "stations": [
        {
         "kind": "drill",
-        "x": 2,
-        "z": 4
+        "x": 1,
+        "z": 2
        },
        {
         "kind": "drill",
-        "x": 2,
+        "x": 1,
         "z": 3
        },
        {
         "kind": "drill",
-        "x": 3,
+        "x": 4,
         "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
        }
       ],
       "weight": 2
@@ -7303,6 +7353,198 @@
         "kind": "store",
         "x": 2,
         "z": 4
+       }
+      ]
+     },
+     {
+      "name": "barracks-armory-1",
+      "group": "program",
+      "room": "barracks-armory",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".N..R.",
+       "......",
+       "......",
+       "....B.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "barracks-armory-2",
+      "group": "program",
+      "room": "barracks-armory",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".R..N.",
+       "......",
+       "......",
+       "....R.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "barracks-bunks-1",
+      "group": "program",
+      "room": "barracks-bunks",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".C..C.",
+       "......",
+       "......",
+       "....R.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "rack",
+        "x": 1,
+        "z": 1
+       }
+      ]
+     },
+     {
+      "name": "barracks-bunks-2",
+      "group": "program",
+      "room": "barracks-bunks",
+      "sockets": [
+       "open|door",
+       "part|solid",
+       "part|solid",
+       "part|solid"
+      ],
+      "rotate": true,
+      "weight": 2,
+      "rows": [
+       "......",
+       ".R..C.",
+       "......",
+       "......",
+       "....B.",
+       "......"
+      ],
+      "stations": [
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 1,
+        "z": 3
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 2
+       },
+       {
+        "kind": "drill",
+        "x": 4,
+        "z": 3
+       },
+       {
+        "kind": "rack",
+        "x": 1,
+        "z": 1
        }
       ]
      }
@@ -9827,7 +10069,7 @@
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "armory",
+       "barracks-armory",
        "shop",
        "master-fighter"
       ]
@@ -9840,7 +10082,7 @@
       ],
       "frame": "timber-eaves",
       "rooms": [
-       "bunks",
+       "barracks-bunks",
        "master-archer",
        "master-rogue"
       ],
