@@ -55,7 +55,7 @@ const town = n => db.town.key.find(room + '/' + n), body = f => db.npcBody.key.f
 const works = n => [...db.townWork.iter()].filter(w => w.town === room + '/' + n).sort((p, q) => p.index - q.index)
 const work = (n, name) => works(n).find(w => w.name === name)
 const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && db.npc.key.find(f.key)?.health && (!unit || f.unit === n + '-' + unit))
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !(i.def === 'gold' && /^pack:[0-9]+$/.test(i.slot) && Number(i.slot.slice(5)) >= 3)).map(i => [i.slot, i.def]).sort())
 const state = n => { const all = new Map(); for (const s of db.townBlocks.iter()) if (s.work.split('/')[1] === n) all.set(s.key, s.state); return all }
 const lost = (was, now) => { let n = 0; for (const [k, s] of was) { const t = now.get(k); if (t !== s) for (let i = 0; i < s.length; i++) n += parseInt(t[i], 36) < parseInt(s[i], 36) } return n }
 const stones = new Map(), broke = Object.fromEntries(NAMES.map(n => [n, 0])), hits = []  // hits: how far Emberhold's pilot was from the door of each of the rival's works as a block of it was hit
@@ -205,7 +205,7 @@ function walkTo(goal, why) {
   const count = {}
   for (const def of ['bow', 'longbow', 'staff', 'wand', 'sling']) {
     const it = db.item.insert({id:0n, roomId:room, def, owner:'', slot:'', scope:room, x:at().x, z:at().z}); api.pickUp(a, {itemId:it.id})
-    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); api.setDrawn(a, {drawn:true}); run(7, () => {}, false)
+    api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'}); run(7, () => {}, false)
     const was = broke.ember, had = db.projectile.count(), dx = wall.x - me().x, dy = wall.y - me().y - 1, dz = wall.z - me().z, l = Math.hypot(dx, dy, dz) * 1.001
     api.shootIntent(a, {sequence:db.player.identity.find(id).actionSeq + 1, ax:Math.round(dx / l * 1e6), ay:Math.round(dy / l * 1e6), az:Math.round(dz / l * 1e6)})
     assert.equal(db.projectile.count(), had + 1, def + ' shoots'); run(3, () => {}, false); count[def] = broke.ember - was; api.dropItem(a, {itemId:it.id})

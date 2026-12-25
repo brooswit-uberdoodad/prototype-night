@@ -163,13 +163,14 @@ assert.equal(creature().health, 2, 'for one point')
 face()
 assert.deepEqual([swing().weapon, swingRow().side], ['fists', 'lr'], 'then the other fist')
 
-// The ground sword in kit 1, holstered: the hands are still free. Drawn: it
-// hits, and swings consistently cut right to left.
+// Leave kit 2 selected and empty while equipping the sword in kit 1.
+// Selecting kit 1 makes the sword active without any separate draw action.
+api.setKit(a, {kit:1}); ready()
 arm('sword')
 face()
-assert.equal(swing().weapon, 'fists', 'with the sword holstered it is a punch')
-api.setDrawn(a, {drawn:true})
-assert.equal(stance().drawn, true)
+assert.equal(swing().weapon, 'fists', 'with the empty kit selected it is a punch')
+api.setKit(a, {kit:0}); ready()
+assert.equal(stance().activeKit, 0)
 face()
 const first = swing()
 assert.equal(first.hits, 1, 'the drawn sword hits the creature')
@@ -367,19 +368,19 @@ api.cancelAttack(a, {})
 land(1_500_000n)
 assert.equal(swingRow().seq, before + 1, 'recapture: the buffered press was dropped on the loss')
 
-// Holstering lowers the shield and frees the hands to punch.
+// Swapping to the empty kit lowers the shield and frees the hands to punch.
 if (shield) api.moveItem(a, {itemId:shield.id, to:'kit0.offHand'})
 ready()
 api.setBlocking(a, {blocking:true})
 assert.equal(stance().blocking, true, 'the shield is back up')
-api.setDrawn(a, {drawn:false})
-assert.equal(stance().blocking, false, 'holstering lowers the shield')
+api.setKit(a, {kit:1})
+assert.equal(stance().blocking, false, 'swapping to the empty kit lowers the shield')
 face()
 const stowing = swingRow().seq
 api.windUp(a, {sequence:me().actionSeq + 1, ...east, strafe:0})
 assert.equal(swingRow().seq, stowing, 'no punch while the sword is still being put away')
 ready()
-assert.equal(swing().weapon, 'fists', 'a holstered kit leaves the fists')
+assert.equal(swing().weapon, 'fists', 'an empty kit leaves the fists')
 
 // Held with free hands: right and left in turn, on the fists' own timing.
 face(); tick()
@@ -397,7 +398,7 @@ fists.strikes.forEach((at, i) => {
 // left to right, each winding up and recovering by its own numbers.
 if (shield) api.moveItem(a, {itemId:shield.id, to:'pack:' + stowed++})
 arm('knife', 'kit0.offHand')
-api.setDrawn(a, {drawn:true})
+api.setKit(a, {kit:0})
 ready()
 const knife = rules.items.knife.swing
 face(); tick()
@@ -434,8 +435,8 @@ for (const [blocking, cause] of [[true, 'bash'], [false, 'kick']]) {
   assert.equal(db.player.identity.find(b.sender).health, 3, 'and takes no health')
 }
 
-console.log('PASS combat: empty or holstered hands punch right and left in turn on their own timing; a sword and a knife take turns, each on its own; a drawn sword hits once and uses the fixed cut, ' +
+console.log('PASS combat: empty selected kits punch right and left in turn on their own timing; a sword and a knife take turns, each on its own; a drawn sword hits once and uses the fixed cut, ' +
   'also while strafing; behind misses; the battle axe sweeps wider; the mace carries Impact 1; each swing names the weapon that swung, even after a kit change; B is a shield bash ' +
   'while blocking and a shoving kick otherwise, at the creature or another player; the creature telegraphs its counter before it lands; a tap swings once after the sword\'s 200 ms wind-up; ' +
   'holding repeats 550 ms apart with no backlog and fixed cuts while strafing; letting go stops the next attack and completes a committed one; ' +
-  'the battle axe repeats 1.02 s apart; a cancel drops a buffered press; holstering lowers the shield')
+  'the battle axe repeats 1.02 s apart; a cancel drops a buffered press; swapping to the empty kit lowers the shield')

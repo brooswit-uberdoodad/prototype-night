@@ -5,7 +5,7 @@ Material:
   serializedVersion: 8
   m_ObjectHideFlags: 0
   m_Name: PrototypeNightSea
-  m_Shader: {fileID: 4800000, guid: b9c18e7c8bd641288a1861e43c10fe68, type: 3}
+  m_Shader: {fileID: 4800000, guid: a71f9f34278949baad39d2cf1a9a717d, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4

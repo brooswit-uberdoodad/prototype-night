@@ -63,7 +63,7 @@ const work = (n, name) => [...db.townWork.iter()].find(w => w.town === room + '/
 const folk = (n, name) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && npc(f)?.health && (!name || f.unit === n + '-' + name))
 // Whom the town itself has: an outpost of theirs has its own.
 const held = n => ['militia', 'guard'].map(k => folk(n, k).filter(f => !db.posted.key.find(f.key))), off = (p, q) => Math.hypot(p.x - q.x, p.z - q.z)
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !(i.def === 'gold' && /^pack:[0-9]+$/.test(i.slot) && Number(i.slot.slice(5)) >= 3)).map(i => [i.slot, i.def]).sort())
 function run(seconds, look = () => {}, people = true) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())

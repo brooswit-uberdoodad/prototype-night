@@ -108,7 +108,7 @@ const sword = [...db.item.iter()].find(i => i.def === 'sword' && i.owner === '')
 goTo(a2, sword.x, sword.z)
 api.pickUp(a2, {itemId:sword.id})
 api.moveItem(a2, {itemId:sword.id, to:'kit0.mainHand'})
-api.setDrawn(a2, {drawn:true})
+
 assert.equal(stance(a2).handsFree, false)
 nextToCreature(a2)
 act(a2, 0)

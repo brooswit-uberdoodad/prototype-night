@@ -55,7 +55,7 @@ function run(seconds, roomId) {
 const me = p => db.player.identity.find(p.sender), hex = p => p.sender.toHexString()
 const gear = p => [...db.item.iter()].filter(i => i.owner === hex(p)).map(i => i.def).sort()
 const lay = (p, def) => { const {x, z, roomId} = me(p); return db.item.insert({id:0n, roomId, def, owner:'', slot:'', scope:roomId, x, z}).id }
-function arm(p, def) { const itemId = lay(p, def); api.pickUp(p, {itemId}); api.moveItem(p, {itemId, to:'kit0.mainHand'}); api.setDrawn(p, {drawn:true}) }
+function arm(p, def) { const itemId = lay(p, def); api.pickUp(p, {itemId}); api.moveItem(p, {itemId, to:'kit0.mainHand'}) }
 const text = v => JSON.stringify(v, (_, x) => typeof x === 'bigint' ? x + 'n' : x)
 // Every row of every table but the heartbeats of those still there.
 const rows = () => Object.fromEntries(Object.entries(db).filter(([name]) => name !== 'presence').map(([name, t]) => [name, [...t.iter()].map(text).sort()]))
