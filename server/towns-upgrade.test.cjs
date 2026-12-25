@@ -139,14 +139,17 @@ for (let m = 0; m < 90 && !parted() && !stuck.length; m++) {
 assert(parted() || stuck.length, 'both towns have grown on by the former order: ' + [...old.db.town.iter()].map(t => `${t.name} ${t.next} of ${parts[t.key]}`).join(', '))
 // Short of wood and of a soldier each, so that somebody is at a tree and in training when the game is changed. And
 // between two blows, with no arrow in the air: a rider struck as the game changes falls in either game. Nor is
-// anybody's time as one called, or as one who can still be raised, about to run out. Once more where a long fight
-// leaves no such moment.
+// anybody's time as one called, or as one who can still be raised, about to run out. Once more where there is no such
+// moment. There is still no war on, which could leave a town with hardly anybody, and the soldier is lost only once a
+// tree is half chopped: training takes ten seconds, and it is further than that to the trees.
 const still = () => !old.db.attackClock.roomId.find('alpha') && !old.db.shotClock.roomId.find('alpha') &&
   ![...old.db.training.iter()].some(r => /^(called|fell):/.test(r.unit) && r.until < clock + 1_000_000n)
-const ready = () => [...old.db.training.iter()].some(r => !r.unit.includes(':')) && [...old.db.felling.iter()].some(f => f.left > 0) && still()
+const chopped = () => [...old.db.felling.iter()].some(f => f.left > 0)
+const ready = () => [...old.db.training.iter()].some(r => !r.unit.includes(':')) && chopped() && still()
 for (let i = 0; i < 6 && !ready(); i++) {
+  for (const t of [...old.db.town.iter()]) old.db.town.key.update({...t, wood:0, raidAt:clock + 600_000_000n})
+  if (!chopped()) run(old, 180, chopped)
   for (const t of [...old.db.town.iter()]) {
-    old.db.town.key.update({...t, wood:0, raidAt:clock + 600_000_000n}) // and still no war on
     const lost = [...old.db.folk.iter()].find(f => f.town === t.key && f.unit.endsWith('-archer')); if (lost) old.db.npc.key.update({...old.db.npc.key.find(lost.key), health:0})
   }
   run(old, 180, ready)
