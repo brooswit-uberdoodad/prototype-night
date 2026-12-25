@@ -56,7 +56,7 @@ let clock = 1_000_000n, ticks = 0, dice = 2463534242, a = client(id)
 const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
 const town = n => db.town.key.find(room + '/' + n), body = f => db.npcBody.key.find(f.key), npc = f => db.npc.key.find(f.key)
 const folk = (n, unit) => [...db.folk.iter()].filter(f => f.town === room + '/' + n && npc(f)?.health && (!unit || f.unit === n + '-' + unit))
-const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key).map(i => [i.slot, i.def]).sort())
+const carried = f => Object.fromEntries([...db.item.iter()].filter(i => i.owner === 'npc:' + f.key && !(i.def === 'gold' && /^pack:[0-9]+$/.test(i.slot) && Number(i.slot.slice(5)) >= 3)).map(i => [i.slot, i.def]).sort())
 function run(seconds, look = () => {}) {
   for (let i = 0; i < Math.round(seconds * 20); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())

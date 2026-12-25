@@ -46,7 +46,7 @@ const it = lying[0]
 db.item.id.update({...it, x:me().x, z:me().z})
 api.pickUp(a, {itemId:it.id})
 api.moveItem(a, {itemId:it.id, to:'kit0.mainHand'})
-api.setDrawn(a, {drawn:true})
+
 assert.equal(db.item.id.find(it.id).slot, 'kit0.mainHand')
 const shield = db.item.insert({id:0n, roomId:room, def:'shield', owner:'', slot:'', scope:room, x:me().x, z:me().z})
 api.pickUp(a, {itemId:shield.id})
@@ -129,7 +129,7 @@ db.item.id.update({...other, x:me().x, z:me().z})
 api.pickUp(a, {itemId:other.id})
 api.moveItem(a, {itemId:other.id, to:'kit1.mainHand'})
 api.setKit(a, {kit:1})
-api.setDrawn(a, {drawn:true})
+
 pass(5_000_000n)
 assert.equal(told(), undefined, 'a bow is not loaded')
 assert.equal(loose(0, 1).length, 1, 'it shoots at once')

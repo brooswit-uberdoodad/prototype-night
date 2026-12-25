@@ -86,7 +86,7 @@ const near = (a, b) => Math.abs(a - b) < 1 / 512
 api.joinRoom(p, {roomId:'alpha', intent:'host'})
 later(5_000_000n)
 kit('sword', 'kit0.mainHand'); kit('shield', 'kit0.offHand'); kit('bow', 'kit1.mainHand')
-api.setDrawn(p, {drawn:true})
+api.setKit(p, {kit:1}); later(3_000_000n); api.setKit(p, {kit:0}); later(3_000_000n)
 
 const walked = step(0), ran = step(walk.SPRINT)
 assert(near(walked, walk.STEP), 'walking is as fast as ever: ' + walked)
@@ -139,7 +139,7 @@ for (const weapon of ['sword', 'bow', 'kick']) {
   // The last weapon's arrow comes down first.
   for (let i = 0; i < 200 && shots(); i++) { later(50_000n); turn() }
   later(3_000_000n)
-  api.setKit(p, {kit:weapon === 'bow' ? 1 : 0}); api.setDrawn(p, {drawn:true})
+  api.setKit(p, {kit:weapon === 'bow' ? 1 : 0})
   const ask = tries[weapon], flying = shots(), swings = db.swing.identity.find(p.sender)?.seq
   const before = lease()
   const nothing = when => {

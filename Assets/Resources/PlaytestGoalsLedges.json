@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "ledges-and-beams",
-  "version": 2,
+  "version": 3,
   "title": "Prototype Night: the lodge's ledges and beams",
   "goals": [
     {
@@ -36,7 +36,7 @@
       "id": "course-catch",
       "title": "Catch the stone course from the ground",
       "kind": "observation",
-      "prompt": "With your weapon holstered, stand against an outer wall and tap Space. Your hands catch the stone course, three cubes up. Is it easy to catch from a run, from standing still and at a slant, and do your hands lie on the stone, not over it or in the wall?"
+      "prompt": "With an empty kit selected (Q), stand against an outer wall and tap Space. Your hands catch the stone course, three cubes up. Is it easy to catch from a run, from standing still and at a slant, and do your hands lie on the stone, not over it or in the wall?"
     },
     {
       "id": "course-round",
@@ -101,7 +101,7 @@
       "id": "beam-catch",
       "title": "Catch a beam overhead",
       "kind": "observation",
-      "prompt": "Holster your weapon, stand right under a beam and tap Space. You hang under it with your body straight down and both hands on the wood. Try it with a weapon drawn: you shouldn't catch it. Is it clear which beams you can reach?"
+      "prompt": "Select an empty kit (Q), stand right under a beam and tap Space. You hang under it with your body straight down and both hands on the wood. Try it with a weapon drawn: you shouldn't catch it. Is it clear which beams you can reach?"
     },
     {
       "id": "beam-along",
@@ -148,7 +148,7 @@
       "id": "hand-weapons",
       "title": "Hands on a ledge are busy hands",
       "kind": "observation",
-      "prompt": "Try to draw a weapon, attack or crouch while you hang from a course and from a beam. None should work. Use up your 3 seconds of Shift or Space beside the wall and then catch a course: you have all of both back. Can you get anywhere with that you think you shouldn't?"
+      "prompt": "Try to select an armed kit, attack or crouch while you hang from a course and from a beam. None should work. Use up your 3 seconds of Shift or Space beside the wall and then catch a course: you have all of both back. Can you get anywhere with that you think you shouldn't?"
     },
     {
       "id": "lodge-shared",

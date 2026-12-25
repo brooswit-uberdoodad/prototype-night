@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "melee-combat",
-  "version": 6,
+  "version": 7,
   "title": "Prototype Night: melee combat",
   "goals": [
     {
@@ -19,7 +19,7 @@
           "value": "contact"
         }
       ],
-      "prompt": "Pick up a sword near the first player’s starting town (E), put it in Kit 1 (I), press F to draw it and capture the mouse. Find the room creature in the open ground near the middle, approach and click: a green line reads Contact: sword hit 1.",
+      "prompt": "Pick up a sword near the first player’s starting town (E), put it in Kit 1 (I), make sure Kit 1 is selected (Q swaps kits) and capture the mouse. Find the room creature in the open ground near the middle, approach and click: a green line reads Contact: sword hit 1.",
       "evidence": [
         "weapon",
         "result",
@@ -89,7 +89,7 @@
           "value": "contact"
         }
       ],
-      "prompt": "Press F to holster, so both hands are free. Walk up to the creature and click: a green line reads Contact: fists hit 1. Hold the button and you keep punching, right and left in turn. Hang from a ledge or climb a ladder and click: you hold on and don't punch.",
+      "prompt": "Select an empty kit (Q), so both hands are free. Walk up to the creature and click: a green line reads Contact: fists hit 1. Hold the button and you keep punching, right and left in turn. Hang from a ledge or climb a ladder and click: you hold on and don't punch.",
       "evidence": [
         "weapon",
         "result",

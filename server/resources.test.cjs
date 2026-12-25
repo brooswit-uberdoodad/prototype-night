@@ -67,7 +67,7 @@ function play(name, built, seconds, done) {
   const roll = () => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) / 4294967296 }
   a.timestamp.microsSinceUnixEpoch = clock; api.joinRoom(a, {roomId:room, intent:'host'})
   const at = Object.fromEntries(NAMES.map(n => [n, {batches:new Set()}])), of = n => room + '/' + n
-  const has = (n, what) => { const r = [...db.townStock.iter()].find(r => r.town === of(n) && r.resource === what); return r ? r.amount + r.war : 0 }
+  const has = (n, what) => [...db.townStock.iter(), ...db.workStock.iter()].filter(r => r.town === of(n) && r.resource === what).reduce((sum, r) => sum + r.amount + r.war, 0)
   for (let i = 0; i < seconds * 20 && !NAMES.every(n => done(at[n])); i++) {
     clock += 50_000n; while (rolls.length < 64) rolls.push(roll())
     const camp = db.campClock.roomId.find(room); if (!camp || ++ticks % 2) continue

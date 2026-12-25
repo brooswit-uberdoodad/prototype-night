@@ -1,7 +1,7 @@
 {
   "format": 1,
   "milestone": "jump-and-crouch",
-  "version": 24,
+  "version": 25,
   "title": "Prototype Night: jump, crouch, slides, edges, sprint, wallrun, walljump, feathering, mantle, climbing, ledges, going along them and leaps off them, movement sounds, falls and the attack input",
   "goals": [
     {
@@ -86,13 +86,13 @@
       "id": "wallrun",
       "title": "Hold Shift beside a wall to rise higher and fall slower",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own slows your fall as well, but on its own time (the feathering goals). You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Let go of Shift at any time and you just fall as usual. A press of Space leaps, with more than 1 second left (the next goals). Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
+      "prompt": "With an empty kit selected (Q), jump beside a tall plain wall and hold Shift: you rise about twice as high as a jump and come down slowly. It works with no direction pressed, and running along the wall with W. Space on its own slows your fall as well, but on its own time (the feathering goals). You have 3 seconds of it, which only landing gives back: jump off something high beside a wall to use them all up. Let go of Shift at any time and you just fall as usual. A press of Space leaps, with more than 1 second left (the next goals). Does it pull you up or into the wall, or snap you back? Is the fall too slow, too fast or right, and are 3 seconds too many?"
     },
     {
       "id": "wallrun-hands",
       "title": "A drawn weapon or shield ends a wallrun",
       "kind": "observation",
-      "prompt": "Draw a sword (F), jump beside a tall plain wall and hold Shift: you rise and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Press F to holster and try again: now it works. Then draw in the middle of a wallrun: it ends at once, your view comes level and Space doesn't leap. Is the change smooth, with no snap?"
+      "prompt": "Select a kit with a sword (Q), jump beside a tall plain wall and hold Shift: you rise and fall as usual, with no slow fall and no leap. The same goes for a shield alone. Swap to an empty kit (Q) and try again: now it works. Then swap to the armed kit in the middle of a wallrun: it ends at once, your view comes level and Space doesn't leap. Is the change smooth, with no snap?"
     },
     {
       "id": "wallrun-lean",
@@ -104,13 +104,13 @@
       "id": "walljump",
       "title": "Press Space in a wall run to leap up",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run along a tall plain wall, jump, let go of Space and hold Shift, then press Space again while you run along it. You leap up and keep going the way you went, not out from the wall, whichever keys you hold. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. One press is one leap: keep Space held and you only fall slower. Letting go of Shift ends the run and never leaps. Is the moment to press easy to hit, is the leap too high or right, and does it ever happen when you didn't mean it or snap you back?"
+      "prompt": "With an empty kit selected (Q), run along a tall plain wall, jump, let go of Space and hold Shift, then press Space again while you run along it. You leap up and keep going the way you went, not out from the wall, whichever keys you hold. Each leap uses 1 of your 3 seconds and needs more than 1 left, so you get two at most before you land. One press is one leap: keep Space held and you only fall slower. Letting go of Shift ends the run and never leaps. Is the moment to press easy to hit, is the leap too high or right, and does it ever happen when you didn't mean it or snap you back?"
     },
     {
       "id": "wallslide",
       "title": "Press Space in a wall slide to leap out",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump straight up beside a tall plain wall and hold Shift without running along it. On the way down you slide. Press Space: you leap straight out from the wall without pressing a key away from it. It uses 1 second as well. Slide again and only let go of Shift: you just fall, close to the wall. Then slide with a slow drift along the wall, and turn a slide into a run by speeding up along it: does the game pick the one you expect? Is the leap out too far, too short or right?"
+      "prompt": "With an empty kit selected (Q), jump straight up beside a tall plain wall and hold Shift without running along it. On the way down you slide. Press Space: you leap straight out from the wall without pressing a key away from it. It uses 1 second as well. Slide again and only let go of Shift: you just fall, close to the wall. Then slide with a slow drift along the wall, and turn a slide into a run by speeding up along it: does the game pick the one you expect? Is the leap out too far, too short or right?"
     },
     {
       "id": "wall-poses",
@@ -128,7 +128,7 @@
       "id": "feather-wallrun",
       "title": "Hold Space and Shift beside a wall to rise highest",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a tall plain wall with Space and Shift both held: you rise about twice as high as with either alone, and come down slowly. Each has 3 seconds of its own. Let go of one and the other goes on, so try using up Shift's first, then Space's. Let go of Space, press it again to leap off the wall and keep it held: you float on from it. Is it too high, too low or right, and does it ever snap you back?"
+      "prompt": "With an empty kit selected (Q), jump beside a tall plain wall with Space and Shift both held: you rise about twice as high as with either alone, and come down slowly. Each has 3 seconds of its own. Let go of one and the other goes on, so try using up Shift's first, then Space's. Let go of Space, press it again to leap off the wall and keep it held: you float on from it. Is it too high, too low or right, and does it ever snap you back?"
     },
     {
       "id": "others-see-moves",
@@ -140,7 +140,7 @@
       "id": "space-not-attack",
       "title": "Space only jumps, and a click only attacks",
       "kind": "observation",
-      "prompt": "Put the bow in kit 2 on the equipment screen (I), press Q until kit 2 is the active one and F to draw it. Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Open the equipment screen (I) or the Goals panel (G) and click around in it: nothing fires. Try the same with the sword."
+      "prompt": "Put the bow in kit 2 on the equipment screen (I), press Q until kit 2 is selected. Press Space: you jump and no arrow flies. Click the game to capture the mouse: that first click fires nothing. Click again: an arrow flies and you don't jump. Open the equipment screen (I) or the Goals panel (G) and click around in it: nothing fires. Try the same with the sword."
     },
     {
       "id": "shoot-from-view",
@@ -152,25 +152,25 @@
       "id": "mantle",
       "title": "Get up a four-cube wall, but not five",
       "kind": "observation",
-      "prompt": "With your weapon holstered, run at a wall two cubes high, jump and keep holding Space while you push into it: you pull yourself up and step onto the top in one go. Do the same at a wall four cubes high: your hands take the top edge and you hang there, however long you hold Space. Let go of it, then press it again and hold it: you climb over. A five-cube or six-cube wall takes Shift held as well: the rest comes from the wallrun. A seven-cube wall stays out of reach. Does it ever climb over without that second press, and does needing it feel right?"
+      "prompt": "With an empty kit selected (Q), run at a wall two cubes high, jump and keep holding Space while you push into it: you pull yourself up and step onto the top in one go. Do the same at a wall four cubes high: your hands take the top edge and you hang there, however long you hold Space. Let go of it, then press it again and hold it: you climb over. A five-cube or six-cube wall takes Shift held as well: the rest comes from the wallrun. A seven-cube wall stays out of reach. Does it ever climb over without that second press, and does needing it feel right?"
     },
     {
       "id": "kit-shortcuts",
-      "title": "F draws your real kit and frees your hands, Q swaps kits",
+      "title": "Q selects your real weapon kit, or leaves your hands free",
       "kind": "observation",
-      "prompt": "Put a sword in kit 1 and the bow in kit 2 (I). Press F: the sword is drawn and shows in your hand. Press Q and then F: the bow. Press F again: it goes away and your hands are empty. With empty kits, F gives you no weapon at all, and 1 and 2 never draw one."
+      "prompt": "Put a sword in kit 1 and a bow in kit 2 (I). Select Kit 1: the sword is in hand. Press Q: the bow becomes active. Clear Kit 2 in equipment: select it with Q and both hands are free. With both kits empty, Q gives you no weapon, and 1 to 4 never change kits."
     },
     {
       "id": "mantle-hands",
-      "title": "A drawn weapon stops a mantle",
+      "title": "An armed kit stops a mantle",
       "kind": "observation",
-      "prompt": "Draw a kit (F) and try the two-cube wall with Space held: you can't pull yourself up. Press F to holster and try again: now you can. Do it once more and press F halfway up: nothing is drawn, and you finish the climb. Press it again once you stand on top and the weapon comes out."
+      "prompt": "Select a weapon kit and try the two-cube wall with Space held: you cannot pull yourself up. Swap to an empty kit with Q and try again: now you can. Press Q halfway up: the armed kit must not activate until you stand on top. Select it again once you stand on top and the weapon comes out."
     },
     {
       "id": "climb-tagged",
       "title": "Climb a ladder or climbable face",
       "kind": "observation",
-      "prompt": "Find a ladder or a climbable surface on a current town building. Holster the weapon, walk into it and hold Space: you climb until you hang from the top edge."
+      "prompt": "Find a ladder or a climbable surface on a current town building. Select an empty kit (Q), walk into it and hold Space: you climb until you hang from the top edge."
     },
     {
       "id": "climb-plain",
@@ -182,7 +182,7 @@
       "id": "climb-let-go",
       "title": "Letting go drops you",
       "kind": "observation",
-      "prompt": "Partway up a ladder, let go of Space: a moment later you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press F halfway up: nothing is drawn and you keep climbing. With a kit drawn you can't start a climb at all."
+      "prompt": "Partway up a ladder, let go of Space: a moment later you drop to the ground and can't grab on again until you land. Climb again and turn away from the wall, or hold C: each one lets go too. Press Q halfway up: the armed kit does not activate and you keep climbing. With an armed kit selected you can't start a climb at all."
     },
     {
       "id": "climb-leap",
@@ -200,7 +200,7 @@
       "id": "ledge-catch",
       "title": "Catch a three-cube ledge and hang, but not four",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump at a wall three cubes high. As you come down your hands catch the top edge and you hang there, facing the wall, also with Space held all the way: that changes nothing until you let go of it and press it again. It works from any side, also jumping straight up while pressed against the wall. A four-cube wall stays out of reach."
+      "prompt": "With an empty kit selected (Q), jump at a wall three cubes high. As you come down your hands catch the top edge and you hang there, facing the wall, also with Space held all the way: that changes nothing until you let go of it and press it again. It works from any side, also jumping straight up while pressed against the wall. A four-cube wall stays out of reach."
     },
     {
       "id": "ledge-pull-peek",
@@ -212,13 +212,13 @@
       "id": "ledge-drop",
       "title": "C lets go of a ledge, and a drawn weapon can't catch one",
       "kind": "observation",
-      "prompt": "While hanging, press C: you let go and fall, and you don't catch that same ledge again until you have caught another or landed. Draw a kit (F) and jump at the wall: your hands don't catch it. Press F to holster and try again: now they do. Pressing F while hanging draws nothing."
+      "prompt": "While hanging, press C: you let go and fall, and you don't catch that same ledge again until you have caught another or landed. Select an armed kit (Q) and jump at the wall: your hands don't catch it. Swap to an empty kit (Q) and try again: now they do. Pressing Q while hanging must not activate the armed kit."
     },
     {
       "id": "duck-drop",
       "title": "Hold C to go over a big edge and hang from it",
       "kind": "observation",
-      "prompt": "Climb a ladder to the top of a town wall with your weapon holstered. Walk to the outer edge: you stop. Hold C and keep walking out: you go over and end up hanging from that edge, facing the wall, still hanging while C stays down. Only a new press drops you: let go of C and you still hang, then press it again to let go and fall, or hold Space to climb back up. If you find an edge with something low over it, try the same there. With a sword drawn, C takes you over the edge and you just fall, standing up. Is it smooth, with no snap, and did you ever go over when you didn't mean to?"
+      "prompt": "Climb a ladder to the top of a town wall with an empty kit selected. Walk to the outer edge: you stop. Hold C and keep walking out: you go over and end up hanging from that edge, facing the wall, still hanging while C stays down. Only a new press drops you: let go of C and you still hang, then press it again to let go and fall, or hold Space to climb back up. If you find an edge with something low over it, try the same there. With a sword drawn, C takes you over the edge and you just fall, standing up. Is it smooth, with no snap, and did you ever go over when you didn't mean to?"
     },
     {
       "id": "ledge-leap",
@@ -266,7 +266,7 @@
       "id": "hear-steps",
       "title": "Your feet are heard, by the ground you cover",
       "kind": "observation",
-      "prompt": "Turn the sound on, holster your weapon and walk, sprint and crouch over open ground. Each stride is one footstep: longer and quicker ones at a sprint, short soft ones crouched. Push into a wall and keep holding W: the steps stop. Jump: one push as you leave the ground, nothing in the air, one landing. Are the steps too loud, too many or right? These sounds are placeholders."
+      "prompt": "Turn the sound on, select an empty kit (Q) and walk, sprint and crouch over open ground. Each stride is one footstep: longer and quicker ones at a sprint, short soft ones crouched. Push into a wall and keep holding W: the steps stop. Jump: one push as you leave the ground, nothing in the air, one landing. Are the steps too loud, too many or right? These sounds are placeholders."
     },
     {
       "id": "hear-landings",
@@ -278,7 +278,7 @@
       "id": "hear-walls",
       "title": "Steps along a wall you run on, a scrape down one you slide on",
       "kind": "observation",
-      "prompt": "With your weapon holstered, jump beside a long tall wall, hold Shift and run along it: footsteps follow the wall as they do the ground. Then jump up beside it, hold Shift and let the direction keys go: as you come down there are no steps but a low scrape, which goes on as long as you slide and stops at once when you land, leap, let go of Shift or draw a weapon. Speed up and slow down along the wall: does it change over cleanly, without flickering between the two? Is the scrape too loud, or is there a gap as it repeats?"
+      "prompt": "With an empty kit selected (Q), jump beside a long tall wall, hold Shift and run along it: footsteps follow the wall as they do the ground. Then jump up beside it, hold Shift and let the direction keys go: as you come down there are no steps but a low scrape, which goes on as long as you slide and stops at once when you land, leap, let go of Shift or select an armed kit. Speed up and slow down along the wall: does it change over cleanly, without flickering between the two? Is the scrape too loud, or is there a gap as it repeats?"
     },
     {
       "id": "hear-ledges",
@@ -308,7 +308,7 @@
       "id": "fall-slowed",
       "title": "Falling slower softens the landing",
       "kind": "observation",
-      "prompt": "With your weapon holstered, come down the same six cubes three times: once by walking off into the open, once with Space held all the way, and once close beside the wall with Shift held, so you slide down it. The first costs 1 health and the slow ones nothing. Then jump beside a tall wall with Space and Shift both held and let go of both at the top: that falls about four cubes and costs 1. Is it clear to you why, and does it feel fair?"
+      "prompt": "With an empty kit selected (Q), come down the same six cubes three times: once by walking off into the open, once with Space held all the way, and once close beside the wall with Shift held, so you slide down it. The first costs 1 health and the slow ones nothing. Then jump beside a tall wall with Space and Shift both held and let go of both at the top: that falls about four cubes and costs 1. Is it clear to you why, and does it feel fair?"
     },
     {
       "id": "land-on-head",
