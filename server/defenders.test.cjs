@@ -105,7 +105,9 @@ for (const n of NAMES) for (const f of held(n)[0]) assert.equal(carried(f)['kit0
 notes.push(`${many[0]} militia with clubs and ${many[1]} guards with shields in each after ${filled} s`)
 
 // ---- 4. They hold the town ----
-const armed = until(() => folk('ember').filter(f => unit('ember', ...RAID).some(u => u.creature === f.unit)).length >= def.raid.size, 900, 'Emberhold has a band to send'); notes.push(`a band to send ${armed} s later`)
+// Those on a lookout stay behind, and so does whoever is being taught: neither is part of a band.
+const staying = () => [...db.townWork.iter()].filter(w => w.town === room + '/ember' && w.finished).reduce((n, w) => n + (def.buildings[w.name]?.watch ?? 0), 0)
+const armed = until(() => folk('ember').filter(f => unit('ember', ...RAID).some(u => u.creature === f.unit) && !db.hiring.key.find(f.key)).length >= def.raid.size + staying(), 900, 'Emberhold has a band to send'); notes.push(`a band to send ${armed} s later`)
 db.town.key.update({...town('ember'), raidAt:clock, raidUntil:0n}); let marched = 0
 until(() => folk('ember').some(f => f.raid), 120, 'Emberhold marches')
 run(60, () => { marched += held('ember').flat().filter(f => now(f)?.raid).length })
@@ -122,7 +124,8 @@ const near = (role, by, at) => { // a raider turns up there, or beside one of th
   const foe = folk(rival, 'fighter')[0], spot = at ?? {...body(all().find(by))}, there = new Set(), begun = clock
   db.npc.key.update({...npc(foe), health:20, x:Math.round(spot.x), z:Math.round(spot.z)}); db.npcBody.key.update({...body(foe), x:spot.x, z:spot.z, y:spot.y, vy:0, grip:0})
   db.folk.key.update({...now(foe), nextAt:clock + 900_000_000n})
-  until(() => !npc(foe)?.health, 240, 'the raider is down', () => { if (npc(foe)?.health) for (const f of all()) if (off(body(f), body(foe)) < 3) there.add(f.key) })
+  // Workers hit back at a raider beside them. That alone doesn't settle it: it keeps its health until one of those who hold the town is there.
+  until(() => !npc(foe)?.health, 240, 'the raider is down', () => { if (!npc(foe)?.health) return; for (const f of all()) if (off(body(f), body(foe)) < 3) there.add(f.key); if (!there.size) db.npc.key.update({...npc(foe), health:20}) })
   assert(there.size, 'by somebody of theirs')
   until(() => held('ember').flat().every(f => !now(f).foe && !now(f).job.startsWith('call')), 90, 'and they go back to what they did')
   return [there.size, Number((clock - begun) / 1_000_000n)]
